@@ -1,0 +1,25 @@
+# dependencies and builds
+node_modules/
+.pnpm-store/
+.next/
+.turbo/
+out/
+dist/
+build/
+coverage/
+
+# environment and local settings
+.env
+.env.*
+!.env.example
+.vercel/
+.claude/settings.local.json
+
+# Impeccable engine binaries (downloaded per machine, verified against engine-checksums.txt)
+.claude/skills/impeccable/scripts/bin/
+.impeccable/cache/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+*.log

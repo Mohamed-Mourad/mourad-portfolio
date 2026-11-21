@@ -1,0 +1,97 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+Sources: `docs/plans/00-overview.md`, `docs/plans/01-morad.com.md`, `CLAUDE.md`, and the founder's answers on 22 Nov 2026. Scope of this record: **morad.com**, the parent site. The arm sites (Labs, Studio, Robotics) get their own records when they are built.
+
+## Platform
+
+web
+
+## Stack
+
+Decided in `CLAUDE.md` and `docs/plans/00-overview.md`, not delegated:
+
+- Turborepo, pnpm workspaces, TypeScript everywhere.
+- Next.js App Router, one app per site (`apps/morad` for morad.com).
+- Shared packages: `packages/ui` (tokens and components), `packages/three` (React Three Fiber scenes and shaders), `packages/content` (MDX and schemas), `packages/config`.
+- Motion: CSS for simple state changes, GSAP for timelines, Lenis for smooth scroll, React Three Fiber plus drei for WebGL.
+- Hosting on Vercel, one project per subdomain.
+
+## Users
+
+Senior hires, partners, large clients and investors who heard the name "Morad" and want to know whether it is real. They arrive cold, judge in seconds, and need to find the arm that fits them.
+
+## Product Purpose
+
+morad.com is the front door of Morad, a parent company with three arms: Labs, Studio and Robotics. Its one job is to make a visitor think "these people are serious" and route them to an arm.
+
+- **Primary action:** click into Labs, Studio or Robotics.
+- **Secondary action:** email or book a call. Careers comes later.
+- **Success measure:** the share of visitors who click through to an arm, plus contact requests per month.
+- Within 10 seconds a visitor should understand that Morad is one senior team with three arms.
+
+## Positioning
+
+One senior team with three arms. Labs explorations feed Studio and Robotics; Studio revenue funds Labs. Based in Cairo. No headcount is stated publicly. (Confirmed by the founder, 22 Nov 2026.)
+
+## Operating Context
+
+- Four sites share one brand, one design system and one codebase: morad.com, labs.morad.com, studio.morad.com, robotics.morad.com. The arm sites are separate origins (subdomains).
+- morad.com is the only page that has to impress every audience. Each arm site serves one audience.
+- What each arm is:
+  - **Labs:** open-source work, design and product explorations, hardware experiments.
+  - **Studio:** client work.
+  - **Robotics:** construction robotics for interior finishing, after the building skeleton is complete. Pre-product.
+- Sitemap for morad.com: `/` (does almost all the work), `/about`, `/careers` (hidden until there is a real opening), `/contact`, `/privacy`, 404.
+- Build order: Studio and morad.com first; Labs and Robotics follow once they have real content.
+
+## Capabilities and Constraints
+
+- **No fake numbers.** Every stat, count, date or claim on a page must be real and checkable. Placeholder copy is clearly marked in code and visibly styled as "Sample" in dev.
+- A section stays hidden until it has real content behind it.
+- Client names, logos and screenshots need written permission. NDA work can't be shown, even anonymized, unless the client agrees.
+- Robotics shows concepts clearly labeled as concepts. No specs or performance claims until a prototype has been measured.
+- Performance budget: LCP under 2.0 s on a mid-range phone over 4G; under 200 KB of JS before WebGL. First paint is static HTML and CSS with a still of the hero; WebGL enhances after. No loading screen longer than 1.5 s.
+- Fonts are self-hosted. No Google Fonts CDN at runtime. Each app loads only the fonts it uses.
+- CTA labels are a verb plus an object in 2 to 4 words, never "Learn more" or "Click here". Arm cards: "Enter Labs", "Enter Studio", "Enter Robotics". Nav button: "Contact". Footer CTA: "Get in touch".
+- The nav "Contact" pill links to `/contact`. That page is not built yet. (Founder's decision, 22 Nov 2026.)
+- Arrows in links are typed characters: → internal, ↗ external. No emoji anywhere.
+
+**Open decisions**
+
+- Monogram and wordmark: not designed yet. The 3D hero depends on the mark; until then the hero uses a clearly temporary placeholder mark.
+- Hero headline: not chosen. Drafts are in `docs/plans/01-morad.com.md`.
+- Language: English first; whether and when Arabic ships is undecided. Right-to-left support is planned in the design system.
+- Accent colors: starting values are not confirmed.
+- Public contact email: not decided.
+- Studio visibility at launch (public, unlisted or private): undecided.
+
+## Brand Commitments
+
+- Name: Morad. Arms: Morad Labs, Morad Studio, Morad Robotics.
+- One mark: the Morad monogram, as a flat logo and a 3D object. A small LABS / STUDIO / ROBOTICS matrix sits next to the wordmark.
+- The visual direction is pinned by `docs/plans/` and `docs/design/`; skills work inside it and never replace it.
+- The team is described as senior people, with no headcount.
+- City: Cairo.
+
+## Evidence on Hand
+
+- Typefaces chosen and licensed (SIL OFL): see `docs/type/morad-type-specimen.html`.
+- Inspiration board with screenshots: `docs/inspo/inspo.md`.
+- Domain: buying `morad.com` is decided.
+- **Absent, and not to be fabricated** (founder, 22 Nov 2026): no real Labs experiment, no Studio case study cleared to publish, no Robotics visual, no monogram, no client logos, no stats, no testimonials, no prototype footage. Anything standing in for these must be a labeled placeholder.
+
+## Product Principles
+
+1. Prove seriousness through restraint and finish, not through claims.
+2. One job per site, one primary action per screen. On morad.com the three arm cards are the CTA.
+3. Only true things on the page. A hidden section beats a thin or invented one.
+4. The page is finished at first paint. Spectacle is layered on top and never blocks content.
+5. One brand, four sites: shared system, with each arm's accent used only where it belongs. The parent uses all three accents, sparingly.
+
+## Accessibility & Inclusion
+
+- Color contrast meets WCAG AA. Focus is always visible. Tap targets are at least 44 px. Icon-only buttons have `aria-label`s.
+- Every animation has a `prefers-reduced-motion` equivalent. Nothing loops forever without pausing off-screen. Every 3D scene has an image or video fallback.
+- Arabic and right-to-left layouts are planned for; they mirror the same components.

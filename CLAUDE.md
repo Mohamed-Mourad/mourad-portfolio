@@ -1,0 +1,57 @@
+# Morad — websites monorepo
+
+Morad is a parent company with three arms. This repo will hold all four websites:
+
+| Site | App folder (planned) | One job |
+| --- | --- | --- |
+| morad.com | `apps/morad` | Prove the team is serious and route visitors to an arm |
+| labs.morad.com | `apps/labs` | Open-source work, design and product explorations, hardware experiments |
+| studio.morad.com | `apps/studio` | Win client work |
+| robotics.morad.com | `apps/robotics` | Construction robotics for interior finishing, after the building skeleton is complete (pre-product) |
+
+## Read before designing or building
+
+- `docs/plans/00-overview.md` covers the shared design system: typefaces, type scale, colors, icons, CTA system, tech stack, performance and motion rules, content rules.
+- `docs/plans/01-morad.com.md` through `04-robotics.morad.com.md` are the per-site plans: pages, sections in order, and CTAs.
+- `docs/inspo/inspo.md` is the inspiration board, with screenshots in `docs/inspo/screenshots/`. Entries 01 (FluxEdit) and 02 (Pelmatech) are the founder's primary hero references.
+- `docs/type/morad-type-specimen.html` is a live specimen of every chosen typeface. Open it in a browser.
+
+## Stack (planned)
+
+- Turborepo, pnpm workspaces, TypeScript everywhere.
+- Next.js App Router for each app. Shared packages: `packages/ui` (tokens and components), `packages/three` (React Three Fiber scenes and shaders), `packages/content` (MDX and schemas), `packages/config`.
+- Motion: CSS for simple state changes, GSAP for timelines, Lenis for smooth scroll, React Three Fiber plus drei for WebGL.
+- Hosting on Vercel, with one project per subdomain.
+- Check the current stable version of every dependency when installing. Don't assume versions from memory.
+
+## Non-negotiable rules
+
+1. **No fake numbers.** Every stat, count, date or claim on a page must be real. Use clearly marked placeholder copy (`{/* PLACEHOLDER */}` plus visible "Sample" styling in dev) rather than plausible-looking invented figures.
+2. **Fonts are self-hosted.** Use the `geist` npm package for Geist, Geist Mono and Geist Pixel, and `next/font/local` or Fontsource for Instrument Serif, Archivo and Alexandria. No Google Fonts CDN at runtime. Each app loads only the fonts it uses.
+3. **Performance budget.** LCP under 2.0 s on a mid-range phone over 4G, and under 200 KB of JS before WebGL. The first paint is static HTML and CSS with a still of the hero, and WebGL enhances after.
+4. **Motion is accessible.** Every animation has a `prefers-reduced-motion` equivalent. Nothing loops forever without a pause when off-screen, and no loading screen lasts longer than 1.5 s.
+5. **Accessibility.** Color contrast meets WCAG AA, focus is always visible, tap targets are at least 44 px, and icon-only buttons have `aria-label`s.
+6. **CTA labels** follow `docs/plans/00-overview.md`: verb plus object, never "Learn more".
+7. **Stay in scope.** Build only what the current task asks for. Don't scaffold pages or sections that weren't requested.
+
+## Skills (in `.claude/skills/`, see `docs/skills.md`)
+
+The plans in `docs/plans/` and the specs in `docs/design/` are a **pinned direction**. Every skill works inside them and never replaces them. When a skill's default taste conflicts with these docs, the docs win. For Impeccable, treat the direction as pinned whole: skip the structure roll and concept tournament, and record `seed: none (pinned)` in any direction contract.
+
+| Stage | Use |
+| --- | --- |
+| Product context | `/impeccable init` to write PRODUCT.md from `docs/plans/`. Ask the founder only about real gaps |
+| Visual and layout decisions | `frontend-design` and `impeccable` (`shape`, `typeset`, `layout`) |
+| Motion design | `emil-design-eng`, `animate`, `choreograph`, `find-animation-opportunities`, `apple-design` |
+| Motion implementation | `gsap-*` skills (always `useGSAP` with cleanup in React), `react-view-transitions` for route transitions |
+| Performance | `animation-performance`, `gsap-performance`, `react-best-practices` |
+| Review gates (all must pass before work is called done) | `review-animations`, `web-design-guidelines`, and `/impeccable critique`, `audit` and `polish` |
+| Finish | Impeccable's finish review writes DESIGN.md from what was built |
+
+The bar is "unbelievably great on the first ship". Work isn't finished until the review gates have run and their findings are fixed. There is no "polish later" pass.
+
+## Working conventions
+
+- Work on a feature branch, commit in small logical steps, and don't push unless asked.
+- Design and motion decisions are written down in `docs/design/` before they are built.
+- When something in the plans is ambiguous, ask rather than guess.
