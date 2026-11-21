@@ -1,0 +1,765 @@
+/*
+  morad.com hero. Spec: docs/design/morad-com/01-design-spec.md (layout, color, type)
+  and 02-motion-spec.md (every duration and curve below comes from its tokens).
+*/
+
+.hero {
+  --gutter: var(--space-64);
+  --peek: 184px;
+  /* The bars of light: a bright line every 3.5px. Shared by the letters and the shafts. */
+  --bars: repeating-linear-gradient(
+    90deg,
+    var(--lamp) 0 1.5px,
+    color-mix(in srgb, var(--lamp) 34%, transparent) 1.5px 3.5px
+  );
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  padding-bottom: var(--space-64);
+  transition: --lamp var(--dur-slow) var(--ease-out);
+}
+
+/* ---------- The light, behind everything ---------- */
+
+.stage {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.live {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+
+.hero[data-live] .live {
+  opacity: 1;
+}
+
+/* Once the live scene is up, the still steps back. */
+.hero[data-live] :is(.glyphs, .shafts),
+.hero[data-live] .cards::before {
+  opacity: 0;
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+
+/* ---------- Layout ---------- */
+
+.wrap {
+  max-width: calc(1312px + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.top {
+  /* Wordmark width: the full measure, unless that would make it taller than half the screen. */
+  --wm-w: min(100cqw, 50svh * 2.9372);
+  --wm-h: calc(var(--wm-w) / 2.9372);
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - var(--peek));
+  padding-top: var(--space-24);
+  padding-bottom: var(--space-24);
+}
+
+/* ---------- Masthead ---------- */
+
+.wordmark {
+  position: relative;
+  display: block;
+  width: var(--wm-w);
+  height: var(--wm-h);
+  border-radius: 4px;
+}
+
+.glyphs {
+  position: absolute;
+  inset: 0;
+  opacity: 0.86;
+  background:
+    linear-gradient(180deg, rgb(12 12 13 / 0.4), rgb(12 12 13 / 0) 88%),
+    repeating-linear-gradient(90deg, rgb(12 12 13 / 0) 0 10.5px, rgb(12 12 13 / 0.22) 10.5px 14px, rgb(12 12 13 / 0) 14px 24.5px, rgb(12 12 13 / 0.12) 24.5px 31.5px),
+    var(--bars);
+  -webkit-mask: var(--wm) 0 0 / 100% 100% no-repeat;
+  mask: var(--wm) 0 0 / 100% 100% no-repeat;
+  animation: ignite var(--dur-ignite) var(--ease-soft) backwards;
+}
+
+/*
+  The falling light. The wordmark mask is stretched far taller than this box, so what shows
+  is one horizontal slice through the feet of the letters, drawn out into columns.
+*/
+.shafts {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: calc(var(--space-24) + var(--wm-h));
+  width: var(--wm-w);
+  height: 62svh;
+  opacity: 0.13;
+  background: var(--bars);
+  -webkit-mask-image: var(--wm), linear-gradient(180deg, #000, rgb(0 0 0 / 0.5) 35%, transparent);
+  mask-image: var(--wm), linear-gradient(180deg, #000, rgb(0 0 0 / 0.5) 35%, transparent);
+  -webkit-mask-size: 100% 6000%, 100% 100%;
+  mask-size: 100% 6000%, 100% 100%;
+  /* 80% down the letters: below the x-height, where the stems are still upright. */
+  -webkit-mask-position: 0 80%, 0 0;
+  mask-position: 0 80%, 0 0;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  animation: ignite var(--dur-ignite) var(--ease-soft) backwards;
+}
+
+.dateline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8) var(--space-24);
+  margin-top: var(--space-12);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--rule);
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-inline-start: -6px;
+  font: 400 1rem/1.5 var(--sans);
+}
+
+.navItem {
+  display: inline-flex;
+  align-items: center;
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 6px;
+  border-radius: 6px;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.32em;
+  text-decoration-color: transparent;
+  transition: text-decoration-color var(--dur-exit) ease;
+}
+
+.comma {
+  margin-inline: -6px 2px;
+  color: var(--ink-quiet);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-24);
+}
+
+.clock {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--ink-soft);
+  font: 400 0.8125rem/1.5 var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.clock time {
+  min-width: 5ch;
+  color: var(--ink);
+}
+
+.clockDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.clockPulse {
+  animation: pulse 600ms ease;
+}
+
+/* ---------- Statement ---------- */
+
+.statement {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-24) var(--space-48);
+  /* Sits just above the cards. On tall screens the open space above it is where the light falls. */
+  margin-top: auto;
+  padding-top: var(--space-48);
+}
+
+.headline {
+  font: 400 clamp(3.75rem, 6.1vw, 5.5rem) / 1 var(--serif);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.headline em {
+  font-style: italic;
+}
+
+.line {
+  display: inline-block;
+  animation: rise var(--dur-entrance) var(--ease-out) var(--delay, 0ms) backwards;
+}
+
+.subline {
+  --from-opacity: 0;
+  --from-y: 6px;
+  max-width: 30ch;
+  padding-bottom: 0.5em;
+  color: var(--ink-soft);
+  font: 400 0.8125rem/1.6 var(--mono);
+  text-wrap: balance;
+  animation: rise 600ms var(--ease-out) 300ms backwards;
+}
+
+/* ---------- Arm cards ---------- */
+
+.cards {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-24);
+}
+
+/* Gels: where the falling light reaches the cards it picks up each arm's color, faintly. */
+.cards::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -170px 0 auto;
+  height: 420px;
+  background:
+    radial-gradient(34% 50% at 16.5% 45%, rgb(47 107 255 / 0.1), transparent 70%),
+    radial-gradient(34% 50% at 50% 45%, rgb(255 106 77 / 0.1), transparent 70%),
+    radial-gradient(34% 50% at 83.5% 45%, rgb(255 210 31 / 0.1), transparent 70%);
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 1.5px, rgb(0 0 0 / 0.6) 1.5px 3.5px);
+  mask-image: repeating-linear-gradient(90deg, #000 0 1.5px, rgb(0 0 0 / 0.6) 1.5px 3.5px);
+  pointer-events: none;
+}
+
+.item {
+  --from-opacity: 0.4;
+  --from-y: 28px;
+  container-type: inline-size;
+  animation: rise var(--dur-entrance) var(--ease-out) var(--delay, 0ms) backwards;
+}
+
+.card {
+  position: relative;
+  display: block;
+  border-radius: 20px;
+  transform-origin: 0 0;
+  transition:
+    translate var(--dur-exit) var(--ease-out),
+    rotate var(--dur-exit) var(--ease-out);
+}
+
+/* The one asymmetric move on the page. */
+.item:nth-child(3) .card {
+  rotate: 5deg;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  height: 20px;
+  margin-bottom: var(--space-12);
+  padding-inline: 10px;
+}
+
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  font: 500 0.75rem/1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cardDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 0.875rem/20px var(--sans);
+  white-space: nowrap;
+}
+
+.swap {
+  display: inline-grid;
+  justify-items: end;
+  height: 20px;
+  overflow: clip;
+}
+
+.enter,
+.host {
+  grid-area: 1 / 1;
+  transition:
+    translate var(--dur-exit) var(--ease-out),
+    opacity var(--dur-exit) var(--ease-out);
+}
+
+.host {
+  font: 400 0.8125rem/20px var(--mono);
+  translate: 0 100%;
+  opacity: 0;
+}
+
+.arrow {
+  transition: translate var(--dur-exit) var(--ease-out);
+}
+
+.shell {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  padding: 10px;
+  border-radius: 20px;
+  background: var(--bg-1);
+  /* The top edge of each card catches the falling light. */
+  box-shadow: inset 0 1px 0 rgb(244 244 241 / 0.1);
+  overflow: clip;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  translate: 0 101%;
+  transition: translate var(--dur-exit) var(--ease-out);
+}
+
+.panel {
+  position: relative;
+  display: block;
+  height: 100%;
+  border-radius: 12px;
+  background: var(--bg-2);
+  overflow: clip;
+}
+
+.visual {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tag {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--bg-2);
+  color: var(--ink-quiet);
+  font: 500 0.6875rem/1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.strokes {
+  stroke-linecap: round;
+  stroke-width: 1.4;
+}
+
+.strokeOn,
+.strokeOff {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: rotate var(--dur-base) var(--ease-out);
+}
+
+.strokeOn {
+  stroke: var(--ink);
+}
+
+.strokeOff {
+  stroke: #47474e;
+}
+
+/* The arm's own site takes over the screen. Driven by HeroMotion. */
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  visibility: hidden;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+/* ---------- States ---------- */
+
+.card:active .shell {
+  scale: 0.985;
+}
+
+.card:active .fill {
+  translate: 0 0;
+}
+
+/* Keyboard focus shows the hover end state at once. Keyboard actions are never animated. */
+.card:focus-visible,
+.item:nth-child(3) .card:focus-visible {
+  outline-offset: 10px;
+  box-shadow: 0 0 0 10px var(--black);
+  rotate: 0deg;
+  transition: none;
+}
+
+.card:focus-visible .fill {
+  translate: 0 0;
+  transition: none;
+}
+
+.hero:has([data-arm="labs"]:focus-visible) {
+  --lamp: color-mix(in srgb, var(--paper) 65%, var(--labs));
+}
+
+.hero:has([data-arm="studio"]:focus-visible) {
+  --lamp: color-mix(in srgb, var(--paper) 65%, var(--studio));
+}
+
+.hero:has([data-arm="robotics"]:focus-visible) {
+  --lamp: color-mix(in srgb, var(--paper) 65%, var(--robotics));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav a:hover {
+    text-decoration-color: currentcolor;
+    transition-duration: var(--dur-fast);
+  }
+
+  .card:hover,
+  .item:nth-child(3) .card:hover {
+    translate: 0 -16px;
+    rotate: 0deg;
+    transition-duration: var(--dur-base);
+  }
+
+  .card:hover .fill {
+    translate: 0 0;
+    transition-duration: var(--dur-base);
+  }
+
+  .card:hover .arrow {
+    translate: 2px -2px;
+    transition-duration: var(--dur-fast);
+  }
+
+  .card:hover :is(.strokeOn, .strokeOff) {
+    rotate: 14deg;
+  }
+
+  .hero:has([data-arm="labs"]:hover) {
+    --lamp: color-mix(in srgb, var(--paper) 65%, var(--labs));
+  }
+
+  .hero:has([data-arm="studio"]:hover) {
+    --lamp: color-mix(in srgb, var(--paper) 65%, var(--studio));
+  }
+
+  .hero:has([data-arm="robotics"]:hover) {
+    --lamp: color-mix(in srgb, var(--paper) 65%, var(--robotics));
+  }
+}
+
+/* The subdomain replaces the action text only where the card is wide enough to hold it. */
+@container (min-width: 290px) {
+  .card:focus-visible .enter {
+    translate: 0 -100%;
+    opacity: 0;
+    transition: none;
+  }
+
+  .card:focus-visible .host {
+    translate: 0 0;
+    opacity: 1;
+    transition: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover .enter {
+      translate: 0 -100%;
+      opacity: 0;
+      transition-duration: var(--dur-base);
+    }
+
+    .card:hover .host {
+      translate: 0 0;
+      opacity: 1;
+      transition-duration: var(--dur-base);
+    }
+  }
+}
+
+@container (max-width: 289.98px) {
+  .host {
+    display: none;
+  }
+}
+
+/* ---------- Keyframes ---------- */
+
+@keyframes ignite {
+  from {
+    opacity: 0.22;
+  }
+}
+
+/* From an already-visible state: the headline is readable in the very first frame. */
+@keyframes rise {
+  from {
+    opacity: var(--from-opacity, 0.45);
+    transform: translateY(var(--from-y, 12px));
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0.6;
+  }
+}
+
+/* ---------- Breakpoints ---------- */
+
+@media (max-width: 1279.98px) {
+  .hero {
+    --gutter: 40px;
+    --peek: 168px;
+  }
+}
+
+@media (max-width: 1023.98px) {
+  .hero {
+    --gutter: var(--space-32);
+  }
+
+  .statement {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: var(--space-32);
+  }
+
+  .headline {
+    font-size: clamp(2.5rem, 11.2vw, 4.5rem);
+  }
+
+  .line {
+    display: block;
+  }
+
+  .subline {
+    padding-bottom: 0;
+  }
+
+  .cards {
+    gap: var(--space-16);
+  }
+
+  .shell {
+    aspect-ratio: 1;
+  }
+
+  .item:nth-child(3) .card {
+    rotate: 4deg;
+  }
+}
+
+/* Phones: the three cards become three rows, so every way in is on the first screen. */
+@media (max-width: 699.98px) {
+  .hero {
+    --gutter: 20px;
+    --peek: 268px;
+    padding-bottom: var(--space-32);
+  }
+
+  .top {
+    padding-top: var(--space-16);
+  }
+
+  .shafts {
+    top: calc(var(--space-16) + var(--wm-h));
+  }
+
+  .dateline {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    margin-top: var(--space-4);
+  }
+
+  .meta {
+    justify-content: space-between;
+    min-height: 44px;
+  }
+
+  .statement {
+    padding-top: var(--space-24);
+    gap: var(--space-16);
+  }
+
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+
+  .cards::before {
+    display: none;
+  }
+
+  .card {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-16);
+    min-height: 72px;
+    border-radius: 12px;
+  }
+
+  .item:nth-child(3) .card {
+    rotate: none;
+  }
+
+  .shell {
+    grid-area: 1 / 1;
+    aspect-ratio: 4 / 3;
+    padding: 5px;
+    border-radius: 12px;
+  }
+
+  .panel {
+    border-radius: 8px;
+  }
+
+  .tag {
+    left: 4px;
+    bottom: 4px;
+    padding: 0 4px;
+    font-size: 0.625rem;
+    letter-spacing: 0.04em;
+  }
+
+  .host {
+    display: none;
+  }
+
+  .swap {
+    justify-items: start;
+  }
+
+  .head {
+    grid-area: 1 / 2;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    height: auto;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+@media (max-width: 374.98px) {
+  .hero {
+    --gutter: var(--space-16);
+  }
+}
+
+/* ---------- Reduced motion: a designed still page ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .glyphs,
+  .shafts {
+    animation: none;
+  }
+
+  .line,
+  .subline,
+  .item {
+    animation: settle 300ms ease backwards;
+  }
+
+  .clockPulse {
+    animation: none;
+  }
+
+  .card,
+  .card:hover,
+  .item:nth-child(3) .card:hover {
+    translate: none;
+    transition: none;
+  }
+
+  .item:nth-child(3) .card:hover,
+  .item:nth-child(3) .card:focus-visible {
+    rotate: 5deg;
+  }
+
+  .fill,
+  .card:hover .fill,
+  .card:active .fill {
+    translate: none;
+    opacity: 0;
+    transition: opacity var(--dur-fast) ease;
+  }
+
+  .card:hover .fill,
+  .card:active .fill,
+  .card:focus-visible .fill {
+    opacity: 1;
+  }
+
+  .enter,
+  .host,
+  .card:hover .enter,
+  .card:hover .host,
+  .card:focus-visible .enter,
+  .card:focus-visible .host {
+    translate: none;
+    transition: opacity var(--dur-fast) ease;
+  }
+
+  .arrow,
+  .card:hover .arrow {
+    translate: none;
+  }
+
+  .card:hover :is(.strokeOn, .strokeOff) {
+    rotate: none;
+  }
+
+  .card:active .shell {
+    scale: 1;
+  }
+}

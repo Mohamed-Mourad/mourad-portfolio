@@ -1,0 +1,22 @@
+{
+  "name": "morad",
+  "private": true,
+  "packageManager": "pnpm@10.24.0",
+  "engines": { "node": ">=20.9.0" },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "start": "pnpm --filter @morad/web start",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "format": "prettier --write \"{apps,packages}/**/*.{ts,tsx,css,mjs,json}\""
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "eslint": "10.15.0",
+    "eslint-config-next": "16.4.6",
+    "prettier": "3.10.1",
+    "turbo": "2.11.13",
+    "typescript": "6.0.3"
+  }
+}

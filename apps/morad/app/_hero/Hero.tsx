@@ -1,0 +1,91 @@
+import type { CSSProperties } from "react";
+import { Pill } from "@morad/ui/Pill";
+import { WORDMARK_MASK } from "@morad/ui/wordmark";
+import { ARMS } from "./arms";
+import { ArmCard } from "./ArmCard";
+import { CairoClock, CLOCK_BOOT } from "./CairoClock";
+import styles from "./Hero.module.css";
+import { HeroIslands } from "./HeroIslands";
+
+const NAV = [
+  { label: "Labs", href: "https://labs.morad.com" },
+  { label: "Studio", href: "https://studio.morad.com" },
+  { label: "Robotics", href: "https://robotics.morad.com" },
+  { label: "About", href: "/about" },
+] as const;
+
+/**
+ * The morad.com hero: the name as a masthead of light, its dateline, the statement,
+ * and the three arm cards. Server-rendered and complete without JavaScript.
+ * Spec: docs/design/morad-com/01-design-spec.md.
+ */
+export function Hero() {
+  return (
+    <section
+      id="hero"
+      className={styles.hero}
+      style={{ "--wm": WORDMARK_MASK } as CSSProperties}
+      aria-labelledby="hero-headline"
+    >
+      <div className={styles.stage} aria-hidden="true">
+        <HeroIslands />
+      </div>
+
+      <div className={styles.wrap}>
+        <div className={styles.top}>
+          <span className={styles.shafts} aria-hidden="true" />
+
+          <header className={styles.mast} data-fade>
+            <a className={styles.wordmark} href="/" aria-label="Morad, home" data-wordmark>
+              <span className={styles.glyphs} aria-hidden="true" />
+            </a>
+
+            <div className={styles.dateline}>
+              <nav className={styles.nav} aria-label="Primary">
+                {NAV.map((item, index) => (
+                  <span key={item.label} className={styles.navItem}>
+                    <a href={item.href}>{item.label}</a>
+                    {index < NAV.length - 1 ? (
+                      <span className={styles.comma} aria-hidden="true">
+                        ,
+                      </span>
+                    ) : null}
+                  </span>
+                ))}
+              </nav>
+              <div className={styles.meta}>
+                <CairoClock />
+                <script dangerouslySetInnerHTML={{ __html: CLOCK_BOOT }} />
+                <Pill href="/contact">Contact</Pill>
+              </div>
+            </div>
+          </header>
+
+          <div className={styles.statement} data-statement data-fade>
+            {/* PLACEHOLDER: headline copy is not final. Drafts: docs/plans/01-morad.com.md */}
+            <h1 id="hero-headline" className={styles.headline} data-placeholder>
+              <span className={styles.line} style={{ "--delay": "80ms", "--from-y": "12px" } as CSSProperties}>
+                One team.
+              </span>{" "}
+              <span className={styles.line} style={{ "--delay": "160ms", "--from-y": "10px" } as CSSProperties}>
+                Three ways to <em>build</em>.
+              </span>
+            </h1>
+            {/* PLACEHOLDER: subline copy, built only from confirmed facts in PRODUCT.md */}
+            <p className={styles.subline} data-placeholder>
+              Labs, Studio, Robotics. One senior team in Cairo.
+            </p>
+          </div>
+        </div>
+
+        <ul className={styles.cards}>
+          {ARMS.map((arm, index) => (
+            <ArmCard key={arm.id} arm={arm} index={index} />
+          ))}
+        </ul>
+      </div>
+
+      <div className={styles.curtain} data-curtain aria-hidden="true" />
+    </section>
+  );
+}

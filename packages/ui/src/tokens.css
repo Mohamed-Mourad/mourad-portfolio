@@ -1,0 +1,62 @@
+/*
+  Morad design tokens. Source of truth: docs/plans/00-overview.md and
+  docs/design/morad-com/01-design-spec.md. Each app sets the three --font-* variables.
+*/
+@property --lamp {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f4f4f1;
+}
+
+:root {
+  /* Neutrals */
+  --bg-0: #0c0c0d;
+  --bg-1: #121212;
+  --bg-2: #161618;
+  --rule: #26262a;
+  --border-control: #6f6e69;
+  --ink: #ecebe6;
+  --ink-soft: #b9b8b2;
+  --ink-quiet: #8f8e88;
+  --paper: #f4f4f1;
+  --black: #0c0c0d;
+
+  /* Arm accents */
+  --labs: #2f6bff;
+  --studio: #ff6a4d;
+  --robotics: #ffd21f;
+
+  /* The color of the light. Tinted toward an arm accent while its card is hovered. */
+  --lamp: var(--paper);
+
+  /* Type families, with fallbacks until an app provides the real variables */
+  --serif: var(--font-serif), Georgia, "Times New Roman", serif;
+  --sans: var(--font-sans), system-ui, sans-serif;
+  --mono: var(--font-mono), ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Spacing, 4-unit base */
+  --space-4: 0.25rem;
+  --space-8: 0.5rem;
+  --space-12: 0.75rem;
+  --space-16: 1rem;
+  --space-24: 1.5rem;
+  --space-32: 2rem;
+  --space-48: 3rem;
+  --space-64: 4rem;
+  --space-96: 6rem;
+  --space-128: 8rem;
+
+  /* Easing. No other curves may be added (docs/design/morad-com/02-motion-spec.md). */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-soft: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Duration */
+  --dur-press: 120ms;
+  --dur-fast: 160ms;
+  --dur-exit: 200ms;
+  --dur-base: 240ms;
+  --dur-slow: 400ms;
+  --dur-entrance: 700ms;
+  --dur-ignite: 1100ms;
+}

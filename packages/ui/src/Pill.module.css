@@ -1,0 +1,50 @@
+.pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding-inline: var(--space-16);
+  border: 1px solid var(--border-control);
+  border-radius: 999px;
+  color: var(--ink);
+  font: 500 0.875rem/1 var(--sans);
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-exit) ease,
+    border-color var(--dur-exit) ease,
+    color var(--dur-exit) ease,
+    scale var(--dur-press) var(--ease-out);
+}
+
+/* 44px hit area around a 36px pill */
+.pill::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+
+.label {
+  display: block;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pill:hover {
+    background-color: var(--paper);
+    border-color: var(--paper);
+    color: var(--black);
+    transition-duration: var(--dur-fast), var(--dur-fast), var(--dur-fast), var(--dur-press);
+  }
+}
+
+.pill:active {
+  background-color: var(--paper);
+  border-color: var(--paper);
+  color: var(--black);
+  scale: 0.97;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill:active {
+    scale: 1;
+  }
+}
