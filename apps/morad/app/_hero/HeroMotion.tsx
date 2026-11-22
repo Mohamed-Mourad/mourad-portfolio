@@ -25,12 +25,19 @@ const isArm = (value: string | undefined): value is ArmId => value !== undefined
  * Spec: docs/design/morad-com/02-motion-spec.md.
  */
 export function HeroMotion({ signals }: { signals: HeroSignals }) {
-  useGSAP((_context, contextSafe) => {
+  useGSAP(() => {
     const hero = document.getElementById("hero");
-    if (!hero || !contextSafe) return;
+    if (!hero) return;
     const mm = gsap.matchMedia();
 
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
+    mm.add("(prefers-reduced-motion: no-preference)", (context) => {
+      // Handlers that create tweens later are registered with THIS matchMedia context, so its
+      // revert cleans them up. Mixing in the outer useGSAP context makes the two contexts
+      // contain each other, and reverting then recurses forever.
+      // (context.add(null, fn) returns a context-safe version of fn without running it.)
+      const wrap = context.add as unknown as (name: null, handler: unknown) => unknown;
+      const contextSafe = <T extends (...args: never[]) => unknown>(handler: T): T =>
+        wrap.call(context, null, handler) as T;
       const wake = () => touch(signals);
       // The arm colors come from the CSS tokens, so there is one place to change them.
       const accents = readAccents();
