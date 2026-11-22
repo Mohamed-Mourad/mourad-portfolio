@@ -37,6 +37,7 @@ export function CreatureSlots() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
     const cleanups: Array<() => void> = [];
+    const observers: Array<() => void> = [];
     const slots: Slot[] = [];
 
     for (const link of document.querySelectorAll<HTMLAnchorElement>("#arms a[data-arm]")) {
@@ -104,7 +105,18 @@ export function CreatureSlots() {
         s.hovered = false;
         window.clearTimeout(s.hold);
         s.hold = 0;
-        if (!link.matches(":focus-visible")) s.handle?.rest();
+        if (!link.matches(":focus-visible")) {
+          s.handle?.rest();
+          return;
+        }
+        // Still focused: back to the focus point, with a fresh five-second window.
+        const handle = s.handle;
+        if (!handle) return;
+        handle.wakeAtFocus();
+        window.clearTimeout(s.timer);
+        s.timer = window.setTimeout(() => {
+          if (!s.hovered) handle.rest();
+        }, FOCUS_MS);
       };
       // Keyboard focus wakes it at once (no hold: the grid also appears at once), as if the
       // pointer rested at the creature's focus point, for five seconds.
@@ -127,8 +139,10 @@ export function CreatureSlots() {
       link.addEventListener("focus", onFocus);
       link.addEventListener("blur", onBlur);
 
-      // Touch: the battery is spent once. The first time the card is mostly in view, the
-      // creature comes alive briefly, then rests. Reduced motion keeps the still.
+      // Touch: the battery is spent once. The first time the card is mostly in view after the
+      // visitor has scrolled or touched the page, the creature comes alive briefly, then rests.
+      // Waiting for that first gesture keeps the page load itself free of WebGL work.
+      // Reduced motion keeps the still.
       let shown = false;
       const seen = new IntersectionObserver(
         ([entry]) => {
@@ -142,7 +156,7 @@ export function CreatureSlots() {
         },
         { threshold: [0, 0.6] },
       );
-      seen.observe(link);
+      observers.push(() => seen.observe(link));
 
       cleanups.push(() => {
         link.removeEventListener("pointerenter", onEnter);
@@ -157,6 +171,19 @@ export function CreatureSlots() {
         s.handle = null;
       });
     }
+
+    // The touch showings start watching only after the first scroll or touch.
+    const firstGesture = () => {
+      window.removeEventListener("scroll", firstGesture);
+      window.removeEventListener("touchstart", firstGesture);
+      for (const observe of observers) observe();
+    };
+    window.addEventListener("scroll", firstGesture, { passive: true, once: true });
+    window.addEventListener("touchstart", firstGesture, { passive: true, once: true });
+    cleanups.push(() => {
+      window.removeEventListener("scroll", firstGesture);
+      window.removeEventListener("touchstart", firstGesture);
+    });
 
     return () => {
       for (const cleanup of cleanups) cleanup();

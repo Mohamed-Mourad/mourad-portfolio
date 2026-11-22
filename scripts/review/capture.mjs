@@ -2,7 +2,7 @@
 // Usage: node scripts/review/capture.mjs <baseUrl> <outDir> <prefix>
 // Captures: first viewport and full page at 1440, 1024, 768, 390 and 360; each card's hover
 // and keyboard-focus state at 1440; a reduced-motion hover; and a touch (phone) view.
-import { chromium } from "@playwright/test";
+import { launch } from "./browser.mjs";
 import { mkdirSync } from "node:fs";
 
 const base = process.argv[2] ?? "http://localhost:3000";
@@ -18,7 +18,7 @@ const SIZES = [
   [360, 740],
 ];
 const ARMS = ["labs", "studio", "robotics"];
-const browser = await chromium.launch({ channel: "chrome" });
+const browser = await launch();
 
 async function open(width, height, options = {}) {
   const context = await browser.newContext({

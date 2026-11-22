@@ -1,6 +1,6 @@
 # morad.com — the creatures in the arm cards
 
-Status: **spec, written before the build** (22 Nov 2026). Values marked *measured* are filled in from the build and its review gates. This file supersedes the creature-slot row of `04-hero-revision.md` section A and the arm-card lines of `docs/plans/01-morad.com.md`. Everything else in `04` stands.
+Status: **built and reviewed** (22 Nov 2026). Written before the build; measurements and review changes are filled in below. This file supersedes the creature-slot row of `04-hero-revision.md` section A and the arm-card lines of `docs/plans/01-morad.com.md`. Everything else in `04` stands.
 
 **Skills that informed this file:** `frontend-design` (one idea: the creature is the card's own material, not a widget), `impeccable` `shape` in pinned mode (seed: none (pinned); the direction contract's thesis is unchanged), `emil-design-eng` and `animate` (when to run, what eases, what is instant), `choreograph` (the grid ripple leads, the creature follows; what stays still).
 
@@ -33,7 +33,7 @@ Status: **spec, written before the build** (22 Nov 2026). Values marked *measure
 
 The slot has no box, border, radius or background of its own.
 
-- **It dissolves into the card.** A mask fades the slot in over its top 64 px and over 24 px at its left and right edges. The bottom is the card's own edge and is not faded: the creature's floor ends where the card ends, like a window sill.
+- **It dissolves into the card.** A mask keeps the slot clear for its top 20 px and fades it in by 88 px, and fades it over 24 px at its left and right edges. The bottom is the card's own edge and is not faded: the creature's floor ends where the card ends, like a window sill.
 - **The engraving's ground is the card's surface.** Where a creature's renderer paints an opaque ground (the spider's structure and the octopus's tank engrave over their own ground so solids hide what is behind them), that ground is `--bg-1`, read from the tokens. Everywhere else the canvas is transparent.
 - **The card's light still reads.** `.card::before` is not changed. Where the creature draws nothing, the light falls through the slot as before and gathers at the card's foot.
 - **Line phase is anchored to the slot's centre** (not its left edge), so the still and the live canvas agree on where every line falls at any width.
@@ -102,7 +102,7 @@ Focus wakes the creature as if the pointer were resting at one point in the slot
 ### Touch (`hover: none`)
 
 - The slot shows the still.
-- The first time a card is at least 60% in view (the same threshold as the grid's touch ripple), its creature comes alive for **3.5 s** with its focus point as the input (3.5 s is what the prototypes give a tap), then settles and sleeps. Once per card per page view.
+- After the visitor first scrolls or touches the page (so the load itself does no WebGL work), the first time a card is at least 60% in view (the same threshold as the grid's touch ripple), its creature comes alive for **3.5 s** with its focus point as the input (3.5 s is what the prototypes give a tap), then settles and sleeps. Once per card per page view.
 - Nothing else runs on touch. A tap is a navigation.
 
 ### Reduced motion
@@ -121,7 +121,7 @@ Focus wakes the creature as if the pointer were resting at one point in the slot
 
 | Step | When | What |
 | --- | --- | --- |
-| First paint | HTML | Each slot holds its still: `<picture>` with AVIF and WebP at 1× and 2×, 1024 × 240 CSS px, centred in the slot and cropped by it, `loading="lazy"`, `decoding="async"`, `fetchpriority="low"`. The slot's height is fixed, so nothing shifts |
+| First paint | HTML | Each slot holds its still: `<picture>` with AVIF and WebP at 1× and 2×, 1024 × 240 CSS px, centred in the slot and cropped by it, the first card's eager with `fetchpriority="high"` (on phones it is in the first screen), the others `loading="lazy"` and low priority. The slot's height is fixed, so nothing shifts |
 | Island | After the scripted entrance and idle, with `GridBorders` | `CreatureSlots`, a few KB: listeners on the three cards, nothing else |
 | Preload | The pointer comes within 160 px of a card, or a card gets focus, or (touch) a card is first 60% in view | The engine and that creature's chunk are imported |
 | Mount | Straight after the chunk arrives | The creature is built, its simulation is run forward to its rest state without drawing (spider web sag, octopus arms), the fonts are awaited, and one frame is drawn. In that same frame the canvas is shown and the still is hidden. Pose, colour and line phase match the still, so nothing is seen to change |
@@ -142,11 +142,15 @@ The stills are generated from the creatures themselves by `scripts/creature-stil
 
 | | Budget | Measured |
 | --- | --- | --- |
-| JS before WebGL (first load) | < 200 KB | *measured* |
-| Each creature chunk, gzipped | reported | *measured* |
-| Main-thread time per frame, awake creature, mid-range laptop | < 2 ms | *measured* |
-| Idle CPU with nothing hovered | 0 frames requested | *measured* |
-| Lighthouse mobile | ≥ 90, LCP ≤ 2.0 s, CLS unchanged | *measured* |
+| JS before WebGL (first load) | < 200 KB | 174.5 KB gzipped; no creature code in it |
+| Each creature chunk, gzipped | reported | octopus 16.3 KB, spider 16.0 KB, butterfly 14.7 KB, engine 4.2 KB, entry + island 1.9 KB |
+| Stills (AVIF, 1× / 2×) | reported | Labs 11 / 30 KB, Studio 5 / 12 KB, Robotics 10 / 25 KB |
+| Main-thread time per frame, awake creature (Intel Arc 140T laptop, production build) | < 2 ms | Host's own measure (JS + GL submit), mean / max: octopus 1.31 / 1.8 ms, butterfly 0.30 / 0.5 ms, spider 0.44 / 0.7 ms. Performance trace, rAF callbacks while hovered, p95: 1.85 / 0.51 / 0.81 ms; single-frame maxima 3.8 / 4.4 / 2.9 ms |
+| Idle CPU with nothing hovered | 0 frames requested | 0 rAF in 2 s, all three creatures asleep. After leave: spider asleep in 7.4 s, octopus 11.1 s (after a jet), butterfly 12.0 s (after a flight, ends on the cap) |
+| Lighthouse mobile, simulated | ≥ 90, LCP ≤ 2.0 s, CLS unchanged | 92; LCP 3.39 s (**fails**; before: 100, 0.91 s); TBT 12 ms; CLS 0 |
+| Lighthouse mobile, applied throttling | | 94–95 (before 97–98); FCP 1.8 s (unchanged); LCP 2.5 s (**fails**; before 1.73 s); CLS 0 |
+
+**The LCP gate fails on phones, and the cause is a decision, not a defect.** On a phone the first card's still is in the first screen and is now the largest thing painted, so it becomes the LCP element in place of the headline. It arrives about 0.7 s after the headline under 4G throttling. Already applied: quality-45 AVIF (a third of the bytes, indistinguishable at 2×), `fetchpriority="high"` on the first card only, the other stills lazy. A `<link rel=preload>` was tried and dropped: it delayed first paint by 0.45 s. The remaining options change the design or game the metric, so they are the founder's call (see the build report).
 
 ## Changed from the prototypes
 
@@ -164,3 +168,22 @@ The stills are generated from the creatures themselves by `scripts/creature-stil
 | State readout always shown, 16 px from the slot's right edge | Shown only while awake (fades over about 0.3 s, `1 − e^(−8t)`), at the card's padding (24 px, 16 px on phones) | One still serves every width and cannot carry a right-aligned label; at rest the card stays as quiet as before. While awake it lines up with the card's text column |
 | Per-frame blends (`lerp(x, y, 0.6)` per frame) | Per-second rates, equal at 60 Hz | Frame-rate independence |
 | Reduced path stops one frame early (octopus stays in the jar, dim) | One more frame is drawn after the pose change | A bug: the reduced still must show the pose |
+| Butterfly plate: a field of faint lines over the whole canvas | In card mode the field fades out with the plate's own radial tone | Over a 1024 px still and any card width, the uniform field read as a pasted rectangle |
+| Readout ink 0.45 | 0.62 | Over the creatures' striated floors 0.45 fell to about 4:1 |
+| Octopus arms: never at rest | In card mode their motion is scaled by `calm` and freezes with it; before the still, 7.5 s of draping at full rate with the arms' time base held at 12 s | The prototype's arm chains keep a small limit-cycle jitter forever; 12 s is the pose the prototype's card rests in |
+| Octopus blink and arm-exploring timers run from load | Re-armed on each wake (blink ≥ 3 s, explore ≥ 7 s later) | Otherwise it blinks the moment the card wakes |
+| Spider light compared with an un-normalised default | Compared with the normalised vector | A prototype bug that kept it from ever sleeping; nothing drawn changes |
+| Spider repairs on the wall clock | On its own clock, and a pending repair keeps the loop running | Otherwise a sleeping loop would never start the repair |
+
+## Changed in review
+
+| Finding | Change |
+| --- | --- |
+| Hover, keep focus, leave: the focus window had already lapsed, so the creature ran until blur | Leaving a still-focused card returns the creature to its focus point with a fresh 5 s window |
+| Reduced motion: the readout kept card-mode creatures from settling, so hovering looped at 60 fps | Under reduced motion the readout snaps with the pose; one frame per change |
+| Settling beside an awake creature drew at about 20 fps (a 33 ms timer, then a frame) | It skips display frames until 31 ms have passed: 30 fps |
+| The octopus tank's top rim drew a hard line across the top of the Labs slot | The slot's top mask is clear for 20 px and full at 88 px (was 0 → 64 px) |
+| Touch showing mounted the octopus during page load (TBT 210 ms) | Touch showings wait for the first scroll or touch on the page (TBT back to 12 ms) |
+| The stills were lazy and low priority, and became LCP on phones | First card eager and high priority; AVIF quality 45 |
+
+Not changed, with reasons: the spider's columns and the octopus's tank are solids and hide the card's light where they stand (they are the creatures' own world, ported as approved; the light falls through everywhere else); the pointer-speed smoothing is per event, as in all three prototypes, so the flee, cut and jet thresholds keep their tuned feel.

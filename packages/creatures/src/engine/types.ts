@@ -1,6 +1,12 @@
 import type { Vec3 } from "./math";
 
 export type Arm = "labs" | "studio" | "robotics";
+
+/**
+ * The card readout's ink alpha. The prototypes' compact cards used 0.45; in the arm card it sits
+ * over the creature's striated floor, where 0.45 fell to about 4:1, so it is lifted (05).
+ */
+export const READOUT_ALPHA = 0.62;
 export type Mode = "card" | "stage";
 
 /** A pointer position in the slot's CSS pixels, with its time in ms (performance.now). */

@@ -6,7 +6,7 @@
 */
 import type { LinesParams } from "../engine/lines";
 import { DEG, M4, Spring, clamp, follow, follow60, lerp, prng, v3, type Mat4, type Vec2, type Vec3 } from "../engine/math";
-import type { Creature, CreatureFactory, Host, Input, Sample } from "../engine/types";
+import { READOUT_ALPHA, type Creature, type CreatureFactory, type Host, type Input, type Sample } from "../engine/types";
 import { Renderer, STRUCTURE, type Item } from "./render";
 import { SC, Spider } from "./spider";
 import { BAY, WebSim, buildWeb, type Clock, type Web } from "./web";
@@ -275,7 +275,7 @@ class SpiderCreature implements Creature {
 
     if (this.card) {
       // The readout shows only while awake: the still (one image for every card width) carries no label.
-      if (this.readout >= 0.01) { o.fillStyle = ink(0.45 * this.readout); o.font = mono(10, 500); o.textAlign = "right"; o.fillText(this.stateText(), w - this.inset, h - 14); o.textAlign = "left"; }
+      if (this.readout >= 0.01) { o.fillStyle = ink(READOUT_ALPHA * this.readout); o.font = mono(10, 500); o.textAlign = "right"; o.fillText(this.stateText(), w - this.inset, h - 14); o.textAlign = "left"; }
       return;
     }
 
@@ -328,8 +328,9 @@ class SpiderCreature implements Creature {
 
   settled(input: Input) {
     const ptrIn = input.inside && !!input.pointer;
-    if (this.card && this.readout >= 0.01) return false;
+    // Reduced motion: the readout snaps with the pose, so one drawn frame per change is enough.
     if (input.reduced) return !this.sp.busy && KEYS.every((k) => this.labels[k] < 0.01 || this.labels[k] > 0.99);
+    if (this.card && this.readout >= 0.01) return false;
     if (this.web.segs.some((s) => s.snap > 0 || s.fade > 0)) return false;
     // The prototype's wall clock let a pending repair start after the loop slept; on the sim clock the loop must keep running until it does.
     if (!this.sp.busy && this.repairPending(input)) return false;

@@ -51,8 +51,10 @@ try {
       const png = Buffer.from(url.split(",")[1], "base64");
       const suffix = dpr === 2 ? "@2x" : "";
       const img = sharp(png);
-      const avif = await img.clone().avif({ quality: 72, effort: 9, chromaSubsampling: "4:4:4" }).toBuffer();
-      const webp = await img.clone().webp({ quality: 90, alphaQuality: 100, effort: 6, smartSubsample: true }).toBuffer();
+      // Quality 45 is indistinguishable from the source at 2x and a third of the bytes: on a phone
+      // the first card's still is the largest thing in the first screen, and it shares 4G with the JS.
+      const avif = await img.clone().avif({ quality: 45, effort: 9, chromaSubsampling: "4:4:4" }).toBuffer();
+      const webp = await img.clone().webp({ quality: 80, alphaQuality: 90, effort: 6, smartSubsample: true }).toBuffer();
       writeFileSync(`${OUT}/${arm}${suffix}.avif`, avif);
       writeFileSync(`${OUT}/${arm}${suffix}.webp`, webp);
       mkdirSync("packages/creatures/dev/.out", { recursive: true });

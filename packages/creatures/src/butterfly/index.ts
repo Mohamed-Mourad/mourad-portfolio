@@ -4,7 +4,7 @@
   changes: docs/design/morad-com/05-creatures-in-cards.md, "Changed from the prototypes".
 */
 import { DEG, M4, Spring, clamp, follow, follow60, lerp, prng, v3, type Mat4, type Vec3 } from "../engine/math";
-import type { Creature, CreatureFactory, Host, Input, Sample } from "../engine/types";
+import { READOUT_ALPHA, type Creature, type CreatureFactory, type Host, type Input, type Sample } from "../engine/types";
 import { ANATOMY, PAINT_RAND_CALLS } from "./anatomy";
 import { Renderer, type Scene } from "./renderer";
 import { Butterfly, REST_Z, type Threat } from "./sim";
@@ -149,8 +149,9 @@ class ButterflySpecimen implements Creature {
 
   settled(input: Input) {
     const b = this.b;
-    if (this.compact && this.readout >= 0.01) return false;
+    // Reduced motion: the readout snaps with the pose, so one drawn frame per change is enough.
     if (input.reduced) return b.flash <= 0 && !b.display;
+    if (this.compact && this.readout >= 0.01) return false;
     if (this.sunPresent || b.flying || b.sun.x > 2e-3 || b.flash > 0 || b.display || b.t < b.peekUntil || b.t < b.alertUntil || b.t < b.settleUntil) return false;
     return [b.thF, b.thH, b.yaw, b.pitch, b.roll, b.ant, this.camAz, this.camEl, this.view].every((s) => s.settled()) && this.labels.every((a) => a < 0.01);
   }
@@ -224,7 +225,7 @@ class ButterflySpecimen implements Creature {
       o.restore();
     }
     if (this.compact) {
-      if (this.readout >= 0.01) { o.fillStyle = ink(0.45 * this.readout); o.font = mono(10, 500); o.textAlign = "right"; o.fillText(b.state, w - this.inset, h - 14); o.textAlign = "left"; }
+      if (this.readout >= 0.01) { o.fillStyle = ink(READOUT_ALPHA * this.readout); o.font = mono(10, 500); o.textAlign = "right"; o.fillText(b.state, w - this.inset, h - 14); o.textAlign = "left"; }
       return;
     }
 

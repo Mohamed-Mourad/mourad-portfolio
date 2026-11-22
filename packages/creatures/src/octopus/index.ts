@@ -9,7 +9,7 @@
 */
 import { hex } from "../engine/gl";
 import { DEG, M4, Spring, clamp, follow, follow60, lerp, prng, v3, type Mat4, type Vec3 } from "../engine/math";
-import type { Creature, CreatureFactory, Host, Input, Sample } from "../engine/types";
+import { READOUT_ALPHA, type Creature, type CreatureFactory, type Host, type Input, type Sample } from "../engine/types";
 import { Renderer, buildArms, type Item } from "./render";
 import { ARM_RANDS, JAR, NP, OS, Octopus, ROCKS, TANK, type OInput } from "./sim";
 
@@ -316,7 +316,7 @@ class OctopusCreature implements Creature {
     if (this.card) {
       if (this.readout < 0.01) return;
       if (this.insetW !== w) { this.insetW = w; this.inset = parseFloat(getComputedStyle(this.host.el).getPropertyValue("--creature-inset")) || 16; }
-      o.fillStyle = ink(0.45 * this.readout); o.font = mono(10, 500); o.textAlign = "right"; o.fillText(oc.state, w - this.inset, h - 14); o.textAlign = "left";
+      o.fillStyle = ink(READOUT_ALPHA * this.readout); o.font = mono(10, 500); o.textAlign = "right"; o.fillText(oc.state, w - this.inset, h - 14); o.textAlign = "left";
       return;
     }
     // ---- labels where you look

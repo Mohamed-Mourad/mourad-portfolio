@@ -334,11 +334,7 @@ export class Specimen {
   }
 
   private schedule() {
-    if (this.throttled && !this.engaged && this.mode === "card") {
-      this.timer = window.setTimeout(() => {
-        this.frameId = requestAnimationFrame((t) => this.frame(t));
-      }, THROTTLE_MS);
-    } else this.frameId = requestAnimationFrame((t) => this.frame(t));
+    this.frameId = requestAnimationFrame((t) => this.frame(t));
   }
 
   private stop() {
@@ -350,6 +346,11 @@ export class Specimen {
     const creature = this.creature;
     if (!creature || this.destroyed || this.failed) return this.stop();
     if (!this.visible || document.hidden) return this.stop();
+    // Settling while another creature is awake: skip display frames until ~33 ms have passed (30 fps).
+    if (this.throttled && !this.engaged && this.mode === "card" && now - this.last < THROTTLE_MS - 2) {
+      this.schedule();
+      return;
+    }
     const began = performance.now();
     const dt = FIXED ? 1 / 60 : clamp((now - this.last) / 1000, 0.001, 1 / 20) * TS;
     this.last = now;
