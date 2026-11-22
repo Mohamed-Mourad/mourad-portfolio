@@ -35,5 +35,52 @@ const exposed = await page.evaluate(() =>
 const hidden = await page.evaluate(() => [...document.querySelectorAll("[data-creature-world]")].every((w) => w.closest("[aria-hidden=true]")));
 console.log(`world layers aria-hidden: ${hidden}; focusable or roled nodes inside: ${exposed.length}`);
 if (!hidden || exposed.length) bad += 1;
+// The Stop motion control (prompt 05): a real button, named by its state, before the cards in
+// the tab order, operable by Enter and Space, with a visible focus ring.
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await ctx.addInitScript(() => localStorage.setItem("morad:motion", "playing"));
+  const pg = await ctx.newPage();
+  await pg.goto(app, { waitUntil: "load" });
+  await pg.waitForTimeout(1500);
+  const sess = await ctx.newCDPSession(pg);
+  const nameOf = async () => {
+    const { nodes: all } = await sess.send("Accessibility.getFullAXTree");
+    const btn = all.find((n) => n.role?.value === "button" && /motion|Stopping/.test(n.name?.value ?? ""));
+    return btn ? `${btn.role.value} "${btn.name.value}"${btn.properties?.some((p) => p.name === "pressed") ? " (aria-pressed!)" : ""}` : "(none)";
+  };
+  console.log(`button: ${await nameOf()}`);
+  // Tab order: the control comes before the first card.
+  const order = [];
+  for (let i = 0; i < 16; i++) {
+    await pg.keyboard.press("Tab");
+    const at = await pg.evaluate(() => {
+      const el = document.activeElement;
+      return el?.hasAttribute("data-motion") ? "control" : el?.getAttribute("data-arm") ?? el?.tagName;
+    });
+    order.push(at);
+    if (at === "control") break;
+  }
+  const focusRing = await pg.evaluate(() => getComputedStyle(document.activeElement).outlineStyle + " " + getComputedStyle(document.activeElement).outlineWidth);
+  await pg.keyboard.press("Tab");
+  const next = await pg.evaluate(() => document.activeElement?.getAttribute("data-arm"));
+  await pg.keyboard.press("Shift+Tab");
+  await pg.keyboard.press("Enter");
+  await pg.waitForTimeout(300);
+  const afterEnter = await nameOf();
+  await pg.waitForFunction(() => document.querySelector("[data-motion]")?.getAttribute("data-motion") === "stopped", null, { timeout: 15000 }).catch(() => undefined);
+  const afterStop = await nameOf();
+  const stored = await pg.evaluate(() => localStorage.getItem("morad:motion"));
+  await pg.keyboard.press("Space");
+  await pg.waitForTimeout(300);
+  const afterSpace = await nameOf();
+  console.log(`tab order to the control: ${order.join(" → ")}; next after it: ${next}; focus ring: ${focusRing}`);
+  console.log(`Enter: ${afterEnter}; then: ${afterStop} (stored ${stored}); Space: ${afterSpace}`);
+  const ok = order.at(-1) === "control" && !order.includes("labs") && next === "labs" && /solid/.test(focusRing) && /Stopping|Play motion/.test(afterEnter) && /Play motion/.test(afterStop) && stored === "stopped" && /Stop motion/.test(afterSpace) && !/pressed/.test(afterEnter);
+  if (!ok) bad += 1;
+  console.log(`control: ${ok ? "ok" : "FAIL"}`);
+  await ctx.close();
+}
+
 await browser.close();
 process.exit(bad ? 1 : 0);
