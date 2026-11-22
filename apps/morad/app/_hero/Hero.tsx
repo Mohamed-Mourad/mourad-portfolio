@@ -65,7 +65,7 @@ export function Hero() {
 
           <div className={styles.statement} data-statement data-fade>
             {/* PLACEHOLDER: headline copy is not final. Drafts: docs/plans/01-morad.com.md */}
-            <h1 id="hero-headline" className={styles.headline} data-placeholder>
+            <h1 id="hero-headline" className={styles.headline} data-placeholder="Headline">
               <span className={styles.line} style={{ "--delay": "80ms", "--from-y": "12px" } as CSSProperties}>
                 One team.
               </span>{" "}
@@ -74,7 +74,7 @@ export function Hero() {
               </span>
             </h1>
             {/* PLACEHOLDER: subline copy, built only from confirmed facts in PRODUCT.md */}
-            <p className={styles.subline} data-placeholder>
+            <p className={styles.subline} data-placeholder="Subline">
               Labs, Studio, Robotics. One senior team in Cairo.
             </p>
           </div>

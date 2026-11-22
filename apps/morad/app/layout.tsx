@@ -4,6 +4,7 @@ import "@morad/ui/tokens.css";
 import "@morad/ui/base.css";
 import "./globals.css";
 import { fontVariables } from "./fonts";
+import { PlaceholderBadge } from "./PlaceholderBadge";
 
 export const metadata: Metadata = {
   title: "Morad",
@@ -18,12 +19,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={fontVariables} data-env={process.env.NODE_ENV}>
+    <html lang="en" className={fontVariables}>
       <body>
         <a className="skip" href="#arms">
           Skip to the three arms
         </a>
         {children}
+        {process.env.NODE_ENV === "development" ? <PlaceholderBadge /> : null}
       </body>
     </html>
   );

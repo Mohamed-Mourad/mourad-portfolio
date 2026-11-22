@@ -4,19 +4,16 @@
  * All lengths are CSS pixels in the hero's own coordinate space (origin top-left).
  */
 export type HeroSignals = {
-  /** Pointer position, and whether a fine pointer has moved yet. */
+  /** Pointer position, whether a fine pointer has moved yet, and whether it is on the page now. */
   pointerX: number;
   pointerY: number;
   hasPointer: boolean;
+  pointerActive: boolean;
   /** The color the light is tinted toward (0 to 1 per channel) and by how much (0 to 1). */
   tintR: number;
   tintG: number;
   tintB: number;
   tintAmt: number;
-  /** Extra strength of each arm's gel, 0 at rest and 1 while its card is hovered. */
-  gel0: number;
-  gel1: number;
-  gel2: number;
   /** Overall light strength. 1 at rest, lower as the hero scrolls away. */
   strength: number;
   /** Wordmark box. */
@@ -24,30 +21,23 @@ export type HeroSignals = {
   rectY: number;
   rectW: number;
   rectH: number;
-  /** Top edge of the card row, and the horizontal center and width of each card. */
+  /** Top edge of the card row. */
   cardsY: number;
-  gelX0: number;
-  gelX1: number;
-  gelX2: number;
-  gelW: number;
   /** Bumped whenever the layout numbers above change. */
   layoutVersion: number;
-  /** When something last happened (performance.now()). The light settles when nothing has for a while. */
-  activity: number;
 };
 
 // The scene registers how to wake itself here, keyed by its signals object.
 const wakers = new WeakMap<HeroSignals, () => void>();
 
-/** Called by the scene: how to ask it to draw again after it has settled. Pass null to clear. */
+/** Called by the scene: how to ask it to draw again after it has stopped. Pass null to clear. */
 export function setWaker(signals: HeroSignals, wake: (() => void) | null) {
   if (wake) wakers.set(signals, wake);
   else wakers.delete(signals);
 }
 
-/** Marks activity and restarts drawing if the scene had settled. */
+/** Asks the scene to draw again. Call it after changing anything it reads. */
 export function touch(signals: HeroSignals) {
-  signals.activity = performance.now();
   wakers.get(signals)?.();
 }
 
@@ -77,24 +67,17 @@ export function createHeroSignals(): HeroSignals {
     pointerX: 0,
     pointerY: 0,
     hasPointer: false,
+    pointerActive: false,
     tintR: 0.957,
     tintG: 0.957,
     tintB: 0.945,
     tintAmt: 0,
-    gel0: 0,
-    gel1: 0,
-    gel2: 0,
     strength: 1,
     rectX: 0,
     rectY: 0,
     rectW: 0,
     rectH: 0,
     cardsY: 0,
-    gelX0: 0,
-    gelX1: 0,
-    gelX2: 0,
-    gelW: 1,
     layoutVersion: 0,
-    activity: 0,
   };
 }

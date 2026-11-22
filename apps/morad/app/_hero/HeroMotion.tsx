@@ -3,24 +3,22 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
 import { readAccents, touch, type HeroSignals } from "@morad/three/signals";
 import type { ArmId } from "./arms";
 
-gsap.registerPlugin(useGSAP, ScrollTrigger, CustomEase);
+gsap.registerPlugin(useGSAP, CustomEase);
 // The same curves as the CSS tokens in @morad/ui/tokens.css.
 CustomEase.create("out", "0.23,1,0.32,1");
 CustomEase.create("inOut", "0.77,0,0.175,1");
 
-type GelKey = "gel0" | "gel1" | "gel2";
-const GEL: Record<ArmId, GelKey> = { labs: "gel0", studio: "gel1", robotics: "gel2" };
-const ARM_IDS = Object.keys(GEL) as ArmId[];
+const ARM_IDS: readonly ArmId[] = ["labs", "studio", "robotics"];
+/** How much of an arm's color the light in the name takes while that arm is awake. */
+const TINT = 0.25;
 
-const isArm = (value: string | undefined): value is ArmId => value !== undefined && value in GEL;
+const isArm = (value: string | undefined): value is ArmId => ARM_IDS.includes(value as ArmId);
 
 /**
- * GSAP-driven motion for the hero: smooth scroll, the scrubbed exit, the light taking an
+ * GSAP-driven motion for the hero: the scrubbed exit, the light taking an
  * arm's color, and the handoff to an arm site. Only mounted when motion is allowed.
  * Spec: docs/design/morad-com/02-motion-spec.md.
  */
@@ -42,28 +40,27 @@ export function HeroMotion({ signals }: { signals: HeroSignals }) {
       // The arm colors come from the CSS tokens, so there is one place to change them.
       const accents = readAccents();
 
-      // One requestAnimationFrame loop for the page: Lenis runs on GSAP's ticker.
-      const lenis = new Lenis({ autoRaf: false });
-      lenis.on("scroll", ScrollTrigger.update);
-      const raf = (time: number) => lenis.raf(time * 1000);
-      gsap.ticker.add(raf);
-      gsap.ticker.lagSmoothing(0);
-
-      // Hero exit: the statement clears the way for the cards and the light recedes.
-      // Built only once the page can actually scroll; on phones the hero fits one screen.
-      let exit: gsap.core.Timeline | null = null;
-      const ensureExit = contextSafe(() => {
-        if (exit || ScrollTrigger.maxScroll(window) <= 8) return;
-        exit = gsap.timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: { trigger: hero, start: "top top", end: "max", scrub: true, onUpdate: wake },
-        });
+      // Hero exit: as the page scrolls, the statement clears the way for the cards and the
+      // light recedes. Two values mapped straight from the scroll position, at most once per
+      // frame and only while scrolling. No scroll library: one that runs a loop every frame
+      // would keep the page busy at rest, and this page must be idle when nothing moves.
+      const statement = hero.querySelector<HTMLElement>("[data-statement]");
+      let queued = 0;
+      const applyScroll = () => {
+        queued = 0;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = max > 8 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
         // The statement stays fully legible: it is still on screen when the scroll ends.
-        exit.to(hero.querySelector("[data-statement]"), { y: -28 }, 0);
-        exit.to(signals, { strength: 0.55 }, 0);
-      });
-      ensureExit();
-      ScrollTrigger.addEventListener("refresh", ensureExit);
+        if (statement) statement.style.translate = `0 ${(-28 * progress).toFixed(2)}px`;
+        signals.strength = 1 - 0.45 * progress;
+        wake();
+      };
+      const onScroll = () => {
+        if (!queued) queued = requestAnimationFrame(applyScroll);
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll);
+      applyScroll();
 
       // The light in the name takes the color of the arm being pointed at.
       // Keyboard focus changes it at once: keyboard actions are never animated.
@@ -78,10 +75,7 @@ export function HeroMotion({ signals }: { signals: HeroSignals }) {
           // From rest, take the color at once so the light never passes through a muddy mix.
           gsap.to(signals, { tintR, tintG, tintB, ...tween, duration: signals.tintAmt < 0.02 ? 0 : duration });
         }
-        gsap.to(signals, { tintAmt: arm ? 0.35 : 0, duration, ...tween });
-        for (const id of ARM_IDS) {
-          gsap.to(signals, { [GEL[id]]: id === arm ? 1 : 0, duration, ...tween });
-        }
+        gsap.to(signals, { tintAmt: arm ? TINT : 0, duration, ...tween });
         wake();
       });
       // Resolved from the list item, which stays put while its card lifts and straightens.
@@ -144,7 +138,7 @@ export function HeroMotion({ signals }: { signals: HeroSignals }) {
       const onClick = contextSafe((event: MouseEvent) => {
         const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[data-arm]") : null;
         const arm = link?.dataset.arm;
-        const shell = link?.querySelector("[data-shell]")?.getBoundingClientRect();
+        const shell = link?.getBoundingClientRect();
         if (!link || !curtain || !shell || !isArm(arm)) return;
         // Keyboard activation (detail 0) and modified clicks get no curtain.
         if (event.defaultPrevented || event.button !== 0 || event.detail === 0) return;
@@ -155,8 +149,8 @@ export function HeroMotion({ signals }: { signals: HeroSignals }) {
         curtain.style.backgroundColor = `var(--${arm})`;
         gsap.fromTo(
           curtain,
-          { autoAlpha: 1, clipPath: `inset(${shell.top}px ${right}px ${bottom}px ${shell.left}px round 20px)` },
-          { clipPath: "inset(0px 0px 0px 0px round 0px)", duration: 0.48, ease: "inOut" },
+          { autoAlpha: 1, clipPath: `inset(${shell.top}px ${right}px ${bottom}px ${shell.left}px)` },
+          { clipPath: "inset(0px 0px 0px 0px)", duration: 0.48, ease: "inOut" },
         );
         gsap.to(faders, { opacity: 0, duration: 0.2, ease: "out" });
         gsap.to(signals, { tintAmt: 1, duration: 0.4, ease: "out", overwrite: "auto", onUpdate: wake });
@@ -171,7 +165,10 @@ export function HeroMotion({ signals }: { signals: HeroSignals }) {
 
       return () => {
         window.clearTimeout(reset);
-        ScrollTrigger.removeEventListener("refresh", ensureExit);
+        window.removeEventListener("scroll", onScroll);
+        window.removeEventListener("resize", onScroll);
+        cancelAnimationFrame(queued);
+        if (statement) statement.style.translate = "";
         hero.removeEventListener("pointerover", onOver);
         hero.removeEventListener("pointerleave", onLeave);
         hero.removeEventListener("pointerdown", onDown);
@@ -181,14 +178,8 @@ export function HeroMotion({ signals }: { signals: HeroSignals }) {
         hero.removeEventListener("focusout", onFocusOut);
         hero.removeEventListener("click", onClick);
         window.removeEventListener("pageshow", onPageShow);
-        gsap.ticker.remove(raf);
-        gsap.ticker.lagSmoothing(500, 33);
-        lenis.destroy();
         signals.strength = 1;
         signals.tintAmt = 0;
-        signals.gel0 = 0;
-        signals.gel1 = 0;
-        signals.gel2 = 0;
         wake();
       };
     });

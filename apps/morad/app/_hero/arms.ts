@@ -5,10 +5,30 @@ export type Arm = {
   name: string;
   host: string;
   href: string;
+  /** PLACEHOLDER copy: one line on what the arm does, from CLAUDE.md and PRODUCT.md. */
+  line: string;
 };
 
 export const ARMS: readonly Arm[] = [
-  { id: "labs", name: "Labs", host: "labs.morad.com", href: "https://labs.morad.com" },
-  { id: "studio", name: "Studio", host: "studio.morad.com", href: "https://studio.morad.com" },
-  { id: "robotics", name: "Robotics", host: "robotics.morad.com", href: "https://robotics.morad.com" },
+  {
+    id: "labs",
+    name: "Labs",
+    host: "labs.morad.com",
+    href: "https://labs.morad.com",
+    line: "Open-source work, design and product explorations, hardware experiments.",
+  },
+  {
+    id: "studio",
+    name: "Studio",
+    host: "studio.morad.com",
+    href: "https://studio.morad.com",
+    line: "Client work: products, AI systems and internal systems.",
+  },
+  {
+    id: "robotics",
+    name: "Robotics",
+    host: "robotics.morad.com",
+    href: "https://robotics.morad.com",
+    line: "Construction robotics for interior finishing, after the building skeleton is complete.",
+  },
 ];

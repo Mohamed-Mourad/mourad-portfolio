@@ -4,8 +4,7 @@
   --font-mono: var(--font-geist-mono);
 }
 
-/* Development only: anything marked as placeholder is visibly a sample (CLAUDE.md, rule 1). */
-html[data-env="development"] [data-placeholder] {
-  outline: 1px dashed var(--ink-quiet);
-  outline-offset: 4px;
-}
+/*
+  Placeholder copy carries a data-placeholder attribute and is never outlined on the page.
+  In development a fixed badge counts and lists it (PlaceholderBadge.tsx; CLAUDE.md, rule 1).
+*/

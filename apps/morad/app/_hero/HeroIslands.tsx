@@ -7,6 +7,7 @@ import styles from "./Hero.module.css";
 
 const SceneMount = dynamic(() => import("./SceneMount").then((m) => m.SceneMount), { ssr: false });
 const HeroMotion = dynamic(() => import("./HeroMotion").then((m) => m.HeroMotion), { ssr: false });
+const GridBorders = dynamic(() => import("./GridBorders").then((m) => m.GridBorders), { ssr: false });
 
 /** The scripted entrance ends at 1180 ms. Nothing here starts before it has. */
 const EARLIEST_LIVE_MS = 1200;
@@ -42,6 +43,8 @@ export function HeroIslands() {
   const [signals] = useState(createHeroSignals);
   const [scene, setScene] = useState(false);
   const [motion, setMotion] = useState(false);
+  // The card borders load for everyone, including reduced motion, where they hold still.
+  const [borders, setBorders] = useState(false);
   const [running, setRunning] = useState(true);
   const origin = useRef({ left: 0, top: 0, clientX: 0, clientY: 0 });
 
@@ -53,7 +56,7 @@ export function HeroIslands() {
     const measure = () => {
       const box = hero.getBoundingClientRect();
       const mark = hero.querySelector("[data-wordmark]")?.getBoundingClientRect();
-      const cards = Array.from(hero.querySelectorAll("[data-shell]"), (el) => el.getBoundingClientRect());
+      const cards = Array.from(hero.querySelectorAll("a[data-arm]"), (el) => el.getBoundingClientRect());
       origin.current.left = box.left + window.scrollX;
       origin.current.top = box.top + window.scrollY;
       if (mark) {
@@ -62,16 +65,8 @@ export function HeroIslands() {
         signals.rectW = mark.width;
         signals.rectH = mark.height;
       }
-      const [a, b, c] = cards;
-      if (a && b && c) {
-        // Gels only where the cards sit side by side. Stacked (phones), they are moved off screen.
-        const row = Math.abs(a.top - b.top) < 40;
-        signals.cardsY = a.top - box.top;
-        signals.gelX0 = row ? a.left - box.left + a.width / 2 : -1e5;
-        signals.gelX1 = row ? b.left - box.left + b.width / 2 : -1e5;
-        signals.gelX2 = row ? c.left - box.left + c.width / 2 : -1e5;
-        signals.gelW = Math.max(a.width, 160);
-      }
+      const first = cards[0];
+      if (first) signals.cardsY = first.top - box.top;
       signals.layoutVersion += 1;
       touch(signals);
     };
@@ -96,8 +91,16 @@ export function HeroIslands() {
       origin.current.clientX = event.clientX;
       origin.current.clientY = event.clientY;
       signals.hasPointer = true;
+      signals.pointerActive = true;
       place();
     };
+    // When the pointer leaves the window, the light in the name goes back to rest.
+    const onGone = () => {
+      signals.pointerActive = false;
+      touch(signals);
+    };
+    document.documentElement.addEventListener("pointerleave", onGone);
+    window.addEventListener("blur", onGone);
     const onScroll = () => {
       if (signals.hasPointer) place();
     };
@@ -123,12 +126,14 @@ export function HeroIslands() {
         hero.removeAttribute("data-live");
         setMotion(false);
         setScene(false);
+        setBorders(true);
         return;
       }
       const picked = wantsScene();
       const go = () => {
         setMotion(true);
         setScene(picked);
+        setBorders(true);
       };
       timer = window.setTimeout(
         () => {
@@ -149,6 +154,8 @@ export function HeroIslands() {
       seen.disconnect();
       window.removeEventListener("pointermove", onPointer);
       window.removeEventListener("scroll", onScroll);
+      document.documentElement.removeEventListener("pointerleave", onGone);
+      window.removeEventListener("blur", onGone);
       document.removeEventListener("visibilitychange", sync);
       window.removeEventListener("pageshow", sync);
       reduce.removeEventListener("change", start);
@@ -175,10 +182,11 @@ export function HeroIslands() {
     <>
       {scene ? (
         <div className={styles.live}>
-          <SceneMount signals={signals} follow running={running} onReady={onReady} onFail={onFail} />
+          <SceneMount signals={signals} running={running} onReady={onReady} onFail={onFail} />
         </div>
       ) : null}
       {motion ? <HeroMotion signals={signals} /> : null}
+      {borders ? <GridBorders /> : null}
     </>
   );
 }

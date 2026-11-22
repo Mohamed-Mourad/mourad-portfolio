@@ -1,6 +1,7 @@
 /*
   morad.com hero. Spec: docs/design/morad-com/01-design-spec.md (layout, color, type)
-  and 02-motion-spec.md (every duration and curve below comes from its tokens).
+  and 02-motion-spec.md (every duration and curve below comes from its tokens). The arm cards
+  follow 04-hero-revision.md.
 */
 
 .hero {
@@ -23,12 +24,13 @@
 }
 
 /*
-  The bars of light, shared by the letters and the shafts.
-  The lamp color eases here, on the two layers that paint it, not on the hero root:
+  The bars of light, shared by the letters, the shafts and the creature slots in the cards.
+  The lamp color eases here, on the layers that paint it, not on the hero root:
   an inherited property animating on the root would restyle the whole subtree every frame.
 */
 .glyphs,
-.shafts {
+.shafts,
+.slot {
   --bars: repeating-linear-gradient(
     90deg,
     var(--lamp) 0 var(--bar-line),
@@ -37,10 +39,6 @@
   transition:
     --lamp var(--dur-slow) var(--ease-out),
     opacity var(--dur-slow) var(--ease-out);
-}
-
-.cards::before {
-  transition: opacity var(--dur-slow) var(--ease-out);
 }
 
 /* ---------- The light, behind everything ---------- */
@@ -66,8 +64,7 @@
 }
 
 /* Once the live scene is up, the still steps back. */
-.hero[data-live] .shafts,
-.hero[data-live] .cards::before {
+.hero[data-live] .shafts {
   opacity: 0;
   visibility: hidden;
   transition:
@@ -302,195 +299,113 @@
   animation: rise 600ms var(--ease-out) 300ms backwards;
 }
 
-/* ---------- Arm cards ---------- */
+/* ---------- Arm cards: type-led doors (04-hero-revision.md, section A) ---------- */
 
 .cards {
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-24);
-}
-
-/* Gels: where the falling light reaches the cards it picks up each arm's color, faintly. */
-.cards::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -170px 0 auto;
-  height: 420px;
-  background:
-    radial-gradient(34% 50% at 16.5% 45%, color-mix(in srgb, var(--labs) 10%, transparent), transparent 70%),
-    radial-gradient(34% 50% at 50% 45%, color-mix(in srgb, var(--studio) 10%, transparent), transparent 70%),
-    radial-gradient(34% 50% at 83.5% 45%, color-mix(in srgb, var(--robotics) 10%, transparent), transparent 70%);
-  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 var(--bar-line), rgb(0 0 0 / 0.6) var(--bar-line) var(--bar-period));
-  mask-image: repeating-linear-gradient(90deg, #000 0 var(--bar-line), rgb(0 0 0 / 0.6) var(--bar-line) var(--bar-period));
-  pointer-events: none;
+  /* Four shared rows (meta, name, line, slot), so the three cards align whatever their copy. */
+  grid-template-rows: repeat(4, auto);
+  /* Wide, because each card's hover border lives in the gap. */
+  column-gap: var(--space-48);
 }
 
 .item {
   --from-opacity: 0.4;
   --from-y: 28px;
-  container-type: inline-size;
+  position: relative;
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
   animation: rise var(--dur-entrance) var(--ease-out) var(--delay, 0ms) backwards;
 }
 
 .card {
-  --tilt: 0deg;
-  position: relative;
-  display: block;
-  border-radius: 20px;
-  rotate: var(--tilt);
-  /* Pivot on the bottom-left corner: the tilt leans the card away from its neighbor. */
-  transform-origin: 0 100%;
-  /* Room for the focus ring when the browser scrolls a focused card into view. */
-  scroll-margin-block: var(--space-24);
-  transition:
-    translate var(--dur-exit) var(--ease-out),
-    rotate var(--dur-exit) var(--ease-out);
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+  padding: var(--space-24);
+  background: var(--bg-1);
+  /* The top edge of each card catches the falling light. */
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--paper) 10%, transparent);
+  /* Room for the grid border when the browser scrolls a focused card into view. */
+  scroll-margin-block: var(--space-32);
 }
 
-/* The one asymmetric move on the page. */
-.item:nth-child(3) .card {
-  --tilt: 5deg;
-}
-
-.head {
+.cardMeta {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-12);
   min-height: 1.25rem;
-  margin-bottom: var(--space-12);
-  padding-inline: 10px;
 }
 
-.name {
+.host {
   display: inline-flex;
   align-items: center;
   gap: var(--space-8);
-  font: 500 0.75rem/1.4 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  min-width: 0;
+  font: 400 0.8125rem/1.25rem var(--mono);
 }
 
 .cardDot {
+  flex: none;
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: var(--accent);
 }
 
-.action {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+.arrow {
   font: 500 0.875rem/1.25rem var(--sans);
-  white-space: nowrap;
+  transition: translate var(--dur-exit) var(--ease-out);
 }
 
-.swap {
-  display: inline-grid;
-  justify-items: end;
-  height: 1.25rem;
-  overflow: clip;
+.name {
+  margin-top: var(--space-24);
+  font: 400 3.5rem/1 var(--serif);
+  letter-spacing: -0.02em;
 }
 
-.enter,
-.host {
-  grid-area: 1 / 1;
+.about {
+  max-width: 34ch;
+  margin-top: var(--space-12);
+  color: var(--ink-soft);
+  font: 400 0.9375rem/1.45 var(--sans);
+  text-wrap: balance;
+}
+
+/*
+  The creature slot. A creature will live here later. Until then it holds a quiet patch of
+  the same light the name is made of, and nothing that pretends to be content.
+*/
+.slot {
+  height: 132px;
+  margin-top: var(--space-24);
+  opacity: 0.14;
+  background: var(--bars);
+  -webkit-mask-image: linear-gradient(180deg, #000 25%, transparent);
+  mask-image: linear-gradient(180deg, #000 25%, transparent);
   transition:
-    translate var(--dur-exit) var(--ease-out),
+    --lamp var(--dur-slow) var(--ease-out),
     opacity var(--dur-exit) var(--ease-out);
 }
 
-.host {
-  font: 400 0.8125rem/1.25rem var(--mono);
-  translate: 0 100%;
+/* The contribution-grid border (section B). Drawn by GridBorders.tsx; placed and sized there. */
+.grid {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Reduced motion: one fixed grid, faded in and out. */
+.grid[data-mode="static"] {
   opacity: 0;
+  transition: opacity var(--dur-fast) ease;
 }
 
-.arrow {
-  transition: translate var(--dur-exit) var(--ease-out);
-}
-
-.shell {
-  position: relative;
-  display: block;
-  aspect-ratio: 4 / 3;
-  padding: 10px;
-  border-radius: 20px;
-  background: var(--bg-1);
-  /* The top edge of each card catches the falling light. */
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--paper) 10%, transparent);
-  overflow: clip;
-  transition: scale var(--dur-press) var(--ease-out);
-}
-
-.fill {
-  position: absolute;
-  inset: 0;
-  background: var(--accent);
-  translate: 0 101%;
-  transition: translate var(--dur-exit) var(--ease-out);
-}
-
-.panel {
-  position: relative;
-  display: block;
-  height: 100%;
-  border-radius: 12px;
-  background: var(--bg-2);
-  overflow: clip;
-}
-
-.visual {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.tag {
-  position: absolute;
-  left: 12px;
-  /* At the top of the panel, inside the part of the card that peeks above the fold. */
-  top: 10px;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: var(--bg-2);
-  color: var(--ink-quiet);
-  font: 500 0.6875rem/1.4 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.strokes {
-  stroke-linecap: round;
-  stroke-width: 1.4;
-}
-
-/* Only the strokes of the letter lean: a dozen lines, not the whole field. */
-.strokeOn {
-  stroke: var(--ink);
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: rotate var(--dur-exit) var(--ease-out);
-}
-
-.strokeOff {
-  stroke: #47474e;
-}
-
-/* The Robotics wireframe is neutral at rest: at rest, accents are only dots and gels. */
-.wire {
-  stroke: #5c5c63;
-  transition: stroke var(--dur-exit) ease;
-}
-
-.card:is(:focus-visible, :active) .wire {
-  stroke: var(--robotics);
-}
-
-.card:focus-visible .wire {
+.item:has(.card:focus-visible) .grid[data-mode="static"] {
+  opacity: 1;
   transition: none;
 }
 
@@ -500,28 +415,28 @@
   inset: 0;
   z-index: 10;
   visibility: hidden;
-  transform-origin: 0 0;
   pointer-events: none;
 }
 
 /* ---------- States ---------- */
 
-.card:active .shell {
-  scale: 0.985;
-}
-
-.card:active .fill {
-  translate: 0 0;
-}
-
-/* Keyboard focus shows the hover end state at once. Keyboard actions are never animated. */
+/*
+  Keyboard focus: the grid border, plus a solid outline in the arm's color at the card's own
+  edge, so focus is unmistakable even before the grid script has loaded. Nothing animates.
+*/
 .card:focus-visible {
-  /* Above its neighbors, so the tilted card never covers a corner of the ring. */
-  z-index: 1;
-  outline-offset: 10px;
-  box-shadow: 0 0 0 10px var(--black);
-  rotate: 0deg;
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--paper) 10%, transparent);
+}
+
+.card:focus-visible .slot {
+  opacity: 0.24;
   transition: none;
+}
+
+.card:active .slot {
+  opacity: 0.3;
 }
 
 /* The light follows keyboard focus at once too. */
@@ -529,22 +444,17 @@
   transition: opacity var(--dur-slow) var(--ease-out);
 }
 
-.card:focus-visible .fill {
-  translate: 0 0;
-  transition: none;
-}
-
-/* Focus and press both give the light the arm's color. Press is what touch gets. */
+/* Focus and press both give the light a quarter of the arm's color. Press is what touch gets. */
 .hero:has([data-arm="labs"]:is(:focus-visible, :active)) {
-  --lamp: color-mix(in srgb, var(--paper) 65%, var(--labs));
+  --lamp: color-mix(in srgb, var(--paper) 75%, var(--labs));
 }
 
 .hero:has([data-arm="studio"]:is(:focus-visible, :active)) {
-  --lamp: color-mix(in srgb, var(--paper) 65%, var(--studio));
+  --lamp: color-mix(in srgb, var(--paper) 75%, var(--studio));
 }
 
 .hero:has([data-arm="robotics"]:is(:focus-visible, :active)) {
-  --lamp: color-mix(in srgb, var(--paper) 65%, var(--robotics));
+  --lamp: color-mix(in srgb, var(--paper) 75%, var(--robotics));
 }
 
 .nav a:active {
@@ -557,43 +467,22 @@
     forced-color-adjust: none;
     background: CanvasText;
   }
+
+  .card {
+    border: 1px solid CanvasText;
+  }
 }
 
-/*
-  Hover is read from the list item, which never moves, and the card keeps a hit area in its
-  resting pose. Without both, a card that lifts and straightens slides out from under the
-  pointer and flickers.
-*/
+/* Hover is read from the list item, so the grid canvas beside the link counts as the card. */
 @media (hover: hover) and (pointer: fine) {
   .nav a:hover {
     text-decoration-color: currentcolor;
     transition-duration: var(--dur-fast);
   }
 
-
-  .item:hover .card {
-    translate: 0 -16px;
-    rotate: 0deg;
-    transition-duration: var(--dur-base);
-  }
-
-  .item:hover .card::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    translate: 0 16px;
-    rotate: var(--tilt);
-    transform-origin: 0 100%;
-  }
-
-  /* The tilted card sweeps a wider corner while it straightens: its pad reaches further. */
-  .item:nth-child(3):hover .card::after {
-    inset: -40px -40px 0 0;
-  }
-
-  .item:hover .fill {
-    translate: 0 0;
-    transition-duration: var(--dur-base);
+  .item:hover .slot {
+    opacity: 0.24;
+    transition-duration: var(--dur-slow), var(--dur-base);
   }
 
   .item:hover .arrow {
@@ -601,73 +490,20 @@
     transition-duration: var(--dur-fast);
   }
 
-  .item:hover .strokeOn {
-    rotate: 14deg;
-    transition-duration: var(--dur-base);
-  }
-
-  .item:hover .wire {
-    stroke: var(--robotics);
-    transition-duration: var(--dur-fast);
+  .item:hover .grid[data-mode="static"] {
+    opacity: 1;
   }
 
   .hero:has(.item:hover [data-arm="labs"]) {
-    --lamp: color-mix(in srgb, var(--paper) 65%, var(--labs));
+    --lamp: color-mix(in srgb, var(--paper) 75%, var(--labs));
   }
 
   .hero:has(.item:hover [data-arm="studio"]) {
-    --lamp: color-mix(in srgb, var(--paper) 65%, var(--studio));
+    --lamp: color-mix(in srgb, var(--paper) 75%, var(--studio));
   }
 
   .hero:has(.item:hover [data-arm="robotics"]) {
-    --lamp: color-mix(in srgb, var(--paper) 65%, var(--robotics));
-  }
-}
-
-/* The subdomain replaces the action text only where the card is wide enough to hold it. */
-@container (min-width: 290px) {
-  .card:focus-visible .enter {
-    translate: 0 -100%;
-    opacity: 0;
-    transition: none;
-  }
-
-  .card:focus-visible .host {
-    translate: 0 0;
-    opacity: 1;
-    transition: none;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .item:hover .enter {
-      translate: 0 -100%;
-      opacity: 0;
-      transition-duration: var(--dur-base);
-    }
-
-    .item:hover .host {
-      translate: 0 0;
-      opacity: 1;
-      transition-duration: var(--dur-base);
-    }
-  }
-}
-
-@container (max-width: 289.98px) {
-  .host {
-    display: none;
-  }
-}
-
-/*
-  Too narrow for the name and the action side by side: stack them. The longest pair,
-  "Robotics" and "Enter Robotics", needs 212px plus a readable gap between the two.
-*/
-@container (max-width: 247.98px) {
-  .head {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-4);
+    --lamp: color-mix(in srgb, var(--paper) 75%, var(--robotics));
   }
 }
 
@@ -707,11 +543,25 @@
     --gutter: 40px;
     --peek: 168px;
   }
+
+  .cards {
+    column-gap: 40px;
+  }
+
+  .name {
+    font-size: 2.75rem;
+  }
 }
 
+/*
+  Below the desktop layout the doors stack: each is a full-width row with its text at the
+  left and its creature slot at the right. Three columns would be too narrow to hold a
+  subdomain on one line.
+*/
 @media (max-width: 1023.98px) {
   .hero {
     --gutter: var(--space-32);
+    --peek: 176px;
   }
 
   .statement {
@@ -738,24 +588,46 @@
   }
 
   .cards {
-    gap: var(--space-16);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    /* Each row's border needs about 17px above and below. */
+    row-gap: 40px;
   }
 
-  .shell {
-    aspect-ratio: 1;
+  .item {
+    display: block;
+    grid-row: auto;
   }
 
-  .item:nth-child(3) .card {
-    --tilt: 4deg;
+  .card {
+    grid-template-columns: minmax(0, 1fr) 160px;
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--space-24);
+  }
+
+  .cardMeta,
+  .name,
+  .about {
+    grid-column: 1;
+  }
+
+  .name {
+    margin-top: var(--space-16);
+    font-size: 2.5rem;
+  }
+
+  .slot {
+    grid-area: 1 / 2 / -1 / 3;
+    height: auto;
+    min-height: 112px;
+    margin-top: 0;
   }
 }
 
-/* Phones: the three cards become three rows, so every way in is on the first screen. */
 @media (max-width: 699.98px) {
   .hero {
     --gutter: 20px;
-    --peek: 268px;
-    padding-bottom: var(--space-32);
+    padding-bottom: var(--space-48);
   }
 
   .top {
@@ -780,105 +652,27 @@
   }
 
   .cards {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-8);
-  }
-
-  .cards::before {
-    display: none;
+    row-gap: 36px;
   }
 
   .card {
-    display: grid;
-    grid-template-columns: 96px minmax(0, 1fr);
-    align-items: center;
-    gap: var(--space-16);
-    min-height: 72px;
-    border-radius: 12px;
+    grid-template-columns: minmax(0, 1fr) 88px;
+    column-gap: var(--space-16);
+    padding: var(--space-16);
   }
 
-  .item:nth-child(3) .card {
-    --tilt: 0deg;
+  .name {
+    margin-top: var(--space-12);
+    font-size: 2.25rem;
   }
 
-  /* Rows do not lift: they sit 8px apart. */
-  .item:hover .card {
-    translate: none;
+  .about {
+    margin-top: var(--space-8);
+    font-size: 0.875rem;
   }
 
-  .item:hover .card::after {
-    content: none;
-  }
-
-  .card:focus-visible {
-    outline-offset: 4px;
-    box-shadow: 0 0 0 4px var(--black);
-  }
-
-  .card:active .shell {
-    scale: 0.97;
-  }
-
-  .shell {
-    grid-area: 1 / 1;
-    aspect-ratio: 4 / 3;
-    padding: 5px;
-    border-radius: 12px;
-  }
-
-  .panel {
-    border-radius: 8px;
-  }
-
-  /*
-    A 96px thumbnail has no room for a chip on top of the art. The tag becomes a caption
-    under it, at full size and tracking, and the art keeps the space above.
-  */
-  .panel {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .visual {
-    flex: 1;
+  .slot {
     min-height: 0;
-  }
-
-  .tag {
-    position: static;
-    padding: 0 6px 3px;
-    border-radius: 0;
-    background: none;
-  }
-
-  .host {
-    display: none;
-  }
-
-  /* With no subdomain to swap in, the action text stays put under focus and hover. */
-  .card:focus-visible .enter,
-  .item:hover .enter {
-    translate: none;
-    opacity: 1;
-  }
-
-  .swap {
-    justify-items: start;
-  }
-
-  .head {
-    grid-area: 1 / 2;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-4);
-    margin: 0;
-    padding: 0;
-  }
-}
-
-@media (max-width: 374.98px) {
-  .hero {
-    --gutter: var(--space-16);
   }
 }
 
@@ -950,65 +744,13 @@
   }
 
   .glyphs,
-  .shafts {
+  .shafts,
+  .slot {
     transition-duration: var(--dur-fast);
-  }
-
-  /* Nothing moves. The card keeps whatever tilt it rests at, in every state. */
-  .card,
-  .item:hover .card,
-  .card:focus-visible {
-    translate: none;
-    rotate: var(--tilt);
-    transition: none;
-  }
-
-  .item:hover .card::after {
-    content: none;
-  }
-
-  .fill,
-  .item:hover .fill,
-  .card:active .fill,
-  .card:focus-visible .fill {
-    translate: none;
-    opacity: 0;
-    transition: opacity var(--dur-fast) ease;
-  }
-
-  .item:hover .fill,
-  .card:active .fill,
-  .card:focus-visible .fill {
-    opacity: 1;
-  }
-
-  .card:focus-visible .fill {
-    transition: none;
-  }
-
-  .enter,
-  .host,
-  .item:hover .enter,
-  .item:hover .host {
-    translate: none;
-    transition: opacity var(--dur-fast) ease;
-  }
-
-  .card:focus-visible .enter,
-  .card:focus-visible .host {
-    translate: none;
   }
 
   .arrow,
   .item:hover .arrow {
     translate: none;
-  }
-
-  .item:hover .strokeOn {
-    rotate: none;
-  }
-
-  .card:active .shell {
-    scale: 1;
   }
 }

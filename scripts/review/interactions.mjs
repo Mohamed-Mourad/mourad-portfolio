@@ -32,7 +32,7 @@ await page.evaluate(() => {
   });
 });
 
-// Hover each card, then sweep the tilted card's corners, counting hover changes.
+// Hover each card, then rest on the third card's edges, counting hover changes.
 const flips = await page.evaluate(() => {
   window.__flips = 0;
   const item = document.querySelectorAll("#arms > li")[2];
@@ -51,7 +51,7 @@ for (const arm of ["labs", "studio", "robotics"]) {
   await page.mouse.move(box.x + box.width / 2, box.y + 60, { steps: 12 });
   await page.waitForTimeout(900);
 }
-const robotics = await page.locator('a[data-arm="robotics"] [data-shell]').boundingBox();
+const robotics = await page.locator('a[data-arm="robotics"]').boundingBox();
 // Rest the pointer just inside each edge of the tilted card. A flicker shows as repeated hover changes.
 await page.mouse.move(700, 500, { steps: 8 });
 await page.waitForTimeout(600);
@@ -86,7 +86,7 @@ await page.mouse.click(700, 500);
 await page.waitForTimeout(400);
 
 // Click through the handoff. Tint must hold through the press.
-const studio = await page.locator('a[data-arm="studio"] [data-shell]').boundingBox();
+const studio = await page.locator('a[data-arm="studio"]').boundingBox();
 await page.mouse.move(studio.x + studio.width / 2, studio.y + 40, { steps: 10 });
 await page.waitForTimeout(700);
 await page.mouse.down();
@@ -100,7 +100,7 @@ const curtain = await page.evaluate(() => {
 await page.waitForTimeout(4200);
 const restored = await page.evaluate(() => getComputedStyle(document.querySelector("[data-curtain]")).visibility);
 
-console.log(`hover changes while resting on the tilted card's edges: ${after - before} (6 expected: in and out, three times)`);
+console.log(`hover changes while resting on a card's edges: ${after - before} (6 expected: in and out, three times)`);
 console.log(`curtain after click: ${curtain.visible}, ${curtain.clip}; after the 4 s reset: ${restored}`);
 console.log(`errors: ${errors.length}${errors.length ? "\n" + errors.slice(0, 5).join("\n") : ""}`);
 
