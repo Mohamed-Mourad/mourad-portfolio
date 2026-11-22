@@ -67,7 +67,7 @@ void main(){ vec4 w=uModel*vec4(aPos*uScale,1.);
 // patterns: 0 stem, 1 bark, 2 leaf, 3 petal, 4 flower centre, 5 forest floor, 6 stone, 7 floret, 8 grass
 const FS_WORLD = `#version 300 es
 precision highp float; in vec3 vWP, vN, vL; in vec2 vUV; layout(location=0) out vec4 o; layout(location=1) out vec4 oFlag;
-uniform vec3 uCam, uLight, uExt; uniform float uTone, uSat, uRamp, uPattern, uLightAmt, uGlow, uClock;
+uniform vec3 uCam, uLight, uExt; uniform float uCalm, uTone, uSat, uRamp, uPattern, uLightAmt, uGlow, uClock;
 float h3(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
 float vn(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
   return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
@@ -94,7 +94,9 @@ void main(){ oFlag=vec4(0.); vec3 N=normalize(vN), V=normalize(uCam-vWP); if(dot
     float fade=(1.-smoothstep(uExt.x-1.2,uExt.x,abs(vWP.x)))*(1.-smoothstep(uExt.z-0.6,uExt.z,vWP.y))*smoothstep(uExt.y,uExt.y+0.5,vWP.y);
     float back=smoothstep(-0.6,1.5,vWP.y); tone=uTone*(amb+sun*0.55)*(0.8+0.25*leafy)*(1.-0.2*twigs)*(1.-0.45*back); ramp=0.3+0.1*leafy; sat=leafy*0.07; o=vec4(clamp(tone,0.,1.),ramp,sat,fade); return; }
   if(P==7){ tone=uTone*(amb+sun*0.8+back*0.3)+spec*0.3; }
-  if(P==8){ float v=vUV.y, r=vUV.x; tone=uTone*mix(0.08,1.25,pow(v,0.85))*(0.45+0.55*r)*(amb+sun*0.7+back*0.35)+spec*0.2*v; ramp=0.34+0.12*v+0.06*r; sat=0.04+0.08*r*v; }
+  if(P==8){ float v=vUV.y, r=vUV.x; tone=uTone*mix(0.08,mix(1.25,0.82,uCalm),pow(v,0.85))*(0.45+0.55*r)*(amb+sun*0.7+back*mix(0.35,0.15,uCalm))+spec*mix(0.2,0.03,uCalm)*v; ramp=0.34+0.12*v+0.06*r; sat=0.04+0.08*r*v;
+    // card (06, after founder review): the sward's tips catch less light and thin out, so the engraving reads as grass, not static
+    o=vec4(clamp(tone,0.,1.),clamp(ramp,0.,1.),clamp(sat,0.,1.),mix(1.,1.-0.45*v*v,uCalm)); return; }
   o=vec4(clamp(tone,0.,1.),clamp(ramp,0.,1.),clamp(sat,0.,1.),1.); }`;
 
 /** The Studio ramp. Its middle stop (the prototype's #ff5a47) is the --studio accent. */
@@ -120,6 +122,8 @@ export type Scene = {
   /** The floor's extent for its edge fade: x, y0, y1. */
   ext: Vec3;
   caps: TextCaps | null;
+  /** Card: calms the sward (0 = the prototype's). */
+  calm: number;
 };
 
 type Mesh = { v: WebGLVertexArrayObject; count: number; arrays: boolean; big: boolean };
@@ -236,11 +240,11 @@ export class Renderer {
     this.mesh[name] = this.wmesh(g.P, g.N, g.U, g.I);
   }
 
-  private drawWorld(items: Item[], VP: Mat4, cam: Vec3, light: Vec3, lightAmt: number, clock: number, ext: Vec3) {
+  private drawWorld(items: Item[], VP: Mat4, cam: Vec3, light: Vec3, lightAmt: number, clock: number, ext: Vec3, calm: number) {
     const gl = this.gl, S = this.pWorld;
     gl.useProgram(S.p);
     gl.uniformMatrix4fv(U(S, "uVP"), false, VP); gl.uniform3fv(U(S, "uCam"), cam); gl.uniform3fv(U(S, "uLight"), light);
-    gl.uniform1f(U(S, "uLightAmt"), lightAmt); gl.uniform1f(U(S, "uClock"), clock); gl.uniform3fv(U(S, "uExt"), ext);
+    gl.uniform1f(U(S, "uLightAmt"), lightAmt); gl.uniform1f(U(S, "uClock"), clock); gl.uniform3fv(U(S, "uExt"), ext); gl.uniform1f(U(S, "uCalm"), calm);
     const uModel = U(S, "uModel"), uScale = U(S, "uScale"), uTone = U(S, "uTone"), uSat = U(S, "uSat"), uRamp = U(S, "uRamp"), uPattern = U(S, "uPattern");
     let bound: Mesh | null = null;
     for (const it of items) {
@@ -261,12 +265,12 @@ export class Renderer {
     gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
     // the forest floor first, then the butterfly's shadow darkens it, then everything that stands on it
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS);
-    this.drawWorld(ground, VP, cam, light, lightAmt, clock, ext);
+    this.drawWorld(ground, VP, cam, light, lightAmt, clock, ext, scene.calm);
     const B = b.bodyMatrix(), altitude = b.pos[2] - REST_Z, shadowA = (0.22 + 0.35 * lightAmt) * clamp(1 - altitude * 0.45, 0.15, 1);
     for (const pass of ["shadow", "lit"] as const) {
       const sh = pass === "shadow";
       if (sh) { gl.enable(gl.BLEND); gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); }
-      else { gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); this.drawWorld(items, VP, cam, light, lightAmt, clock, ext); }
+      else { gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); this.drawWorld(items, VP, cam, light, lightAmt, clock, ext, scene.calm); }
       const W = this.pWing; gl.useProgram(W.p);
       gl.uniformMatrix4fv(U(W, "uVP"), false, VP); gl.uniformMatrix4fv(U(W, "uBody"), false, B);
       gl.uniform3fv(U(W, "uLight"), light); gl.uniform3fv(U(W, "uSunDir"), sunDir); gl.uniform3fv(U(W, "uCam"), cam); gl.uniform1f(U(W, "uLightAmt"), lightAmt);

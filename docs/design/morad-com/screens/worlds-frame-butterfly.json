@@ -1,0 +1,30 @@
+[
+  {
+    "name": "butterfly",
+    "w": 272,
+    "frames": 9610,
+    "maxOver": 0,
+    "nearShare": 13.33
+  },
+  {
+    "name": "butterfly",
+    "w": 405,
+    "frames": 9610,
+    "maxOver": 0,
+    "nearShare": 0.48
+  },
+  {
+    "name": "butterfly",
+    "w": 607,
+    "frames": 9610,
+    "maxOver": 0,
+    "nearShare": 0.02
+  },
+  {
+    "name": "butterfly",
+    "w": 959,
+    "frames": 9610,
+    "maxOver": 0,
+    "nearShare": 0.15
+  }
+]

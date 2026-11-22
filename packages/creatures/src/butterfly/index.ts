@@ -11,11 +11,17 @@ import { ANATOMY } from "./anatomy";
 import { Backdrop, drawOverlay, type Mote } from "./draw2d";
 import { Renderer } from "./renderer";
 import { Butterfly, type SimInput, type Threat } from "./sim";
-import { EXT, FLY, WORLD, World, branchDraws, d2, grassGeometry, leafGeometry, scene, tubeGeometry, type Flower } from "./world";
+import { EXT, FLY, REST_Z, WORLD, World, branchDraws, d2, grassGeometry, leafGeometry, scene, tubeGeometry, type Flower } from "./world";
 
 /** Camera distance (units) and the card's framing: S from the band's height only (06, section 1). */
 const D = 9;
 const CARD_EL = 17;
+/**
+ * Narrow cards (06 exception, founder review): below this width the butterfly's whole flight span
+ * cannot keep the frame's margin at S = band/2.2, so S scales with the width: S = band/2.2 · min(1, w/330)
+ * (0.82 at 272 px). From 330 px up the framing is the band's height alone.
+ */
+const NARROW = 330;
 /**
  * The camera follow's x clamp in a card. The prototype's was max(0, 3.3 − w/S/2), which depends on the
  * card's width; a card's camera must not. 1.8 = the follow (0.6·x) at the butterfly's widest reach
@@ -31,13 +37,21 @@ const PLANE_Y = 0.15;
 const REACH = 1.35;
 /** And how far (canvas px) below the subdomain row the reach is kept. */
 const REACH_GAP = 10;
+/** Card: blooms 1.4 times the prototype's, so the flowers read as flowers at the band's scale (still under half the butterfly). */
+const BLOOM_CARD = 1.4;
 /** Card overscan: sward blades outside the prototype's rectangle (same density, a separate stream). */
 const GRASS_EXT = 9000;
-/** Footprint samples (u, v) inside each wing, and their radius in world units. */
-const FOOT: ReadonlyArray<readonly ["fore" | "hind", ReadonlyArray<readonly [number, number]>, number]> = [
-  ["fore", [[0.22, -0.1], [0.45, -0.2], [0.45, -0.42], [0.7, -0.5], [0.85, -0.45], [0.65, -0.25]], 0.11],
-  ["hind", [[0.2, 0.12], [0.42, 0.15], [0.55, 0.3], [0.4, 0.45], [0.46, 0.7], [0.2, 0.35]], 0.1],
+/** Footprint samples (u, v, radius) inside each wing, out to the apex and the tail. */
+const FOOT: ReadonlyArray<readonly ["fore" | "hind", ReadonlyArray<readonly [number, number, number]>]> = [
+  ["fore", [[0.22, -0.1, 0.11], [0.45, -0.2, 0.11], [0.45, -0.42, 0.11], [0.7, -0.5, 0.11], [0.85, -0.45, 0.11], [0.65, -0.25, 0.11], [0.93, -0.56, 0.07], [0.72, -0.63, 0.05]]],
+  ["hind", [[0.2, 0.12, 0.1], [0.42, 0.15, 0.1], [0.55, 0.3, 0.1], [0.4, 0.45, 0.1], [0.46, 0.7, 0.1], [0.2, 0.35, 0.1], [0.45, 0.84, 0.05], [0.68, 0.3, 0.05]]],
 ];
+/** Card: its whole body in flight, as a radius around it (world units), for the frame clamp (it arrives anywhere flying). */
+const FRAME_R_FLY = 1.12;
+/** Card: of the frame follow's pan, this much (px) is kept in reserve for the camera follow's lag and parallax. */
+const PAN_RESERVE = { x: 80, y: 16 };
+/** Card: the camera follow's rate (rad/s) while a stop brings it home (the prototype's 0.9 otherwise). */
+const HOME_OMEGA = 3.5;
 const BODY_FOOT = [[0.12, 0.035], [0.03, 0.04], [-0.12, 0.03], [-0.3, 0.025]] as const;
 
 type Pose = ReturnType<ButterflySpecimen["savePose"]>;
@@ -45,8 +59,8 @@ type Pose = ReturnType<ButterflySpecimen["savePose"]>;
 class ButterflySpecimen implements Creature {
   readonly ok: boolean;
   readonly glCanvas: HTMLCanvasElement | null;
-  /** The still's warm-up: 4 s of 1/60 s steps (06, section 7). */
-  readonly primeSteps = 240;
+  /** The still is the centre pose itself (06, after founder review): no warm-up. */
+  readonly primeSteps = 0;
   private card: boolean;
   private host: Host;
   private rand: () => number;
@@ -105,8 +119,9 @@ class ButterflySpecimen implements Creature {
         ok = false;
       }
     }
-    this.world = new World(this.rand, wr);
+    this.world = new World(this.rand, wr, this.card ? BLOOM_CARD : 1, this.card);
     this.b = new Butterfly(this.world, this.rand);
+    this.b.centre = this.world.centre;
     if (this.r) {
       try {
         this.r.addGeometry("branch", tubeGeometry(this.world.branch.tubes));
@@ -124,17 +139,18 @@ class ButterflySpecimen implements Creature {
   }
 
   // ---------------------------------------------------------------- camera and rays
-  private view(input: Input) {
-    const f = this.forced;
-    const az = f?.az != null ? f.az * DEG : this.camAz.x, de = f?.el != null ? f.el * DEG : this.camEl.x;
-    const cx = f?.cx ?? this.camX.x, cz = f?.cz ?? this.camZ.x;
+  private view(input: Input, at?: { cx: number; cz: number }) {
+    const f = at ? null : this.forced;
+    const az = at ? 0 : f?.az != null ? f.az * DEG : this.camAz.x, de = at ? 0 : f?.el != null ? f.el * DEG : this.camEl.x;
+    const cx = at?.cx ?? f?.cx ?? this.camX.x, cz = at?.cz ?? f?.cz ?? this.camZ.x;
     const w = input.w, h = this.card ? input.band.h : input.h;
-    const S = this.card ? h / 2.2 : w < 600 ? Math.min(w / 5.2, h / 4.0) : Math.min(w / 6.2, h / 3.3);
+    const S = this.card ? (h / 2.2) * Math.min(1, w / NARROW) : w < 600 ? Math.min(w / 5.2, h / 4.0) : Math.min(w / 6.2, h / 3.3);
     const fovy = 2 * Math.atan(h / 2 / (S * D)), el = (this.card ? CARD_EL : h > w * 1.2 ? 28 : 17) * DEG + de;
     const ctr: Vec3 = [cx, 0.2, cz], eye = v3.add(ctr, [D * Math.cos(el) * Math.sin(az), -D * Math.cos(el) * Math.cos(az), D * Math.sin(el)]);
     const vp = M4.mul(M4.persp(fovy, w / h, 0.1, 80), M4.lookAt(eye, ctr, [0, 0, 1]));
     // card: the band's camera, continued up the whole card (06, section 1)
-    const VP = this.card ? bandProjection(vp, input.h, input.band.h) : vp;
+    // and the frame follow's lens shift (the host updates it between step and draw)
+    const VP = this.card ? bandProjection(vp, input.h, input.band.h, at ? { x: 0, y: 0 } : input.pan, input.w) : vp;
     return { VP, cam: eye, S };
   }
   private span(input: Input, S: number) {
@@ -167,18 +183,65 @@ class ButterflySpecimen implements Creature {
     const L = input.text.layout;
     return L ? Math.min(input.text.ceiling, L.host.y + L.host.h + REACH_GAP) : input.text.ceiling;
   }
-  /** Whether a body at p keeps its wings below the subdomain row. */
+  /** Whether a body at p keeps its wings below the subdomain row and can be framed whole. */
   private fits(p: readonly number[], VP: Mat4, input: Input) {
-    return project(VP, [p[0]!, p[1]!, p[2]! + REACH], input.w, input.h)[1] >= this.reachLimit(input) - 1;
+    return project(VP, [p[0]!, p[1]!, p[2]! + REACH], input.w, input.h)[1] >= this.reachLimit(input) - 1 && this.framable(p, FRAME_R_FLY, input);
   }
-  /** A flight target (or the fingertip) lowered until the wings above it are below the subdomain row. */
-  private lower(p: Vec3, VP: Mat4, input: Input, reach = REACH): Vec3 {
+  /**
+   * Whether the whole butterfly (radius r around p) can be framed with p as the camera follow would
+   * frame it at rest (camX = 0.6·x, camZ = 0.55 + 0.5·z) plus what the frame follow may pan, less a
+   * reserve for the follow's lag and parallax, keeping the frame's margin (06, after founder review).
+   */
+  private framable(p: readonly number[], r: number, input: Input) {
+    const { VP } = this.view(input, { cx: clamp(0.6 * p[0]!, -SPAN_CARD, SPAN_CARD), cz: 0.55 + 0.5 * p[2]! });
+    const q = project(VP, p, input.w, input.h), qx = project(VP, [p[0]! + 0.1, p[1]!, p[2]!], input.w, input.h);
+    const R = (Math.abs(qx[0] - q[0]) / 0.1) * r, m = input.frame.margin;
+    const px = input.frame.maxPan.x - PAN_RESERVE.x, py = input.frame.maxPan.y - PAN_RESERVE.y;
+    // below the body: a full downstroke with the body pitched reaches about 0.9 of the span
+    const down = 0.9;
+    return q[2] > 0 && q[0] - R >= m - px && q[0] + R <= input.w - m + px && q[1] + down * R <= input.h - m + py;
+  }
+  /** Card: a point brought in toward the clearing's middle until the butterfly there can be framed whole. */
+  private frameIn(p: Vec3, r: number, input: Input): Vec3 {
+    if (this.framable(p, r, input)) return p;
+    const c: Vec3 = [0, 0.3, p[2]];
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 8; i++) { const m = (lo + hi) / 2; if (this.framable(v3.lerp(c, p, m), r, input)) lo = m; else hi = m; }
+    return v3.lerp(c, p, lo);
+  }
+  /**
+   * A flight target (or the fingertip) where it may go in a card: turned back toward the middle
+   * where the whole butterfly could not be framed, and lowered until its wings are below the
+   * subdomain row.
+   */
+  private lower(p: Vec3, VP: Mat4, input: Input, reach = REACH, r = FRAME_R_FLY): Vec3 {
+    p = this.reachDown(p, VP, input, reach);
+    return this.frameIn(p, r, input);
+  }
+  /** Lowered until the wings above it are below the subdomain row. */
+  private reachDown(p: Vec3, VP: Mat4, input: Input, reach: number): Vec3 {
     const limit = this.reachLimit(input);
     const top = project(VP, [p[0], p[1], p[2] + reach], input.w, input.h)[1];
     if (top >= limit) return p;
     const per = top - project(VP, [p[0], p[1], p[2] + reach + 1], input.w, input.h)[1];
     if (per <= 1e-3) return p;
     return [p[0], p[1], Math.max(0.12, p[2] - (limit - top) / per)];
+  }
+
+  /**
+   * Card: the frame follow can pan only so far down. If the footprint's lowest point would pass the
+   * card's foot even then, `low` rises at once (shallower downstroke, less nose-up climb); with room
+   * again it relaxes at 0.6/s.
+   */
+  private watchFoot(input: Input, dt: number) {
+    const b = this.b;
+    if (!b.flying) { b.low = Math.max(0, b.low - 0.6 * dt); return; }
+    const print = this.footprint(input);
+    const bottom = Math.max(...print.map((c) => c.y + c.r));
+    const limit = input.h - input.frame.margin / 2 + Math.max(0, input.frame.maxPan.y + input.pan.y);
+    const over = bottom - limit;
+    if (over > -6) b.low = Math.min(1, b.low + (over + 6) / 40);
+    else b.low = Math.max(0, b.low - 0.6 * dt);
   }
 
   // ---------------------------------------------------------------- the letters warm in the sun (06, section 3)
@@ -239,8 +302,11 @@ class ButterflySpecimen implements Creature {
     if (!reduced) { this.camAz.set(px * 6 * DEG); this.camEl.set(-py * 3 * DEG); this.camAz.step(dt); this.camEl.step(dt); }
     // the camera drifts after the butterfly, so it stays the centre of the picture
     const S0 = this.view(input).S, span = this.span(input, S0);
-    this.camX.set(clamp(b.pos[0] * 0.6, -span, span));
-    this.camZ.set(card ? 0.55 + b.pos[2] * 0.5 : 0.78 + b.pos[2] * 0.25);
+    // stopping: it eases back to the default framing (centred on the centre flower), a little quicker
+    const home = card && input.stop ? W.centre : null;
+    const omega = home ? HOME_OMEGA : 0.9;
+    this.camX.set(home ? 0 : clamp(b.pos[0] * 0.6, -span, span), omega, 1);
+    this.camZ.set(home ? 0.55 + 0.5 * home.perchAt(W.t)[2] : card ? 0.55 + b.pos[2] * 0.5 : 0.78 + b.pos[2] * 0.25, omega, 1);
     if (R) { this.camX.x = this.camX.target; this.camZ.x = this.camZ.target; }
     else if (!snapOnly) { this.camX.step(dt); this.camZ.step(dt); }
     const f = this.forced;
@@ -272,10 +338,18 @@ class ButterflySpecimen implements Creature {
     const inp: SimInput = {
       sunPresent, sunPlate, finger, fingerStill: this.still, pointFlower: pf, pointHeld: this.pointHeld, cursorDist, speed: input.speed, threat, shaft,
       settling: input.settling,
+      stop: card && input.stop,
       mustLeave: card && text.mustLeave,
       lower: card ? (p) => this.lower(p, VP, input) : (p) => p,
     };
     b.fits = card ? (p) => this.fits(p, VP, input) : () => true;
+    if (card) {
+      // the room below the body (and what the frame can still pan) sets how deep the wings may beat
+      const q = project(VP, b.pos, input.w, input.h), qx = project(VP, [b.pos[0] + 0.1, b.pos[1], b.pos[2]], input.w, input.h);
+      const pxu = Math.abs(qx[0] - q[0]) / 0.1, room = input.h - input.frame.margin / 2 - q[1] + Math.max(0, input.frame.maxPan.y + input.pan.y);
+      const k = room / Math.max(1, pxu) - 0.6;
+      b.thMin = k >= 1 ? -Math.PI / 2 : -Math.asin(clamp(k, -1, 1));
+    }
     if (snapOnly) {
       // no perch cuts in a card: the rest frame is the still's pose, the awake frame the prototype's reduced pose in your light
       if (!this.restPose) this.restPose = this.savePose();
@@ -288,6 +362,7 @@ class ButterflySpecimen implements Creature {
       b.update(dt, inp, R);
     }
     if (card && !snapOnly) this.warmLetters(input, S);
+    if (card && !snapOnly) this.watchFoot(input, dt);
     this.clock += R ? 0 : dt;
     if (card) this.readout = reduced ? (input.engaged ? 1 : 0) : lerp(this.readout, input.engaged ? 1 : 0, follow(8, dt));
     this.lightAmt = clamp(Math.max(b.sun.x, 0.35), 0, 1);
@@ -335,7 +410,7 @@ class ButterflySpecimen implements Creature {
     this.r.draw({
       b, VP, cam, light: this.light, sunDir: this.sunDir, lightAmt: this.lightAmt, ground, items, clock: this.clock,
       fw: Math.max(1, Math.round(w)), fh: Math.max(1, Math.round(h)),
-      spacing: (card ? 2.4 : 2.7) * dpr, bloomLod: card ? 2.8 : 3.6, origin: card ? cw / 2 : 0, ext: [E.x, E.y0, E.y1], caps: input.caps,
+      spacing: (card ? 2.4 : 2.7) * dpr, bloomLod: card ? 2.8 : 3.6, origin: card ? cw / 2 : 0, ext: [E.x, E.y0, E.y1], caps: input.caps, calm: card ? 1 : 0,
     });
     const { palette, fonts } = this.host;
     this.backdrop.draw({ ctx: this.bg, dpr, P, clock: this.clock, card, groundRgb: palette.groundRgb, inkRgb: palette.inkRgb, origin: card ? cw / 2 : 0, caps: input.caps });
@@ -349,6 +424,46 @@ class ButterflySpecimen implements Creature {
   }
 
   // ---------------------------------------------------------------- engine hooks
+  /**
+   * The centre pose (06, after founder review): on the centre flower, wings folded, side-on, the
+   * camera at its default framing and the clearing at its first instant, so the still, a stopped
+   * mount and a reduced-motion stop are the same picture.
+   */
+  centre(input: Input) {
+    const W = this.world, b = this.b;
+    if (!this.card || !W.centre) return;
+    W.t = 0;
+    this.clock = 0;
+    for (const fl of W.flowers) { fl.open.set(clamp(0.55 + 0.45 * 0.2, 0, 1)); fl.grow.snap(); fl.open.snap(); fl.dip.snap(); }
+    b.snapHome();
+    for (const sp of [this.camAz, this.camEl]) { sp.x = sp.target = 0; sp.v = 0; }
+    this.camX.x = this.camX.target = 0;
+    this.camZ.x = this.camZ.target = 0.55 + 0.5 * b.pos[2];
+    this.camX.v = this.camZ.v = 0;
+    this.readout = 0;
+    this.still = this.pointHeld = 0;
+    this.pointed = null;
+    this.finger = null;
+    this.sunPresent = false;
+    this.pointer = null;
+    this.lightAmt = 0.35;
+    this.light = [-1.2, -0.6, 3.4];
+    let sd = v3.norm(v3.sub(this.light, b.pos));
+    if (sd[2] < 0.74) { sd = v3.norm([sd[0], sd[1], 0]); sd = v3.norm([sd[0] * 0.67, sd[1] * 0.67, 0.74]); }
+    this.sunDir = sd;
+    this.restPose = null;
+    const { VP, S } = this.view(input);
+    this.S = S;
+    this.bodyScreen = project(VP, b.pos, input.w, input.h);
+  }
+
+  atCentre(input: Input) {
+    const b = this.b, c = this.world.centre;
+    if (!input.stop || !c || !b.home || b.t < b.settleUntil) return false;
+    // still to the eye: angles within 0.6°, the camera within half a pixel
+    return [b.thF, b.thH, b.yaw, b.pitch, b.roll, b.ant, b.tongue, b.sun, this.camAz, this.camEl, c.dip, c.open].every((sp) => sp.settled(1e-2)) && [this.camX, this.camZ].every((sp) => sp.settled(4e-3));
+  }
+
   settled() {
     const b = this.b;
     return !b.flying && b.t > b.settleUntil;
@@ -367,8 +482,22 @@ class ButterflySpecimen implements Creature {
       const q = project(VP, p, input.w, input.h), qx = project(VP, [p[0]! + 0.1, p[1]!, p[2]!], input.w, input.h);
       out.push({ x: q[0], y: q[1], r: (Math.abs(qx[0] - q[0]) / 0.1) * r });
     };
-    for (const [kind, pts, r] of FOOT) for (const side of [-1, 1]) for (const [u, v] of pts) add(b.wingPoint(kind, u, v, side, B), r);
+    const wings = () => { for (const [kind, pts] of FOOT) for (const side of [-1, 1]) for (const [u, v, r] of pts) add(b.wingPoint(kind, u, v, side, B), r); };
+    if (b.flying) {
+      // in flight: both ends of the stroke, wherever in it the wings are now
+      const f0 = b.thF.x, h0 = b.thH.x;
+      for (const th of [b.flapMid + b.flapAmp, b.flapMid - b.flapAmp]) { b.thF.x = th; b.thH.x = th - 2 * DEG; wings(); }
+      b.thF.x = f0;
+      b.thH.x = h0;
+    } else wings();
     for (const [y, r] of BODY_FOOT) add(M4.apply3(B, [0, y, 0.03]), r);
+    // antennae tips, and the feet (and the proboscis tip, between them) when perched
+    const sp = 0.08 + b.ant.x * 0.1;
+    for (const side of [-1, 1]) add(M4.apply3(B, [side * (0.03 + sp + 0.015), 0.34, 0.14 + b.ant.x * 0.04]), 0.04);
+    if (!b.flying) {
+      const fz = b.pos[2] - REST_Z, c = Math.cos(b.yaw.x), s = Math.sin(b.yaw.x);
+      for (const [dx, dy] of [[-0.1, 0.12], [0.1, 0.12], [-0.1, -0.08], [0.1, -0.08], [0, 0.2]] as const) add([b.pos[0] + dx * c - dy * s, b.pos[1] + dx * s + dy * c, fz], 0.03);
+    }
     return out;
   }
 

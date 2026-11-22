@@ -275,11 +275,21 @@ export class World {
   leafPlant = { base: [1.0, 1.05, 0] as Vec3, leaves: [[0.28, 0.6, 0.25], [0.42, -2.2, 0.15], [0.54, 2.0, 0.05]] as const };
   fern = { base: [2.75, 1.15, 0] as Vec3 };
   t = 0;
-  constructor(private rand: Rand, wr: Rand) {
+  /** Card: the flower at the card's centre (x = 0, where the camera centres), home on a stop. */
+  centre: Flower | null = null;
+  /**
+   * `bloom` scales every bloom's radius (card: the flowers must read as flowers at the band's scale,
+   * still smaller than the butterfly). `centre` adds the centre flower (card).
+   */
+  constructor(private rand: Rand, wr: Rand, bloom = 1, centre = false) {
     this.flowers = ([[-2.0, 0.25, 0.8, 0.17, "daisy", 0.1], [-0.5, 0.75, 1.15, 0.19, "cone", -0.06], [0.55, -0.2, 0.55, 0.15, "daisy", -0.12], [1.7, 0.5, 0.95, 0.16, "umbel", 0.08], [2.5, -0.4, 0.45, 0.13, "daisy", 0.15]] as const).map(
-      ([x, y, h, r, kind, lean]) => new Flower(rand, x, y, h, r, kind, lean),
+      ([x, y, h, r, kind, lean]) => new Flower(rand, x, y, h, r * bloom, kind, lean),
     );
     this.branch = buildBranch(wr);
+    if (centre) {
+      this.centre = new Flower(rand, 0, 0.05, 0.62, 0.15 * bloom, "daisy", 0);
+      this.flowers.push(this.centre);
+    }
   }
   /** Places to land: every flower (to feed), the sunlit twig leaf and the broad leaf (to bask), the log (to rest). */
   perches(): Perch[] {
@@ -361,7 +371,8 @@ export function scene(world: World, card: boolean): { ground: Item[]; items: Ite
   const bark: Look = { pattern: 1, tone: 0.46, ramp: 0.3 }, stem: Look = { pattern: 0, tone: 0.5, ramp: 0.38, sat: 0.08 }, leaf: Look = { pattern: 2, tone: 0.52, ramp: 0.4, sat: 0.1 };
   const E = card ? EXT : WORLD;
   G.push(item("cube", frame([0, (E.y0 + E.y1) / 2, -0.02], X, Y), [E.x, (E.y1 - E.y0) / 2, 0.02], { pattern: 5, tone: 0.24 }));
-  G.push(item("grass", frame([0, 0, 0], X, Y), [1, 1, 1], { pattern: 8, tone: 0.62 }));
+  // card: the sward a little darker than the prototype's 0.62 (06, after founder review: it read as static)
+  G.push(item("grass", frame([0, 0, 0], X, Y), [1, 1, 1], { pattern: 8, tone: card ? 0.52 : 0.62 }));
   for (const [c, s] of [[[-0.95, -0.62, 0.04], [0.24, 0.17, 0.09]], [[1.25, -0.8, 0.03], [0.16, 0.12, 0.07]], [[-2.75, -0.3, 0.03], [0.13, 0.1, 0.06]]] as const)
     I.push(item("sphere", frame(c, X, Y), s, { pattern: 6, tone: 0.45, ramp: 0.3 }));
   // the fallen branch and its leafy shoot
