@@ -1,6 +1,6 @@
 /*
   The butterfly's anatomy and its pattern painter, ported unchanged from
-  experiments/creatures/butterfly/index.html. Right wing; u along the span, v along the body,
+  experiments/creatures/worlds/butterfly/index.html (identical to the first prototype). Right wing; u along the span, v along the body,
   head at v < 0.
 */
 import { clamp, type Vec3 } from "../engine/math";
@@ -35,8 +35,6 @@ export const ANATOMY: readonly AnatomyPart[] = [
   { name: "thorax", part: "body", p: [0, 0.03, 0.05] }, { name: "abdomen", part: "body", p: [0, -0.28, 0.03] },
 ];
 
-/** Random calls one paintWing makes (36 underside speckles × 6). */
-export const PAINT_RAND_CALLS = 36 * 6;
 
 const at = <T>(a: readonly T[], i: number): T => a[i]!;
 

@@ -85,7 +85,7 @@ This replaces 05 section 2.
 ### What the world may do near text
 
 - The world's ground stays in the band. **The creature and what it carries** (a shell, an LED, the laser dot's light, the lantern's glow) may cross the text area. Rocks, bench, plants and the robot arm are the world: they stay as the prototype placed them.
-- **Outside a sanctioned visit** each creature keeps its body below the subdomain row: its target choices are clamped to the band, and its camera follow is unchanged.
+- **Outside a sanctioned visit** each creature keeps its body below the subdomain row: its target choices are clamped to the band, and its camera follow is unchanged. The subdomain row is measured as what it draws (dot, text, arrow), not its full-width block.
 
 ### Letters
 
@@ -96,11 +96,13 @@ This replaces 05 section 2.
 
 | Creature | When | What | Letters |
 | --- | --- | --- | --- |
-| Butterfly | Roaming, rarely: one of its rest spots | It flies up the card's right-hand side (right of the subdomain row's end + 16 px), crosses at the name's height and **lands on the top of a letter of "Studio"**, wings folded, as on a twig. Rests 2.5–4 s, then flies back down to the clearing | On landing the letter dips 1.5 px and tilts ≤ 2°, then springs back; on take-off it lifts 1 px and springs back |
+| Butterfly | Hover: the sun passes over "Studio" | **The letters warm in the sun**, as its flowers open in the light: each letter within 0.4 S of the sun lights with its distance and the sun's strength | Lit, as the octopus's (accent warmth and glow). No movement |
 | Spider | Hover: the laser held on a letter of "Robotics" for 0.6 s | From the bench, the turret turns up and **scans the letter**: the prototype's beam and corner brackets, sized to the glyph, and its label `GLYPH ‘R’`. Scan lasts 1.6 s | The scanned letter lights to `color-mix(--ink 65%, --robotics)` while it is scanned |
 | Octopus | Hover: the lantern passes over "Labs" | **The lantern lights the letters it passes**, as it lights the seabed: each letter within 0.42 S of the lamp brightens with its distance (the prototype's lamp falloff) | Lit: a soft `--labs` glow (`text-shadow: 0 0 12px rgb(47 107 255 / ≤ 0.45)`). No movement |
 
-The spider's beam and the octopus's glow are light, not body: they do not count as covering. The butterfly's body does.
+The spider's beam, the sun and the lantern are light, not body: they do not count as covering.
+
+**Built differently from this spec's first draft:** the butterfly was to perch on the top of a letter. At the card's scale it cannot: folded side-on it stands about 105 px tall, the name's glyph tops are 33 px below the card's top edge, so it would be cut by the card's edge, and the flight to the letter covered 54% of the name (the limit is 15%). It answers the name with light instead, like the octopus. All three winks are now light and need no body over the text.
 
 ### Hard limits (enforced in code, measured by the text script)
 
@@ -109,7 +111,7 @@ The spider's beam and the octopus's glow are light, not body: they do not count 
 | Creature cover of the name's glyph area, any frame | ≤ 15% |
 | Creature cover of the subdomain row | 0 (never) |
 | Continuous time with the creature over any text | ≤ 2.0 s |
-| A rest on a letter | ≤ 4.0 s, then it leaves (counts as over text; the 2 s limit does not apply while perched on top of a letter, because a perched butterfly sits above the glyph, not on it) |
+| A rest on a letter | ≤ 4.0 s, then it leaves (the governor supports it; no creature rests on a letter as built) |
 | Text interactions per card | at most one every 20 s (from the end of the last) |
 | Letter displacement | ≤ 3 px translation, ≤ 4° rotation, back within 600 ms |
 | Reduced motion | No letter moves or lights, and no creature crosses the text |
@@ -228,11 +230,57 @@ Superseded: section 1 (slot drawing, masks and fades), section 2 (zero CPU when 
 
 ## Overscan, as built
 
-(Filled in at build.)
+Measured furthest visible point over every card size (272–1024 × 380–520 and the still) and every parallax corner, then built with margin.
+
+| World | Seen at most | Built |
+| --- | --- | --- |
+| Octopus | the 1024 px card at the follow clamps sees |x| ≤ 6; the far edge is never nearer than 10.9 from the eye (fog is complete at 9.8) | seabed x ±8.5 (the prototype's 150 columns to ±5, then 20 coarser columns each side), y −3.2 … 5.5 |
+| Spider | bench front |x| ≤ 3.85; wall |x| ≤ 5.31, z ≤ 3.17; floor under the bench |x| ≤ 4.40 | bench, wall and floor to |x| = 7, wall to z = 4.2; everything past |x| 1.7 fades in the lamp's falloff by 6.6 |
 
 ## Changed from the prototypes
 
-(Filled in at build: every value changed, with its reason from the card.)
+All three: card scale from the band's height only, constant elevation, `bandProjection`, `prng(53)` per instance (the prototypes share one module-level stream between stage and card), colours and fonts from the tokens, the bg canvas filled with the card surface, the card readout at `READOUT_ALPHA` on the card's padding and only while awake (05), no presses in card mode.
+
+### Spider
+
+| Prototype | Port (card mode; stage unchanged unless noted) | Why (from the card) |
+| --- | --- | --- |
+| Bench top |x| ≤ 1.45; wall edges and top visible | Bench, wall and a floor under the bench to |x| = 7, wall to z = 4.2, fading in the lamp's falloff (along x 1.7 → 6.6) | No side shows empty card or a world edge |
+| Wall: 2D dots only | Plus a faint engraved wall (tone 0.06, coverage 0.36) | Every edge needs line texture; lower coverage failed the edge test. The wall reads a shade greyer than the prototype's near-black |
+| Wall side lines at the wall's ends | Panel seams at ±1.45 and ±4.35, full height, fading | No hard edge; the 405 px card keeps its look |
+| Bench legs at ±1.45 | Also at ±4.35 | The longer bench |
+| Solids lit evenly up the wall | Tone × (1 − 0.85·smoothstep(1.25, 2.8, z)) | The lamp's falloff darkens the world under the text |
+| 2D wall layer | Under the text boxes, clamped to 60% of each cap (8 px soft edge) | 2D is not under the lines limiter; shelf and bin strokes reached Y 0.14 under the subdomain row |
+| Laser with no bench under it: nothing | The dot is drawn at the pointer | The pointer may be over the text (section 3) |
+| Wander look target with z undefined (the turret's pitch became NaN for good after the first wander) | `[x, y, 0]` | A prototype bug |
+| Boot blink 5 Hz, reboot 4.3 Hz, QC 3.5 Hz | 3 Hz in a card | Flashes (section 6) |
+| Stage reduced: dt of about 0.5 s per frame | 0.5 s fixed per frame | The engine clamps dt to 1/20 s; the reduced cuts would otherwise run 10× slow |
+| A build in progress continues through a glyph scan | Paused, LED kept in the grip, resumed after | Carrying is the spider's usual state; otherwise the wink never fires |
+
+### Octopus
+
+| Prototype | Port (card mode; stage unchanged unless noted) | Why (from the card) |
+| --- | --- | --- |
+| Scale `min(w/2.2, h/1.2)`: 183 px in a 405 px card | `band.h / 1.2` = 200 px | Height term only (section 1): the creature is about 9% larger than in the prototype's 405 px card, the framing it had in its own wider card |
+| Seabed x ±5 | x ±8.5, y −3.2 … 5.5 (the 405 px card unchanged) | Overscan |
+| Water glow and shafts peak at the slot's top | Same peak at the band's top, fading out within 0.5–0.6 band heights above it | The dark water under the text |
+| Jellies and snow at full strength everywhere | Fade with height (jellies z 0.6 → 1.6, snow z 1.0 → 1.7), then held under each text box's cap | The dark water; 2D is not under the lines limiter |
+| Sand and rock tone even with height | × (1 − 0.85·smoothstep(0.55, 1.05, z)) | Light falls off with height; fogged far rocks under the text otherwise passed the caps |
+| Lantern height clamped at 1.5 | 3.0 | So the lantern can reach the name and light its letters |
+| Body and arms free to rise | Goals kept under the height where the dome meets the band's top + 6 px; arm points under the band's top at and behind the body; the touch arm only reaches a lamp below that | Section 3: a 3-minute roam covered the subdomain row for 12 frames before this; 0 after |
+| `mustLeave` | Releases the touch arm, ends interest for 5 s, ends a cruise | Section 3 |
+| Arms: 3 Verlet sub-steps per frame | `round(dt·180)` sub-steps, time-corrected | Frame-rate independence (30 fps roaming, the ease-in) |
+| Jet sparks: a 50% chance per frame | 30 per second | Frame-rate independence |
+| A degenerate jar case pushed a point about 1e5 × too far | Pushes it the intended distance | A prototype bug; it practically never triggers |
+| Card `pointerdown` and its 26 ms (30 fps) timer | Removed | The card is one link; the engine runs the rate |
+| Dark water above the far seabed: no engraving | A faint engraved water sheet behind the scene (tone 0.07 easing to 0.05 with height, coverage 0.35), always in the fog; far things fog into it opaquely (alpha 1 until fog 0.8) | No band where the engraving stops (section 1); partly transparent fog let the 2D glow push pixels past the caps. A soft horizon shows on wide cards where the far seabed meets the water |
+| Snow, sand grains and sparks in front of the engraving | Fade to nothing under the text boxes (8 px soft edge) | They landed on world pixels already at the cap; at 1–2 px a fading dot does not read as a shape |
+
+The water's own blue tints (glow, shafts, jellies, snow, sparks, lantern glow) stay as the prototype has them: they are the water, not the accent.
+
+### Spider (frame rate)
+
+Frame-rate: the stage labels' `lerp 0.14` per frame is `follow60(0.14, dt)`; everything else in the spider was already per second or per event.
 
 ## Changed in review
 

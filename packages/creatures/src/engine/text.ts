@@ -117,7 +117,7 @@ export class TextGovernor {
     const range = document.createRange();
     range.selectNodeContents(line);
     const lineRects = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0).map(rel);
-    this.layout = { name: rel(name.getBoundingClientRect()), letters, line: lineRects.length ? lineRects : [rel(line.getBoundingClientRect())], host: rel(hostRow.getBoundingClientRect()) };
+    this.layout = { name: rel(name.getBoundingClientRect()), letters, line: lineRects.length ? lineRects : [rel(line.getBoundingClientRect())], host: this.contentBox(hostRow, rel) };
     const old = this.letters;
     this.letters = spans.map((el, i) => old[i]?.el === el ? old[i]! : { el, x: 0, y: 0, r: 0, vx: 0, vy: 0, vr: 0, lit: 0, litTarget: 0, applied: "", appliedLit: -1 });
     for (const l of this.letters) l.applied = "";
@@ -129,6 +129,19 @@ export class TextGovernor {
     this.namePts = grid(letters);
     this.textPts = grid([...letters, ...this.layout.line]);
     this.hostPts = grid([this.layout.host]);
+  }
+
+  /** The box of what an element actually draws (its text and inline boxes), not its full-width block. */
+  private contentBox(el: HTMLElement, rel: (r: DOMRect) => Rect): Rect {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const rs = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
+    if (!rs.length) return rel(el.getBoundingClientRect());
+    const x0 = Math.min(...rs.map((r) => r.left));
+    const y0 = Math.min(...rs.map((r) => r.top));
+    const x1 = Math.max(...rs.map((r) => r.right));
+    const y1 = Math.max(...rs.map((r) => r.bottom));
+    return rel(new DOMRect(x0, y0, x1 - x0, y1 - y0));
   }
 
   /** The text boxes in canvas CSS px with their luminance caps (06, section 1): name, line, host. */

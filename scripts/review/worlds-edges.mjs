@@ -44,7 +44,7 @@ const PARALLAX = [
 ];
 /** Follow clamps per creature (06, section 1), in the creature's world units. */
 const FOLLOW = {
-  butterfly: [{}, { cx: -0.69, cz: 0.55 }, { cx: 0.69, cz: 0.55 }, { cx: -0.69, cz: 1.38 }, { cx: 0.69, cz: 1.38 }],
+  butterfly: [{}, { cx: -1.8, cz: 0.585 }, { cx: 1.8, cz: 0.585 }, { cx: -1.8, cz: 1.375 }, { cx: 1.8, cz: 1.375 }],
   spider: [{}],
   octopus: [{}, { cx: -1.05, cy: -0.1 }, { cx: 1.2, cy: -0.1 }, { cx: -1.05, cy: 0.45 }, { cx: 1.2, cy: 0.45 }],
 };
