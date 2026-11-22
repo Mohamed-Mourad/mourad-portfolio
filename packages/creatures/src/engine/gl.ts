@@ -49,14 +49,32 @@ export function fullScreenTriangle(gl: WebGL2RenderingContext, prog: WebGLProgra
   return vao;
 }
 
-/** The off-screen mask the creature is drawn into before it is engraved. Re-created on resize. */
+/**
+ * The off-screen mask the creature is drawn into before it is engraved. Re-created on resize.
+ * With `flag` it has a second colour attachment (R8, location 1): 1 where the creature (not the
+ * world) is drawn, so the lines pass can keep the text limiter off the creature (06, section 1).
+ * Every program drawing into a flagged mask writes `layout(location=1) out vec4`.
+ */
 export class MaskTarget {
   fbo: WebGLFramebuffer | null = null;
   tex: WebGLTexture | null = null;
+  flagTex: WebGLTexture | null = null;
   depth: WebGLRenderbuffer | null = null;
   w = 0;
   h = 0;
-  constructor(private gl: WebGL2RenderingContext) {}
+  constructor(
+    private gl: WebGL2RenderingContext,
+    readonly withFlag = false,
+  ) {}
+  /** Binds the mask, sets the viewport and clears colour (and flag) to 0 and depth to 1. */
+  begin() {
+    const gl = this.gl;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
+    gl.viewport(0, 0, this.w, this.h);
+    gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 0]);
+    if (this.withFlag) gl.clearBufferfv(gl.COLOR, 1, [0, 0, 0, 0]);
+    gl.clearBufferfv(gl.DEPTH, 0, [1]);
+  }
   ensure(w: number, h: number) {
     const gl = this.gl;
     if (this.fbo && this.w === w && this.h === h) return;
@@ -77,6 +95,17 @@ export class MaskTarget {
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.tex, 0);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, this.depth);
+    if (this.withFlag) {
+      this.flagTex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, this.flagTex);
+      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R8, w, h);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, this.flagTex, 0);
+      gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+    }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
   dispose() {
@@ -84,8 +113,10 @@ export class MaskTarget {
     if (this.fbo) gl.deleteFramebuffer(this.fbo);
     if (this.tex) gl.deleteTexture(this.tex);
     if (this.depth) gl.deleteRenderbuffer(this.depth);
+    if (this.flagTex) gl.deleteTexture(this.flagTex);
     this.fbo = null;
     this.tex = null;
+    this.flagTex = null;
     this.depth = null;
   }
 }

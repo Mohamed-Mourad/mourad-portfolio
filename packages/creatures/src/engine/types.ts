@@ -1,3 +1,4 @@
+import type { TextCaps } from "./lines";
 import type { Vec3 } from "./math";
 
 export type Arm = "labs" | "studio" | "robotics";
@@ -9,8 +10,11 @@ export type Arm = "labs" | "studio" | "robotics";
 export const READOUT_ALPHA = 0.62;
 export type Mode = "card" | "stage";
 
-/** A pointer position in the slot's CSS pixels, with its time in ms (performance.now). */
+/** A pointer position in the canvas's CSS pixels, with its time in ms (performance.now). */
 export type Sample = { x: number; y: number; t: number };
+
+export type Rect = { x: number; y: number; w: number; h: number };
+export type Circle = { x: number; y: number; r: number };
 
 /** Colours read from the design tokens (packages/ui/src/tokens.css), as 0–1 RGB. */
 export type Palette = {
@@ -18,34 +22,80 @@ export type Palette = {
   ink: Vec3;
   /** The arm's accent: --labs, --studio or --robotics. */
   accent: Vec3;
-  /** The ground an opaque engraving is drawn over: --bg-1 (the card) in card mode. */
+  /** The world's darkest value: --bg-1 (the card) in card mode. */
   ground: Vec3;
   /** "r,g,b" strings for 2D canvas styles: rgba(${inkRgb},a). */
   inkRgb: string;
   accentRgb: string;
+  groundRgb: string;
 };
 
 /** Font families for labels and readouts, resolved from --serif and --mono. */
 export type Fonts = { serif: string; mono: string };
 
+/** One letter of the card's name, in canvas CSS px. */
+export type Letter = Rect & { i: number; char: string };
+
+/** Where the card's text is, in canvas CSS px (06, section 3). */
+export type TextLayout = {
+  /** The name's box and each of its letters. */
+  name: Rect;
+  letters: Letter[];
+  /** The line's boxes (one per rendered line of text). */
+  line: Rect[];
+  /** The subdomain row: never covered. */
+  host: Rect;
+};
+
+/**
+ * The text governor's word to the creature each step (06, section 3). Card mode only; in stage
+ * mode `layout` is null and every flag is false.
+ */
+export type TextInput = {
+  layout: TextLayout | null;
+  /** A text interaction may start now: not reduced, and 20 s have passed since the last. */
+  canVisit: boolean;
+  /** A visit the creature began is in progress. */
+  visiting: boolean;
+  /** Leave the text now: a limit is about to be passed. The creature must head back to the band. */
+  mustLeave: boolean;
+  /** Outside a visit, the canvas y (CSS px) the creature's body stays below: the band's top. */
+  ceiling: number;
+  /** Starts a visit ("perch", "scan"...). Returns false if not allowed now. */
+  beginVisit(kind: string): boolean;
+  /** Ends the visit (the cooldown starts). */
+  endVisit(): void;
+  /** Nudges letter i (clamped to 3 px and 4°); it springs back on its own. */
+  nudge(i: number, dx: number, dy: number, deg: number): void;
+  /** Lights letter i, 0–1, for this step (it fades when no longer lit). */
+  light(i: number, amount: number): void;
+};
+
 /** What a creature is given each step. */
 export type Input = {
-  /** Seconds to advance. Already clamped, scaled by ?ts and fixed at 1/60 under ?fixed. */
+  /** Seconds to advance (already scaled by ?ts, the roaming ease-in, and fixed under ?fixed). 0 = pose only. */
   dt: number;
-  /** The slot's CSS size and the canvas device-pixel ratio (capped at 2). */
+  /** The canvas's CSS size (the whole card in card mode) and its device-pixel ratio (capped at 2). */
   w: number;
   h: number;
   dpr: number;
-  /** The pointer over the host, or the focus/touch point while woken that way. Null when absent. */
+  /** The band the camera is framed in: its top in canvas CSS px and its height (240 in a card). */
+  band: { top: number; h: number };
+  /** The pointer over the host, or the focus point while woken that way. Null when absent. */
   pointer: Sample | null;
-  /** Whether a pointer (real or the focus/touch point) is present. Card mode: only while engaged. */
+  /** Whether a pointer (real or the focus point) is present. Card mode: only while awake. */
   inside: boolean;
   /** Smoothed pointer speed in CSS px/s (the prototypes' lerp(speed, v, 0.5) per event, decaying e^−6t). */
   speed: number;
   reduced: boolean;
-  /** Card mode: hovered, focused or in its touch showing. Stage mode: always true. */
+  /** Card mode: hovered or focused. Stage mode: always true. */
   engaged: boolean;
   mode: Mode;
+  /** Touch sleep: settle (butterfly holds a perch, spider stands, octopus goes home). */
+  settling: boolean;
+  text: TextInput;
+  /** The text limiter's boxes for the lines pass (06, section 1); null in stage mode. */
+  caps: TextCaps | null;
 };
 
 /** Handed to a creature factory. */
@@ -58,31 +108,51 @@ export type Host = {
   canvas(): HTMLCanvasElement;
 };
 
+/** Camera override for the edge script (06, section 1): each field replaces the live value. */
+export type Force = {
+  /** Parallax azimuth and elevation offsets, degrees (the prototypes' ±6 and ±3). */
+  az?: number;
+  el?: number;
+  /** Camera follow targets, world units (butterfly camX/camZ, octopus camX/camY). */
+  cx?: number;
+  cy?: number;
+  cz?: number;
+} | null;
+
+/** Screen positions for the capture scenarios (scripts/review/worlds-scenarios.mjs), in band CSS px. */
+export type Probe = {
+  S: number;
+  w: number;
+  h: number;
+  body: [number, number];
+  [extra: string]: unknown;
+};
+
 export interface Creature {
   /** False when WebGL2 or a shader is unavailable: the host gives up and the still stays. */
   readonly ok: boolean;
   /** The WebGL canvas, so the host can watch for a lost context. */
   readonly glCanvas: HTMLCanvasElement | null;
-  /** Card mode: 1/60 s steps to run, without drawing, to reach the rest state before the first frame. */
+  /** Card mode: 1/60 s steps from the seed to the still's state (06, section 7). */
   readonly primeSteps: number;
   /** The pointer moved over the host (while engaged). q is the previous sample; v the instantaneous speed. */
   move(q: Sample, p: Sample, v: number, input: Input): void;
-  /** Stage mode only: a press on the slot. Never called in card mode. */
+  /** Stage mode only: a press. Never called in card mode. */
   press?(p: Sample, input: Input, pointerType: string): void;
-  /** Advances the simulation by input.dt. No drawing. */
+  /** Advances the simulation by input.dt. dt = 0: snap to the input (reduced-motion pose) without advancing. */
   step(input: Input): void;
   /** Draws the current state into the canvases. */
   draw(input: Input): void;
-  /** True when nothing will change without new input. */
+  /** Touch sleep: true once the settle the host asked for (input.settling) has finished. */
   settled(input: Input): boolean;
-  /** Card mode: the input has gone; begin settling to rest (the spider abandons its walk). */
-  rest(): void;
-  /** Stage mode: when the loop sleeps, the next bit of ambient life and when (ms). */
-  idle?(): { after: number; run(): void } | null;
-  /** Stage mode: ms between frames while only ambient life is running (the octopus's 30 fps), or 0. */
-  quiet?(input: Input): number;
-  /** Where keyboard focus and the touch showing put the pointer, in slot CSS px. */
-  focusPoint(w: number, h: number): { x: number; y: number };
+  /** Where keyboard focus puts the pointer, in canvas CSS px, from the current state. */
+  focusPoint(input: Input): { x: number; y: number };
+  /** The creature's body (and wings, carried things) as circles in canvas CSS px, for the text governor. */
+  footprint(input: Input): Circle[];
+  /** Capture scenarios: screen positions in band CSS px. */
+  probe(input: Input): Probe | null;
+  /** Edge script: camera override (null clears). */
+  force(f: Force): void;
   /** Frees GL resources. */
   destroy(): void;
 }

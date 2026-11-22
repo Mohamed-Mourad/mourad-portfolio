@@ -1,13 +1,15 @@
 /*
-  @morad/creatures. One living specimen per arm, engraved in the striation lines of the MORAD
-  name. This entry is deliberately tiny: the engine and each creature are their own dynamic
-  chunks, fetched only when a card is approached, focused or (touch) first seen.
-  Spec: docs/design/morad-com/05-creatures-in-cards.md.
+  @morad/creatures. One small world per arm, engraved in the striation lines of the MORAD name,
+  each with its creature roaming it. This entry is deliberately tiny: the engine and each
+  creature are their own dynamic chunks, fetched only when a card is about to be seen.
+  Spec: docs/design/morad-com/06-creature-worlds.md (and 05 where 06 says it still holds).
 
-    const creature = mountCreature(slot, "labs", { mode: "card", host: card });
-    creature.wake();            // hovered: the pointer over `host` drives it
-    creature.wake(origin);      // focused: as if the pointer rested at `origin` (slot CSS px)
-    creature.rest();            // left: it settles, then its loop stops
+    const creature = mountCreature(world, "labs", { mode: "card", host: card, band: slot });
+    // From here the engine runs it: roaming at 30 fps while the card is in view, paused off
+    // screen, asleep on touch after 20 s without a scroll or touch.
+    creature.wake();            // hovered: the pointer over `host` drives it, at full rate
+    creature.wakeAtFocus();     // focused: as if the pointer rested at its focus point
+    creature.rest();            // left or blurred: back to roaming
     creature.destroy();
 */
 import type { Arm, CreatureFactory, Mode } from "./engine/types";
@@ -18,14 +20,16 @@ export type MountOptions = {
   mode: Mode;
   /** The element whose pointer drives the creature: the card in card mode. Defaults to `el`. */
   host?: HTMLElement;
+  /** The band the camera is framed in: the card's creature slot. Defaults to the whole of `el`. */
+  band?: HTMLElement;
 };
 
 export type CreatureHandle = {
-  /** Wakes the creature. With `origin` (slot CSS px) it behaves as if the pointer rested there. */
+  /** Wakes the creature. With `origin` (canvas CSS px) it behaves as if the pointer rested there. */
   wake(origin?: { x: number; y: number }): void;
   /** Wakes it as if the pointer rested at its focus point (keyboard focus, the touch showing). */
   wakeAtFocus(): void;
-  /** Lets it settle to rest; its loop then stops and its last frame stays. */
+  /** The input has gone: back to roaming. */
   rest(): void;
   destroy(): void;
   /** Whether it is awake (hovered, focused or in its touch showing). */
@@ -61,20 +65,12 @@ export function canRunCreatures(): boolean {
   }
 }
 
-type Live = { awake(): boolean; restNow(): void; throttle(on: boolean): void };
+type Live = { awake(): boolean; restNow(): void };
 const live = new Set<Live>();
 
-/** At most one creature is awake. A settling one draws at 30 fps while another is awake. */
+/** At most one creature is awake: waking one returns any other to roaming. */
 function claim(me: Live) {
-  for (const other of live) {
-    if (other === me) continue;
-    if (other.awake()) other.restNow();
-    other.throttle(true);
-  }
-  me.throttle(false);
-}
-function release() {
-  if (![...live].some((x) => x.awake())) for (const x of live) x.throttle(false);
+  for (const other of live) if (other !== me && other.awake()) other.restNow();
 }
 
 export function mountCreature(el: HTMLElement, arm: Arm, options: MountOptions): CreatureHandle {
@@ -88,7 +84,6 @@ export function mountCreature(el: HTMLElement, arm: Arm, options: MountOptions):
   const me: Live = {
     awake: () => specimen?.awake ?? (pending?.kind === "wake" || pending?.kind === "focus"),
     restNow: () => handle.rest(),
-    throttle: (on) => specimen?.setThrottle(on),
   };
   live.add(me);
 
@@ -96,7 +91,7 @@ export function mountCreature(el: HTMLElement, arm: Arm, options: MountOptions):
     try {
       const [engine, creature] = await Promise.all([loadEngine(), CREATURES[arm].load()]);
       if (destroyed) return false;
-      const s = new engine.Specimen(el, { mode: options.mode, host: options.host });
+      const s = new engine.Specimen(el, { mode: options.mode, host: options.host, band: options.band });
       specimen = s;
       const ok = await s.start(creature.default, engine.readPalette(el, CREATURES[arm].accent, options.mode), engine.readFonts(el));
       if (!ok || destroyed) return false;
@@ -124,14 +119,12 @@ export function mountCreature(el: HTMLElement, arm: Arm, options: MountOptions):
     rest() {
       if (specimen) specimen.rest();
       else pending = null;
-      release();
     },
     destroy() {
       destroyed = true;
       live.delete(me);
       specimen?.destroy();
       specimen = null;
-      release();
     },
     get awake() {
       return me.awake();
@@ -144,6 +137,10 @@ export function mountCreature(el: HTMLElement, arm: Arm, options: MountOptions):
     w.__creatures[`${arm}:${options.mode}`] = {
       stats: () => specimen?.stats,
       snapshot: () => specimen?.snapshot() ?? null,
+      probe: () => specimen?.probe() ?? null,
+      force: (f: Parameters<InstanceType<Engine["Specimen"]>["force"]>[0]) => specimen?.force(f),
+      textLog: () => specimen?.text?.log ?? null,
+      resetTextLog: () => specimen?.text?.resetLog(),
       handle,
     };
   }

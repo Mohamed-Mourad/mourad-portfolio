@@ -172,3 +172,38 @@ export class Spring {
     return Math.abs(this.v) < e && Math.abs(this.target - this.x) < e;
   }
 }
+
+/**
+ * The card's band projection (06, section 1). A creature frames its camera for the band (the
+ * card's bottom `bandH` px, full width), exactly as its prototype framed the card slot. The canvas
+ * is the whole card, `h` tall: this remaps clip-space y so the band sits at the canvas foot and
+ * the same frustum continues up behind the text (y' = a·y + (a − 1)·w, a = bandH / h). With
+ * bandH = h (stage mode) it is the identity. Returns bandProjection · vp.
+ */
+export function bandProjection(vp: Mat4, h: number, bandH: number): Mat4 {
+  const a = bandH / Math.max(1, h);
+  if (Math.abs(a - 1) < 1e-6) return vp;
+  const r = new Float32Array([1, 0, 0, 0, 0, a, 0, 0, 0, 0, 1, 0, 0, a - 1, 0, 1]);
+  return M4.mul(r, vp);
+}
+
+/** Projects a world point to canvas CSS px: [x, y, clip w]. */
+export function project(vp: Mat4, p: readonly number[], w: number, h: number): Vec3 {
+  const x = vp[0]! * p[0]! + vp[4]! * p[1]! + vp[8]! * p[2]! + vp[12]!;
+  const y = vp[1]! * p[0]! + vp[5]! * p[1]! + vp[9]! * p[2]! + vp[13]!;
+  const ww = vp[3]! * p[0]! + vp[7]! * p[1]! + vp[11]! * p[2]! + vp[15]!;
+  return [((x / ww) * 0.5 + 0.5) * w, (1 - ((y / ww) * 0.5 + 0.5)) * h, ww];
+}
+
+/** The world ray under a canvas point (CSS px): its near and far points. */
+export function ray(vp: Mat4, x: number, y: number, w: number, h: number): [Vec3, Vec3] {
+  const inv = M4.inv(vp);
+  const nx = (x / w) * 2 - 1;
+  const ny = 1 - (y / h) * 2;
+  const a = M4.apply4(inv, [nx, ny, -1, 1]);
+  const b = M4.apply4(inv, [nx, ny, 1, 1]);
+  return [
+    [a[0] / a[3], a[1] / a[3], a[2] / a[3]],
+    [b[0] / b[3], b[1] / b[3], b[2] / b[3]],
+  ];
+}

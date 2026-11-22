@@ -9,6 +9,10 @@
   One addition (05-creatures-in-cards.md): uOrigin, the device-pixel x the line phase is
   measured from. 0 in stage mode (as in the prototypes); the canvas centre in card mode, so the
   still and the live canvas put every line in the same place at any width.
+  And one more (06-creature-worlds.md, section 1): the text limiter. Up to three boxes (the
+  card's name, line and subdomain row, in device px) each carry a luminance cap; world pixels
+  under a box (plus a soft 8 px edge) are brought under the cap with a soft knee. Pixels the
+  creature drew (the mask's flag attachment) are exempt. With no boxes it does nothing.
 */
 import { fullScreenTriangle, program, type MaskTarget, type Program } from "./gl";
 
@@ -19,6 +23,17 @@ const HEAD = `#version 300 es
 precision highp float; in vec2 uv; out vec4 o;
 uniform sampler2D uMask; uniform float uSpacing, uBloom, uBloomLod, uOrigin; uniform vec3 uInk, uBg; uniform vec3 uRamp[5];
 vec3 ramp(float x){ x=clamp(x,0.,1.)*4.; int i=int(min(floor(x),3.)); return mix(uRamp[i],uRamp[i+1],smoothstep(0.,1.,x-float(i))); }
+uniform sampler2D uFlag; uniform int uHasFlag, uCaps; uniform vec4 uCapBox[3]; uniform float uCap[3], uCapSoft;
+vec3 limit(vec3 c){
+  if(uCaps==0) return c;
+  if(uHasFlag==1 && texture(uFlag,uv).r>0.5) return c;
+  vec3 lin=pow(max(c,vec3(0.)),vec3(2.2)); float Y=dot(lin,vec3(0.2126,0.7152,0.0722)); float k=1.;
+  for(int i=0;i<3;i++){ if(i>=uCaps) break; vec4 b=uCapBox[i];
+    vec2 d=max(b.xy-gl_FragCoord.xy,gl_FragCoord.xy-b.zw); float e=max(d.x,d.y); float w=1.-smoothstep(0.,uCapSoft,e);
+    if(w<=0.) continue; float cap=uCap[i], knee=0.6*cap;
+    float Yl=Y<knee?Y:knee+(cap-knee)*(1.-exp(-(Y-knee)/(cap-knee)));
+    k=min(k,mix(1.,Yl/max(Y,1e-5),w)); }
+  return pow(lin*k,vec3(1./2.2)); }
 `;
 
 const FS_GLOW = `${HEAD}
@@ -30,7 +45,7 @@ void main(){ vec4 m=texture(uMask,uv);
   float line=clamp(mix(0.14,0.44*uSpacing,t)-d+0.5,0.,1.)*mix(0.35,1.,t);
   float glow=exp(-pow(d/(0.55*uSpacing),2.))*t*t*0.25;
   vec3 col=mix(uInk,ramp(m.g),m.b)*mix(0.95,1.2,t);
-  float i=(line+glow)*m.a; vec3 c=col*i+bloom; o=vec4(min(c,vec3(1.)),min(1.,max(i,max(bloom.r,max(bloom.g,bloom.b))))); }`;
+  float i=(line+glow)*m.a; vec3 c=col*i+bloom; o=vec4(limit(min(c,vec3(1.))),min(1.,max(i,max(bloom.r,max(bloom.g,bloom.b))))); }`;
 
 const FS_GROUND = `${HEAD}
 void main(){ vec4 m=texture(uMask,uv);
@@ -39,7 +54,7 @@ void main(){ vec4 m=texture(uMask,uv);
   float t=pow(clamp(m.r,0.,1.),0.9), d=abs(fract((gl_FragCoord.x-uOrigin)/uSpacing)-0.5)*uSpacing;
   float line=clamp(mix(0.14,0.44*uSpacing,t)-d+0.5,0.,1.)*mix(0.35,1.,t), glow=exp(-pow(d/(0.55*uSpacing),2.))*t*t*0.25;
   vec3 col=mix(uInk,ramp(m.g),m.b)*mix(0.95,1.2,t); float i=clamp(line+glow,0.,1.);
-  vec3 c=mix(uBg,col,i)*m.a+bloom; float bm=max(bloom.r,max(bloom.g,bloom.b)); o=vec4(min(c,vec3(1.)),min(1.,max(m.a,bm))); }`;
+  vec3 c=mix(uBg,col,i)*m.a+bloom; float bm=max(bloom.r,max(bloom.g,bloom.b)); o=vec4(limit(min(c,vec3(1.))),min(1.,max(m.a,bm))); }`;
 
 export type LinesVariant = "glow" | "ground";
 
@@ -54,7 +69,12 @@ export type LinesParams = {
   bg?: readonly number[];
   /** Five RGB stops, flattened (15 numbers). */
   ramp: Float32Array;
+  /** The text limiter's boxes (06, section 1), from Specimen.textCaps(); omit in stage mode. */
+  caps?: TextCaps | null;
 };
+
+/** Up to three boxes in device px, GL convention (x0, y0 from the bottom, x1, y1), each with a luminance cap. */
+export type TextCaps = { boxes: Float32Array; caps: Float32Array; count: number; soft: number };
 
 export class LinesPass {
   readonly prog: Program;
@@ -95,6 +115,20 @@ export class LinesPass {
     gl.uniform3fv(u.uInk ?? null, params.ink);
     if (params.bg) gl.uniform3fv(u.uBg ?? null, params.bg);
     gl.uniform3fv(u.uRamp ?? null, params.ramp);
+    const caps = params.caps;
+    gl.uniform1i(u.uCaps ?? null, caps ? caps.count : 0);
+    if (caps && caps.count) {
+      gl.uniform4fv(u.uCapBox ?? null, caps.boxes);
+      gl.uniform1fv(u.uCap ?? null, caps.caps);
+      gl.uniform1f(u.uCapSoft ?? null, caps.soft);
+    }
+    gl.uniform1i(u.uHasFlag ?? null, mask.flagTex ? 1 : 0);
+    if (mask.flagTex) {
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, mask.flagTex);
+      gl.uniform1i(u.uFlag ?? null, 1);
+      gl.activeTexture(gl.TEXTURE0);
+    }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 }
