@@ -27,26 +27,28 @@ Status: **built and reviewed** (22 Nov 2026). The values below are the ones in t
 
 ```
 ┌──────────────────────────────────────────┐
-│ ● labs.morad.com                       ↗ │  meta row
-│                                          │
 │ Labs                                     │  arm name
 │ Open-source work, design and product     │  one line on what the arm does
 │ explorations, hardware experiments.      │
-│                                          │
-│                                          │  creature slot: empty until a creature
-│     ¦¦¦          ¦¦¦¦            ¦¦¦     │  lives here. It holds the columns of
-│     ║║║          ║║║║            ║║║     │  light that fall from the name through
-└─────║║║──────────║║║║────────────║║║─────┘  this card, pooling at its foot
+│ ● labs.morad.com ↗                       │  where the door leads
+│     ¦            ¦               ¦       │
+│     ¦¦           ¦¦              ¦¦      │  creature slot: empty until a creature
+│     ║║║          ║║║║            ║║║     │  lives here. The light that falls from
+└─────║║║──────────║║║║────────────║║║─────┘  the name through this card gathers at
+      ¦¦¦          ¦¦¦¦            ¦¦¦        its foot and carries on a little below
 ```
+
+The card leads with its name. A small labeled row above a heading (an eyebrow) is the most recognizable generated-card pattern, so the subdomain row sits last, where it also reads in the natural order: what it is, what it does, where it goes.
 
 | Part | Value |
 | --- | --- |
 | Card | `--bg-1` on `--bg-0`, radius 0, padding 24 px (16 px on phones), 1 px inset top highlight (`--paper` at 10%). The whole card is one link |
-| Meta row | 6 px accent dot, 8 px gap, subdomain in Geist Mono 400, 13 px, `--ink`; ↗ at the right in Geist Sans 500, 14 px |
-| Arm name | Instrument Serif 400, 56 px at 1280 and up, 44 px at 1024, 40 px when stacked, 36 px on phones; line height 1; tracking −0.02em; `--ink`. 24 px under the meta row (16 px stacked, 12 px on phones) |
+| Subdomain row | The last line of text, 16 px under the line (12 px on phones): 6 px accent dot, 8 px gap, subdomain in Geist Mono 400, 13 px, `--ink`, then ↗ in Geist Sans 500, 14 px |
+| Arm name | Instrument Serif 400, 56 px at 1280 and up, 44 px at 1024, 40 px when stacked, 36 px on phones; line height 1; tracking −0.02em; `--ink`. It is the first thing in the card |
 | Line | Geist Sans 400, 15 px / 1.45 (14 px on phones), `--ink-soft`, max 34ch, `text-wrap: balance`. 12 px under the name. Placeholder copy, marked in code, built only from `CLAUDE.md` and `PRODUCT.md` |
-| Creature slot | `data-creature-slot="labs\|studio\|robotics"`, `aria-hidden`. 132 px tall at 1024 and up; a 56 px band when stacked, 40 px on phones. It has no box: it runs to the card's left, right and bottom edges. It holds the wordmark's bars (bright lines with clear gaps, 0.22 opacity) masked by the same letter-stem gradient the falling light uses, shifted to the card's place under the name, so each card shows the columns that actually pass through it and the three differ. The light fades in from the top and pools at the card's foot |
-| Accessible name | Read from the content, with visually hidden words: "labs.morad.com, Enter Labs, Open-source work…" |
+| Creature slot | `data-creature-slot="labs\|studio\|robotics"`, `aria-hidden`, empty. Room kept at the foot of the card: 132 px at 1024 and up, 88 px when stacked, 64 px on phones |
+| The card's light | Not in the slot but through the whole card (`.card::before`), so it never stops at a box edge. The wordmark's bars (bright lines, clear gaps) masked by the same letter-stem gradient the falling light uses, shifted to the card's place under the name: each card shows the columns that actually cross it, and the three differ. It is faint through the text (16% of its strength), gathers over the slot, is full at the card's foot, and carries on 28 px below the card before fading out. Opacity 0.22 at rest (0.14 stacked) |
+| Accessible name | Read from the content, with visually hidden words: "Enter Labs, Open-source work…, labs.morad.com" |
 
 **Copy (placeholder):**
 
@@ -57,8 +59,8 @@ Status: **built and reviewed** (22 Nov 2026). The values below are the ones in t
 ### Grid and alignment
 
 - Three columns from 1024 px up. Column gap 48 px at 1280 and up, 40 px at 1024. The gap is wide because each card's hover border lives in it.
-- The three cards share row tracks through CSS subgrid (meta, name, line, slot), so names, lines and slots align across cards whatever the copy length. Measured: the four row tops are identical across the three cards at 1440, 1280 and 1024.
-- Below 1024 px the doors stack, one per row, 40 px apart, phones included: at 36 px, with all three touch borders lit, neighboring rings fused into one band. Three columns there would be too narrow to hold a subdomain on one line.
+- The three cards share row tracks through CSS subgrid (name, line, subdomain, slot), so names, lines and slots align across cards whatever the copy length. Measured: the four row tops are identical across the three cards at 1440, 1280 and 1024.
+- Below 1024 px the doors stack, one per row, 40 px apart, and 48 px apart on phones: closer than that, with every touch border lit, neighboring rings read as one band. The phone gutter is 24 px so a border clears the screen edge. Three columns there would be too narrow to hold a subdomain on one line.
 - Peek at the fold: 184 px at 1280 and up, 168 px at 1024, 328 px when stacked, 316 px on phones, so the first screen shows the first door and the second's subdomain and name, with the fold falling between rows of text and never through one.
 
 ### States
@@ -66,10 +68,10 @@ Status: **built and reviewed** (22 Nov 2026). The values below are the ones in t
 | State | What changes |
 | --- | --- |
 | Rest | As drawn. No color except the dot |
-| Hover (fine pointer) | The grid border (section B). The slot's light rises from 0.22 to 0.4 and takes 30% of the arm's accent, over 240 ms `--ease-out`, 200 ms out. The ↗ nudges `translate(2px, −2px)`, 160 ms in, 200 ms out. The light in the name takes 25% of the arm's accent (16% for Robotics) over 400 ms, and gives it back over 240 ms. Nothing lifts, nothing fills |
-| Focus-visible | The same grid, shown at once, plus a 2 px solid accent outline at the card's edge. The slot and the name's light change instantly |
-| Pressed | The grid pulses one level up for 120 ms. In CSS, with no script needed: a 1 px inset line in the accent and a brighter slot. No scale |
-| Leaving (after click) | The handoff curtain from `02-motion-spec.md`, opening from the card's square edge, in 22% of the arm's accent over the wall. If the navigation does not commit it clears after 1.2 s |
+| Hover (fine pointer) | The grid border (section B). The card's light rises from 0.22 to 0.4 and takes 30% of the arm's accent, over 240 ms `--ease-out`, 200 ms out. The ↗ nudges `translate(2px, −2px)`, 160 ms in, 200 ms out. The name's light does not change: it stays paper-white. Nothing lifts, nothing fills |
+| Focus-visible | The same grid, shown at once, plus a 2 px solid accent outline at the card's edge. The card's light changes instantly |
+| Pressed | The grid pulses one level up for 120 ms. In CSS, with no script needed: a 1 px inset line in the accent and a brighter light in the card. No scale |
+| Leaving (after click) | The handoff curtain from `02-motion-spec.md`, opening from the card's square edge. It is not a flat field: it is the wall with the same bars of light in the arm's color (34% on the lines, 12% between). If the navigation does not commit it clears after 1.2 s |
 
 ---
 
@@ -133,7 +135,7 @@ Gate (`find-animation-opportunities`): frequency is once or a few times a visit;
 | | Value |
 | --- | --- |
 | What | Within a soft radius around the pointer, the bars of light in the name brighten and thicken slightly, like light through reeds when something passes behind them |
-| Radius | Gaussian, sigma 150 px (visible to about 260 px) |
+| Radius | Gaussian, sigma 150 px (visible to about 260 px). Shown in `screens/after-1440-pointer-on-name.png` |
 | Brightness | Up to +30% at the center |
 | Thickness | The lit part of each bar grows from 43% to 55% of the period at the center |
 | Follow | Position smoothed with `1 − exp(−6·dt)` per frame, X and Y independently |
@@ -141,7 +143,7 @@ Gate (`find-animation-opportunities`): frequency is once or a few times a visit;
 | Cost when still | Zero. The scene draws on demand and stops when the pointer stops |
 | Touch, reduced motion | Not present. They get the still |
 
-**Removed from the first build so nothing competes:** the idle shimmer in the bars, the lamp that brightened whole letters near the pointer, the inner-edge lighting that swapped sides with the pointer (the edge is now lit from one fixed direction), the lean of the falling light, the three gels behind the cards, the card lift, fill, tilt and text swap. The light in the name still takes an arm's color while that arm is awake, at 25% (16% for Robotics; was 35%).
+**Removed from the first build so nothing competes:** the idle shimmer in the bars, the lamp that brightened whole letters near the pointer, the inner-edge lighting that swapped sides with the pointer (the edge is now lit from one fixed direction), the lean of the falling light, the three gels behind the cards, the card lift, fill, tilt and text swap. The name's light no longer takes an arm's color at all: recoloring a 450 px name was the largest color event on the page and a second response competing with the first. Color now lives only in an arm's dot, its grid border and its own card.
 
 **Also removed: Lenis and ScrollTrigger.** Both run a loop every frame for as long as the page is open, which made "zero cost when the cursor is still" impossible. The page scrolls about 230 px, and the hero's exit is two values mapped from the scroll position in a passive listener. Smooth scrolling returns when a page is long enough to need it.
 
@@ -169,6 +171,8 @@ Gate (`find-animation-opportunities`): frequency is once or a few times a visit;
 | Idle shimmer for as long as the card is hovered | It rests after 5 s without pointer movement | WCAG 2.2.2: nothing moves on its own for more than five seconds |
 | Three cards on one baseline at every breakpoint | Three columns from 1024 up; stacked rows below | At 768 a column is 208 px, too narrow for "robotics.morad.com" on one line. Stacked rows share one internal grid |
 | Creature slot filled with a quiet patch of striations | The columns of light that fall from the name through that card, with no box | A rectangle of striations read as an image that failed to load. This is the same material, placed where it actually falls, and different in each card |
-| Wordmark tint on card hover (carried over from the first build) | 25%, and 16% for Robotics | At 25% yellow turned the name khaki |
-| Handoff curtain in the arm's full color (first build) | 22% of the color over the wall, clears after 1.2 s | A full-screen saturated flood was the harsh ring again, at a larger size |
+| Wordmark tint on card hover (carried over from the first build) | Removed | It broke "one idea": the whole name changing hue competed with the pointer response and the grid, and rose and khaki looked cheap |
+| Card order: subdomain row, name, line (first pass of this revision) | Name, line, subdomain row | A labeled row above a heading is the generated-card eyebrow. The finish review flagged it |
+| Creature slot filled with striations inside its own area (first pass) | The light runs through the whole card and 28 px past its foot; the slot is empty room | Bars that stop dead on the card's edge read as bars standing on a floor, not light passing through |
+| Handoff curtain in the arm's full color (first build) | The wall with bars of light in the arm's color, clears after 1.2 s | A full-screen flat color was the harsh ring again at a larger size, and the only frame on the page with no light in it |
 | Smooth scroll and scroll-linked exit with Lenis and ScrollTrigger (first build) | A passive scroll listener | Idle CPU must be zero. Both libraries run every frame |

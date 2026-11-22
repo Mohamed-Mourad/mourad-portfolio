@@ -22,8 +22,6 @@ uniform float uStrength;
 uniform float uPeriod;    // distance between bars, CSS px
 uniform vec2 uPointer;    // smoothed pointer position
 uniform float uPresence;  // 0 when the pointer is away, 1 when it is on the page
-uniform vec3 uTint;
-uniform float uTintAmt;
 uniform float uCardsY;    // top edge of the card row
 uniform float uShaftGain; // how bright the falling light is, before the cap
 
@@ -79,11 +77,8 @@ void main() {
   float prof = texture2D(uProf, vec2(clamp(px, 0.0, 1.0), 0.5)).r * step(0.0, px) * step(px, 1.0);
   float shaft = min(prof * fall * bar * uShaftGain, SHAFT_CAP);
 
-  // The light recedes as the hero scrolls away, but comes back to full while an arm holds it:
-  // an arm's color at half strength reads as dirt, not as color.
-  float strength = mix(uStrength, 1.0, clamp(uTintAmt / 0.16, 0.0, 1.0));
-  vec3 lightCol = mix(PAPER, uTint, uTintAmt);
-  vec3 c = BG + lightCol * (letter + shaft) * strength;
+  // The light is paper-white and never takes a color. It recedes as the hero scrolls away.
+  vec3 c = BG + PAPER * (letter + shaft) * uStrength;
 
   // Film grain, stronger where there is light. Static: it is a texture, not a flicker.
   float g = hash2(gl_FragCoord.xy) - 0.5;

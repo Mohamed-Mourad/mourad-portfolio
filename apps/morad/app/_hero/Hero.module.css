@@ -24,10 +24,17 @@
 }
 
 /*
-  The bars of light, shared by the letters and the shafts.
-  The lamp color eases here, on the layers that paint it, not on the hero root:
-  an inherited property animating on the root would restyle the whole subtree every frame.
+  Phones: the name is small, so its thin strokes need finer bars to hold at least three,
+  and the period must be a whole number of device pixels at both 2x and 3x or it beats.
 */
+@media (max-width: 479.98px) {
+  .hero {
+    --bar-line: 1px;
+    --bar-period: 3px;
+  }
+}
+
+/* The bars of light, shared by the letters and the shafts. Paper-white, always. */
 .glyphs,
 .shafts {
   --bars: repeating-linear-gradient(
@@ -35,9 +42,7 @@
     var(--lamp) 0 var(--bar-line),
     color-mix(in srgb, var(--lamp) 50%, transparent) var(--bar-line) var(--bar-period)
   );
-  transition:
-    --lamp var(--dur-slow) var(--ease-out),
-    opacity var(--dur-slow) var(--ease-out);
+  transition: opacity var(--dur-slow) var(--ease-out);
 }
 
 /* ---------- The light, behind everything ---------- */
@@ -116,7 +121,6 @@
   display: block;
   width: var(--wm-w);
   height: var(--wm-h);
-  border-radius: 4px;
 }
 
 .glyphs {
@@ -182,9 +186,8 @@
   align-items: center;
   min-height: 44px;
   padding-inline: 5px 4px;
-  border-radius: 6px;
-  /* The links sit close together: the ring hugs the link so it never covers its neighbors. */
-  outline-offset: 0;
+  /* The links sit close together: a single ring, clear of the word and of its neighbors. */
+  outline-offset: 1px;
   box-shadow: none;
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -308,7 +311,7 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  /* Four shared rows (meta, name, line, slot), so the three cards align whatever their copy. */
+  /* Four shared rows (name, line, host, slot), so the three cards align whatever their copy. */
   grid-template-rows: repeat(4, auto);
   /* Wide, because each card's hover border lives in the gap. */
   --card-gap: var(--space-48);
@@ -333,9 +336,9 @@
   grid-template-columns: minmax(0, 1fr);
   grid-row: 1 / -1;
   grid-template-rows: subgrid;
+  position: relative;
+  isolation: isolate;
   padding: var(--card-pad);
-  /* The light in the slot runs to the card's own edges. */
-  overflow: clip;
   background: var(--bg-1);
   /* The top edge of each card catches the falling light. */
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--paper) 10%, transparent);
@@ -343,20 +346,17 @@
   scroll-margin-block: var(--space-32);
 }
 
+/* Where the door leads: the last line of text, after the name and what the arm does. */
 .cardMeta {
   display: flex;
   /* If the subdomain wraps at large text sizes, the dot and the arrow stay on its first line. */
   align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-12);
+  gap: var(--space-8);
   min-height: 1.25rem;
+  margin-top: var(--space-16);
 }
 
 .host {
-  display: inline-flex;
-  flex: 1 1 auto;
-  align-items: flex-start;
-  gap: var(--space-8);
   min-width: 0;
   /* At large text sizes a subdomain wraps at its dots (ArmCard), then anywhere, never overflowing. */
   overflow-wrap: anywhere;
@@ -380,7 +380,6 @@
 }
 
 .name {
-  margin-top: var(--space-24);
   font: 400 3.5rem/1 var(--serif);
   letter-spacing: -0.02em;
   /* Last resort at very large text sizes: the name breaks rather than leaving its card. */
@@ -396,25 +395,40 @@
 }
 
 /*
-  The creature slot. A creature will live here later. Until then it holds the light that
-  falls from the name: the same bars, under the same letter stems (--stems is the gradient
-  the shafts use), so each card shows the columns that actually pass through it and the
-  three differ. It has no box of its own. It runs to the card's edges and pools at its foot,
-  like light under a door.
+  The creature slot: room kept at the foot of the card, where a creature will live later.
+  Until then it is empty, and it is where the card's light is strongest.
 */
 .slot {
-  --slot-light: var(--paper);
   height: 132px;
-  margin: var(--space-24) calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad));
-  opacity: 0.22;
+}
+
+/*
+  The light that falls from the name passes through each card. It is the same bars, under the
+  same letter stems (--stems is the gradient the shafts on the wall use), shifted to this
+  card's place under the name, so each card shows the columns that actually cross it and the
+  three differ. Faint through the text, it gathers at the card's foot and carries on a little
+  way below it, like light under a door. It has no box.
+*/
+.card::before {
+  --light: var(--paper);
+  --below: 28px;
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 calc(-1 * var(--below));
+  opacity: var(--light-rest, 0.22);
   background: repeating-linear-gradient(
     90deg,
-    var(--slot-light) 0 var(--bar-line),
+    var(--light) 0 var(--bar-line),
     transparent var(--bar-line) var(--bar-period)
   );
   /* The stems mask is as wide as the whole card row and shifted to this card's place in it. */
-  -webkit-mask-image: var(--stems), linear-gradient(180deg, transparent, #000 92%);
-  mask-image: var(--stems), linear-gradient(180deg, transparent, #000 92%);
+  -webkit-mask-image:
+    var(--stems),
+    linear-gradient(180deg, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.16) 42%, #000 calc(100% - var(--below)), transparent);
+  mask-image:
+    var(--stems),
+    linear-gradient(180deg, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.16) 42%, #000 calc(100% - var(--below)), transparent);
   -webkit-mask-size: calc(300% + 2 * var(--card-gap)) 100%, 100% 100%;
   mask-size: calc(300% + 2 * var(--card-gap)) 100%, 100% 100%;
   -webkit-mask-position: calc(var(--i, 0) * 50%) 0, 0 0;
@@ -423,6 +437,7 @@
   mask-repeat: no-repeat;
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
+  pointer-events: none;
   transition: opacity var(--dur-exit) var(--ease-out);
 }
 
@@ -443,12 +458,21 @@
   transition: none;
 }
 
-/* The arm's own site takes over the screen. Driven by HeroMotion. */
+/*
+  The arm's own site takes over the screen. Driven by HeroMotion, which sets --arm.
+  Not a flat field of color: the wall, with the same bars of light in the arm's color.
+*/
 .curtain {
   position: fixed;
   inset: 0;
   z-index: 10;
   visibility: hidden;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--arm, var(--paper)) 34%, var(--bg-0)) 0 var(--bar-line),
+      color-mix(in srgb, var(--arm, var(--paper)) 12%, var(--bg-0)) var(--bar-line) var(--bar-period)
+    );
   pointer-events: none;
 }
 
@@ -464,13 +488,13 @@
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--paper) 10%, transparent);
 }
 
-.card:focus-visible .slot {
-  --slot-light: color-mix(in srgb, var(--paper) 70%, var(--accent));
-  opacity: 0.4;
+.card:focus-visible::before {
+  --light: color-mix(in srgb, var(--paper) 70%, var(--accent));
+  opacity: var(--light-awake, 0.4);
 }
 
 /* While the keyboard is among the cards, nothing eases: not the card left, not the card entered. */
-.cards:has(:focus-visible) .slot {
+.cards:has(:focus-visible) .card::before {
   transition: none;
 }
 
@@ -481,28 +505,14 @@
     inset 0 0 0 1px var(--accent);
 }
 
-.card:active .slot {
-  --slot-light: color-mix(in srgb, var(--paper) 70%, var(--accent));
-  opacity: 0.46;
+.card:active::before {
+  --light: color-mix(in srgb, var(--paper) 70%, var(--accent));
+  opacity: calc(var(--light-awake, 0.4) + 0.06);
 }
 
 /* The light follows keyboard focus at once too. */
 .hero:not([data-live]):has(:focus-visible) :is(.glyphs, .shafts) {
   transition: opacity var(--dur-slow) var(--ease-out);
-}
-
-/* Focus and press both give the light a quarter of the arm's color. Press is what touch gets. */
-.hero:has([data-arm="labs"]:is(:focus-visible, :active)) {
-  --lamp: color-mix(in srgb, var(--paper) 75%, var(--labs));
-}
-
-.hero:has([data-arm="studio"]:is(:focus-visible, :active)) {
-  --lamp: color-mix(in srgb, var(--paper) 75%, var(--studio));
-}
-
-/* Yellow is far lighter than the other two accents: it needs less to color the light. */
-.hero:has([data-arm="robotics"]:is(:focus-visible, :active)) {
-  --lamp: color-mix(in srgb, var(--paper) 84%, var(--robotics));
 }
 
 .nav a:active {
@@ -528,9 +538,9 @@
     transition-duration: var(--dur-fast);
   }
 
-  .item:hover .slot {
-    --slot-light: color-mix(in srgb, var(--paper) 70%, var(--accent));
-    opacity: 0.4;
+  .item:hover .card::before {
+    --light: color-mix(in srgb, var(--paper) 70%, var(--accent));
+    opacity: var(--light-awake, 0.4);
     transition-duration: var(--dur-base);
   }
 
@@ -543,17 +553,6 @@
     opacity: 1;
   }
 
-  .hero:has(.item:hover [data-arm="labs"]) {
-    --lamp: color-mix(in srgb, var(--paper) 75%, var(--labs));
-  }
-
-  .hero:has(.item:hover [data-arm="studio"]) {
-    --lamp: color-mix(in srgb, var(--paper) 75%, var(--studio));
-  }
-
-  .hero:has(.item:hover [data-arm="robotics"]) {
-    --lamp: color-mix(in srgb, var(--paper) 84%, var(--robotics));
-  }
 }
 
 /* ---------- Keyframes ---------- */
@@ -661,27 +660,42 @@
   }
 
   .name {
-    margin-top: var(--space-16);
     font-size: 2.5rem;
   }
 
-  /* Stacked, each card spans the whole name, so the slot is a low band of all its columns. */
-  .slot {
-    height: 56px;
-    margin-top: var(--space-16);
+  /*
+    Stacked, each card spans the whole name, so its light is all of the name's columns:
+    quieter, and rising over a taller band so it reads as light and not as a row of ticks.
+  */
+  .card {
+    --light-rest: 0.14;
+    --light-awake: 0.3;
+  }
+
+  .card::before {
     -webkit-mask-size: 100% 100%, 100% 100%;
     mask-size: 100% 100%, 100% 100%;
     -webkit-mask-position: 0 0, 0 0;
     mask-position: 0 0, 0 0;
   }
+
+  .slot {
+    height: 88px;
+  }
 }
 
 @media (max-width: 699.98px) {
   .hero {
-    --gutter: 20px;
+    /* Wide enough that a card's grid border clears the screen edge. */
+    --gutter: var(--space-24);
     /* The second door is cut just under its name. */
     --peek: 316px;
     padding-bottom: var(--space-48);
+  }
+
+  /* With every touch border lit at once, the rings need clear wall between them. */
+  .cards {
+    --card-gap: var(--space-48);
   }
 
   .top {
@@ -713,8 +727,11 @@
   }
 
   .name {
-    margin-top: var(--space-12);
     font-size: 2.25rem;
+  }
+
+  .cardMeta {
+    margin-top: var(--space-12);
   }
 
   .about {
@@ -723,8 +740,7 @@
   }
 
   .slot {
-    height: 40px;
-    margin-top: var(--space-12);
+    height: 64px;
   }
 }
 
@@ -797,8 +813,8 @@
 
   .glyphs,
   .shafts,
-  .slot,
-  .item:hover .slot {
+  .card::before,
+  .item:hover .card::before {
     transition-duration: var(--dur-fast);
   }
 

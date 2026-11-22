@@ -10,7 +10,6 @@ import {
   ShaderMaterial,
   UnsignedByteType,
   Vector2,
-  Vector3,
   Vector4,
 } from "three";
 import { fragmentShader, vertexShader } from "./shaders";
@@ -113,8 +112,6 @@ function Wall({ signals, pathD, viewBox, onReady, onFail }: Omit<HeroSceneProps,
       uPeriod: { value: 3.5 },
       uPointer: { value: new Vector2(0, 0) },
       uPresence: { value: 0 },
-      uTint: { value: new Vector3(0.957, 0.957, 0.945) },
-      uTintAmt: { value: 0 },
       uCardsY: { value: 0 },
       uShaftGain: { value: 0.13 },
     }),
@@ -193,8 +190,6 @@ function Wall({ signals, pathD, viewBox, onReady, onFail }: Omit<HeroSceneProps,
     u.uDpr.value = dpr;
     u.uRect.value.set(signals.rectX, signals.rectY, signals.rectW, signals.rectH);
     u.uStrength.value = signals.strength;
-    u.uTint.value.set(signals.tintR, signals.tintG, signals.tintB);
-    u.uTintAmt.value = signals.tintAmt;
     u.uCardsY.value = signals.cardsY;
     // On narrow screens the gap under the name is tall and empty: more light falls through it.
     u.uShaftGain.value = signals.rectW < 960 ? 0.2 : 0.13;

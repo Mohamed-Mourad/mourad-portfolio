@@ -47,6 +47,16 @@ for (const [w, h] of SIZES) {
   await context.close();
 }
 
+// The name answering the pointer: bars brighten and thicken near it.
+{
+  const { context, page } = await open(1440, 900);
+  await page.mouse.move(300, 300);
+  await page.mouse.move(520, 260, { steps: 20 });
+  await page.waitForTimeout(900);
+  await save(page, "1440-pointer-on-name");
+  await context.close();
+}
+
 for (const arm of ARMS) {
   const { context, page } = await open(1440, 900);
   const card = page.locator(`a[data-arm="${arm}"]`);
