@@ -1,5 +1,7 @@
 # morad.com — the creatures in the arm cards
 
+> **Partly superseded by [`06-creature-worlds.md`](06-creature-worlds.md)** (the world prototypes and three founder decisions, 22 Nov 2026): sections 1 (the slot, its masks and fades), 2 (when creatures run), 3's input table, focus points and touch showing, 4 (still size and mount timing) and 6's budgets. 06 lists what still holds here. Kept below unchanged, as the record of what shipped first.
+
 Status: **built and reviewed** (22 Nov 2026). Written before the build; measurements and review changes are filled in below. This file supersedes the creature-slot row of `04-hero-revision.md` section A and the arm-card lines of `docs/plans/01-morad.com.md`. Everything else in `04` stands.
 
 **Skills that informed this file:** `frontend-design` (one idea: the creature is the card's own material, not a widget), `impeccable` `shape` in pinned mode (seed: none (pinned); the direction contract's thesis is unchanged), `emil-design-eng` and `animate` (when to run, what eases, what is instant), `choreograph` (the grid ripple leads, the creature follows; what stays still).

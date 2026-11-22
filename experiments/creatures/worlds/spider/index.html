@@ -728,6 +728,9 @@ class Specimen {
     new ResizeObserver(() => { this.resize(); this.kick(); }).observe(el);
     new IntersectionObserver(([en]) => { this.visible = en.isIntersecting; this.kick(); }).observe(el);
     document.addEventListener('visibilitychange', () => this.kick());
+    // test-only: ?warm=seconds runs the lab ahead without drawing, so any moment can be captured
+    const WARM = +new URLSearchParams(location.search).get('warm') || 0;
+    for (let i = 0; i < WARM * 60; i++) this.lab.update(1 / 60, { laser: null, laserSpeed: 0, laserStill: 0 }, false);
     this.resize();
     if (!this.r.gl) { this.o.fillStyle = '#8f8e88'; this.o.font = '12px "Geist Mono", monospace'; this.o.fillText('This specimen needs WebGL2.', 20, 30); return; }
     this.kick();

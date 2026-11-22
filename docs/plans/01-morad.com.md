@@ -26,9 +26,9 @@ Later: `/writing` for essays, `/press` for a press kit, and Arabic.
    - A small "● Cairo 00:15" live local clock at top right gives a basement-style live detail that is always true.
 2. **The three arm cards.** Three cards peek up from the bottom edge of the hero, following FluxEdit's layout.
    - Each card is a type-led door: the arm's name, one line on what it does, and its subdomain, with the whole card as one link.
-   - At its foot lives the arm's creature, engraved in the same vertical striation lines as the name: an octopus for **Labs**, a butterfly for **Studio**, a spider on its web for **Robotics**. Each shows as a still at rest and comes alive while its card is hovered or focused (once on touch).
-   - On hover, a contribution-grid border ripples around the card in its accent, the card's light warms, and its creature wakes. Nothing lifts or fills.
-   - Specs: `docs/design/morad-com/04-hero-revision.md` (cards, grid) and `05-creatures-in-cards.md` (creatures).
+   - Each card is its arm's small world, engraved in the same vertical striation lines as the name, filling the card edge to edge with the text printed over it: an octopus on the deep seabed for **Labs**, a butterfly in a forest clearing for **Studio**, a robot spider on a robotics workbench for **Robotics**. The first paint is a still; each creature then roams its world while its card is on screen, and now and then winks at the card's name.
+   - On hover, a contribution-grid border ripples around the card in its accent, the card's light warms, and the cursor becomes the creature's sun, laser or lantern. Nothing lifts or fills. The card stays one link.
+   - Specs: `docs/design/morad-com/04-hero-revision.md` (cards, grid), `05-creatures-in-cards.md` and `06-creature-worlds.md` (creatures; 06 supersedes parts of 05).
 3. **The statement.** One paragraph in the Anthropic style: a sans-bold claim running into a serif explanation of what Morad is and why the three arms belong together.
 4. **How the arms connect.** The LABS / STUDIO / ROBOTICS lockup drawn as a small diagram: Labs explorations feed Studio and Robotics, and Studio revenue funds Labs.
 5. **Latest from all three.** The three newest dated items from across the arm sites, pulled automatically at build time. They show the company is moving.

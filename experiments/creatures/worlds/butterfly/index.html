@@ -814,6 +814,11 @@ class Specimen {
     new ResizeObserver(() => { this.resize(); this.kick(); }).observe(el);
     new IntersectionObserver(([en]) => { this.visible = en.isIntersecting; this.kick(); }).observe(el);
     document.addEventListener('visibilitychange', () => this.kick());
+    // test-only: ?warm=seconds runs the clearing ahead without drawing, so any moment can be captured
+    const WARM = +new URLSearchParams(location.search).get('warm') || 0;
+    for (let i = 0; i < WARM * 60; i++) { const p = this.b.pos; this.world.step(1 / 60, null, false);
+      this.b.update(1 / 60, { sunPresent: false, sunPlate: null, finger: null, fingerStill: 0, pointFlower: null, pointHeld: 0, cursorDist: 9, speed: 0, threat: null, shaft: p[0] > -1.7 && p[0] < -0.6 ? 0.45 : 0 }, false); }
+    this.snapCam = WARM > 0;
     this.resize();
     if (!this.r.gl) { this.o.fillStyle = '#8f8e88'; this.o.font = '12px "Geist Mono", monospace'; this.o.fillText('This specimen needs WebGL2.', 20, 30); return; }
     this.kick();
@@ -842,7 +847,7 @@ class Specimen {
     const px = this.pointer && this.inside ? clamp(this.pointer.x / w * 2 - 1, -1, 1) : 0, py = this.pointer && this.inside ? clamp(this.pointer.y / h * 2 - 1, -1, 1) : 0;
     if (!this.reduced) { this.camAz.set(px * 6 * DEG); this.camEl.set(-py * 3 * DEG); this.camAz.step(dt); this.camEl.step(dt); }
     // the camera drifts after the butterfly, so it stays the centre of the picture
-    const span = Math.max(0, 3.3 - w / (this.S || 100) / 2); this.camX.set(clamp(b.pos[0] * 0.6, -span, span)); this.camZ.set(this.compact ? 0.55 + b.pos[2] * 0.5 : 0.78 + b.pos[2] * 0.25); if (this.reduced) { this.camX.x = this.camX.target; this.camZ.x = this.camZ.target; } else { this.camX.step(dt); this.camZ.step(dt); }
+    const span = Math.max(0, 3.3 - w / (this.S || 100) / 2); this.camX.set(clamp(b.pos[0] * 0.6, -span, span)); this.camZ.set(this.compact ? 0.55 + b.pos[2] * 0.5 : 0.78 + b.pos[2] * 0.25); if (this.reduced || this.snapCam) { this.camX.x = this.camX.target; this.camZ.x = this.camZ.target; this.snapCam = false; } else { this.camX.step(dt); this.camZ.step(dt); }
     const { VP, cam, S } = this.camera(w, h); this.lastVP = VP;
     const sunPresent = this.inside || performance.now() < this.tapSunUntil;
     const finger = this.pointer && sunPresent ? this.finger(VP, this.pointer.x, this.pointer.y, w, h) : null;
