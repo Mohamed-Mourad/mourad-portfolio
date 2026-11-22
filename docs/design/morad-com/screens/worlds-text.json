@@ -1,0 +1,92 @@
+[
+  {
+    "name": "octopus",
+    "frames": 11421,
+    "coveredShare": 0,
+    "longestCover": 0,
+    "maxNameCover": 0,
+    "hostFrames": 0,
+    "maxShift": 0,
+    "maxTurn": 0,
+    "visits": 0,
+    "longestVisit": 0,
+    "contrast": {
+      "name": {
+        "worldY": 0.0166,
+        "ratio": 13.21,
+        "need": 3
+      },
+      "line": {
+        "worldY": 0.023,
+        "ratio": 7.23,
+        "need": 4.5
+      },
+      "host": {
+        "worldY": 0.0381,
+        "ratio": 9.98,
+        "need": 4.5
+      }
+    },
+    "breaks": []
+  },
+  {
+    "name": "butterfly",
+    "frames": 11422,
+    "coveredShare": 0,
+    "longestCover": 0,
+    "maxNameCover": 0,
+    "hostFrames": 0,
+    "maxShift": 0,
+    "maxTurn": 0,
+    "visits": 0,
+    "longestVisit": 0,
+    "contrast": {
+      "name": {
+        "worldY": 0.0249,
+        "ratio": 11.74,
+        "need": 3
+      },
+      "line": {
+        "worldY": 0.0219,
+        "ratio": 7.34,
+        "need": 4.5
+      },
+      "host": {
+        "worldY": 0.019,
+        "ratio": 12.76,
+        "need": 4.5
+      }
+    },
+    "breaks": []
+  },
+  {
+    "name": "spider",
+    "frames": 11350,
+    "coveredShare": 0,
+    "longestCover": 0,
+    "maxNameCover": 0,
+    "hostFrames": 0,
+    "maxShift": 0,
+    "maxTurn": 0,
+    "visits": 1,
+    "longestVisit": 1.73,
+    "contrast": {
+      "name": {
+        "worldY": 0.0184,
+        "ratio": 12.85,
+        "need": 3
+      },
+      "line": {
+        "worldY": 0.0202,
+        "ratio": 7.52,
+        "need": 4.5
+      },
+      "host": {
+        "worldY": 0.0527,
+        "ratio": 8.56,
+        "need": 4.5
+      }
+    },
+    "breaks": []
+  }
+]
