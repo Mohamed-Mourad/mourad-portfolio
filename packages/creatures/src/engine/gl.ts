@@ -6,45 +6,89 @@
 
 export type Program = {
   p: WebGLProgram;
+  /** Uniform locations by name, looked up (and cached) on first use, so nothing waits on the link. */
   u: Record<string, WebGLUniformLocation | null>;
+  /** Attribute locations bound before linking (the `attribs` passed to program()), by name. */
+  a: Record<string, number>;
 };
 
-/** Compiles and links a program. `attribs` binds attribute names to locations before linking. */
+type Pending = { gl: WebGL2RenderingContext; p: WebGLProgram; vs: WebGLShader; fs: WebGLShader };
+const pending = new Set<Pending>();
+
+/**
+ * Compiles and links a program. `attribs` binds attribute names to locations 0, 1, 2… before
+ * linking. Nothing here waits for the driver: compile and link status are checked in
+ * programsReady(), which the host awaits (in small slices, with KHR_parallel_shader_compile where
+ * the browser has it) before the first frame. A synchronous status query would block the main
+ * thread for the whole compile: hundreds of ms on a phone (06, budgets).
+ */
 export function program(gl: WebGL2RenderingContext, vs: string, fs: string, attribs?: readonly string[]): Program {
   const make = (type: number, src: string) => {
     const s = gl.createShader(type);
     if (!s) throw new Error("createShader failed");
     gl.shaderSource(s, src);
     gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? "shader");
     return s;
   };
   const p = gl.createProgram();
   if (!p) throw new Error("createProgram failed");
-  gl.attachShader(p, make(gl.VERTEX_SHADER, vs));
-  gl.attachShader(p, make(gl.FRAGMENT_SHADER, fs));
-  attribs?.forEach((name, i) => gl.bindAttribLocation(p, i, name));
+  const v = make(gl.VERTEX_SHADER, vs);
+  const f = make(gl.FRAGMENT_SHADER, fs);
+  gl.attachShader(p, v);
+  gl.attachShader(p, f);
+  const a: Record<string, number> = {};
+  attribs?.forEach((name, i) => {
+    gl.bindAttribLocation(p, i, name);
+    a[name] = i;
+  });
   gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? "link");
-  const u: Record<string, WebGLUniformLocation | null> = {};
-  const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) as number;
-  for (let i = 0; i < n; i++) {
-    const info = gl.getActiveUniform(p, i);
-    if (info) u[info.name.replace("[0]", "")] = gl.getUniformLocation(p, info.name);
-  }
-  return { p, u };
+  pending.add({ gl, p, vs: v, fs: f });
+  const cache: Record<string, WebGLUniformLocation | null> = {};
+  const u = new Proxy(cache, {
+    get(target, name) {
+      if (typeof name !== "string") return undefined;
+      if (!(name in target)) target[name] = gl.getUniformLocation(p, name);
+      return target[name];
+    },
+  });
+  return { p, u, a };
 }
 
-/** A vertex array holding one full-screen triangle, bound to attribute `p` of `prog`. */
-export function fullScreenTriangle(gl: WebGL2RenderingContext, prog: WebGLProgram, attribute = "p"): WebGLVertexArrayObject {
+/**
+ * Resolves once every program created so far on `gl` has linked, yielding to the page between
+ * checks; throws if one failed (the host then keeps the still).
+ */
+export async function programsReady(gl: WebGL2RenderingContext): Promise<void> {
+  const ext = gl.getExtension("KHR_parallel_shader_compile") as { COMPLETION_STATUS_KHR: number } | null;
+  const mine = () => [...pending].filter((x) => x.gl === gl);
+  if (ext) {
+    const until = performance.now() + 10000;
+    while (mine().some((x) => !gl.getProgramParameter(x.p, ext.COMPLETION_STATUS_KHR)) && performance.now() < until) {
+      await new Promise((resolve) => setTimeout(resolve, 16));
+    }
+  }
+  for (const x of mine()) {
+    // One program at a time, each in its own task, so a slow driver never blocks for all of them.
+    const ok = gl.getProgramParameter(x.p, gl.LINK_STATUS) as boolean;
+    if (!ok && !gl.isContextLost()) {
+      const log = gl.getShaderInfoLog(x.vs) || gl.getShaderInfoLog(x.fs) || gl.getProgramInfoLog(x.p) || "link failed";
+      pending.delete(x);
+      throw new Error(log);
+    }
+    pending.delete(x);
+    if (!ext) await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+}
+
+/** A vertex array holding one full-screen triangle, at attribute location `location` (bound before linking). */
+export function fullScreenTriangle(gl: WebGL2RenderingContext, location = 0): WebGLVertexArrayObject {
   const vao = gl.createVertexArray();
   gl.bindVertexArray(vao);
   const b = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, b);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const l = gl.getAttribLocation(prog, attribute);
-  gl.enableVertexAttribArray(l);
-  gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
+  gl.enableVertexAttribArray(location);
+  gl.vertexAttribPointer(location, 2, gl.FLOAT, false, 0, 0);
   gl.bindVertexArray(null);
   return vao;
 }

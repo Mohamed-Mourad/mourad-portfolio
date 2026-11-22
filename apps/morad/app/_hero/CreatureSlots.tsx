@@ -81,11 +81,28 @@ export function CreatureSlots() {
       };
       let idle = 0;
       let timer = 0;
-      if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(start, { timeout: 2000 });
-      else timer = window.setTimeout(start, 200);
+      const schedule = () => {
+        if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(start, { timeout: 2000 });
+        else timer = window.setTimeout(start, 200);
+      };
+      // Touch: a card roams only when 60% of it is in view, which on a phone's first screen it is
+      // not, so nothing is mounted before the visitor first scrolls or touches the page: the load
+      // itself does no WebGL work (06, section 7).
+      const firstGesture = () => {
+        window.removeEventListener("scroll", firstGesture);
+        window.removeEventListener("touchstart", firstGesture);
+        schedule();
+      };
+      if (fine.matches) schedule();
+      else {
+        window.addEventListener("scroll", firstGesture, { passive: true });
+        window.addEventListener("touchstart", firstGesture, { passive: true });
+      }
       cleanups.push(() => {
         if (idle) window.cancelIdleCallback(idle);
         window.clearTimeout(timer);
+        window.removeEventListener("scroll", firstGesture);
+        window.removeEventListener("touchstart", firstGesture);
         near.disconnect();
       });
     } else {

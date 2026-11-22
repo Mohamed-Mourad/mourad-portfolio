@@ -83,8 +83,8 @@ export class LinesPass {
     private gl: WebGL2RenderingContext,
     variant: LinesVariant,
   ) {
-    this.prog = program(gl, VS_QUAD, variant === "glow" ? FS_GLOW : FS_GROUND);
-    this.vao = fullScreenTriangle(gl, this.prog.p);
+    this.prog = program(gl, VS_QUAD, variant === "glow" ? FS_GLOW : FS_GROUND, ["p"]);
+    this.vao = fullScreenTriangle(gl, this.prog.a.p);
   }
   /** Frees the program and the triangle's vertex array. */
   dispose() {

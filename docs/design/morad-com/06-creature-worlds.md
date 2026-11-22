@@ -180,8 +180,9 @@ This replaces 05 section 4.
 | --- | --- | --- |
 | First paint | HTML | `.world` holds the still: `<picture>` with AVIF and WebP at 1× and 2×, **1024 × 512** CSS px, anchored to the card's bottom centre (`bottom: 0; left: 50%`), cropped by the card. The band is the still's bottom 240 px. The first card's still is eager with `fetchpriority="high"`; the others lazy and low |
 | Island | After the scripted entrance and idle, with `GridBorders` (unchanged) | `CreatureSlots`: observers and listeners, no creature code |
-| First mount | The first `requestIdleCallback` (timeout 2 s) after the island | The first card at least 20% in view is mounted: its engine and creature chunks are imported and built |
+| First mount | The first `requestIdleCallback` (timeout 2 s) after the island; on touch, after the visitor first scrolls or touches the page | The first card in view is mounted: its engine and creature chunks are imported and built. On touch a card only roams at 60% in view, which a phone's first screen does not give it, so mounting earlier would only cost the load |
 | Other mounts | A card comes within 200 px of the viewport | Same |
+| Shaders | During mount | Compiled and linked in parallel (`KHR_parallel_shader_compile`) with no synchronous status query; the host checks them in 16 ms slices before priming. A synchronous link cost 460 ms of main thread on this laptop |
 | Prime | During mount | The simulation runs from its seed for the still's warm-up (below) in 1/60 s steps, sliced into 6 ms tasks, without drawing; the fonts are awaited; one frame is drawn and swapped for the still in the same frame |
 | Failure | No WebGL2, a shader fails, a lost context | The canvases are removed; the still stays |
 

@@ -252,7 +252,7 @@ export class Renderer {
     const bufs: Mesh["bufs"] = {};
     const P = p instanceof Float32Array ? p : new Float32Array(p), N = n instanceof Float32Array ? n : new Float32Array(n);
     for (const [name, data, size] of [["aPos", P, 3], ["aNor", N, 3], ["aUV", uv, 2]] as const) {
-      const l = gl.getAttribLocation(this.pS.p, name);
+      const l = this.pS.a[name] ?? -1;
       if (!data) { if (l >= 0) { gl.disableVertexAttribArray(l); gl.vertexAttrib2f(l, 0, 0); } continue; }
       const b = gl.createBuffer(); this.buffers.push(b);
       gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, dynamic ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);

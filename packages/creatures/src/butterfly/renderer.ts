@@ -150,8 +150,8 @@ export class Renderer {
   ) {
     this.ink = palette.ink;
     this.ramp = new Float32Array(RAMP_STOPS.flatMap((h) => (h ? hex(h) : palette.accent)));
-    this.pWing = program(gl, VS_WING, FS_WING);
-    this.pBody = program(gl, VS_BODY, FS_BODY);
+    this.pWing = program(gl, VS_WING, FS_WING, ["aUV"]);
+    this.pBody = program(gl, VS_BODY, FS_BODY, ["aPos"]);
     this.pWorld = program(gl, VS_WORLD, FS_WORLD, ["aPos", "aNor", "aUV"]);
     this.lines = new LinesPass(gl, "glow");
     // wing grid
@@ -163,7 +163,7 @@ export class Renderer {
       const W = WING[kind];
       const data = new Float32Array(uv.length);
       for (let k = 0; k < uv.length; k += 2) { data[k] = uv[k]! * W.umax; data[k + 1] = W.v0 + uv[k + 1]! * (W.v1 - W.v0); }
-      wingVAO[kind] = this.vao(this.pWing.p, "aUV", data, 2, new Uint16Array(idx));
+      wingVAO[kind] = this.vao(this.pWing, "aUV", data, 2, new Uint16Array(idx));
     }
     this.wingVAO = wingVAO;
     this.wingCount = idx.length;
@@ -171,7 +171,7 @@ export class Renderer {
     const sp: number[] = [], si: number[] = [], SL = 18, ST = 12;
     for (let a = 0; a <= ST; a++) { const th = (a / ST) * Math.PI; for (let b = 0; b <= SL; b++) { const ph = (b / SL) * 2 * Math.PI; sp.push(Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)); } }
     for (let a = 0; a < ST; a++) for (let b = 0; b < SL; b++) { const i0 = a * (SL + 1) + b; si.push(i0, i0 + SL + 1, i0 + 1, i0 + 1, i0 + SL + 1, i0 + SL + 2); }
-    this.sphere = this.vao(this.pBody.p, "aPos", new Float32Array(sp), 3, new Uint16Array(si));
+    this.sphere = this.vao(this.pBody, "aPos", new Float32Array(sp), 3, new Uint16Array(si));
     this.sphereCount = si.length;
     // world meshes: sphere (with normals), capped cylinder along y, box
     const wsu: number[] = [];
@@ -211,10 +211,10 @@ export class Renderer {
     this.mask = new MaskTarget(gl, true);
   }
 
-  private vao(p: WebGLProgram, name: string, data: Float32Array, size: number, idx: Uint16Array | null) {
+  private vao(p: Program, name: string, data: Float32Array, size: number, idx: Uint16Array | null) {
     const gl = this.gl, v = gl.createVertexArray(); gl.bindVertexArray(v);
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); this.buffers.push(b);
-    const l = gl.getAttribLocation(p, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0);
+    const l = p.a[name] ?? 0; gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0);
     if (idx) { const e = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW); this.buffers.push(e); }
     gl.bindVertexArray(null); this.vaos.push(v); return v;
   }

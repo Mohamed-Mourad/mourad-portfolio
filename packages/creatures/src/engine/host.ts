@@ -5,6 +5,7 @@
   governor. The creature owns only its simulation and its drawing.
   Spec: docs/design/morad-com/06-creature-worlds.md, sections 1–5 and 7.
 */
+import { programsReady } from "./gl";
 import type { TextCaps } from "./lines";
 import { clamp, lerp, smooth } from "./math";
 import { TextGovernor } from "./text";
@@ -185,6 +186,17 @@ export class Specimen {
       this.cleanups.push(() => glCanvas.removeEventListener("webglcontextlost", lost));
     }
     this.listen();
+    // Shaders compile in parallel while the page goes on; nothing waits on the driver (06, budgets).
+    const gl = glCanvas?.getContext("webgl2") ?? null;
+    if (gl) {
+      try {
+        await programsReady(gl);
+      } catch (error) {
+        console.error(error);
+        this.fail();
+        return false;
+      }
+    }
     // Labels and readouts are drawn in the app's fonts: wait for them before the first frame.
     try {
       await Promise.all([document.fonts.load(`10px ${fonts.mono}`), document.fonts.load(`italic 17px ${fonts.serif}`)]);
