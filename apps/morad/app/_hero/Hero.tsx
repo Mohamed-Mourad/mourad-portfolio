@@ -6,6 +6,7 @@ import { ArmCard } from "./ArmCard";
 import { CairoClock, CLOCK_BOOT } from "./CairoClock";
 import styles from "./Hero.module.css";
 import { HeroIslands } from "./HeroIslands";
+import { MotionControl } from "./MotionControl";
 
 const NAV = [
   { label: "Labs", href: "https://labs.morad.com" },
@@ -78,6 +79,11 @@ export function Hero() {
               Labs, Studio, Robotics. One senior team in Cairo.
             </p>
           </div>
+        </div>
+
+        {/* Before the cards, so it is reached before the moving content (WCAG 2.2.2; 06). */}
+        <div className={styles.motionRow}>
+          <MotionControl />
         </div>
 
         <ul id="arms" className={styles.cards} role="list" aria-label="The three arms" data-fade tabIndex={-1}>

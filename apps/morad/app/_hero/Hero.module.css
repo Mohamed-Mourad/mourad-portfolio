@@ -305,6 +305,71 @@
   animation: rise 600ms var(--ease-out) 300ms backwards;
 }
 
+/*
+  Stop motion / Play motion (06, changed after founder review). A line of the hero's mono voice,
+  set at the cards' top right in the space above them, before them in the tab order. It takes no
+  room of its own (the row is 0 tall), so the cards and the peek stay where they are. Its mark is
+  a small square (stop) or triangle (play), the size of the cards' dots.
+*/
+.motionRow {
+  position: relative;
+  z-index: 1;
+  height: 0;
+}
+
+.motion {
+  position: absolute;
+  right: calc(-1 * var(--space-12));
+  bottom: var(--space-8);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 44px;
+  padding: 0 var(--space-12);
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: 400 0.8125rem/1.25rem var(--mono);
+  white-space: nowrap;
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    color var(--dur-fast) ease,
+    text-decoration-color var(--dur-fast) ease;
+}
+
+.motion:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: -6px;
+  border-radius: 4px;
+}
+
+.motionMark {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background: currentcolor;
+}
+
+.motion[data-motion="stopped"] .motionMark {
+  width: 7px;
+  height: 8px;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.motion[data-motion="stopping"] {
+  color: var(--ink-quiet, var(--ink-soft));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .motion:hover {
+    color: var(--ink);
+    text-decoration-color: currentcolor;
+  }
+}
+
 /* ---------- Arm cards: type-led doors (04-hero-revision.md, section A) ---------- */
 
 .cards {
@@ -463,11 +528,12 @@
 }
 
 /*
-  The light that falls from the name passes through each card. It is the same bars, under the
-  same letter stems (--stems is the gradient the shafts on the wall use), shifted to this
-  card's place under the name, so each card shows the columns that actually cross it and the
-  three differ. Faint through the text, it gathers at the card's foot and carries on a little
-  way below it, like light under a door. It has no box.
+  The light that falls from the name, below each card: the same bars, under the same letter
+  stems (--stems is the gradient the shafts on the wall use), shifted to this card's place under
+  the name, as a short tail under the card's foot, like light under a door. Nothing of the hero's
+  light is drawn over a card's content: the card is opaque to it, the world inside is lit only by
+  its own light (06, changed after founder review). It does not brighten on hover or focus: the
+  grid border is the hover frame. It has no box.
 */
 .card::before {
   --light: var(--paper);
@@ -475,7 +541,7 @@
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 0 0 calc(-1 * var(--below));
+  inset: 100% 0 calc(-1 * var(--below));
   opacity: var(--light-rest, 0.22);
   background: repeating-linear-gradient(
     90deg,
@@ -485,10 +551,10 @@
   /* The stems mask is as wide as the whole card row and shifted to this card's place in it. */
   -webkit-mask-image:
     var(--stems),
-    linear-gradient(180deg, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.16) 42%, rgb(0 0 0 / 0.3) calc(100% - var(--below) - 48px), #000 calc(100% - var(--below)), transparent);
+    linear-gradient(180deg, #000, transparent);
   mask-image:
     var(--stems),
-    linear-gradient(180deg, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.16) 42%, rgb(0 0 0 / 0.3) calc(100% - var(--below) - 48px), #000 calc(100% - var(--below)), transparent);
+    linear-gradient(180deg, #000, transparent);
   -webkit-mask-size: calc(300% + 2 * var(--card-gap)) 100%, 100% 100%;
   mask-size: calc(300% + 2 * var(--card-gap)) 100%, 100% 100%;
   -webkit-mask-position: calc(var(--i, 0) * 50%) 0, 0 0;
@@ -498,10 +564,6 @@
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
   pointer-events: none;
-  /* Hue and brightness move together (--light is a registered color). */
-  transition:
-    opacity var(--dur-exit) var(--ease-out),
-    --light var(--dur-exit) var(--ease-out);
 }
 
 /* The contribution-grid border (section B). Drawn by GridBorders.tsx; placed and sized there. */
@@ -563,26 +625,11 @@
   outline-offset: 0;
 }
 
-.card:focus-visible::before {
-  --light: color-mix(in srgb, var(--paper) 70%, var(--accent));
-  opacity: var(--light-awake, 0.4);
-}
-
-/* While the keyboard is among the cards, nothing eases: not the card left, not the card entered. */
-.cards:has(:focus-visible) .card::before {
-  transition: none;
-}
-
 /* Press: the one piece of feedback that needs no script, so touch always gets an answer. */
 .card:active::after {
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--paper) 10%, transparent),
     inset 0 0 0 1px var(--accent);
-}
-
-.card:active::before {
-  --light: color-mix(in srgb, var(--paper) 70%, var(--accent));
-  opacity: calc(var(--light-awake, 0.4) + 0.06);
 }
 
 .nav a:active {
@@ -610,12 +657,6 @@
   .nav a:hover {
     text-decoration-color: currentcolor;
     transition-duration: var(--dur-fast);
-  }
-
-  .item:hover .card::before {
-    --light: color-mix(in srgb, var(--paper) 70%, var(--accent));
-    opacity: var(--light-awake, 0.4);
-    transition-duration: var(--dur-base);
   }
 
   .item:hover .arrow {
@@ -737,12 +778,11 @@
   }
 
   /*
-    Stacked, each card spans the whole name, so its light is all of the name's columns:
-    quieter, and rising over a taller band so it reads as light and not as a row of ticks.
+    Stacked, each card spans the whole name, so the light under it is all of the name's columns:
+    quieter.
   */
   .card {
     --light-rest: 0.14;
-    --light-awake: 0.3;
   }
 
   .card::before {
@@ -877,9 +917,7 @@
   }
 
   .glyphs,
-  .shafts,
-  .card::before,
-  .item:hover .card::before {
+  .shafts {
     transition-duration: var(--dur-fast);
   }
 
