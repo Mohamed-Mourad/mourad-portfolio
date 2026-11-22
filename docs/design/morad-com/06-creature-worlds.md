@@ -92,15 +92,15 @@ This replaces 05 section 2.
 ### Letters
 
 - The **name** is split into per-letter spans (`<span aria-hidden="true" data-letter>`), with the real name kept in the DOM as screen-reader text, so the link's accessible name is unchanged ("Enter Labs, Open-source work…, labs.morad.com"). The line and the subdomain row are not split.
-- A letter can be **nudged** (translate and rotate) or **lit**. Nudges spring back: a critically-damped spring, `ω = 14 rad/s, ζ = 0.9`, which returns within 600 ms. Lighting fades in and out at `1 − e^(−10t)` (about 0.3 s).
+- A letter can be **nudged** (translate and rotate) or **lit**. Lit: it brightens from `--ink` to `--paper` and a soft glow of the arm's accent rises behind it (`text-shadow: 0 0 12px accent / ≤ 0.45`); the letter itself never takes the accent (DESIGN: no accent as a text color). Nudges spring back: a critically-damped spring, `ω = 14 rad/s, ζ = 0.9`, which returns within 600 ms. Lighting fades in and out at `1 − e^(−10t)` (about 0.3 s).
 
 ### What each creature does with the text (one wink each)
 
 | Creature | When | What | Letters |
 | --- | --- | --- | --- |
-| Butterfly | Hover: the sun passes over "Studio" | **The letters warm in the sun**, as its flowers open in the light: each letter within 0.4 S of the sun lights with its distance and the sun's strength | Lit, as the octopus's (accent warmth and glow). No movement |
-| Spider | Hover: the laser held on a letter of "Robotics" for 0.6 s | From the bench, the turret turns up and **scans the letter**: the prototype's beam and corner brackets, sized to the glyph, and its label `GLYPH ‘R’`. Scan lasts 1.6 s | The scanned letter lights to `color-mix(--ink 65%, --robotics)` while it is scanned |
-| Octopus | Hover: the lantern passes over "Labs" | **The lantern lights the letters it passes**, as it lights the seabed: each letter within 0.42 S of the lamp brightens with its distance (the prototype's lamp falloff) | Lit: a soft `--labs` glow (`text-shadow: 0 0 12px rgb(47 107 255 / ≤ 0.45)`). No movement |
+| Butterfly | Hover: the sun passes over "Studio" | **The letters warm in the sun**, as its flowers open in the light: each letter within 0.4 S of the sun lights with its distance and the sun's strength | Lit. No movement |
+| Spider | Hover: the laser held on a letter of "Robotics" for 0.6 s | From the bench, the turret turns up and **scans the letter**: the prototype's beam and corner brackets, sized to the glyph. Scan lasts 1.6 s | The scanned letter is lit while it is scanned |
+| Octopus | Hover: the lantern passes over "Labs" | **The lantern lights the letters it passes**, as it lights the seabed: each letter within 0.42 S of the lamp brightens with its distance (the prototype's lamp falloff) | Lit. No movement |
 
 The spider's beam, the sun and the lantern are light, not body: they do not count as covering.
 
@@ -169,6 +169,8 @@ Each change is one drawn frame; between changes no loop runs. Stage mode keeps e
 05's rules stand: the world is `aria-hidden` with nothing focusable, the still's `alt` is empty, the link's accessible name is unchanged (checked in the accessibility tree), focus is visible on all three cards.
 
 **Flashes**: nothing flashes more than three times a second. Checked frame by frame: the octopus's ink (a dark cloud) and camouflage (a colour change over ≥ 0.4 s), the spider's LED row and its celebration, the butterfly's clap. Any blink faster than 3 Hz in a card is slowed to 3 Hz and listed below.
+
+Measured by `scripts/review/worlds-flash.mjs` on every motion and parity video (true speed, 60 fps): in every window of a quarter of the 341 × 256 px ten-degree area, pairs of opposing changes of ≥ 0.1 relative luminance with the darker under 0.8. All three cards and all 15 interaction videos: at most 3 in any second (most 0–2). A stricter test (changes of 10% of the window's own brightness) flags the butterfly's wing beats (up to 9 a second); their absolute change stays under 0.1, so they are motion, not flashes.
 
 ## 7. Loading and mounting
 
@@ -297,4 +299,10 @@ Same look, the same behaviours reached in the same states (butterfly FEEDING, EX
 
 ## Changed in review
 
-(Filled in at review.)
+| Finding | Change |
+| --- | --- |
+| Spider's subdomain row at 4.45:1: the card's falling light is drawn over the world | Caps 0.22 / 0.06 / 0.12 → 0.20 / 0.05 / 0.09 (section 1) |
+| Spider's parts bins repeated along the whole overscanned shelf: a printed strip | The prototype's nine bins only |
+| Critique: the card's light bars gathered to full strength over the whole band, a second stripe system over the engraving ("barcode veil") | `.card::before` stays at 0.16 until 30% at 48 px above the foot, full only in the card's last strip and below it |
+| Critique: lit letters took 35% of the accent (Labs went lavender); DESIGN: no accent as a text color | Lit letters brighten to paper; the accent is only the glow behind |
+| Critique: the spider's scan label `GLYPH ‘R’` was a small accent label above the name (DESIGN) | Label removed; beam, brackets and the lit letter stay |

@@ -1,8 +1,8 @@
 // Gate 7 (prompt 04): nothing flashes more than three times a second (WCAG 2.3.1, general
 // flash threshold, applied conservatively). Reads videos (the motion and parity captures, true
 // speed at 60 fps), and in every window of a quarter of the 341 x 256 px "10 degree" area
-// counts flashes: a pair of opposing changes in relative luminance of 10% or more of the
-// brighter value, with the darker under 0.80. Fails if any window has more than three flashes
+// counts flashes: a pair of opposing changes in relative luminance of 0.1 or more (10% of the
+// maximum relative luminance, 1.0, as WCAG defines it), with the darker under 0.80. Fails if any window has more than three flashes
 // within any one second.
 // Usage: node scripts/review/worlds-flash.mjs <video.webm> [...]
 import { execFileSync } from "node:child_process";
@@ -29,7 +29,7 @@ for (const file of files) {
         for (let y = y0; y < y0 + wh; y++) for (let x = x0; x < x0 + ww; x++) s += lin(raw[f * W * H + y * W + x] / 255);
         series[f] = s / (ww * wh);
       }
-      // Transitions: from a local extreme, a change of >= 10% of the brighter value.
+      // Transitions: from a local extreme, a change of >= 0.1 relative luminance.
       const flips = [];
       let ref = series[0];
       let dir = 0;
@@ -37,7 +37,7 @@ for (const file of files) {
         const v = series[f];
         const hi = Math.max(v, ref);
         const lo = Math.min(v, ref);
-        if (hi - lo >= 0.1 * hi && lo < 0.8) {
+        if (hi - lo >= 0.1 && lo < 0.8) {
           const d = v > ref ? 1 : -1;
           if (d !== dir) flips.push(f);
           dir = d;

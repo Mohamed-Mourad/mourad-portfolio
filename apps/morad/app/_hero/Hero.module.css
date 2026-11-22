@@ -387,11 +387,12 @@
 /*
   Each letter of the name is its own box, so a creature can nudge it (at most 3 px and 4 deg,
   springing back) or light it (06, section 3). The engine sets the transform and --lit (0 to 1).
-  Lit: the letter warms toward the arm's accent and a soft glow of it rises behind.
+  Lit: the letter brightens to paper and a soft glow of the arm's accent rises behind it. The
+  letter itself never takes the accent (DESIGN: no accent as a text color).
 */
 .letter {
   display: inline-block;
-  color: color-mix(in srgb, var(--ink) calc(100% - var(--lit, 0) * 35%), var(--accent));
+  color: color-mix(in srgb, var(--ink) calc(100% - var(--lit, 0) * 100%), var(--paper));
   text-shadow: 0 0 12px rgb(from var(--accent) r g b / calc(var(--lit, 0) * 0.45));
 }
 
@@ -484,10 +485,10 @@
   /* The stems mask is as wide as the whole card row and shifted to this card's place in it. */
   -webkit-mask-image:
     var(--stems),
-    linear-gradient(180deg, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.16) 42%, #000 calc(100% - var(--below)), transparent);
+    linear-gradient(180deg, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.16) 42%, rgb(0 0 0 / 0.3) calc(100% - var(--below) - 48px), #000 calc(100% - var(--below)), transparent);
   mask-image:
     var(--stems),
-    linear-gradient(180deg, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.16) 42%, #000 calc(100% - var(--below)), transparent);
+    linear-gradient(180deg, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.16) 42%, rgb(0 0 0 / 0.3) calc(100% - var(--below) - 48px), #000 calc(100% - var(--below)), transparent);
   -webkit-mask-size: calc(300% + 2 * var(--card-gap)) 100%, 100% 100%;
   mask-size: calc(300% + 2 * var(--card-gap)) 100%, 100% 100%;
   -webkit-mask-position: calc(var(--i, 0) * 50%) 0, 0 0;
