@@ -395,11 +395,51 @@
 }
 
 /*
-  The creature slot: room kept at the foot of the card, where a creature will live later.
-  Until then it is empty, and it is where the card's light is strongest.
+  The creature slot (05-creatures-in-cards.md, section 1). 240 px tall at every width, bled to
+  the card's left, right and bottom edges. It has no box: it fades in over its top 64 px and its
+  side 24 px, the card's light (.card::before) falls through wherever the creature draws nothing,
+  and an opaque engraving is drawn over the card's own surface colour.
 */
 .slot {
-  height: 132px;
+  /* Where the creature's readout sits from the slot's right edge: the card's padding, in px. */
+  --creature-inset: 24px;
+  position: relative;
+  display: block;
+  height: 240px;
+  margin: var(--space-8) calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad));
+  overflow: hidden;
+  -webkit-mask-image:
+    linear-gradient(180deg, transparent, #000 64px),
+    linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+  mask-image:
+    linear-gradient(180deg, transparent, #000 64px),
+    linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  pointer-events: none;
+}
+
+/* The still: wider than any card and centred, so the slot crops it the way the live canvas
+   frames the creature (its scale follows the slot's height only). */
+.still {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1024px;
+  height: 240px;
+  translate: -50% 0;
+}
+
+.still img {
+  display: block;
+  width: 1024px;
+  height: 240px;
+  user-select: none;
+}
+
+/* The live canvas has drawn its first frame, in the still's pose: the still steps aside. */
+.slot[data-live] .still {
+  visibility: hidden;
 }
 
 /*
@@ -689,10 +729,6 @@
     -webkit-mask-position: 0 0, 0 0;
     mask-position: 0 0, 0 0;
   }
-
-  .slot {
-    height: 88px;
-  }
 }
 
 @media (max-width: 699.98px) {
@@ -751,7 +787,7 @@
   }
 
   .slot {
-    height: 64px;
+    --creature-inset: 16px;
   }
 }
 

@@ -3,12 +3,15 @@ import type { Arm } from "./arms";
 import styles from "./Hero.module.css";
 
 const DELAYS = ["380ms", "440ms", "480ms"];
+/** The stills are wider than any card, so one image serves every width, cropped by the slot. */
+const STILL_W = 1024;
+const STILL_H = 240;
 
 /**
  * One arm card: a type-led door. The whole card is a single link. It leads with the arm's
- * name, says what the arm does, says where the link goes, and holds an empty slot for the
- * arm's creature. It shows nothing it does not have.
- * Spec: docs/design/morad-com/04-hero-revision.md, section A.
+ * name, says what the arm does, says where the link goes, and at its foot lives the arm's
+ * creature. It shows nothing it does not have.
+ * Spec: docs/design/morad-com/04-hero-revision.md, section A, and 05-creatures-in-cards.md.
  */
 export function ArmCard({ arm, index }: { arm: Arm; index: number }) {
   return (
@@ -45,9 +48,26 @@ export function ArmCard({ arm, index }: { arm: Arm; index: number }) {
             ↗
           </span>
         </span>
-        {/* Reserved for the arm's animated creature. Until it exists it is empty: the light
-            that falls from the name through this card (.card::before) is strongest here. */}
-        <span className={styles.slot} data-creature-slot={arm.id} aria-hidden="true" />
+        {/* The arm's creature (05-creatures-in-cards.md). First paint is a still of it at rest,
+            generated from the creature itself (scripts/creature-stills.mjs); CreatureSlots puts
+            the live one in its place, in the same pose, when the card is approached. */}
+        <span className={styles.slot} data-creature-slot={arm.id} aria-hidden="true">
+          <picture className={styles.still}>
+            <source type="image/avif" srcSet={`/creatures/${arm.id}.avif 1x, /creatures/${arm.id}@2x.avif 2x`} />
+            <source type="image/webp" srcSet={`/creatures/${arm.id}.webp 1x, /creatures/${arm.id}@2x.webp 2x`} />
+            {/* A plain img on purpose: the still must reach the page pixel for pixel, unresampled. */}
+            <img
+              src={`/creatures/${arm.id}.webp`}
+              alt=""
+              width={STILL_W}
+              height={STILL_H}
+              loading="lazy"
+              decoding="async"
+              fetchPriority="low"
+              draggable={false}
+            />
+          </picture>
+        </span>
       </a>
     </li>
   );

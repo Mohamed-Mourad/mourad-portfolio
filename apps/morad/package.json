@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@gsap/react": "2.1.2",
+    "@morad/creatures": "workspace:*",
     "@morad/three": "workspace:*",
     "@morad/ui": "workspace:*",
     "geist": "1.9.2",

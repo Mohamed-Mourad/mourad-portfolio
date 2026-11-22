@@ -8,6 +8,7 @@ import styles from "./Hero.module.css";
 const SceneMount = dynamic(() => import("./SceneMount").then((m) => m.SceneMount), { ssr: false });
 const HeroMotion = dynamic(() => import("./HeroMotion").then((m) => m.HeroMotion), { ssr: false });
 const GridBorders = dynamic(() => import("./GridBorders").then((m) => m.GridBorders), { ssr: false });
+const CreatureSlots = dynamic(() => import("./CreatureSlots").then((m) => m.CreatureSlots), { ssr: false });
 
 /** The scripted entrance ends at 1180 ms. Nothing here starts before it has. */
 const EARLIEST_LIVE_MS = 1200;
@@ -43,7 +44,8 @@ export function HeroIslands() {
   const [signals] = useState(createHeroSignals);
   const [scene, setScene] = useState(false);
   const [motion, setMotion] = useState(false);
-  // The card borders load for everyone, including reduced motion, where they hold still.
+  // The card borders and the creature slots load for everyone, including reduced motion, where
+  // they hold still (a creature then changes pose without animating).
   const [borders, setBorders] = useState(false);
   const [running, setRunning] = useState(true);
   const origin = useRef({ left: 0, top: 0, clientX: 0, clientY: 0 });
@@ -187,6 +189,7 @@ export function HeroIslands() {
       ) : null}
       {motion ? <HeroMotion signals={signals} /> : null}
       {borders ? <GridBorders /> : null}
+      {borders ? <CreatureSlots /> : null}
     </>
   );
 }

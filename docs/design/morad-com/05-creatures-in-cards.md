@@ -161,6 +161,6 @@ The stills are generated from the creatures themselves by `scripts/creature-stil
 | Stage idle in the card (peeks, tugs, exploring, 30 fps breathing) | None in card mode | Zero CPU when nothing is hovered |
 | Octopus never stops | Settles at home and stops | Same |
 | Octopus entrance (out of the jar) on load | Starts at rest at the den | The still is the first paint; the card has no entrance |
-| State readout at 16 px from the slot's right edge | At the card's padding (24 px, 16 px on phones) | It lines up with the card's text column |
+| State readout always shown, 16 px from the slot's right edge | Shown only while awake (fades over about 0.3 s, `1 − e^(−8t)`), at the card's padding (24 px, 16 px on phones) | One still serves every width and cannot carry a right-aligned label; at rest the card stays as quiet as before. While awake it lines up with the card's text column |
 | Per-frame blends (`lerp(x, y, 0.6)` per frame) | Per-second rates, equal at 60 Hz | Frame-rate independence |
 | Reduced path stops one frame early (octopus stays in the jar, dim) | One more frame is drawn after the pose change | A bug: the reduced still must show the pose |

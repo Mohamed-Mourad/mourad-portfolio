@@ -2,7 +2,9 @@
   "name": "morad",
   "private": true,
   "packageManager": "pnpm@10.24.0",
-  "engines": { "node": ">=20.9.0" },
+  "engines": {
+    "node": ">=20.9.0"
+  },
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
@@ -16,6 +18,7 @@
     "eslint": "10.15.0",
     "eslint-config-next": "16.4.6",
     "prettier": "3.10.1",
+    "sharp": "0.35.5",
     "turbo": "2.11.13",
     "typescript": "6.0.3"
   }
