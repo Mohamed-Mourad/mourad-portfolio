@@ -180,6 +180,7 @@ export function mountCreature(el: HTMLElement, arm: Arm, options: MountOptions):
       force: (f: Parameters<InstanceType<Engine["Specimen"]>["force"]>[0]) => specimen?.force(f),
       textLog: () => specimen?.text?.log ?? null,
       frameLog: () => specimen?.frameLog ?? null,
+      bounds: () => (specimen ? { bounds: specimen.lastBounds, pan: specimen.panNow } : null),
       motion: () => specimen?.motion ?? null,
       resetTextLog: () => specimen?.text?.resetLog(),
       handle,

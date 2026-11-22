@@ -168,6 +168,11 @@ export class Specimen {
   // frame follow and stop
   private pan = { x: 0, y: 0 };
   private forcedPan: { x: number; y: number } | null = null;
+  /** The creature's footprint bounds at the last frame, and the pan (review scripts). */
+  lastBounds: Bounds | null = null;
+  get panNow() {
+    return { ...this.pan };
+  }
   private panV = { x: 0, y: 0 };
   private lastCentre: { x: number; y: number } | null = null;
   private motionState: Motion = "playing";
@@ -546,6 +551,9 @@ export class Specimen {
    * creature; a hard guard keeps every part at or inside the card's edge. Stopping: home to 0.
    */
   private follow(dt: number, bounds: Bounds | null) {
+    this.lastBounds = bounds;
+    // A frame that does not advance (the swap from the still, a redraw) never moves the frame.
+    if (dt <= 0 && !this.reduced) return;
     const w = this.w;
     const h = this.h;
     const before = { x: this.pan.x, y: this.pan.y };
@@ -559,11 +567,13 @@ export class Specimen {
       if (bw > w - 2 * sx) dx = w / 2 - (bounds.l + bounds.r) / 2;
       else if (bounds.l < sx) dx = sx - bounds.l;
       else if (bounds.r > w - sx) dx = w - sx - bounds.r;
-      let dy = 0;
-      if (bounds.b > h - sy) dy = h - sy - bounds.b;
-      else if (bounds.t < sy) dy = sy - bounds.t;
+      // Vertically the band is home: the frame lifts only while the creature is near the card's
+      // foot, and comes back down as far as its bounds allow, so the world never creeps up under
+      // the text and the creature is never carried toward it.
+      let ty0 = Math.min(0, this.pan.y + (h - sy - bounds.b));
+      if (bounds.t < sy) ty0 = Math.max(ty0, this.pan.y + (sy - bounds.t));
       tx = clamp(this.pan.x + dx, -MAX_PAN.x, MAX_PAN.x);
-      ty = clamp(this.pan.y + dy, -MAX_PAN.y, MAX_PAN.y);
+      ty = clamp(ty0, -MAX_PAN.y, MAX_PAN.y);
     }
     if (this.reduced || dt <= 0) {
       if (this.reduced) {
