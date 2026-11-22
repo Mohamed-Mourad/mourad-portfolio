@@ -46,7 +46,7 @@ header h1 i{font-style:italic}
 <div class="wrap">
   <header>
     <h1>Specimen 01 · <i>the butterfly</i></h1>
-    <span class="label">Morad creatures · prototype 2 · Studio</span>
+    <span class="label">Morad creatures · prototype 3 · Studio</span>
   </header>
 
   <div class="stage" id="stage" role="img" aria-label="A three-dimensional butterfly engraved in vertical lines. Your cursor is the sun: it basks in your light, grows wary when you come close, flees a swipe, and flashes its eyespots when tapped."></div>
@@ -62,9 +62,9 @@ header h1 i{font-style:italic}
     <div class="notes">
       <h3>How it behaves</h3>
       <dl>
-        <dt>Your cursor is the sun</dt><dd>It rests with wings closed. When your light arrives it spreads them to bask, turns its back to the light, and the iridescent scales shift colour and glint as the angle changes.</dd>
+        <dt>Your cursor is the sun</dt><dd>At rest you see it side-on, wings folded to show the soft underside. When your light arrives the view rises over it and it spreads its wings to bask, turns its back to the light, and the iridescent scales shift colour and glint as the angle changes.</dd>
         <dt>Fore and hind wings move apart</dt><dd>The hindwings lag the forewings, the wings bend along their span and twist through each stroke, and you see the camouflaged underside when they close.</dd>
-        <dt>Wary, startled, gone</dt><dd>Come close and it half-closes and watches. Swipe near it and it claps shut; swipe at it and it flies off, circles to investigate you, and returns to its own perch.</dd>
+        <dt>Wary, startled, gone</dt><dd>Come close and it half-closes and watches. Swipe at it and it drifts off on slow beats and glides, circles to look at you, and settles back on its own perch.</dd>
         <dt>Warning display</dt><dd>Tap it and it flashes its eyespots like a peacock butterfly. Tap again and it leaves. Hover near its anatomy and the plate labels itself.</dd>
       </dl>
     </div>
@@ -118,11 +118,14 @@ const HIND_VEINS = [[0.62,0.20],[0.67,0.34],[0.57,0.50],[0.46,0.72],[0.31,0.57],
 const FORE_SPOTS = [[0.84,-0.55],[0.88,-0.45],[0.83,-0.33],[0.73,-0.21],[0.58,-0.11]];
 const HIND_SPOTS = [[0.60,0.24],[0.61,0.36],[0.42,0.62],[0.30,0.50]];
 const WING = { fore: { umax: 1.0, v0: -0.70, v1: 0.08, vc: -0.30 }, hind: { umax: 0.75, v0: -0.04, v1: 0.90, vc: 0.35 } };
+// slim, stylised body: [scale, offset, tone] for abdomen, thorax, head
+const BODY = [[[0.019, 0.185, 0.021], [0, -0.2, 0.022], 0.6], [[0.029, 0.072, 0.03], [0, 0.03, 0.028], 0.7], [[0.021, 0.021, 0.021], [0, 0.122, 0.034], 0.78]];
+const HINGE = 0.022;
 const ANATOMY = [
   { name: 'apex', part: 'fore', u: 0.93, v: -0.56 }, { name: 'costa', part: 'fore', u: 0.46, v: -0.50 },
   { name: 'discal cell', part: 'fore', u: 0.30, v: -0.22 }, { name: 'ocellus', part: 'hind', u: 0.47, v: 0.40 },
   { name: 'tail', part: 'hind', u: 0.46, v: 0.80 }, { name: 'tornus', part: 'hind', u: 0.30, v: 0.56 },
-  { name: 'thorax', part: 'body', p: [0, 0.03, 0.04] }, { name: 'abdomen', part: 'body', p: [0, -0.30, 0.02] },
+  { name: 'thorax', part: 'body', p: [0, 0.03, 0.05] }, { name: 'abdomen', part: 'body', p: [0, -0.28, 0.03] },
 ];
 
 function splinePath(ctx, pts) {
@@ -131,6 +134,13 @@ function splinePath(ctx, pts) {
     ctx.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]); }
   ctx.closePath();
 }
+function densify(pts, k = 10) { const n = pts.length, out = [];
+  for (let i = 0; i < n; i++) { const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    for (let j = 0; j < k; j++) { const s = j / k, m = 1 - s; out.push([0, 1].map(q => m * m * m * p1[q] + 3 * m * m * s * c1[q] + 3 * m * s * s * c2[q] + s * s * s * p2[q])); } }
+  return out; }
+function inPoly(poly, x, y) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j];
+  if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
 function innerContour(ctx, pts, origin, k, style) {
   ctx.save(); ctx.translate(origin[0], origin[1]); ctx.scale(k, k); ctx.translate(-origin[0], -origin[1]); splinePath(ctx, pts); ctx.restore();
   ctx.strokeStyle = style; ctx.lineWidth = 0.012; ctx.stroke();
@@ -162,16 +172,25 @@ function paintWing(kind, N = 512) {
     u.fillStyle = C(0.34, 1); u.beginPath(); u.arc(ex, ey, 0.052, 0, 7); u.fill();
     u.fillStyle = C(1, 0); u.beginPath(); u.arc(ex - 0.013, ey - 0.013, 0.016, 0, 7); u.fill(); }
   u.restore();
-  // ---- underside: cryptic, bark-like
+  // ---- underside: what you see at rest. Soft wine-to-coral, a postmedian line, pale crescents, a ringed eyespot
   splinePath(d, outline); d.save(); d.clip();
-  const gd = d.createRadialGradient(base[0], base[1], 0, base[0], base[1], 1); gd.addColorStop(0, C(0.56)); gd.addColorStop(1, C(0.3));
+  const gd = d.createRadialGradient(base[0], base[1], 0, base[0], base[1], kind === 'fore' ? 1 : 0.85);
+  gd.addColorStop(0, C(0.62)); gd.addColorStop(0.55, C(0.46)); gd.addColorStop(1, C(0.3));
   d.fillStyle = gd; d.fillRect(-0.2, -1, 1.4, 2.2);
-  for (let i = 0; i < 90; i++) { d.fillStyle = C(0.16 + rand() * 0.42); d.globalAlpha = 0.55; d.beginPath();
-    d.ellipse(rand() * W.umax, W.v0 + rand() * (W.v1 - W.v0), 0.015 + rand() * 0.05, 0.008 + rand() * 0.025, rand() * 3, 0, 7); d.fill(); }
-  d.globalAlpha = 1; d.strokeStyle = C(0.12); d.lineWidth = 0.13; splinePath(d, outline); d.stroke();
-  d.strokeStyle = C(0.14); d.lineWidth = 0.012;
-  for (const [x, y] of (kind === 'fore' ? FORE_VEINS : HIND_VEINS)) { d.beginPath(); d.moveTo(base[0], base[1]); d.lineTo(x, y); d.stroke(); }
-  if (kind === 'hind') { d.strokeStyle = C(0.6); d.lineWidth = 0.014; d.beginPath(); d.arc(0.47, 0.40, 0.06, 0, 7); d.stroke(); }
+  for (let i = 0; i < 36; i++) { d.fillStyle = C(0.3 + rand() * 0.25); d.globalAlpha = 0.3; d.beginPath();
+    d.ellipse(rand() * W.umax, W.v0 + rand() * (W.v1 - W.v0), 0.02 + rand() * 0.04, 0.008 + rand() * 0.016, rand() * 3, 0, 7); d.fill(); }
+  d.globalAlpha = 1;
+  innerContour(d, outline, base, 0.64, C(0.82)); innerContour(d, outline, base, 0.87, C(0.7));
+  d.strokeStyle = C(0.24); d.lineWidth = 0.009;
+  for (const [x, y] of (kind === 'fore' ? FORE_VEINS : HIND_VEINS)) { d.beginPath(); d.moveTo(base[0], base[1]); d.quadraticCurveTo(x * 0.5, y * 0.55, x, y); d.stroke(); }
+  outline.forEach(([x, y], i) => { if (i < 2 || i > outline.length - 2) return; const cx = base[0] + (x - base[0]) * 0.93, cy = base[1] + (y - base[1]) * 0.93;
+    d.fillStyle = C(0.95); d.beginPath(); d.arc(cx, cy, 0.013, 0, 7); d.fill(); });
+  const eye = kind === 'hind' ? [0.47, 0.40, 0.062] : [0.80, -0.48, 0.04];
+  d.fillStyle = C(0.18); d.beginPath(); d.arc(eye[0], eye[1], eye[2] * 1.15, 0, 7); d.fill();
+  d.fillStyle = C(0.9); d.beginPath(); d.arc(eye[0], eye[1], eye[2], 0, 7); d.fill();
+  d.fillStyle = C(0.22); d.beginPath(); d.arc(eye[0], eye[1], eye[2] * 0.62, 0, 7); d.fill();
+  d.fillStyle = C(1); d.beginPath(); d.arc(eye[0] - eye[2] * 0.2, eye[1] - eye[2] * 0.2, eye[2] * 0.2, 0, 7); d.fill();
+  d.strokeStyle = C(0.16); d.lineWidth = 0.1; splinePath(d, outline); d.stroke();
   d.restore();
   // ---- pack
   const iu = cu.getContext('2d').getImageData(0, 0, N, N), id = cd.getContext('2d').getImageData(0, 0, N, N);
@@ -182,6 +201,7 @@ function paintWing(kind, N = 512) {
 
 // ================================================================ the creature
 const REST_Z = 0.07;
+const POLY = { fore: densify(FORE), hind: densify(HIND) };
 class Butterfly {
   constructor(bounds) {
     this.bounds = bounds;
@@ -190,12 +210,29 @@ class Butterfly {
     this.twF = 0; this.twH = 0; this.bendF = 0; this.bendH = 0;
     this.yaw = new Spring(0, 2.5, 1); this.pitch = new Spring(0, 5, 1); this.roll = new Spring(0, 4, 1);
     this.ant = new Spring(0, 9, 0.7); this.sun = new Spring(0, 3.5, 1);
-    this.temp = 22; this.flash = 0; this.t = 0; this.mode = 'perched'; this.state = 'RESTING';
+    this.temp = 22; this.flash = 0; this.sweepF = 0; this.env = 1; this.t = 0; this.mode = 'perched'; this.state = 'RESTING';
     this.nextPeek = 1.2; this.peekUntil = 0; this.alertUntil = 0; this.alertCD = 0;
     this.display = null; this.lastDisplayEnd = -9; this.settleUntil = 0; this.stillSince = 0; this.visitCD = 8;
     this.phase = 0; this.freq = 0; this.prevF = this.thF.x; this.prevH = this.thH.x;
   }
   get flying() { return this.mode !== 'perched'; }
+
+  // Is the world point behind a wing (or inside the body) as seen from the camera? Both points in body space.
+  occluded(camL, pL, withBody = true) {
+    const d = v3.sub(pL, camL);
+    for (const kind of ['fore', 'hind']) { const th0 = kind === 'fore' ? this.thF.x : this.thH.x, bend = kind === 'fore' ? this.bendF : this.bendH, W = WING[kind];
+      for (const side of [-1, 1]) { let th = th0;
+        for (let it = 0; it < 2; it++) { const c = Math.cos(th), s = Math.sin(th), n = [-s, 0, side * c], den = v3.dot(n, d); if (Math.abs(den) < 1e-6) break;
+          const tt = v3.dot(n, v3.sub([side * HINGE, 0, 0.025], camL)) / den; if (tt <= 0.001 || tt >= 0.985) break;
+          const hp = v3.add(camL, v3.scale(d, tt)), u = (hp[0] - side * HINGE) * side * c + (hp[2] - 0.025) * s, v = -hp[1];
+          if (it === 0) { th = th0 + bend * u * u; continue; }
+          const sw = kind === 'fore' ? this.sweepF : 0, uu = u * Math.cos(sw) + v * Math.sin(sw), vv = -u * Math.sin(sw) + v * Math.cos(sw);
+          if (uu >= 0 && uu <= W.umax && inPoly(POLY[kind], uu, vv)) return true; } } }
+    if (withBody) for (const [sc, off] of BODY) { const oo = [(camL[0] - off[0]) / sc[0], (camL[1] - off[1]) / sc[1], (camL[2] - off[2]) / sc[2]], dd = [d[0] / sc[0], d[1] / sc[1], d[2] / sc[2]];
+      const a = v3.dot(dd, dd), bq = 2 * v3.dot(oo, dd), cq = v3.dot(oo, oo) - 1, disc = bq * bq - 4 * a * cq; if (disc < 0) continue;
+      const t1 = (-bq - Math.sqrt(disc)) / (2 * a); if (t1 > 0.001 && t1 < 0.985) return true; }
+    return false;
+  }
 
   warn() { if (this.flying) return; if (this.display || this.t - this.lastDisplayEnd < 2.5) { this.takeoff('flee'); return; }
     this.display = { t0: this.t }; this.flash = 1; this.ant.v += 8; }
@@ -219,7 +256,7 @@ class Butterfly {
     }
     this.flight = { wps, i: 0, t0: this.t, kind };
     this.mode = 'flight'; this.display = null; this.phase = Math.PI / 2; this.freq = 7.5; this.stillSince = 0;
-    this.vel = [0, 0, 1.2];
+    this.vel = [0, 0, 0.45]; this.env = 1; this.rhythm = { gliding: false, until: this.t + 1.6 };
   }
 
   update(dt, inp, reduced) {
@@ -229,11 +266,11 @@ class Butterfly {
     const open = Math.max(0, Math.cos(this.thF.x));
     this.temp += dt * (6 * sun * open + (this.flying ? 2 : 0) - 0.35 * (this.temp - 22));
     if (this.temp > 35.5) this.cooling = true; if (this.temp < 33.5) this.cooling = false;
-    this.flash = Math.max(0, this.flash - dt / 1.3);
+    this.flash = Math.max(0, this.flash - dt / 2.2);
 
     if (reduced) {
       this.mode = 'perched'; this.pos = this.perch.slice(); this.vel = [0, 0, 0];
-      this.thF.x = this.thH.x = 26 * DEG; this.thF.v = this.thH.v = 0; this.yaw.x = this.pitch.x = this.roll.x = 0; this.ant.x = 0;
+      this.thF.x = sun > 0.25 ? 16 * DEG : 82 * DEG; this.thH.x = this.thF.x - 4 * DEG; this.thF.v = this.thH.v = 0; this.yaw.x = this.pitch.x = this.roll.x = 0; this.ant.x = 0;
       this.sun.x = this.sun.target; this.sun.v = 0;
       this.twF = this.twH = this.bendF = this.bendH = 0; this.state = this.flash > 0 ? 'DISPLAY' : (sun > 0.25 ? 'BASKING' : 'RESTING'); return;
     }
@@ -244,6 +281,7 @@ class Butterfly {
     this.bendF = lerp(this.bendF, clamp(-0.009 * dF, -0.5, 0.5), 0.6); this.bendH = lerp(this.bendH, clamp(-0.011 * dH, -0.55, 0.55), 0.6);
     this.prevF = this.thF.x; this.prevH = this.thH.x;
     this.yaw.step(dt); this.pitch.step(dt); this.roll.step(dt); this.ant.step(dt);
+    this.sweepF = 24 * DEG * clamp((this.thF.x - 45 * DEG) / (40 * DEG), 0, 1) * (this.flying ? 0.35 : 1);
   }
 
   updatePerched(dt, inp, sun) {
@@ -260,15 +298,15 @@ class Butterfly {
       if (this.cooling) { thT = (46 - 5 * breath) * DEG; state = 'COOLING'; w = 3.5; }
       else { thT = (3 + 7 * breath) * DEG; state = this.temp < 31 ? 'WARMING' : 'BASKING'; w = this.temp < 31 ? 3 : 4.2; } }
     else { if (t > this.nextPeek) { this.peekUntil = t + 0.9; this.nextPeek = Infinity; } if (t < this.peekUntil) { thT = 46 * DEG; w = 4; } }
-    if (wary) { thT = 58 * DEG; state = 'WARY'; w = 6; }
+    if (wary) { thT = 58 * DEG; state = 'WARY'; w = 3.2; }
     if (t < this.settleUntil) { state = 'SETTLING'; }
-    if (t < this.alertUntil) { thT = 88 * DEG; w = 30; z = 1; state = 'ALERT'; }
+    if (t < this.alertUntil) { thT = 86 * DEG; w = 11; z = 1; state = 'ALERT'; }
     let flick = null;
-    if (this.display) { const k = Math.min(5, Math.floor((t - this.display.t0) / 0.13)); flick = [2, 44, 2, 44, 2, 2][k] * DEG; state = 'DISPLAY';
-      if (t - this.display.t0 > 1.4) { this.display = null; this.lastDisplayEnd = t; } }
+    if (this.display) { const k = Math.min(4, Math.floor((t - this.display.t0) / 0.42)); flick = [4, 40, 4, 4, 4][k] * DEG; state = 'DISPLAY';
+      if (t - this.display.t0 > 2.2) { this.display = null; this.lastDisplayEnd = t; } }
     const tF = flick ?? thT, tH = flick != null ? flick + 4 * DEG : thT - (thT > 60 * DEG ? 7 : 3) * DEG;
-    this.thF.set(tF, flick != null ? 44 : w, flick != null ? 0.55 : z);
-    this.thH.set(tH, flick != null ? 34 : w * 0.66, flick != null ? 0.6 : z);   // hindwings lag
+    this.thF.set(tF, flick != null ? 13 : w, flick != null ? 0.75 : z);
+    this.thH.set(tH, flick != null ? 10 : w * 0.66, flick != null ? 0.8 : z);   // hindwings lag
     this.thF.step(dt); this.thH.step(dt);
     this.twF = lerp(this.twF, 0, 0.1); this.twH = lerp(this.twH, 0, 0.1);
     // posture: back to the sun, and a lateral-basking roll when the wings are closed
@@ -284,65 +322,72 @@ class Butterfly {
 
   updateFlight(dt, inp) {
     const t = this.t, f = this.flight, b = this.bounds;
-    const landing = f.i >= f.wps.length || t - f.t0 > 7.5;
+    const landing = f.i >= f.wps.length || t - f.t0 > 12;
     const target = landing ? this.perch : f.wps[f.i];
     const dx = v3.sub(target, this.pos), dist = v3.len(dx);
-    const speed = landing ? clamp(dist * 2.4, 0.22, 1.5) : 1.6;
-    const des = v3.scale(v3.norm(dx), speed);
-    const k = Math.min(1, dt * (landing ? 4.5 : 3.2));
+    // a calm rhythm: a few slow beats, then a glide on still wings
+    if (!landing && t > this.rhythm.until) { const g = !this.rhythm.gliding; this.rhythm = { gliding: g, until: t + (g ? 0.7 + rand() * 0.8 : (2 + Math.floor(rand() * 3)) / 2.2) }; }
+    const glide = this.rhythm.gliding && !landing;
+    this.env = lerp(this.env, glide ? 0.1 : 1, 1 - Math.exp(-dt * 3));
+    const speed = landing ? clamp(dist * 1.3, 0.14, 0.62) : 0.62;
+    const des = v3.scale(v3.norm(dx), speed); des[2] += landing ? 0 : (glide ? -0.1 : 0.08);
+    const k = Math.min(1, dt * (landing ? 2.2 : 1.4));
     this.vel = v3.add(this.vel, v3.scale(v3.sub(des, this.vel), k));
-    // erratic, butterfly-like jinks
+    // a slow, wandering drift
     const j = landing ? Math.min(1, dist * 2) : 1;
-    this.vel[0] += (Math.sin(t * 5.1) + 0.6 * Math.sin(t * 8.3 + 1)) * 1.4 * dt * j;
-    this.vel[1] += (Math.cos(t * 4.3) + 0.5 * Math.sin(t * 7.7 + 2)) * 1.4 * dt * j;
+    this.vel[0] += (Math.sin(t * 1.3) + 0.5 * Math.sin(t * 2.1 + 1)) * 0.35 * dt * j;
+    this.vel[1] += (Math.cos(t * 1.1) + 0.4 * Math.sin(t * 1.9 + 2)) * 0.35 * dt * j;
     this.pos = v3.add(this.pos, v3.scale(this.vel, dt));
+    if (landing && dist < 0.45) { const a = 1 - Math.exp(-dt * 2.2), np = v3.add(this.pos, v3.scale(v3.sub(this.perch, this.pos), a));
+      this.vel = v3.scale(v3.sub(np, this.pos), 1 / Math.max(dt, 1e-3)); this.pos = np; }
     this.pos[0] = clamp(this.pos[0], -b.x * 1.1, b.x * 1.1); this.pos[1] = clamp(this.pos[1], -b.y * 1.1, b.y * 1.1); this.pos[2] = clamp(this.pos[2], REST_Z, b.z * 1.1);
-    if (!landing && dist < 0.18) f.i++;
-    // flapping: forewing leads, hindwing lags by ~30°, wings twist at stroke reversal
-    const near = landing ? clamp(dist / 0.35, 0, 1) : 1;
-    this.freq = lerp(this.freq, landing ? lerp(3.5, 7.5, near) : 7.5, 0.05);
+    if (!landing && dist < 0.2) f.i++;
+    // flapping: slow, deep beats; the hindwing lags the forewing by ~30°, wings twist at stroke reversal
+    const near = landing ? clamp(dist / 0.4, 0, 1) : 1;
+    this.freq = lerp(this.freq, landing ? lerp(1.5, 2.2, near) : (glide ? 1.4 : 2.2), 1 - Math.exp(-dt * 2));
     this.phase += 2 * Math.PI * this.freq * dt;
-    const mid = lerp(24, 30, near) * DEG, amp = lerp(18, 55, near) * DEG;
-    this.thF.x = mid + amp * Math.sin(this.phase); this.thH.x = mid - 2 * DEG + amp * 0.92 * Math.sin(this.phase - 0.55);
+    const e = this.env, amp = lerp(30, 50, near) * e * DEG, mid = lerp(12, 26, e) * DEG;
+    this.thF.x = mid + amp * Math.sin(this.phase); this.thH.x = mid - 2 * DEG + amp * 0.9 * Math.sin(this.phase - 0.55);
     this.thF.v = this.thH.v = 0; this.thF.target = this.thF.x; this.thH.target = this.thH.x;
-    this.twF = 0.32 * Math.cos(this.phase); this.twH = 0.26 * Math.cos(this.phase - 0.55);
+    this.twF = 0.26 * e * Math.cos(this.phase); this.twH = 0.2 * e * Math.cos(this.phase - 0.55);
     const sp = Math.hypot(this.vel[0], this.vel[1]);
     if (sp > 0.05) { const yt = Math.atan2(-this.vel[0], this.vel[1]); const prev = this.yaw.target;
-      this.yaw.set(this.yaw.x + wrapAngle(yt - this.yaw.x), 7, 1);
-      this.roll.set(clamp(-wrapAngle(this.yaw.target - prev) / Math.max(dt, 1e-3) * 0.08, -0.55, 0.55), 6, 1); }
-    this.pitch.set(clamp(0.18 + this.vel[2] * 0.35, -0.2, 0.55), 6, 1);
+      this.yaw.set(this.yaw.x + wrapAngle(yt - this.yaw.x), 2.6, 1);
+      this.roll.set(clamp(-wrapAngle(this.yaw.target - prev) / Math.max(dt, 1e-3) * 0.12, -0.35, 0.35), 2.5, 1); }
+    this.pitch.set(clamp(0.12 + this.vel[2] * 0.4, -0.15, 0.4), 2.5, 1);
     this.ant.set(0.15, 9, 0.7);
     this.state = landing ? 'LANDING' : (f.kind === 'visit' ? 'INVESTIGATING' : 'FLIGHT');
-    if (landing && dist < 0.05) { // touchdown: wings snap shut, then settle
+    if (landing && dist < 0.03) { // touchdown: wings snap shut, then settle
       this.mode = 'perched'; this.pos = this.perch.slice(); this.vel = [0, 0, 0]; this.flight = null;
-      this.thF.set(84 * DEG, 8, 0.8); this.thH.set(78 * DEG, 6, 0.8); this.settleUntil = t + 0.9; this.state = 'SETTLING'; this.visitCD = Math.max(this.visitCD, t + 10);
+      this.thF.set(84 * DEG, 3.2, 0.9); this.thH.set(78 * DEG, 2.4, 0.9); this.settleUntil = t + 1.6; this.state = 'SETTLING'; this.visitCD = Math.max(this.visitCD, t + 10);
     }
   }
 
   // the body's world matrix, including the flap bob
   bodyMatrix() {
-    const bob = this.flying ? 0.03 * Math.sin(this.phase + Math.PI / 2) : 0;
+    const bob = this.flying ? 0.035 * this.env * Math.sin(this.phase + Math.PI / 2) : 0;
     return M4.mul(M4.T(this.pos[0], this.pos[1], this.pos[2] + bob), M4.mul(M4.rz(this.yaw.x), M4.mul(M4.rx(this.pitch.x), M4.ry(this.roll.x))));
   }
   // JS mirror of the wing vertex shader, for annotations
-  wingPoint(kind, u, v, side, B) {
+  wingPoint(kind, u0, v0, side, B) {
+    const sw = kind === 'fore' ? this.sweepF : 0, u = u0 * Math.cos(sw) - v0 * Math.sin(sw), v = u0 * Math.sin(sw) + v0 * Math.cos(sw);
     const th = (kind === 'fore' ? this.thF.x : this.thH.x) + (kind === 'fore' ? this.bendF : this.bendH) * u * u;
     const tw = kind === 'fore' ? this.twF : this.twH, vc = WING[kind].vc;
-    const p = [side * (0.03 + u * Math.cos(th)), -v, 0.025 + u * Math.sin(th) + tw * (v - vc) * u];
+    const p = [side * (HINGE + u * Math.cos(th)), -v, 0.025 + u * Math.sin(th) + tw * (v - vc) * u];
     return M4.apply(B, p);
   }
 }
 
 // ================================================================ renderer
 const VS_WING = `#version 300 es
-in vec2 aUV; uniform mat4 uVP, uBody; uniform float uSide, uTheta, uBend, uTwist, uVc, uUmax, uShadow; uniform vec2 uVR; uniform vec3 uLight, uSunDir;
+in vec2 aUV; uniform mat4 uVP, uBody; uniform float uSide, uTheta, uBend, uTwist, uVc, uUmax, uShadow, uSweep; uniform vec2 uVR; uniform vec3 uLight, uSunDir;
 out vec2 vTex; out vec3 vWP; out vec3 vN;
-void main(){ float u=aUV.x, v=aUV.y; float th=uTheta+uBend*u*u; float c=cos(th), s=sin(th);
-  vec3 p=vec3(uSide*(0.03+u*c), -v, 0.025+u*s+uTwist*(v-uVc)*u);
+void main(){ float cs=cos(uSweep), sn=sin(uSweep); float u=aUV.x*cs-aUV.y*sn, v=aUV.x*sn+aUV.y*cs; float th=uTheta+uBend*u*u; float c=cos(th), s=sin(th);
+  vec3 p=vec3(uSide*(0.022+u*c), -v, 0.025+u*s+uTwist*(v-uVc)*u);
   vec4 wp=uBody*vec4(p,1.); vec3 w=wp.xyz;
   vN=normalize(mat3(uBody)*vec3(-uSide*s,0.,c));
   if(uShadow>0.5){ w=w-uSunDir*(w.z/uSunDir.z); w.z=0.; }
-  vWP=w; vTex=vec2(u/uUmax,(v-uVR.x)/(uVR.y-uVR.x)); gl_Position=uVP*vec4(w,1.); }`;
+  vWP=w; vTex=vec2(aUV.x/uUmax,(aUV.y-uVR.x)/(uVR.y-uVR.x)); gl_Position=uVP*vec4(w,1.); }`;
 const FS_WING = `#version 300 es
 precision highp float; in vec2 vTex; in vec3 vWP; in vec3 vN; out vec4 o;
 uniform sampler2D uPat; uniform vec3 uCam, uLight; uniform float uLightAmt, uFlash, uShadow, uShadowA;
@@ -355,11 +400,11 @@ void main(){ vec4 t=texture(uPat,vTex); if(t.a<0.5) discard;
   vec3 Nj=normalize(N+vec3((h-0.5)*0.22,(fract(h*7.13)-0.5)*0.22,0.));
   float spec=pow(max(dot(Nj,normalize(L+V)),0.),110.)*uLightAmt*0.28;
   float sheen=pow(max(dot(N,normalize(L+V)),0.),6.)*uLightAmt;
-  float base=up?t.r:t.b, sat=up?clamp(t.g*1.15,0.,0.96):0.06; bool eye=up&&t.g>0.97;
+  float base=up?t.r:t.b, sat=up?clamp(t.g*1.15,0.,0.96):0.62; bool eye=up&&t.g>0.97;
   float tone=base*mix(0.55,1.08,mix(0.55,lam,uLightAmt))+(spec+sheen*0.22)*(up?1.:0.3);
-  float ramp=clamp(0.08+0.42*base+(1.-ndv)*0.42+sheen*0.28+spec*0.45,0.,1.);
+  float ramp=up?clamp(0.08+0.42*base+(1.-ndv)*0.42+sheen*0.28+spec*0.45,0.,1.):clamp(0.04+0.6*base+(1.-ndv)*0.22+sheen*0.2,0.,1.);
   if(eye){ tone=mix(tone,1.,uFlash*0.85); ramp=mix(0.55,0.92,base)+uFlash*0.1; sat=1.; }
-  o=vec4(clamp(tone,0.,1.),clamp(ramp,0.,1.),sat,1.); }`;
+  o=vec4(clamp(tone,0.,1.),clamp(ramp,0.,1.),sat,smoothstep(0.03,0.24,ndv)); }`;
 const VS_BODY = `#version 300 es
 in vec3 aPos; uniform mat4 uVP, uBody; uniform vec3 uScale, uOff, uLight, uSunDir; uniform float uShadow;
 out vec3 vWP, vN, vL;
@@ -371,10 +416,9 @@ precision highp float; in vec3 vWP, vN, vL; out vec4 o;
 uniform vec3 uCam, uLight; uniform float uTone, uStripe, uLightAmt, uShadow, uShadowA;
 void main(){ if(uShadow>0.5){ o=vec4(0.,0.,0.,uShadowA); return; }
   vec3 N=normalize(vN), V=normalize(uCam-vWP), L=normalize(uLight-vWP);
-  float lam=max(dot(N,L),0.), spec=pow(max(dot(N,normalize(L+V)),0.),24.)*uLightAmt, rim=pow(1.-max(dot(N,V),0.),2.);
-  float tone=uTone*mix(0.35,1.,mix(0.5,lam,uLightAmt))+spec*0.5+rim*0.25;
-  if(uStripe>0.5 && fract(vL.y*22.)<0.24) tone*=0.3;
-  o=vec4(clamp(tone,0.,1.),0.25+rim*0.3,0.18,1.); }`;
+  float lam=max(dot(N,L),0.), spec=pow(max(dot(N,normalize(L+V)),0.),16.)*uLightAmt, rim=pow(1.-max(dot(N,V),0.),2.);
+  float tone=uTone*mix(0.6,1.,mix(0.6,lam,uLightAmt))+spec*0.18+rim*0.08;
+  o=vec4(clamp(tone,0.,1.),0.22+rim*0.15,0.42,1.); }`;
 const VS_QUAD = `#version 300 es
 in vec2 p; out vec2 uv; void main(){ uv=p*0.5+0.5; gl_Position=vec4(p,0.,1.); }`;
 const FS_PLATE = `#version 300 es
@@ -472,15 +516,15 @@ class Renderer {
       gl.activeTexture(gl.TEXTURE0); gl.uniform1i(W.u.uPat, 0);
       for (const kind of ['hind', 'fore']) { const Wg = WING[kind]; gl.bindTexture(gl.TEXTURE_2D, this.tex[kind]); gl.bindVertexArray(this.wingVAO[kind]);
         gl.uniform1f(W.u.uTheta, kind === 'fore' ? b.thF.x : b.thH.x); gl.uniform1f(W.u.uBend, kind === 'fore' ? b.bendF : b.bendH);
-        gl.uniform1f(W.u.uTwist, kind === 'fore' ? b.twF : b.twH); gl.uniform1f(W.u.uVc, Wg.vc); gl.uniform1f(W.u.uUmax, Wg.umax); gl.uniform2f(W.u.uVR, Wg.v0, Wg.v1);
+        gl.uniform1f(W.u.uTwist, kind === 'fore' ? b.twF : b.twH); gl.uniform1f(W.u.uSweep, kind === 'fore' ? b.sweepF : 0); gl.uniform1f(W.u.uVc, Wg.vc); gl.uniform1f(W.u.uUmax, Wg.umax); gl.uniform2f(W.u.uVR, Wg.v0, Wg.v1);
         for (const side of [-1, 1]) { gl.uniform1f(W.u.uSide, side); gl.drawElements(gl.TRIANGLES, this.wingCount, gl.UNSIGNED_SHORT, 0); } }
       // body: head, thorax, abdomen
       const P = this.pBody; gl.useProgram(P.p); gl.bindVertexArray(this.sphere);
       gl.uniformMatrix4fv(P.u.uVP, false, VP); gl.uniformMatrix4fv(P.u.uBody, false, B);
       gl.uniform3fv(P.u.uLight, light); gl.uniform3fv(P.u.uSunDir, sunDir); gl.uniform3fv(P.u.uCam, cam); gl.uniform1f(P.u.uLightAmt, lightAmt);
       gl.uniform1f(P.u.uShadow, sh ? 1 : 0); gl.uniform1f(P.u.uShadowA, shadowA);
-      for (const [sc, off, tone, stripe] of [[[0.034, 0.22, 0.034], [0, -0.25, 0.012], 0.66, 1], [[0.052, 0.115, 0.05], [0, 0.035, 0.025], 0.8, 0], [[0.038, 0.038, 0.038], [0, 0.17, 0.035], 0.9, 0]]) {
-        gl.uniform3fv(P.u.uScale, sc); gl.uniform3fv(P.u.uOff, off); gl.uniform1f(P.u.uTone, tone); gl.uniform1f(P.u.uStripe, stripe);
+      for (const [sc, off, tone] of BODY) {
+        gl.uniform3fv(P.u.uScale, sc); gl.uniform3fv(P.u.uOff, off); gl.uniform1f(P.u.uTone, tone); gl.uniform1f(P.u.uStripe, 0);
         gl.drawElements(gl.TRIANGLES, this.sphereCount, gl.UNSIGNED_SHORT, 0); }
     }
     // final: engrave the buffer into vertical lines
@@ -504,7 +548,7 @@ class Specimen {
     this.o = this.ov.getContext('2d');
     this.r = new Renderer(this.cv);
     this.b = new Butterfly(compact ? { x: 1.0, y: 0.32, z: 0.5 } : { x: 1.45, y: 0.55, z: 0.75 });
-    this.camAz = new Spring(0, 3, 1); this.camEl = new Spring(0, 3, 1);
+    this.camAz = new Spring(0, 3, 1); this.camEl = new Spring(0, 3, 1); this.view = new Spring(1, 1.7, 1);
     this.pointer = null; this.speed = 0; this.inside = false; this.tapSunUntil = 0; this.labels = ANATOMY.map(() => 0);
     this.reduced = reduceQ.matches; reduceQ.addEventListener('change', e => { this.reduced = e.matches; this.kick(); });
     this.visible = true; this.running = false; this.cost = [];
@@ -539,16 +583,19 @@ class Specimen {
   camera(w, h) {
     const S = this.compact ? Math.min(w * 0.36, h * 0.42) : Math.min(w * 0.33, h * 0.36); this.S = S;
     const D = 4.2, f = S * D, fovy = 2 * Math.atan(h / 2 / f);
-    const az = this.camAz.x, el = (this.compact ? 60 : 56) * DEG + this.camEl.x;
+    const vw = clamp(this.view.x, 0, 1), ease = vw * vw * (3 - 2 * vw);
+    const az = lerp(0, 90 * DEG, ease) + this.camAz.x, el = lerp((this.compact ? 60 : 56) * DEG, (this.compact ? 12 : 14) * DEG, ease) + this.camEl.x * (1 - ease);
     const eye = [D * Math.cos(el) * Math.sin(az), -D * Math.cos(el) * Math.cos(az), D * Math.sin(el)];
-    const ctr = [0, this.compact ? -0.08 : -0.16, 0];
+    const ctr = [0, lerp(this.compact ? -0.08 : -0.16, -0.1, ease), lerp(0, this.compact ? 0.38 : 0.44, ease)];
     const V = M4.lookAt(v3.add(eye, ctr), ctr, [0, 0, 1]); const Pm = M4.persp(fovy, w / h, 0.1, 50);
     return { VP: M4.mul(Pm, V), cam: v3.add(eye, ctr), S };
   }
   project(VP, p, w, h) { const c = M4.apply(VP, p); return [(c[0] / c[3] * 0.5 + 0.5) * w, (1 - (c[1] / c[3] * 0.5 + 0.5)) * h, c[3]]; }
   toPlate(VP, x, y, w, h) { const inv = M4.inv(VP); const nx = x / w * 2 - 1, ny = 1 - y / h * 2;
     const a = M4.apply(inv, [nx, ny, -1]), b = M4.apply(inv, [nx, ny, 1]); const p0 = [a[0] / a[3], a[1] / a[3], a[2] / a[3]], p1 = [b[0] / b[3], b[1] / b[3], b[2] / b[3]];
-    const t = p0[2] / (p0[2] - p1[2]); return [lerp(p0[0], p1[0], t), lerp(p0[1], p1[1], t), 0]; }
+    if (p1[2] > p0[2] - 1e-4) return null;   // the ray never reaches the ground (low camera, cursor above the horizon)
+    const t = p0[2] / (p0[2] - p1[2]); let gx = lerp(p0[0], p1[0], t), gy = lerp(p0[1], p1[1], t); const r = Math.hypot(gx, gy); if (r > 3) { gx *= 3 / r; gy *= 3 / r; }
+    return [gx, gy, 0]; }
 
   frame(now) {
     if (!this.visible || document.hidden) { this.running = false; return; }
@@ -557,6 +604,9 @@ class Specimen {
     // camera parallax follows the pointer a little
     const px = this.pointer && this.inside ? clamp(this.pointer.x / w * 2 - 1, -1, 1) : 0, py = this.pointer && this.inside ? clamp(this.pointer.y / h * 2 - 1, -1, 1) : 0;
     if (!this.reduced) { this.camAz.set(px * 7 * DEG); this.camEl.set(-py * 4 * DEG); this.camAz.step(dt); this.camEl.step(dt); }
+    // resting is shown side-on; basking and flight from above
+    const restView = !b.flying && !(this.inside || performance.now() < this.tapSunUntil) && !b.display && b.sun.x < 0.6;
+    this.view.set(restView ? 1 : 0); if (this.reduced) { this.view.x = this.view.target; this.view.v = 0; } else this.view.step(dt);
     const { VP, cam, S } = this.camera(w, h);
     const sunPresent = this.inside || performance.now() < this.tapSunUntil;
     const sunPlate = this.pointer && sunPresent ? this.toPlate(VP, this.pointer.x, this.pointer.y, w, h) : null;
@@ -566,10 +616,10 @@ class Specimen {
     b.update(dt, { sunPresent, sunPlate, cursorDist, speed: this.speed, threat }, this.reduced);
     this.speed *= Math.exp(-dt * 6);
     const lightAmt = clamp(b.sun.x, 0, 1);
-    const light = sunPlate ? [sunPlate[0], sunPlate[1], 2.2] : [-0.9, 1.4, 2.6];
-    let sd = v3.norm(v3.sub(light, b.pos)); if (sd[2] < 0.55) { sd = v3.norm([sd[0], sd[1], 0]); sd = v3.norm([sd[0] * 0.84, sd[1] * 0.84, 0.55]); }
+    const light = sunPlate ? [sunPlate[0], sunPlate[1], 2.2] : [0.5, 0.4, 3];
+    let sd = v3.norm(v3.sub(light, b.pos)); if (sd[2] < 0.74) { sd = v3.norm([sd[0], sd[1], 0]); sd = v3.norm([sd[0] * 0.67, sd[1] * 0.67, 0.74]); }
     this.r.draw({ b, VP, cam, light, sunDir: sd, lightAmt, fw: Math.max(1, Math.round(w)), fh: Math.max(1, Math.round(h)), spacing: (this.compact ? 2.5 : 3) * this.dpr, plate: this.compact ? 0.028 : 0.06, bloomLod: this.compact ? 2.8 : 3.6, aspect: w / h });
-    this.annotate(w, h, VP, S, sunPresent, lightAmt);
+    this.annotate(w, h, VP, S, sunPresent, lightAmt, cam);
     this.cost.push(performance.now() - t0); if (this.cost.length > 240) this.cost.shift();
     if (!this.settled(sunPresent)) { requestAnimationFrame(tt => this.frame(tt)); return; }
     this.running = false;
@@ -578,27 +628,35 @@ class Specimen {
   settled(sunPresent) { const b = this.b;
     if (this.reduced) return b.flash <= 0 && !b.display;
     if (sunPresent || b.flying || b.sun.x > 2e-3 || b.flash > 0 || b.display || b.t < b.peekUntil || b.t < b.alertUntil || b.t < b.settleUntil) return false;
-    return [b.thF, b.thH, b.yaw, b.pitch, b.roll, b.ant, this.camAz, this.camEl].every(s => s.settled()) && this.labels.every(a => a < 0.01); }
+    return [b.thF, b.thH, b.yaw, b.pitch, b.roll, b.ant, this.camAz, this.camEl, this.view].every(s => s.settled()) && this.labels.every(a => a < 0.01); }
 
-  annotate(w, h, VP, S, sunPresent, lightAmt) {
+  annotate(w, h, VP, S, sunPresent, lightAmt, cam) {
     const o = this.o, d = this.dpr, b = this.b, B = b.bodyMatrix(), P = p => this.project(VP, p, w, h);
     o.setTransform(d, 0, 0, d, 0, 0); o.clearRect(0, 0, w, h);
     const ink = a => `rgba(236,235,230,${a})`, mono = (px, wt = 400) => `${wt} ${px}px "Geist Mono", ui-monospace, monospace`;
     o.lineWidth = 1;
-    // legs, when perched
+    const Bi = M4.inv(B), toL = p => M4.apply(Bi, p).slice(0, 3), camL = toL(cam);
+    // stroke a 3D polyline, skipping the stretches hidden behind a wing or the body
+    const strokeSeen = (pts, alpha, lw) => { o.strokeStyle = ink(alpha); o.lineWidth = lw; o.lineCap = 'round'; o.beginPath(); let pen = false, last = null;
+      for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], c = pts[i + 1], mid = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2];
+        if (b.occluded(camL, toL(mid))) { pen = false; continue; }
+        const A = P(a), C = P(c); if (!pen) { o.moveTo(A[0], A[1]); pen = true; } o.lineTo(C[0], C[1]); last = C; }
+      o.stroke(); o.lineWidth = 1; o.lineCap = 'butt'; return last; };
+    const seg = (a, c, n) => Array.from({ length: n + 1 }, (_, i) => [lerp(a[0], c[0], i / n), lerp(a[1], c[1], i / n), lerp(a[2], c[2], i / n)]);
+    // legs: fine hairlines, perched only
     const legA = clamp(1 - (b.pos[2] - REST_Z) * 12, 0, 1);
-    if (legA > 0.02) { o.strokeStyle = ink(0.42 * legA);
-      for (const side of [-1, 1]) for (const [yh, fy] of [[0.07, 0.15], [0.03, 0.02], [-0.01, -0.12]]) {
-        const hip = M4.apply(B, [side * 0.03, yh, -0.01]);
-        const fl = M4.apply(M4.mul(M4.T(b.pos[0], b.pos[1], 0), M4.rz(b.yaw.x)), [side * 0.15, fy, 0]);
-        const knee = [(hip[0] + fl[0]) / 2 + (fl[0] - hip[0]) * 0.1, (hip[1] + fl[1]) / 2, Math.max(hip[2], 0.05) + 0.04];
-        const a = P(hip), k = P(knee), f = P(fl); o.beginPath(); o.moveTo(a[0], a[1]); o.lineTo(k[0], k[1]); o.lineTo(f[0], f[1]); o.stroke(); } }
-    // antennae
-    const sway = this.reduced ? 0 : Math.sin(b.t * 1.7) * 0.02;
-    for (const side of [-1, 1]) { const sp = 0.12 + b.ant.x * 0.13;
-      const p0 = P(M4.apply(B, [side * 0.02, 0.19, 0.05])), p1 = P(M4.apply(B, [side * (0.05 + sp * 0.4), 0.31, 0.12])), p2 = P(M4.apply(B, [side * (0.04 + sp + sway * side), 0.44, 0.17 + b.ant.x * 0.05]));
-      o.strokeStyle = ink(0.78); o.beginPath(); o.moveTo(p0[0], p0[1]); o.quadraticCurveTo(p1[0], p1[1], p2[0], p2[1]); o.stroke();
-      o.fillStyle = ink(0.92); o.beginPath(); o.arc(p2[0], p2[1], Math.max(1.6, S * 0.008), 0, 7); o.fill(); }
+    if (legA > 0.02) { const F = M4.mul(M4.T(b.pos[0], b.pos[1], 0), M4.rz(b.yaw.x));
+      for (const side of [-1, 1]) for (const [yh, fy] of [[0.06, 0.12], [0.03, 0.02], [0.0, -0.08]]) {
+        const hip = M4.apply(B, [side * 0.012, yh, 0.012]).slice(0, 3), foot = M4.apply(F, [side * 0.1, fy, 0]).slice(0, 3);
+        const knee = [lerp(hip[0], foot[0], 0.55), lerp(hip[1], foot[1], 0.5), Math.max(hip[2], 0.04) + 0.025];
+        strokeSeen([...seg(hip, knee, 6), ...seg(knee, foot, 6).slice(1)], 0.3 * legA, 0.8); } }
+    // antennae: slender, clubbed
+    const sway = this.reduced ? 0 : Math.sin(b.t * 1.1) * 0.015;
+    for (const side of [-1, 1]) { const sp = 0.08 + b.ant.x * 0.1;
+      const q0 = [side * 0.01, 0.135, 0.046], q1 = [side * (0.025 + sp * 0.35), 0.24, 0.1], q2 = [side * (0.03 + sp + sway * side), 0.34, 0.14 + b.ant.x * 0.04];
+      const pts = Array.from({ length: 15 }, (_, i) => { const s = i / 14, m = 1 - s; return M4.apply(B, [0, 1, 2].map(k => m * m * q0[k] + 2 * m * s * q1[k] + s * s * q2[k])).slice(0, 3); });
+      const tip = strokeSeen(pts, 0.75, 1);
+      if (tip && !b.occluded(camL, q2)) { o.fillStyle = ink(0.9); o.beginPath(); o.arc(tip[0], tip[1], Math.max(1.4, S * 0.006), 0, 7); o.fill(); } }
     // altitude: a drafting drop-line from the body to its shadow
     const alt = b.pos[2] - REST_Z;
     if (alt > 0.03) { const top = P(b.pos), foot = P([b.pos[0], b.pos[1], 0]);
@@ -618,8 +676,9 @@ class Specimen {
     for (const [x, y, sx, sy] of [[m, m, 1, 1], [w - m, m, -1, 1], [m, h - m, 1, -1], [w - m, h - m, -1, -1]]) { o.beginPath(); o.moveTo(x, y + sy * L); o.lineTo(x, y); o.lineTo(x + sx * L, y); o.stroke(); }
 
     // anatomy annotates itself where you look (perched, pointer near)
-    const pts = ANATOMY.map(a => a.part === 'body' ? P(M4.apply(B, a.p)) : P(b.wingPoint(a.part, a.u, a.v, 1, B)));
-    const near = pts.map((p, i) => [i, this.pointer && sunPresent && !b.flying ? Math.hypot(p[0] - this.pointer.x, p[1] - this.pointer.y) : 1e9]).sort((x, y) => x[1] - y[1]);
+    const wpts = ANATOMY.map(a => a.part === 'body' ? M4.apply(B, a.p) : b.wingPoint(a.part, a.u, a.v, 1, B)), pts = wpts.map(P);
+    const seen = wpts.map((q, i) => ANATOMY[i].part === 'body' || !b.occluded(camL, toL(q), false));
+    const near = pts.map((p, i) => [i, this.pointer && sunPresent && !b.flying && seen[i] ? Math.hypot(p[0] - this.pointer.x, p[1] - this.pointer.y) : 1e9]).sort((x, y) => x[1] - y[1]);
     const show = new Set(near.filter(([, dd]) => dd < 0.38 * S).slice(0, 3).map(([i]) => i));
     const bs = this.bodyScreen, placed = { l: [], r: [] };
     const order = pts.map((p, i) => i).sort((x, y) => pts[x][1] - pts[y][1]);

@@ -168,7 +168,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  margin-inline-start: -6px;
+  margin-inline-start: -5px;
   font: 400 1rem/1.5 var(--sans);
 }
 
@@ -181,7 +181,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding-inline: 6px 3px;
+  padding-inline: 5px 4px;
   border-radius: 6px;
   /* The links sit close together: the ring hugs the link so it never covers its neighbors. */
   outline-offset: 0;
@@ -199,8 +199,11 @@
 }
 
 .comma {
-  /* Tucked into the link's own padding, so the link is 44px wide and the comma still sits close. */
-  margin-inline: -2px 3px;
+  /*
+    Tucked into the link's own padding, so the link is 44px wide and the sentence is still set
+    as a sentence: the comma touches its word, and the next word follows at a word space.
+  */
+  margin-inline: -4px 0;
   color: var(--ink-quiet);
 }
 
@@ -317,6 +320,8 @@
   --from-y: 28px;
   position: relative;
   display: grid;
+  /* The column never grows past its track, whatever the text size. */
+  grid-template-columns: minmax(0, 1fr);
   grid-row: span 4;
   grid-template-rows: subgrid;
   animation: rise var(--dur-entrance) var(--ease-out) var(--delay, 0ms) backwards;
@@ -325,6 +330,7 @@
 .card {
   --card-pad: var(--space-24);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-row: 1 / -1;
   grid-template-rows: subgrid;
   padding: var(--card-pad);
@@ -339,7 +345,8 @@
 
 .cardMeta {
   display: flex;
-  align-items: center;
+  /* If the subdomain wraps at large text sizes, the dot and the arrow stay on its first line. */
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-12);
   min-height: 1.25rem;
@@ -348,10 +355,10 @@
 .host {
   display: inline-flex;
   flex: 1 1 auto;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-8);
   min-width: 0;
-  /* A subdomain has no natural break. At large text sizes it wraps rather than overflowing. */
+  /* At large text sizes a subdomain wraps at its dots (ArmCard), then anywhere, never overflowing. */
   overflow-wrap: anywhere;
   font: 400 0.8125rem/1.25rem var(--mono);
 }
@@ -360,6 +367,8 @@
   flex: none;
   width: 6px;
   height: 6px;
+  /* Centered on the first line of the subdomain. */
+  margin-top: calc((1.25rem - 6px) / 2);
   border-radius: 50%;
   background: var(--accent);
 }
@@ -374,6 +383,8 @@
   margin-top: var(--space-24);
   font: 400 3.5rem/1 var(--serif);
   letter-spacing: -0.02em;
+  /* Last resort at very large text sizes: the name breaks rather than leaving its card. */
+  overflow-wrap: anywhere;
 }
 
 .about {
@@ -599,8 +610,11 @@
 @media (max-width: 1023.98px) {
   .hero {
     --gutter: var(--space-32);
-    /* Enough of the cards on the first screen that "three ways" shows more than one. */
-    --peek: 300px;
+    /*
+      Enough of the cards on the first screen that "three ways" shows more than one: the first
+      door whole, and the second cut cleanly between its subdomain and its name.
+    */
+    --peek: 328px;
   }
 
   .statement {
@@ -629,8 +643,11 @@
   .cards {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
-    /* Each row's border needs about 17px above and below. */
-    row-gap: 40px;
+    /*
+      Each row's border needs about 17px above and below, and on touch all three are lit at
+      once: this leaves clear wall between two neighbors. In px, like the border itself.
+    */
+    row-gap: var(--card-gap);
   }
 
   .item {
@@ -662,7 +679,8 @@
 @media (max-width: 699.98px) {
   .hero {
     --gutter: 20px;
-    --peek: 320px;
+    /* The second door is cut just under its name. */
+    --peek: 316px;
     padding-bottom: var(--space-48);
   }
 
@@ -679,16 +697,15 @@
   }
 
   .meta {
+    /* At large text sizes the pill drops under the clock instead of leaving the screen. */
+    flex-wrap: wrap;
     justify-content: space-between;
+    gap: var(--space-8) var(--space-24);
     min-height: 44px;
   }
 
   .statement {
     padding-top: var(--space-24);
-  }
-
-  .cards {
-    row-gap: 36px;
   }
 
   .card {

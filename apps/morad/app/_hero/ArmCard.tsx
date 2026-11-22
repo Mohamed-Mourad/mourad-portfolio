@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
 import type { Arm } from "./arms";
 import styles from "./Hero.module.css";
 
@@ -21,7 +21,16 @@ export function ArmCard({ arm, index }: { arm: Arm; index: number }) {
         <span className={styles.cardMeta}>
           <span className={styles.host}>
             <span className={styles.cardDot} aria-hidden="true" />
-            <span translate="no">{arm.host}</span>
+            {/* If the subdomain has to wrap (large text sizes), it breaks before a dot. */}
+            <span translate="no">
+              {arm.host.split(".").map((part, i) => (
+                <Fragment key={i}>
+                  {i > 0 ? <wbr /> : null}
+                  {i > 0 ? "." : ""}
+                  {part}
+                </Fragment>
+              ))}
+            </span>
           </span>
           <span className={styles.arrow} aria-hidden="true">
             ↗

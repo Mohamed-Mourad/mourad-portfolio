@@ -58,8 +58,8 @@ Status: **built and reviewed** (22 Nov 2026). The values below are the ones in t
 
 - Three columns from 1024 px up. Column gap 48 px at 1280 and up, 40 px at 1024. The gap is wide because each card's hover border lives in it.
 - The three cards share row tracks through CSS subgrid (meta, name, line, slot), so names, lines and slots align across cards whatever the copy length. Measured: the four row tops are identical across the three cards at 1440, 1280 and 1024.
-- Below 1024 px the doors stack, one per row, 40 px apart (36 px on phones). Three columns there would be too narrow to hold a subdomain on one line.
-- Peek at the fold: 184 px at 1280 and up, 168 px at 1024, 300 px when stacked, 320 px on phones, so the first screen shows the first door and the start of the second.
+- Below 1024 px the doors stack, one per row, 40 px apart, phones included: at 36 px, with all three touch borders lit, neighboring rings fused into one band. Three columns there would be too narrow to hold a subdomain on one line.
+- Peek at the fold: 184 px at 1280 and up, 168 px at 1024, 328 px when stacked, 316 px on phones, so the first screen shows the first door and the second's subdomain and name, with the fold falling between rows of text and never through one.
 
 ### States
 
@@ -151,7 +151,7 @@ Gate (`find-animation-opportunities`): frequency is once or a few times a visit;
 
 - The dashed outlines are deleted.
 - `data-placeholder` stays on every placeholder element, with a short label as its value, for tracking.
-- In development only, a small fixed badge in the bottom-left corner reads "Placeholder copy · N items". On hover or focus it lists the items. It is not rendered in production builds.
+- In development only, a small fixed badge near the bottom-left corner reads "Placeholder copy · N items". It is a `<details>` element: click, tap or Enter lists the items. Its module is only loaded when `NODE_ENV` is development, so neither its script nor its styles are in a production build.
 - `CLAUDE.md` rule 1 is updated to describe this.
 
 ---

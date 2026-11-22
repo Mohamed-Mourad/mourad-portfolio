@@ -152,6 +152,11 @@ function boxOf(item: HTMLElement): Box {
   return { left: rect.left + window.scrollX, top: rect.top + window.scrollY, width: rect.width, height: rect.height };
 }
 
+/** Spreads the cells' next change times out again, keeping their levels. Used after a rest. */
+function rephase(grid: Grid, now: number) {
+  for (const cell of grid.cells) cell.next = now + hash2(cell.x + 0.5, cell.y + 0.5) * cell.every;
+}
+
 /** Lays the ring out on a whole-cell lattice centered on the card: no half cells, clean corners. */
 function layout(grid: Grid, box: Box) {
   const { width, height } = box;
@@ -304,8 +309,13 @@ export function GridBorders() {
       for (const grid of grids) {
         // Enter: the ripple does the revealing. Leave: everything fades out together.
         if (grid.on) grid.vis = 1;
-        else if (grid.vis > 0) grid.vis = Math.max(0, grid.vis - dt / LEAVE);
-        else continue;
+        else if (grid.vis > 0) {
+          grid.vis = Math.max(0, grid.vis - dt / LEAVE);
+          if (grid.vis === 0) {
+            clear(grid);
+            continue;
+          }
+        } else continue;
         // Nothing is drawn for a card that is off screen. It is repainted when it returns.
         if (!grid.inView) continue;
         draw(grid, now, dt, true);
@@ -323,7 +333,9 @@ export function GridBorders() {
       frame = busy ? requestAnimationFrame(loop) : 0;
     };
     const wake = () => {
-      if (frame) return;
+      // Under reduced motion the grids are painted once and never animated. Starting the loop
+      // would treat a painted static grid as one that is leaving, and fade it out.
+      if (frame || reduce.matches) return;
       last = performance.now();
       frame = requestAnimationFrame(loop);
     };
@@ -386,6 +398,9 @@ export function GridBorders() {
         else paintResting(grid);
       };
 
+      // Touch: whether this card has played its first-view ripple yet.
+      let rippled = false;
+
       /** Sets the grid up for the current motion preference. Also runs when that changes. */
       const setMode = () => {
         cancelAnimationFrame(frame);
@@ -402,8 +417,11 @@ export function GridBorders() {
         grid.rippleAt = 0;
         grid.pulseAt = 0;
         layout(grid, grid.width ? boxOf(item) : (boxes[index] ?? boxOf(item)));
-        if (!still) clear(grid);
-        else if (grid.restsLit) {
+        if (!still) {
+          clear(grid);
+          // Back from reduced motion on touch: the resting grid returns without a second ripple.
+          if (grid.restsLit && rippled) hold(false);
+        } else if (grid.restsLit) {
           // Reduced motion on touch: the held grid, without the ripple that leads to it.
           grid.cap = HELD_CAP;
           paintResting(grid);
@@ -420,6 +438,9 @@ export function GridBorders() {
         if (wasOff) {
           relevel(grid, now);
           for (const cell of grid.cells) cell.alpha = 0;
+        } else if (grid.held) {
+          // Waking from the resting touch grid: new levels now, not all at once a frame later.
+          relevel(grid, now);
         } else if (!grid.on) {
           // Coming back in the middle of a leave: carry on from what is on screen now.
           const shown = grid.vis * grid.vis;
@@ -455,9 +476,14 @@ export function GridBorders() {
       };
       const onMove = (event: PointerEvent) => {
         if (event.pointerType !== "mouse" || !grid.on) return;
-        const rested = performance.now() - grid.activeAt > REST_AFTER;
-        grid.activeAt = performance.now();
-        if (rested) wake();
+        const now = performance.now();
+        const rested = now - grid.activeAt > REST_AFTER;
+        grid.activeAt = now;
+        if (!rested) return;
+        // Every cell's change time passed during the rest. Spread them out again, so the
+        // shimmer resumes cell by cell and not as one crossfade of the whole ring.
+        rephase(grid, now);
+        wake();
       };
       const onLeave = (event: PointerEvent) => {
         if (event.pointerType !== "mouse") return;
@@ -492,7 +518,6 @@ export function GridBorders() {
       item.addEventListener("pointerdown", onDown);
 
       // Off screen, a grid is neither drawn nor allowed to keep the loop alive.
-      let rippled = false;
       const seen = new IntersectionObserver(
         ([entry]) => {
           if (!entry) return;
