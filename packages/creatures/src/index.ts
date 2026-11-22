@@ -65,8 +65,38 @@ export function canRunCreatures(): boolean {
   }
 }
 
-type Live = { awake(): boolean; restNow(): void };
+type Live = { awake(): boolean; restNow(): void; stopping(): boolean };
 const live = new Set<Live>();
+
+/**
+ * The page's motion (06, changed after founder review): one Stop / Play control for every
+ * creature. "stopping" while any creature is still on its way to the centre of its card.
+ */
+export type MotionState = "playing" | "stopping" | "stopped";
+let wanted: "playing" | "stopped" = "playing";
+const listeners = new Set<(m: MotionState) => void>();
+const appliers = new Set<(m: "playing" | "stopped") => void>();
+
+/** The page's motion now. */
+export function motionState(): MotionState {
+  if (wanted === "playing") return "playing";
+  return [...live].some((x) => x.stopping()) ? "stopping" : "stopped";
+}
+function notify() {
+  const m = motionState();
+  for (const fn of listeners) fn(m);
+}
+/** Stops or plays every creature on the page, mounted or not yet. */
+export function setMotion(m: "playing" | "stopped") {
+  wanted = m;
+  for (const apply of appliers) apply(m);
+  notify();
+}
+/** Subscribes to the page's motion; returns the unsubscribe. */
+export function onMotionChange(fn: (m: MotionState) => void): () => void {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
 
 /** At most one creature is awake: waking one returns any other to roaming. */
 function claim(me: Live) {
@@ -84,15 +114,23 @@ export function mountCreature(el: HTMLElement, arm: Arm, options: MountOptions):
   const me: Live = {
     awake: () => specimen?.awake ?? (pending?.kind === "wake" || pending?.kind === "focus"),
     restNow: () => handle.rest(),
+    stopping: () => specimen?.motion === "stopping",
   };
   live.add(me);
 
+  let apply: ((m: "playing" | "stopped") => void) | null = null;
   const ready = (async () => {
     try {
       const [engine, creature] = await Promise.all([loadEngine(), CREATURES[arm].load()]);
       if (destroyed) return false;
       const s = new engine.Specimen(el, { mode: options.mode, host: options.host, band: options.band });
       specimen = s;
+      if (options.mode === "card") {
+        s.watchMotion(() => notify());
+        apply = (m) => (m === "stopped" ? s.stopMotion() : s.playMotion());
+        appliers.add(apply);
+        if (wanted === "stopped") s.stopMotion();
+      }
       const ok = await s.start(creature.default, engine.readPalette(el, CREATURES[arm].accent, options.mode), engine.readFonts(el));
       if (!ok || destroyed) return false;
       const p = pending as Pending | null;
@@ -123,6 +161,7 @@ export function mountCreature(el: HTMLElement, arm: Arm, options: MountOptions):
     destroy() {
       destroyed = true;
       live.delete(me);
+      if (apply) appliers.delete(apply);
       specimen?.destroy();
       specimen = null;
     },
@@ -140,6 +179,8 @@ export function mountCreature(el: HTMLElement, arm: Arm, options: MountOptions):
       probe: () => specimen?.probe() ?? null,
       force: (f: Parameters<InstanceType<Engine["Specimen"]>["force"]>[0]) => specimen?.force(f),
       textLog: () => specimen?.text?.log ?? null,
+      frameLog: () => specimen?.frameLog ?? null,
+      motion: () => specimen?.motion ?? null,
       resetTextLog: () => specimen?.text?.resetLog(),
       handle,
     };

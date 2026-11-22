@@ -33,6 +33,17 @@ const SETTLE_CAP = 6;
 /** After the swap, roaming eases in over this long (s). */
 const EASE_IN = 1.0;
 const PRIME_SLICE_MS = 6;
+/** Frame follow (06, after founder review): the creature keeps this far from the card's edges in normal motion. */
+const MARGIN = 12;
+/** How far the frame may follow each way, CSS px. Each world's overscan covers it. */
+const MAX_PAN = { x: 140, y: 48 };
+/** The follow is a critically damped spring at this rate (rad/s). */
+const PAN_OMEGA = 3.5;
+/** Stop: a creature that has not reached its centre by then is cut there (it never should). */
+const STOP_CAP = 8;
+
+export type Motion = "playing" | "stopping" | "stopped";
+export type FrameLog = { frames: number; maxOver: number; nearFrames: number };
 
 export type SpecimenOptions = {
   mode: Mode;
@@ -47,6 +58,22 @@ export type SpecimenOptions = {
 };
 
 export type Stats = { frames: number; ms: number[]; running: boolean; state: string; primeMs: number };
+
+type Bounds = { l: number; t: number; r: number; b: number };
+const boundsOf = (cs: ReadonlyArray<{ x: number; y: number; r: number }>): Bounds | null => {
+  if (!cs.length) return null;
+  let l = Infinity;
+  let t = Infinity;
+  let r = -Infinity;
+  let b = -Infinity;
+  for (const c of cs) {
+    l = Math.min(l, c.x - c.r);
+    t = Math.min(t, c.y - c.r);
+    r = Math.max(r, c.x + c.r);
+    b = Math.max(b, c.y + c.r);
+  }
+  return { l, t, r, b };
+};
 
 function parseColor(value: string, fallback: [number, number, number]): [number, number, number] {
   const v = value.trim();
@@ -138,6 +165,15 @@ export class Specimen {
   private settleT = 0;
   private asleep = false;
   private lastActivity = 0;
+  // frame follow and stop
+  private pan = { x: 0, y: 0 };
+  private forcedPan: { x: number; y: number } | null = null;
+  private panV = { x: 0, y: 0 };
+  private lastCentre: { x: number; y: number } | null = null;
+  private motionState: Motion = "playing";
+  private stopT = 0;
+  private onMotion: ((m: Motion) => void) | null = null;
+  readonly frameLog: FrameLog = { frames: 0, maxOver: 0, nearFrames: 0 };
   private cleanups: Array<() => void> = [];
   readonly stats: Stats = { frames: 0, ms: [], running: false, state: "still", primeMs: 0 };
 
@@ -205,12 +241,14 @@ export class Specimen {
     }
     this.text?.measure();
     const began = performance.now();
+    // The still is the centre pose (06, after founder review): mount in it exactly.
+    if (this.mode === "card") creature.centre(this.input(0));
     await this.prime(creature, creature.primeSteps + Math.round(WARM * 60));
     this.stats.primeMs = performance.now() - began;
     this.text?.resetLog();
     if (this.destroyed || this.failed) return false;
     this.lastActivity = performance.now();
-    if (this.reduced && this.mode === "card") this.drawOnce();
+    if (this.mode === "card" && (this.reduced || this.motionState !== "playing")) this.redraw();
     else this.kick();
     return true;
   }
@@ -327,7 +365,7 @@ export class Specimen {
     for (const type of ["scroll", "touchstart", "pointerdown", "wheel", "keydown"] as const) on(window as unknown as HTMLElement, type as "scroll", activity, { passive: true });
     const resize = new ResizeObserver(() => {
       this.resize();
-      if (this.reduced && this.mode === "card") this.drawOnce();
+      if (this.mode === "card" && (this.reduced || this.motionState === "stopped")) this.redraw();
       else this.kick();
     });
     resize.observe(this.el);
@@ -358,7 +396,7 @@ export class Specimen {
   }
 
   private pointer(): { pointer: Sample | null; inside: boolean } {
-    if (!this.engaged) return { pointer: null, inside: false };
+    if (!this.engaged || this.motionState !== "playing") return { pointer: null, inside: false };
     if (this.realInside && this.real) return { pointer: this.real, inside: true };
     if (this.synthetic) return { pointer: this.synthetic, inside: true };
     return { pointer: this.real, inside: false };
@@ -395,6 +433,9 @@ export class Specimen {
       engaged: this.engaged,
       mode: this.mode,
       settling: this.settling,
+      stop: this.motionState !== "playing",
+      pan: { x: this.pan.x, y: this.pan.y },
+      frame: { maxPan: MAX_PAN, margin: MARGIN },
       text: this.text ? this.text.input(this.bandTop, this.reduced) : STAGE_TEXT,
       caps: this.caps(),
     };
@@ -402,7 +443,8 @@ export class Specimen {
 
   /** Card mode: Awake. `origin` (canvas CSS px) holds the pointer there; omit for the real pointer. */
   wake(origin?: { x: number; y: number }) {
-    if (this.destroyed) return;
+    // Stopped or stopping: nothing moves, hover and focus included (the grid still answers).
+    if (this.destroyed || this.motionState !== "playing") return;
     this.engaged = true;
     this.synthetic = origin ? { x: origin.x, y: origin.y, t: performance.now() } : null;
     this.lastActivity = performance.now();
@@ -417,12 +459,147 @@ export class Specimen {
     if (this.destroyed || this.mode === "stage") return;
     this.engaged = false;
     this.synthetic = null;
+    if (this.motionState !== "playing") return;
     if (this.reduced) this.drawOnce();
     else this.kick();
   }
 
   get awake() {
     return this.engaged;
+  }
+
+  get motion(): Motion {
+    return this.motionState;
+  }
+
+  /** Called whenever this creature's motion state changes (the page's control aggregates them). */
+  watchMotion(fn: ((m: Motion) => void) | null) {
+    this.onMotion = fn;
+  }
+
+  private setMotion(m: Motion) {
+    this.motionState = m;
+    this.onMotion?.(m);
+  }
+
+  /**
+   * Stop motion (06, after founder review): the creature goes to the centre of its card by its
+   * own locomotion while the frame eases home, then everything stops and the last frame stays.
+   * Under reduced motion, or off screen where nobody sees it, it is one cut to the centre pose.
+   * Before the creature has drawn it simply mounts stopped.
+   */
+  stopMotion() {
+    if (this.destroyed || this.mode === "stage" || this.motionState !== "playing") return;
+    this.engaged = false;
+    this.synthetic = null;
+    this.settling = false;
+    this.asleep = false;
+    this.text?.reset();
+    this.stopT = 0;
+    this.setMotion("stopping");
+    if (!this.creature || !this.shown) return this.setMotion("stopped");
+    if (this.reduced || !this.runnable()) return this.cutToCentre();
+    this.kick();
+  }
+
+  /** Play motion: roaming eases back in from the centre pose. */
+  playMotion() {
+    if (this.destroyed || this.mode === "stage" || this.motionState === "playing") return;
+    this.setMotion("playing");
+    this.ease = 0;
+    this.lastActivity = performance.now();
+    if (!this.creature || !this.shown) return;
+    if (this.reduced) this.drawOnce();
+    else this.kick();
+  }
+
+  private cutToCentre() {
+    const creature = this.creature;
+    if (!creature) return this.setMotion("stopped");
+    cancelAnimationFrame(this.frameId);
+    this.stop("stopped");
+    this.pan = { x: 0, y: 0 };
+    this.panV = { x: 0, y: 0 };
+    this.setMotion("stopped");
+    creature.centre(this.input(0));
+    this.redraw();
+  }
+
+  /** Draws the current state once without advancing it (resize while stopped, the stopped mount). */
+  private redraw() {
+    const creature = this.creature;
+    if (!creature || this.destroyed || this.failed) return;
+    if (this.reduced && this.motionState === "playing") return this.drawOnce();
+    if (this.reduced && this.motionState === "stopping") return this.cutToCentre();
+    creature.draw(this.input(0));
+    this.show();
+    this.stats.frames += 1;
+    if (this.motionState !== "playing") this.stats.state = "stopped";
+  }
+
+  /**
+   * The frame follow (06, after founder review). The creature's bounds (its footprint, drawn with
+   * the current pan) stay inside the card: nothing moves while they are inside an inner safe area;
+   * near the edges the frame eases along on a critically damped spring, never faster than the
+   * creature; a hard guard keeps every part at or inside the card's edge. Stopping: home to 0.
+   */
+  private follow(dt: number, bounds: Bounds | null) {
+    const w = this.w;
+    const h = this.h;
+    const before = { x: this.pan.x, y: this.pan.y };
+    let tx = 0;
+    let ty = 0;
+    if (bounds && this.motionState === "playing") {
+      const sx = Math.max(MARGIN + 24, 0.14 * w);
+      const sy = MARGIN + 24;
+      const bw = bounds.r - bounds.l;
+      let dx = 0;
+      if (bw > w - 2 * sx) dx = w / 2 - (bounds.l + bounds.r) / 2;
+      else if (bounds.l < sx) dx = sx - bounds.l;
+      else if (bounds.r > w - sx) dx = w - sx - bounds.r;
+      let dy = 0;
+      if (bounds.b > h - sy) dy = h - sy - bounds.b;
+      else if (bounds.t < sy) dy = sy - bounds.t;
+      tx = clamp(this.pan.x + dx, -MAX_PAN.x, MAX_PAN.x);
+      ty = clamp(this.pan.y + dy, -MAX_PAN.y, MAX_PAN.y);
+    }
+    if (this.reduced || dt <= 0) {
+      if (this.reduced) {
+        this.pan = { x: tx, y: ty };
+        this.panV = { x: 0, y: 0 };
+      }
+    } else {
+      // Never faster than the creature itself (plus a little, so it can settle).
+      const c = bounds ? { x: (bounds.l + bounds.r) / 2, y: (bounds.t + bounds.b) / 2 } : null;
+      const cv = c && this.lastCentre ? Math.hypot(c.x - this.lastCentre.x, c.y - this.lastCentre.y) / dt : 0;
+      this.lastCentre = c;
+      const vmax = this.motionState === "playing" ? cv + 24 : 160;
+      const n = Math.max(1, Math.ceil((dt * PAN_OMEGA) / 0.25));
+      const step = dt / n;
+      for (let i = 0; i < n; i++) {
+        for (const k of ["x", "y"] as const) {
+          const target = k === "x" ? tx : ty;
+          const a = PAN_OMEGA * PAN_OMEGA * (target - this.pan[k]) - 2 * PAN_OMEGA * this.panV[k];
+          this.panV[k] = clamp(this.panV[k] + a * step, -vmax, vmax);
+          this.pan[k] += this.panV[k] * step;
+        }
+      }
+    }
+    // The hard guard: no part past the card's edge, ever (fast moves may touch it).
+    if (bounds && this.motionState === "playing") {
+      const ox = this.pan.x - before.x;
+      const oy = this.pan.y - before.y;
+      const l = bounds.l + ox;
+      const r = bounds.r + ox;
+      const b = bounds.b + oy;
+      if (r - l <= w) {
+        if (l < 0) this.pan.x -= l;
+        else if (r > w) this.pan.x -= r - w;
+      }
+      if (b > h) this.pan.y -= b - h;
+      this.pan.x = clamp(this.pan.x, -MAX_PAN.x, MAX_PAN.x);
+      this.pan.y = clamp(this.pan.y, -MAX_PAN.y, MAX_PAN.y);
+    }
   }
 
   /** The focus point for this creature now, in canvas CSS px. */
@@ -435,6 +612,8 @@ export class Specimen {
   }
 
   force(f: Force) {
+    this.forcedPan = f && (f.px !== undefined || f.py !== undefined) ? { x: f.px ?? 0, y: f.py ?? 0 } : null;
+    if (this.forcedPan) this.pan = { ...this.forcedPan };
     this.creature?.force(f);
     if (this.reduced && this.mode === "card") this.drawOnce();
   }
@@ -462,6 +641,7 @@ export class Specimen {
     if (!this.creature || this.destroyed || this.failed || document.hidden) return false;
     if (this.mode === "stage") return this.ratio > 0;
     if (this.reduced) return false;
+    if (this.motionState === "stopped") return false;
     if (this.asleep) return false;
     return this.ratio >= (this.fine ? VIEW_FINE : VIEW_TOUCH) || (this.engaged && this.ratio > 0);
   }
@@ -500,7 +680,8 @@ export class Specimen {
     const saved = this.realInside;
     this.realInside = false;
     const input = this.input(0);
-    creature.step(input);
+    if (this.motionState !== "playing") creature.centre(input);
+    else creature.step(input);
     creature.draw(input);
     this.realInside = saved;
     this.synthetic = keep;
@@ -519,9 +700,13 @@ export class Specimen {
   private frame(now: number) {
     const creature = this.creature;
     this.rafs += 1;
-    if (!creature || !this.runnable()) return this.stop(this.asleep ? "asleep" : "paused");
-    // Roaming: a frame only every 31 ms or more (30 fps). Stage and awake: every display frame.
-    const roaming = this.mode === "card" && !this.engaged;
+    if (!creature || !this.runnable()) {
+      // Stopping where nobody sees it: one cut to the centre, so the control never hangs on "Stopping".
+      if (creature && this.motionState === "stopping") return this.cutToCentre();
+      return this.stop(this.asleep ? "asleep" : "paused");
+    }
+    // Roaming: a frame only every 31 ms or more (30 fps). Stage, awake and stopping: every display frame.
+    const roaming = this.mode === "card" && !this.engaged && this.motionState === "playing";
     if (roaming && this.lastDrawn && now - this.lastDrawn < ROAM_MS) {
       this.schedule();
       return;
@@ -542,14 +727,42 @@ export class Specimen {
       this.settling = true;
       this.settleT = 0;
     }
-    const input = this.input(raw * scale);
+    const stopping = this.motionState === "stopping";
+    const input = this.input(stopping ? raw : raw * scale);
     // The first live frame is the primed state itself (the still): drawn, not stepped. A step
     // with dt = 0 means "pose only" to a creature, which is reduced motion's, not this.
     if (input.dt > 0) creature.step(input);
     this.speed *= Math.exp(-raw * 6);
-    this.text?.frame(input.dt, creature.footprint(input));
-    creature.draw(input);
+    const print = creature.footprint(input);
+    this.text?.frame(input.dt, print);
+    // The frame follows the creature; the draw uses the new pan, so the bounds move with it.
+    const bounds = this.mode === "card" ? boundsOf(print) : null;
+    const was = { x: this.pan.x, y: this.pan.y };
+    if (this.mode === "card" && !this.forcedPan) this.follow(input.dt, bounds);
+    const drawn = { ...input, pan: { x: this.pan.x, y: this.pan.y } };
+    creature.draw(drawn);
     this.show();
+    if (bounds && input.dt > 0) {
+      const ox = this.pan.x - was.x;
+      const oy = this.pan.y - was.y;
+      const over = Math.max(0, -(bounds.l + ox), bounds.r + ox - this.w, -(bounds.t + oy), bounds.b + oy - this.h);
+      const near = Math.min(bounds.l + ox, this.w - bounds.r - ox, this.h - bounds.b - oy) < MARGIN;
+      this.frameLog.frames += 1;
+      this.frameLog.maxOver = Math.max(this.frameLog.maxOver, over);
+      if (near) this.frameLog.nearFrames += 1;
+    }
+    if (stopping) {
+      this.stopT += raw;
+      const home = Math.abs(this.pan.x) < 0.5 && Math.abs(this.pan.y) < 0.5;
+      if (this.stopT > STOP_CAP) return this.cutToCentre();
+      if (creature.atCentre(drawn) && home) {
+        this.pan = { x: 0, y: 0 };
+        this.panV = { x: 0, y: 0 };
+        this.stop("stopped");
+        this.setMotion("stopped");
+        return;
+      }
+    }
     const cost = performance.now() - began;
     this.stats.frames += 1;
     this.stats.ms.push(cost);

@@ -178,12 +178,17 @@ export class Spring {
  * card's bottom `bandH` px, full width), exactly as its prototype framed the card slot. The canvas
  * is the whole card, `h` tall: this remaps clip-space y so the band sits at the canvas foot and
  * the same frustum continues up behind the text (y' = a·y + (a − 1)·w, a = bandH / h). With
- * bandH = h (stage mode) it is the identity. Returns bandProjection · vp.
+ * bandH = h (stage mode) it is the identity.
+ * `pan` (canvas CSS px, `w` the canvas width) is the frame follow of 06's founder review: a lens
+ * shift, so the picture slides under the card without changing the view, the way a camera
+ * operator's frame follows the animal (x right, y down). Returns bandProjection · vp.
  */
-export function bandProjection(vp: Mat4, h: number, bandH: number): Mat4 {
+export function bandProjection(vp: Mat4, h: number, bandH: number, pan: { x: number; y: number } = { x: 0, y: 0 }, w = 1): Mat4 {
   const a = bandH / Math.max(1, h);
-  if (Math.abs(a - 1) < 1e-6) return vp;
-  const r = new Float32Array([1, 0, 0, 0, 0, a, 0, 0, 0, 0, 1, 0, 0, a - 1, 0, 1]);
+  const sx = (2 * pan.x) / Math.max(1, w);
+  const sy = (-2 * pan.y) / Math.max(1, h);
+  if (Math.abs(a - 1) < 1e-6 && !sx && !sy) return vp;
+  const r = new Float32Array([1, 0, 0, 0, 0, a, 0, 0, 0, 0, 1, 0, sx, a - 1 + sy, 0, 1]);
   return M4.mul(r, vp);
 }
 

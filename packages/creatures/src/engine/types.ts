@@ -93,6 +93,16 @@ export type Input = {
   mode: Mode;
   /** Touch sleep: settle (butterfly holds a perch, spider stands, octopus goes home). */
   settling: boolean;
+  /**
+   * Stop (06, changed after founder review): the visitor pressed Stop motion. The creature
+   * finishes or abandons what it does and goes to the centre of its card by its own locomotion,
+   * then holds its centre pose (`atCentre`). With dt = 0 (reduced motion) it is one cut there.
+   */
+  stop: boolean;
+  /** The frame follow: the lens shift in canvas CSS px (x right, y down). Pass to bandProjection. */
+  pan: { x: number; y: number };
+  /** How far the frame may follow, CSS px each way: a creature never roams where it cannot be framed. */
+  frame: { maxPan: { x: number; y: number }; margin: number };
   text: TextInput;
   /** The text limiter's boxes for the lines pass (06, section 1); null in stage mode. */
   caps: TextCaps | null;
@@ -117,6 +127,9 @@ export type Force = {
   cx?: number;
   cy?: number;
   cz?: number;
+  /** The frame follow's pan, CSS px (handled by the host; creatures ignore it). */
+  px?: number;
+  py?: number;
 } | null;
 
 /** Screen positions for the capture scenarios (scripts/review/worlds-scenarios.mjs), in band CSS px. */
@@ -133,8 +146,12 @@ export interface Creature {
   readonly ok: boolean;
   /** The WebGL canvas, so the host can watch for a lost context. */
   readonly glCanvas: HTMLCanvasElement | null;
-  /** Card mode: 1/60 s steps from the seed to the still's state (06, section 7). */
+  /** Card mode: extra 1/60 s steps after centre() before the first frame (0: the still is the centre pose). */
   readonly primeSteps: number;
+  /** Snaps to the centre pose (the still, and stopped): horizontally centred on its ground, at rest. */
+  centre(input: Input): void;
+  /** True once a stop (input.stop) has brought it to its centre pose and nothing of it still moves. */
+  atCentre(input: Input): boolean;
   /** The pointer moved over the host (while engaged). q is the previous sample; v the instantaneous speed. */
   move(q: Sample, p: Sample, v: number, input: Input): void;
   /** Stage mode only: a press. Never called in card mode. */
@@ -147,7 +164,11 @@ export interface Creature {
   settled(input: Input): boolean;
   /** Where keyboard focus puts the pointer, in canvas CSS px, from the current state. */
   focusPoint(input: Input): { x: number; y: number };
-  /** The creature's body (and wings, carried things) as circles in canvas CSS px, for the text governor. */
+  /**
+   * Every part of the creature (body, wings at full span, legs, antennae, arm tips, what it
+   * carries) as circles in canvas CSS px, as drawn with input.pan. The text governor and the
+   * frame follow both use it, so it must cover all of it.
+   */
   footprint(input: Input): Circle[];
   /** Capture scenarios: screen positions in band CSS px. */
   probe(input: Input): Probe | null;
