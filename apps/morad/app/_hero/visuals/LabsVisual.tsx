@@ -1,10 +1,10 @@
 import styles from "../Hero.module.css";
 
 const COLS = 17;
-const ROWS = 9;
+const ROWS = 8;
 // The letter L on the stroke grid: a stem and a foot.
 const inLetter = (c: number, r: number) =>
-  (c >= 6 && c <= 7 && r >= 1 && r <= 7) || (r === 7 && c >= 6 && c <= 11);
+  (c >= 6 && c <= 7 && r <= 6) || (r === 6 && c >= 6 && c <= 11);
 
 /** PLACEHOLDER for a Labs playground letter: an "L" in a field of strokes that lean on hover. */
 export function LabsVisual() {
@@ -13,7 +13,8 @@ export function LabsVisual() {
     for (let c = 0; c < COLS; c++) {
       const on = inLetter(c, r);
       const x = 12 + c * 11;
-      const y = 14 + r * 13;
+      // The field starts below the tag in the panel's top-left corner.
+      const y = 34 + r * 13;
       const half = on ? 5 : 2.5;
       strokes.push(
         <line

@@ -148,7 +148,7 @@ A masthead. Reading order runs top to bottom and left to right like a front page
 | 390 | 20 | 350 × 119 | 44 px, two lines, subline below | Three rows, full width, no rotation |
 | 360 | 16 | 328 × 112 | 40 px, two lines, subline below | Three rows, full width, no rotation |
 
-The wordmark is as wide as the content, and the content's measure follows the name: on a short screen the name is capped at 50svh tall, and the whole column narrows with it (from 1312 px down), so the dateline, the statement and the cards always end on the name's right edge. At 1366×768 the measure is 1128 px. The headline size is `clamp(60px, 6.1vw, 88px)` from 1024 up and `clamp(40px, 11.2vw, 72px)` below.
+The wordmark is as wide as the content, and the content's measure follows the name: on a short screen the name is capped at 50svh tall, and the whole column narrows with it (from 1312 px down), so the dateline, the statement and the cards always end on the name's right edge. At 1366×768 the measure is 1128 px. The headline size is `clamp(60px, 6.7cqw, 88px)` from 1024 up (6.7% of the measure, so it shrinks with the measure and stays on one line) and `clamp(40px, 11.2vw, 72px)` below.
 
 The statement is anchored just above the cards. On tall screens (a portrait tablet, a phone) the open space this leaves between the dateline and the headline is where the falling light is seen.
 

@@ -197,6 +197,11 @@
   transition: text-decoration-color var(--dur-exit) ease;
 }
 
+/* While a link shows its focus ring, its comma steps out of the ring's way. Nothing shifts. */
+.navItem:has(a:focus-visible) .comma {
+  opacity: 0;
+}
+
 .comma {
   margin-inline: 0 3px;
   color: var(--ink-quiet);
@@ -259,7 +264,8 @@
   margin-top: auto;
   padding-top: var(--space-48);
   /* The headline size, shared with the subline so the two can sit on one baseline. */
-  --headline: clamp(3.75rem, 6.1vw, 5.5rem);
+  /* Sized from the measure, not the viewport: when the measure narrows, the line still fits. */
+  --headline: clamp(3.75rem, 6.7cqw, 5.5rem);
   /*
     How far the subline is lifted when it sits beside the headline. The serif's baseline is
     0.168em above the foot of its line box and the mono's is 0.523em above its own.
@@ -882,6 +888,11 @@
   dateline and the statement keep their one-row desktop form.
 */
 @media (max-height: 499.98px) and (orientation: landscape) {
+  /* The name is capped low here, so the measure does not follow it: the page keeps its width. */
+  .wrap {
+    max-width: calc(1312px + 2 * var(--gutter));
+  }
+
   .top {
     --top-pad: var(--space-16);
     --wm-w: min(100cqw, 36svh * 2.9372);
