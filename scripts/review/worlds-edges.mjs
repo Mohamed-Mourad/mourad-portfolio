@@ -18,7 +18,7 @@ import { STEPPER, step } from "./stepper.mjs";
 
 const out = process.argv[2] ?? "docs/design/morad-com/screens";
 const only = process.argv[3];
-const PORT = 4331;
+const PORT = Number(process.env.PORT ?? 4331);
 mkdirSync(out, { recursive: true });
 
 /** Card sizes: every breakpoint's card (scripts measured at 320–1920), large text, and the still. */

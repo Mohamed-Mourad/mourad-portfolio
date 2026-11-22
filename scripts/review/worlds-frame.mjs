@@ -14,7 +14,7 @@ import { SCENARIOS } from "./worlds-scenarios.mjs";
 const out = process.argv[2] ?? "docs/design/morad-com/screens";
 const only = process.argv[3];
 const ROAM_S = Number(process.argv[4] ?? 180);
-const PORT = 4332;
+const PORT = Number(process.env.PORT ?? 4332);
 const WIDTHS = [272, 405, 607, 959];
 const ARM = { butterfly: "studio", spider: "robotics", octopus: "labs" };
 mkdirSync(out, { recursive: true });
