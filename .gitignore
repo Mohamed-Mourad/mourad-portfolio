@@ -26,3 +26,6 @@ Thumbs.db
 
 # TypeScript incremental build info
 *.tsbuildinfo
+
+# creature parity harness output
+packages/creatures/dev/.out/

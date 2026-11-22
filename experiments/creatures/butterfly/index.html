@@ -109,6 +109,7 @@ class Spring {
   settled(e = 2e-3) { return Math.abs(this.v) < e && Math.abs(this.target - this.x) < e; }
 }
 let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const FIXED = new URLSearchParams(location.search).has('fixed'); // test-only: one 60 Hz step per frame, so captures show true speed
 
 // ================================================================ anatomy (right wing; u along the span, v along the body, head at v < 0)
 const FORE = [[0.03,-0.10],[0.20,-0.33],[0.45,-0.52],[0.72,-0.64],[0.90,-0.62],[0.97,-0.50],[0.90,-0.34],[0.78,-0.18],[0.60,-0.06],[0.38,0.00],[0.14,0.02],[0.04,-0.02]];
@@ -599,7 +600,7 @@ class Specimen {
 
   frame(now) {
     if (!this.visible || document.hidden) { this.running = false; return; }
-    const t0 = performance.now(), dt = clamp((now - this.last) / 1000, 0, 1 / 20); this.last = now;
+    const t0 = performance.now(), dt = FIXED ? 1 / 60 : clamp((now - this.last) / 1000, 0, 1 / 20); this.last = now;
     const w = this.el.clientWidth, h = this.el.clientHeight, b = this.b;
     // camera parallax follows the pointer a little
     const px = this.pointer && this.inside ? clamp(this.pointer.x / w * 2 - 1, -1, 1) : 0, py = this.pointer && this.inside ? clamp(this.pointer.y / h * 2 - 1, -1, 1) : 0;

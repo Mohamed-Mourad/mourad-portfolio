@@ -110,6 +110,7 @@ class Spring {
 const prng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 const rand = prng(97);
 const TS = +new URLSearchParams(location.search).get('ts') || 1; // test-only time scale
+const FIXED = new URLSearchParams(location.search).has('fixed'); // test-only: one 60 Hz step per frame, so captures show true speed
 const now = () => performance.now() / 1000 * TS;
 
 // ================================================================ the bay and the web (1 unit = 1.5 m on the drawing)
@@ -568,7 +569,7 @@ class Specimen {
 
   frame(t) {
     if (!this.visible || document.hidden) { this.running = false; return; }
-    const t0 = performance.now(), dt = clamp((t - this.last) / 1000, 0.001, 1 / 20) * TS; this.last = t;
+    const t0 = performance.now(), dt = FIXED ? 1 / 60 : clamp((t - this.last) / 1000, 0.001, 1 / 20) * TS; this.last = t;
     const w = this.el.clientWidth, h = this.el.clientHeight, sp = this.sp, sim = this.sim;
     const px = this.pointer && this.inside ? clamp(this.pointer.x / w * 2 - 1, -1, 1) : 0, py = this.pointer && this.inside ? clamp(this.pointer.y / h * 2 - 1, -1, 1) : 0;
     this.camAz.set(px * 8 * DEG); this.camEl.set(-py * 3 * DEG); if (this.reduced) { this.camAz.snap(); this.camEl.snap(); } else { this.camAz.step(dt); this.camEl.step(dt); }
