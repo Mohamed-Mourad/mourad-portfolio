@@ -19,7 +19,7 @@ This replaces 05 section 1 ("The slot" and "No pasted rectangle").
 | z | Layer | Pointer |
 | --- | --- | --- |
 | −2 | **The world**: `.world`, `position: absolute; inset: 0`, the still and then the live canvases. `aria-hidden`, nothing focusable | `pointer-events: none` |
-| −1 | The card's falling light (`.card::before`, unchanged) and the card's top hairline (moved from the card's `box-shadow` to `.card::after`, which the world would otherwise cover) | none |
+| −1 | The card's falling light (`.card::before`, unchanged) and the card's top hairline (moved from the card's `box-shadow` to `.card::after`, which the world would otherwise cover) | none | *(Superseded: see [Changed after founder review](#changed-after-founder-review-prompt-05).)*
 | 0 | The text: name, line, subdomain row | the link, as today |
 
 - The world never draws in front of the text, so the text stays legible, stays selectable as before and stays a real link. Every pointer event lands on the `<a>`; the world reads the pointer from the card, as 05 did.
@@ -32,11 +32,11 @@ This replaces 05 section 1 ("The slot" and "No pasted rectangle").
 
 - **Overscan.** Every world's ground, plants, bench, seabed, rocks, wall and backdrop extend past the furthest the camera can see, with at least 25% margin, at all of these at once:
   - pointer parallax at its extremes: azimuth ±6°, elevation ±3° (all three prototypes);
-  - camera follow at its clamps: butterfly `camX ∈ [−span, span]` (span from the 3.3-unit world), `camZ = 0.55 + 0.5·z` up to `FLY.z = 1.65`; octopus `camX ∈ [−1.05, 1.2]`, `camY ∈ [−0.1, 0.45]`; spider fixed centre;
+  - camera follow at its clamps: *(Superseded: see [Changed after founder review](#changed-after-founder-review-prompt-05).)* butterfly `camX ∈ [−span, span]` (span from the 3.3-unit world), `camZ = 0.55 + 0.5·z` up to `FLY.z = 1.65`; octopus `camX ∈ [−1.05, 1.2]`, `camY ∈ [−0.1, 0.45]`; spider fixed centre;
   - every card width from 272 to 959 px, every card height from 380 to 520 px (large text), and the still (1024 × 512).
   The extents each world needed are recorded in [Overscan, as built](#overscan-as-built).
 - **Far edges fade, never cut.** Where a world ends in depth it ends in its own atmosphere, reaching the card surface exactly: the deep sea in its fog (`fog [5.4, 9.8]` in the prototype, extended so the furthest seabed is fully fogged), the forest in shade under the canopy, the lab in the bench lamp's falloff into the dark. No hard world edge, no band where the engraving stops.
-- **The 24 px side fades and the top fade of 05 are removed.** The world is opaque to the card's edges. A vignette is not added.
+- **The 24 px side fades and the top fade of 05 are removed.** The world is opaque to the card's edges. A vignette is not added. *(Superseded: see [Changed after founder review](#changed-after-founder-review-prompt-05).)*
 - **The darkest value of every world is the card surface** (`--bg-1`), so where the world is darkest it is the card.
 
 ### The world under the text
@@ -80,14 +80,14 @@ This replaces 05 section 2.
 
 - **More than one creature may roam.** At most one is awake: waking a card returns any other awake card to Roaming.
 - **Settling** (touch sleep only): the butterfly holds its next perch, the spider finishes its task and stands, the octopus goes home to its jar (the prototype's `home` path). Then the loop stops and the last frame stays.
-- **The swap.** The first live frame is the still's state, to the pixel (section 7). Roaming then **eases in**: the simulation's time scale rises from 0 to 1 over 1.0 s (smoothstep), so nothing jumps into motion. Resuming after a pause does not ease (it was already moving).
+- **The swap.** The first live frame is the still's state, to the pixel (section 7). *(Superseded: see [Changed after founder review](#changed-after-founder-review-prompt-05).)* Roaming then **eases in**: the simulation's time scale rises from 0 to 1 over 1.0 s (smoothstep), so nothing jumps into motion. Resuming after a pause does not ease (it was already moving).
 
 ## 3. The creatures and the text
 
 ### What the world may do near text
 
 - The world's ground stays in the band. **The creature and what it carries** (a shell, an LED, the laser dot's light, the lantern's glow) may cross the text area. Rocks, bench, plants and the robot arm are the world: they stay as the prototype placed them.
-- **Outside a sanctioned visit** each creature keeps its body below the subdomain row: its target choices are clamped to the band, and its camera follow is unchanged. The subdomain row is measured as what it draws (dot, text, arrow), not its full-width block.
+- **Outside a sanctioned visit** each creature keeps its body below the subdomain row: *(Superseded: see [Changed after founder review](#changed-after-founder-review-prompt-05).)* its target choices are clamped to the band, and its camera follow is unchanged. The subdomain row is measured as what it draws (dot, text, arrow), not its full-width block.
 
 ### Letters
 
@@ -157,7 +157,7 @@ Focus wakes the creature as if the pointer rested at one point, fixed when focus
 | | Card (`prefers-reduced-motion: reduce`) |
 | --- | --- |
 | Rest pose | The still's state. No roaming, flying, swimming, jetting or walking; the prototypes' reduced cuts (butterfly between perches, spider between tasks) do **not** run in a card: in a card a cut every few seconds is a change nobody asked for, and the still already shows the world |
-| Hover or focus | One frame: the awake pose. The world lit by the pointer at the focus point (sun, laser dot, lantern), the creature turned toward it, as each prototype's reduced path draws it. Pointer moves do not redraw |
+| Hover or focus | One frame: the awake pose. *(Superseded: see [Changed after founder review](#changed-after-founder-review-prompt-05).)* The world lit by the pointer at the focus point (sun, laser dot, lantern), the creature turned toward it, as each prototype's reduced path draws it. Pointer moves do not redraw |
 | Leave or blur | One frame: the rest pose again |
 | Text | No letter moves or lights; no creature crosses the text |
 | Touch | The still stays; nothing mounts |
@@ -187,7 +187,7 @@ This replaces 05 section 4.
 | Failure | No WebGL2, a shader fails, a lost context | The canvases are removed; the still stays |
 
 - **Never during the first paint or the scripted entrance**: the island itself waits for both, and mounting waits for an idle callback after that.
-- **Seeded state.** Every simulation is seeded (`prng(53)` as in the prototypes) and stepped at fixed 1/60 s while priming, so the state after the warm-up is the same in the stills script and in every browser. Warm-ups (chosen for a good still: the creature in the band, clear of the text): butterfly **4 s**, spider **6 s**, octopus **8 s**. Measured priming cost is recorded under Budgets.
+- **Seeded state.** Every simulation is seeded *(Superseded: see [Changed after founder review](#changed-after-founder-review-prompt-05).)* (`prng(53)` as in the prototypes) and stepped at fixed 1/60 s while priming, so the state after the warm-up is the same in the stills script and in every browser. Warm-ups (chosen for a good still: the creature in the band, clear of the text): butterfly **4 s**, spider **6 s**, octopus **8 s**. Measured priming cost is recorded under Budgets.
 - **Stills** are written by `scripts/creature-stills.mjs` from the live creature at that state, at 1024 × 512 and DPR 1 and 2, as AVIF and WebP. Never drawn by hand.
 - Cards taller than 512 px (very large text sizes) show the card surface above the still until the live canvas covers the card; the world's darkest value is the card surface, so the seam is not visible.
 
@@ -306,6 +306,51 @@ Same look, the same behaviours reached in the same states (butterfly FEEDING, EX
 - **The moment.** The app starts from the still's warm-up (4 / 6 / 8 s), so a scenario starts from a different moment of the creature's life than the prototype's; the creature's response to the same pointer is the same.
 - **The card's light** (`.card::before`) falls over the band in the app; the prototype's card has none.
 - **Readout.** Shown only while awake, on the card's padding (05).
+
+## Changed after founder review (prompt 05)
+
+The founder reviewed the built cards (`screens/founder-note-05-cards.png`, about 2040 px wide). Every change, with its reason:
+
+### 1. The hero's light no longer covers the cards
+
+- **Shipped option (a): the light is not drawn inside a card at all.** `.card::before` is now only the "light under a door" tail below each card's foot (28 px, fading out), masked by the name's stems as before. Inside the card the world is lit only by its own light.
+  - Why not (b), the world receiving the stems as its own light: the worlds are already lit by a story-specific source each (canopy shafts, the bench lamp, downwelling water and the lantern), all engraved in vertical lines. A second set of vertical bars, even depth-correct, would read as the same veil the founder flagged, and it would add a pass and a texture to all three renderers and press against the text caps. (a) keeps the light where the founder wants it: on the wall, through the gaps and under each door.
+- **No hover or focus brightening** of the card's light (the 0.22 → 0.4 rise is retired). The grid border is the hover frame.
+- `.shafts` and `.stage` sit at z −1 under the cards in every layout; the cards are opaque. Checked in the gate 2 screenshots at 1920, 1440, 1024, 768, 390 and 360 px, at rest and hovered.
+
+### 2. The creature never leaves its card
+
+- **Rule:** no part of a creature (wings at full span, legs, antennae, arm tips, what it carries) is ever outside its card's rectangle; it may touch an edge at most.
+- **The frame follows it** (`host.ts`): each frame the creature's footprint (every part, in canvas px) is checked against the card. While it is inside an inner safe area (inset `max(36 px, 14% of the width)` across, 36 px at the foot) nothing moves; past it, the frame eases along on a critically damped spring (ω 3.5 rad/s), never faster than the creature (plus 24 px/s to settle), frame-rate independent, snapping under reduced motion. A hard guard then keeps every part at or inside the edge. The frame is a lens shift of the band's projection (`bandProjection(…, pan, w)`): the picture slides under the card, the view does not change. Its reach is ±140 px across and ±48 px up and down; each world's overscan covers it (the edge test now includes those extremes).
+- **The spider** had a fixed camera; it now has the same follow.
+- **Where the frame cannot follow, the creature does not go** (card mode only): roaming targets, flight paths, flee and jet destinations, pounce landings and arm reach are clamped to where the whole body can be framed; it turns back like an animal at the edge of its territory. The per-creature values are listed below.
+- **Tested** by `scripts/review/worlds-frame.mjs` at 272, 405, 607 and 959 px (numbers below).
+
+### 3. Stop motion
+
+- **One control for the page:** a real `<button>` above the cards' top right, before them in the DOM and tab order: "Stop motion" / "Stopping…" / "Play motion" (no `aria-pressed`), the hero's mono at 13 px in `--ink-soft`, a 6 px square (stop) or triangle (play) mark the size of the cards' dots, a 44 px hit area, a visible focus ring, the same on touch. Its row takes no height, so the cards and the peek do not move.
+- **Stopping:** each creature finishes or abandons what it is doing and goes to the centre of its card by its own locomotion while its frame eases home (butterfly: flies to a perch at the centre and folds its wings side-on; spider: walks to the bench centre, faces you, legs settle, eyes dim, the arm finishes and parks, an LED is set down; octopus: leaves the jar or cover, crawls to the centre of the sand, the crab hides, the worms open, it perches with arms relaxed). At most 4 s (6 s if the octopus leaves its jar). Then the loop stops: no creature, world or ambient motion runs, and the last frame stays. Pressing again while it is stopping plays at once.
+- **While stopped** nothing moves, hover and focus included; the grid border still answers the pointer. Nothing mounts while stopped: the still is the centre pose.
+- **Playing** eases roaming back in from the centre pose (1.0 s).
+- **Remembered** in `localStorage` (`morad:motion` = `stopped` | `playing`), applied at hydration, before any creature mounts.
+- **Reduced motion:** with no stored choice the page starts stopped; stopping is one cut to the centre pose; the control is shown so the visitor can choose motion.
+- **The stills are the centre pose** (section 7 is superseded on this point): `creature.centre()` is deterministic, the still is drawn from it, and the live creature mounts in it, so the swap is pixel-exact whether the page is playing or stopped.
+
+**WCAG 2.2.2 audit: motion on the hero that starts by itself**
+
+| Motion | Starts by itself? | Lasts > 5 s? | How it stops |
+| --- | --- | --- | --- |
+| The three creatures and their worlds roaming | Yes | Yes | **Stop motion** (and off screen, a hidden tab, touch sleep after 20 s) |
+| Entrance (the name igniting, the headline and cards rising) | Yes | No (under 1.5 s) | Ends by itself |
+| The Cairo clock's pulse | Yes, once a minute | No (600 ms) | Ends by itself |
+| The grid border's ripple and shimmer | No (pointer or focus) | Shimmer rests after a few seconds | User-started; stays |
+| The touch grid's ripple when a card first comes into view | On scroll | No | Rests on its own |
+| The name's light answering the pointer (the WebGL scene) | No (pointer) | — | Renders on demand only |
+| The card's light, hover lift of the arrow | No | — | User-started |
+
+### 4. Other fixes from the review
+
+(Filled in as built: Labs clarity, Studio's grass, the dev overlay, and what our own review found.)
 
 ## Changed in review
 
