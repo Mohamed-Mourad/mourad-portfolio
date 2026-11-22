@@ -14,6 +14,8 @@ Open either `index.html` directly in a browser. It has no build step. Fonts load
 
 **The creatures now live in `packages/creatures`** (TypeScript, raw WebGL2, `mountCreature()`), ported from these prototypes and running in the morad.com arm cards; see `docs/design/morad-com/05-creatures-in-cards.md`. These pages stay as the reference: the package's parity harness (`pnpm --filter @morad/creatures dev`) shows each one beside its port. All three accept `?fixed` (one 1/60 s step per drawn frame) for judging timing on slow renderers.
 
+**The worlds (`worlds/`, prototype set 2) are ported too:** `packages/creatures` now runs the world prototypes in the arm cards (see `docs/design/morad-com/06-creature-worlds.md`); the parity harness compares the port with `worlds/` (`?set=1` opens this first set, kept as history). Both sets stay here.
+
 ## Clean-room rules
 
 - Draw no reference from other illustration libraries: no code, no tracing, no screenshots used as references. In particular, illos.dev's license forbids its buyers from building a competing library, so nobody on this project buys or reads its toolkit.

@@ -71,9 +71,11 @@ export type TextLog = {
   visits: number;
   /** Longest visit, s. */
   longestVisit: number;
+  /** Whether the creature covers any text in the latest frame (review scripts). */
+  coveredNow: boolean;
 };
 
-const freshLog = (): TextLog => ({ frames: 0, coveredFrames: 0, longestCover: 0, maxNameCover: 0, hostFrames: 0, maxShift: 0, maxTurn: 0, visits: 0, longestVisit: 0 });
+const freshLog = (): TextLog => ({ frames: 0, coveredFrames: 0, longestCover: 0, maxNameCover: 0, hostFrames: 0, maxShift: 0, maxTurn: 0, visits: 0, longestVisit: 0, coveredNow: false });
 
 export class TextGovernor {
   layout: TextLayout | null = null;
@@ -244,6 +246,7 @@ export class TextGovernor {
       this.coverT = 0;
     }
     this.covered = covered;
+    this.log.coveredNow = covered;
     // A visit that has left the text for a moment is over.
     if (this.visitKind !== null && !covered && this.uncoveredT > 0.4 && this.clock - this.visitStart > 0.5 && this.visitKind !== "perch" && this.visitKind !== "scan") this.endVisit();
     this.springs(dt);

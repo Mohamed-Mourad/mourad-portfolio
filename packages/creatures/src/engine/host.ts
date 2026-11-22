@@ -17,6 +17,8 @@ export const FIXED = params.has("fixed");
 export const TS = Number(params.get("ts")) || 1;
 /** Test hook: extra seconds of warm-up before the first frame (on top of the still's own). */
 export const WARM = Number(params.get("warm")) || 0;
+/** Build hook (scripts/creature-stills.mjs): keep drawing the first frame's state; never advance. */
+const HOLD = params.has("hold");
 
 /** Roaming draws a frame only when this long has passed since the last (30 fps). */
 const ROAM_MS = 31;
@@ -520,7 +522,7 @@ export class Specimen {
     // Roaming eases in after the swap: the first frame is the still's state (06, section 2).
     let scale = 1;
     if (this.mode === "card") {
-      scale = this.shown ? smooth(clamp(this.ease / EASE_IN, 0, 1)) : 0;
+      scale = this.shown && !HOLD ? smooth(clamp(this.ease / EASE_IN, 0, 1)) : 0;
       if (this.shown) this.ease += raw;
     }
     // Touch: settle and sleep after 20 s without a scroll or touch.
@@ -529,7 +531,9 @@ export class Specimen {
       this.settleT = 0;
     }
     const input = this.input(raw * scale);
-    creature.step(input);
+    // The first live frame is the primed state itself (the still): drawn, not stepped. A step
+    // with dt = 0 means "pose only" to a creature, which is reduced motion's, not this.
+    if (input.dt > 0) creature.step(input);
     this.speed *= Math.exp(-raw * 6);
     this.text?.frame(input.dt, creature.footprint(input));
     creature.draw(input);

@@ -1,6 +1,6 @@
 // Screenshots of the hero with a name prefix, for before/after comparisons.
 // Usage: node scripts/review/capture.mjs <baseUrl> <outDir> <prefix>
-// Captures: first viewport and full page at 1440, 1024, 768, 390 and 360; each card's hover
+// Captures: first viewport and full page at 1920, 1440, 1024, 768, 390 and 360; each card's hover
 // and keyboard-focus state at 1440; a reduced-motion hover; and a touch (phone) view.
 import { launch } from "./browser.mjs";
 import { mkdirSync } from "node:fs";
@@ -11,6 +11,7 @@ const prefix = process.argv[4] ?? "after";
 mkdirSync(out, { recursive: true });
 
 const SIZES = [
+  [1920, 1080],
   [1440, 900],
   [1024, 768],
   [768, 1024],
@@ -90,6 +91,22 @@ for (const arm of ARMS) {
   await page.mouse.move(box.x + box.width / 2, box.y + 40, { steps: 4 });
   await page.waitForTimeout(900);
   await save(page, "1440-reduced-motion-hover-studio");
+  await context.close();
+}
+{
+  const { context, page } = await open(1440, 900, { reducedMotion: "reduce" });
+  for (let i = 0; i < 14; i++) {
+    await page.keyboard.press("Tab");
+    if ((await page.evaluate(() => document.activeElement?.getAttribute("data-arm"))) === "robotics") break;
+  }
+  await page.waitForTimeout(900);
+  await save(page, "1440-reduced-motion-focus-robotics");
+  await context.close();
+}
+{
+  const { context, page } = await open(390, 844, { reducedMotion: "reduce" });
+  await save(page, "390-reduced-motion");
+  await save(page, "390-reduced-motion-full", true);
   await context.close();
 }
 
