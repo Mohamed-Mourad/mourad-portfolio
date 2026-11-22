@@ -5,8 +5,8 @@ Living specimens, one per arm, drawn in the same vertical striation lines as the
 | Arm | Creature | Status |
 | --- | --- | --- |
 | Studio | Butterfly (`butterfly/index.html`) | Prototype 3 (3D, calm flight, side view at rest) |
-| Robotics | Spider (`spider/index.html`) | Prototype 2 (feet on threads, weight, gait-limited turning) |
-| Labs | Octopus: curious and tool-using, each arm moving semi-independently | Planned |
+| Robotics | Spider (`spider/index.html`) | Prototype 3 (solid engraved legs, cursor light, feet on threads, weight) |
+| Labs | Octopus (`octopus/index.html`) | Prototype 5 (swims in jellyfish-like pulses; free-flowing simulated arms; shadows, three-point lighting, wet skin, blinking eyes) |
 
 Open either `index.html` directly in a browser. It has no build step. Fonts load from Google Fonts in the prototype only; the app self-hosts them.
 
@@ -67,25 +67,59 @@ The web hangs across a concrete structural bay (two columns, a beam, a slab), dr
 
 Radii, frame and hub never break: they're the strong frame silk, and only the sticky capture spiral tears, as in a real web. That also keeps the rebuild short.
 
-## How the spider is built (prototype 2)
+## How the spider is built (prototype 3)
 
 1. **Web:** generated from a hub, an irregular 7-sided frame moored to the structure, 30 radii, a 3-ring hub mesh, a continuous capture spiral (about 9 turns, denser below the hub as in real orb webs) and two stabilimentum zigzags. Every crossing is a node.
 2. **Physics:** each node carries a 3D displacement on springs along its live threads, plus weak restoring and damping, sub-stepped at 240 Hz. Strokes kick nodes within 16 px; fast strokes cut the threads they cross (screen-space segment intersection).
-3. **Spider:** two ellipsoids plus spinnerets, engraved in the striation lines. The abdomen carries stylised chevron bands, like hazard tape, in the Robotics yellow. Legs have three drawn segments (femur, tibia, metatarsus dropping onto the thread), with knees solved by IK and arched up and outward; they're drawn as ink lines with yellow knees and bands, clipped behind the abdomen.
+3. **Spider:** two ellipsoids plus spinnerets, engraved in the striation lines. The abdomen carries stylised chevron bands, like hazard tape, in the Robotics yellow. Carapace, head, jaws, palps and legs are all solid geometry engraved in the same striation lines, so the whole animal is one material. Each leg is three lit spindles (femur, tibia, and a metatarsus dropping onto the thread) with a yellow band at each far joint; knees are solved by IK and arch up and outward on their own side. The cursor is a lamp: highlights move across the body and legs as you move.
    - **Feet hold silk.** Every foot is attached to a point on a live thread (nearest radius, spiral, hub, stabilimentum or frame strand) and rides it, so the legs move when the web rings. If its thread snaps, the foot re-plants.
    - **Weight.** Planted feet pull their threads toward the spider and down, so the web sags under it; the body follows the threads under its feet through a soft spring, so it sways with the web. Each footfall sends a small ripple.
    - **Gait-limited turning and walking.** Two alternating groups of four legs. Turning and walking speed are throttled by how far the feet lag their targets, so the spider pivots at the hub in small steps and never stretches or crosses its legs.
    - **Web-flexing** pumps the threads through its planted feet, not by moving the hub directly.
 4. **Plans:** walking is a queue of straight walks along radii and threads, with carry-over so short segments don't cost a frame each; a laying walk grows its thread behind the spider.
-5. **Rendering:** the same two-pass striation renderer as the butterfly (WebGL2 mask with depth, then vertical hairlines with a mip-chain bloom), with a bronze-to-yellow ramp. Silk, drafting, legs, labels and readouts are on a 2D overlay; the silk behind the body is cleared from the overlay.
+5. **Setting-out layer:** come close and each foot gets a survey mark (L1–L4, R1–R4) where it grips the silk, and a plumb line drops from the body's centre of gravity to the slab with its level.
+6. **Rendering:** the same two-pass striation renderer as the butterfly (WebGL2 mask with depth, then vertical hairlines with a mip-chain bloom), with a bronze-to-yellow ramp. The engraving is opaque over the page colour, and the silk is drawn on a canvas beneath it, so the body, legs and columns properly hide the threads behind them. Drafting, labels and readouts are on a canvas above.
 
 Measured on software GL: about 1.4–2.5 ms per frame (JavaScript plus GL submit), no console errors, and it sleeps when settled.
+
+## The octopus's behavior (from real octopuses)
+
+The octopus lives in a lab tank drawn as apparatus, at the mouth of a glass jar lying on its side, its den. The cursor is a fingertip on the front glass.
+
+| Behavior | Trigger | What happens |
+| --- | --- | --- |
+| Entrance | Page load | It starts squeezed in the jar, then swims out to its den |
+| Resting | Nothing happening | Never fully still: it breathes (mantle and siphon), arm tips slowly coil and uncoil, and every few seconds one arm goes out to feel around the sand or rocks |
+| Curious | Fingertip on the glass | It leaves home and swims over in pulses, arms flaring and trailing, and hovers behind the glass facing you. Its horizontal slit pupils (held level, as real ones are) follow you; the skin mottles and dark "passing cloud" bands ripple across it |
+| Touching | Fingertip held still near it (or a tap on touch screens) | The nearest free arm reaches up and presses its suckers to the glass where you are, leaving sucker prints; move slowly and it follows |
+| Fetching and collecting | Tap the water near the top | A hex nut sinks, tumbling. It swims within reach, picks the nut up with an arm, carries it home and places it in a ring outside the den. A collection counter keeps score, as octopus "gardens" do |
+| Display | Tap it | Flashes pale, then dark, arms pulled in |
+| Escape | A fast swipe across it, or tapping twice | Blanches, jets backwards into the jar with arms streaming behind and sand blasting off the floor, squeezes in with its arms at the mouth, then swims home. (Ink was tried and dropped: it read as a smudge, and real octopuses often escape without it) |
+| Reduced motion | `prefers-reduced-motion: reduce` | Poses change without animation; dropped nuts go straight into the collection; no entrance, jetting or blinking |
+
+## How the octopus is built (prototype 5)
+
+1. **It swims like a jellyfish:** the body is a physical object in water (position, velocity, drag, a soft pull toward where it wants to be). It travels in pulses: the mantle contracts, a thrust impulse pushes it forward and the arms sweep closed, then they flare open again like an umbrella while it glides. Strokes are big when it has far to go and become soft breaths while it hovers. When it moves fast it turns mantle-first, as real octopuses do when jetting, and the arms stream behind.
+2. **Arms that flow (free chains, not drawn shapes):** each arm is a 30-point Verlet chain under water drag and slight weight. Each segment is only nudged toward a direction for the current pose: firmly at the root, almost not at all at the tip. Everything else comes from the body's motion, so tips lag, trail and swing through. Waves ripple from base to tip. A reaching arm's tip is drawn to its target (a nut, a spot on the glass). The sand, the head, neck and mantle, the glass and other arms all push back, so arms slide past each other instead of passing through.
+   - **Calm, frame-rate-independent timing:** every pull on the arms is a rate per second (not a fraction per frame), so motion is the same at 30, 60 or 120 Hz. Strokes come every 2.4 s while travelling and 3.4 s while hovering; ripples move at under 1 rad/s; a reaching tip takes about half a second to arrive. Only the escape jet is fast, on purpose (0.9 s). Test with `?fixed` (one 60 Hz step per rendered frame) to judge true speed on slow renderers.
+   - **Poses (directions, not positions):** at home, arms leave the crown downward, then run out along the sand with coils that slowly tighten and relax, each arm differently; swimming, an open umbrella blended toward a closed stroke; jetting, all arms trail; in the den, arms spill out of the jar mouth onto the sand.
+3. **Where it goes:** home at the den by default. When your fingertip is on the glass it swims over and hovers behind it, facing you (lower in the morad.com card so it stays in frame). It swims to dropped nuts, carries them home and places them. Startled, it jets into the jar, squeezes in with its mantle inside and its arms at the mouth, then swims out again; the jar's near wall is drawn over it while it is inside.
+4. **Geometry:** arms are dynamic tube meshes (8 × 30 rings × 12 sides) rebuilt each frame, thick at the root and tapering fast, flattened on the sucker side, with the sucker side carried along each arm by parallel transport (no twisting); a membrane (the interbrachial web) joins neighbouring arm roots; head, neck and mantle are three blended ellipsoids, the eyes have ridges above them, and the siphon pulses with breathing; the nuts are hex prisms.
+5. **Skin:** a pale animal whose blue lives in its patterns: a loose reticulated net of grooves, large colour patches, fine chromatophore speckle and passing-cloud bands, driven by mottle, dark, pale and cloud levels that the behaviour sets. Papillae, the net and the suckers are bump-mapped (screen-space derivatives) so the light catches real relief. Suckers are two rows of rings on each arm's underside. Eyes carry a lidded iris and a level slit pupil aimed at your fingertip.
+6. **Lighting (the AAA pass):** a shadow-mapped aquarium key light from above (1024² depth pass, 5×5 PCF, wider on the sand so contact shadows pool under the animal), the cursor as a soft fill, and a cool rim light from behind that outlines the silhouette. Skin uses wrap lighting so light bleeds into the flesh, plus sharp wet highlights over a soft sheen. Because the engraving turns brightness into line width, better light is better engraving.
+   - **Anatomy:** a pear-shaped mantle (vertex shaping), arms flattened on the sucker side, fine ring wrinkles along the arms.
+   - **Eyes:** wet highlights, a level pupil that narrows when you are close and widens when it is alarmed, and a blink every 3–8 s.
+   - **Finer engraving:** 2.6 px line spacing on the stage (2.4 in the card).
+7. **Water:** caustics (two drifting noise fields) play over the sand, rocks and the animal's upper surfaces; soft light shafts fall from the surface; motes drift through the water.
+8. **Rendering:** the shared two-pass striation renderer, with a deep-navy-to-Labs-blue ramp; glass, jar, water line and drafting are drawn as apparatus on canvases behind and in front of the engraving.
+
+Measured on software GL: about 3–3.5 ms per frame on average (including the shadow pass and the arm simulation), about 10 ms at most; no console errors. Unlike the butterfly and spider it never sleeps while visible: it runs at full rate while something is happening and about 30 fps while it only breathes, and stops when off-screen or in a background tab. On morad.com only the hovered card's creature should run at all.
 
 ## Next
 
 - [ ] Profile on a real mid-range Android phone and an iPhone (card size and full stage).
 - [ ] Extract the engine into `packages/creatures`: math, `Spring`, renderer passes, and a `Specimen` host with sleep and visibility handling. Use a creature definition format covering the rig, pattern painter, behavior state machine and annotations.
 - [ ] Put the butterfly in the Studio card slot. Hovering the card is the sun.
-- [ ] Octopus for Labs, on the same engine.
+- [ ] Octopus: put it in the Labs card slot; tune the arm ripple and reach speed on a real screen.
 - [ ] Spider: put it in the Robotics card slot; consider a first-visit build animation.
 - [ ] Write the `morad-creature` Claude skill against the definition format, plus a Labs log entry.

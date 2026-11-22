@@ -46,7 +46,7 @@ header h1 i{font-style:italic}
 <div class="wrap">
   <header>
     <h1>Specimen 02 · <i>the spider</i></h1>
-    <span class="label">Morad creatures · prototype 2 · Robotics</span>
+    <span class="label">Morad creatures · prototype 3 · Robotics</span>
   </header>
 
   <div class="stage" id="stage" role="img" aria-label="An orb-weaving spider at the hub of its web, strung across a concrete structural bay drawn like a construction sheet. Brush the silk and it feels the vibration; break threads and it walks out to re-spin them; tap it and it shakes its web."></div>
@@ -87,6 +87,17 @@ const M4 = {
     return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -v3.dot(x, e), -v3.dot(y, e), -v3.dot(z, e), 1]); },
   T: (x, y, z) => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]),
   apply(m, p) { const x = p[0], y = p[1], z = p[2]; return [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]]; },
+  apply4(m, p) { const [x, y, z, w] = p; return [0, 1, 2, 3].map(i => m[i] * x + m[4 + i] * y + m[8 + i] * z + m[12 + i] * w); },
+  inv(a) { const o = new Float32Array(16);
+    const a00 = a[0], a01 = a[1], a02 = a[2], a03 = a[3], a10 = a[4], a11 = a[5], a12 = a[6], a13 = a[7], a20 = a[8], a21 = a[9], a22 = a[10], a23 = a[11], a30 = a[12], a31 = a[13], a32 = a[14], a33 = a[15];
+    const b00 = a00 * a11 - a01 * a10, b01 = a00 * a12 - a02 * a10, b02 = a00 * a13 - a03 * a10, b03 = a01 * a12 - a02 * a11, b04 = a01 * a13 - a03 * a11, b05 = a02 * a13 - a03 * a12,
+      b06 = a20 * a31 - a21 * a30, b07 = a20 * a32 - a22 * a30, b08 = a20 * a33 - a23 * a30, b09 = a21 * a32 - a22 * a31, b10 = a21 * a33 - a23 * a31, b11 = a22 * a33 - a23 * a32;
+    const det = 1 / (b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06);
+    o[0] = (a11 * b11 - a12 * b10 + a13 * b09) * det; o[1] = (a02 * b10 - a01 * b11 - a03 * b09) * det; o[2] = (a31 * b05 - a32 * b04 + a33 * b03) * det; o[3] = (a22 * b04 - a21 * b05 - a23 * b03) * det;
+    o[4] = (a12 * b08 - a10 * b11 - a13 * b07) * det; o[5] = (a00 * b11 - a02 * b08 + a03 * b07) * det; o[6] = (a32 * b02 - a30 * b05 - a33 * b01) * det; o[7] = (a20 * b05 - a22 * b02 + a23 * b01) * det;
+    o[8] = (a10 * b10 - a11 * b08 + a13 * b06) * det; o[9] = (a01 * b08 - a00 * b10 - a03 * b06) * det; o[10] = (a30 * b04 - a31 * b02 + a33 * b00) * det; o[11] = (a21 * b02 - a20 * b04 - a23 * b00) * det;
+    o[12] = (a11 * b07 - a10 * b09 - a12 * b06) * det; o[13] = (a00 * b09 - a01 * b07 + a02 * b06) * det; o[14] = (a31 * b01 - a30 * b03 - a32 * b00) * det; o[15] = (a20 * b03 - a21 * b01 + a22 * b00) * det;
+    return o; },
 };
 class Spring {
   constructor(x = 0, omega = 6, zeta = 0.9) { this.x = x; this.v = 0; this.target = x; this.omega = omega; this.zeta = zeta; }
@@ -197,12 +208,19 @@ class WebSim {
 
 // ================================================================ the spider
 // legs: walking angle from forward, walking reach, resting angle, resting reach, femur, tibia
-const SC = 1.9, LK = 1.08; // drawn larger than life so it can carry the plate
-const LEGDEF = [[40, 0.27, 18, 0.30, 0.17, 0.22], [74, 0.24, 34, 0.27, 0.15, 0.20], [114, 0.18, 144, 0.19, 0.12, 0.15], [150, 0.25, 164, 0.28, 0.15, 0.20]];
-const BODY = [ // [scale, offset, tone, sat, ramp, pattern]
-  [[0.037, 0.045, 0.02], [0, 0.026, 0.004], 0.62, 0.22, 0.72, 0],
-  [[0.05, 0.072, 0.036], [0, -0.082, 0.012], 0.6, 0.9, 0.5, 1],
-  [[0.011, 0.014, 0.009], [0, -0.158, 0.004], 0.5, 0.4, 0.4, 0]];
+const SC = 2.2, LK = 1.12; // drawn larger than life so it carries the plate
+const LEGDEF = [[40, 0.31, 26, 0.33, 0.19, 0.25], [76, 0.28, 50, 0.30, 0.17, 0.23], [116, 0.2, 128, 0.21, 0.13, 0.17], [150, 0.29, 158, 0.32, 0.17, 0.23]];
+const BODY = [ // [scale, offset, tone, sat, ramp, pattern]: carapace, head, abdomen, spinnerets, jaws
+  [[0.037, 0.043, 0.02], [0, 0.022, 0.006], 0.7, 0.2, 0.72, 0],
+  [[0.023, 0.022, 0.017], [0, 0.056, 0.01], 0.74, 0.24, 0.74, 0],
+  [[0.05, 0.072, 0.036], [0, -0.084, 0.014], 0.6, 0.9, 0.5, 1],
+  [[0.011, 0.014, 0.009], [0, -0.16, 0.004], 0.5, 0.4, 0.4, 0],
+  [[0.007, 0.012, 0.007], [-0.009, 0.074, 0.0], 0.34, 0.5, 0.3, 0], [[0.007, 0.012, 0.007], [0.009, 0.074, 0.0], 0.34, 0.5, 0.3, 0]];
+const LEG_R = [0.0098, 0.0074, 0.0052];   // femur, tibia, metatarsus radius (body units)
+// a limb segment as a lit spindle between two world points
+function limb(P0, P1, r, tone = 0.62) { const dvec = v3.sub(P1, P0), len = v3.len(dvec) || 1e-6, y = v3.scale(dvec, 1 / len);
+  let x = v3.cross(y, [0, -1, 0]); if (v3.len(x) < 1e-4) x = [1, 0, 0]; x = v3.norm(x); const z = v3.cross(x, y), m = v3.lerp(P0, P1, 0.5);
+  return { mesh: 'sphere', model: new Float32Array([x[0], x[1], x[2], 0, y[0], y[1], y[2], 0, z[0], z[1], z[2], 0, m[0], m[1], m[2], 1]), scale: [r, len * 0.56, r * 0.9], tone, sat: 0.2, ramp: 0.5, pattern: 2 }; }
 const FOOTHOLD = new Set(['radius', 'hub', 'spiral', 'stab', 'frame']);
 const WEIGHT = [0, -9, -16];   // what each planted foot pulls on its thread: toward the spider, and down
 class Spider {
@@ -228,7 +246,7 @@ class Spider {
     for (let si = 0; si < segs.length; si++) { const s = segs[si]; if (si === avoid || !FOOTHOLD.has(s.type) || s.built < 1 || s.fade > 0) continue;
       const A = nodes[s.a], B = nodes[s.b], ex = B.x - A.x, ez = B.z - A.z, t = clamp(((D[0] - A.x) * ex + (D[2] - A.z) * ez) / (ex * ex + ez * ez || 1), 0, 1);
       const d = Math.hypot(A.x + ex * t - D[0], A.z + ez * t - D[2]); if (d < bd) { bd = d; best = { si, t }; } }
-    if (!best && bd < 0.5) return this.snap(D, avoid, 0.6);   // nothing close: reach for the nearest strand (the frame, at the web's edge)
+    if (!best && range < 0.5) return this.snap(D, avoid, 0.6);   // nothing close: reach for the nearest strand (the frame, at the web's edge)
     return best || { si: -1, p: [D[0], 0, D[2]] };
   }
   footWorld(att) { if (att.si < 0) return att.p.slice(); const s = this.web.segs[att.si]; return v3.lerp(this.sim.pos(s.a), this.sim.pos(s.b), att.t); }
@@ -356,7 +374,7 @@ class Spider {
       const F = this.footRest(L.att), err = Math.hypot(F[0] - D[0], F[2] - D[2]); maxErr = Math.max(maxErr, err);
       const thr = (walking ? 0.07 : 0.05) * SC;
       if ((err > thr || lost) && !this.legs.some(o => o.step && o.group !== L.group)) {
-        const to = this.snap(walking ? this.footTarget(L, ax, c, 0.06 * SC) : D, lost ? L.att.si : -1), R = this.footRest(to);
+        const to = this.snap(walking ? this.footTarget(L, ax, c, 0.06 * SC) : D, lost ? L.att.si : -1); if (to.si < 0) to.p = v3.lerp(c, D, 0.6); const R = this.footRest(to);
         if (lost || Math.hypot(R[0] - F[0], R[2] - F[2]) > 0.025 * SC) L.step = { from: this.footWorld(L.att), to, p: 0, dur: walking ? clamp(0.12 / Math.max(this.speed, 0.1), 0.13, 0.3) : 0.28 };
       }
     }
@@ -389,7 +407,7 @@ class Spider {
     const A = [F[0] - lat[0] * l3 * 0.3, F[1] - l3 * 0.95, F[2] - lat[2] * l3 * 0.3];
     let u = v3.sub(A, H), d = v3.len(u); u = v3.scale(u, 1 / (d || 1));
     if (d > l1 + l2 - 1e-3) d = l1 + l2 - 1e-3;
-    const c = this.center(); let perp = [lat[2], 0, -lat[0]]; if (v3.dot(perp, v3.sub(H, c)) < 0) perp = v3.scale(perp, -1);
+    const side = v3.scale(this.axes().r, L.side); let perp = [lat[2], 0, -lat[0]]; if (v3.dot(perp, side) < 0) perp = v3.scale(perp, -1);
     const bend = v3.norm(v3.add([0, -1, 0], v3.scale(perp, 0.55))), nrm = v3.norm(v3.sub(bend, v3.scale(u, v3.dot(bend, u))));
     const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), hh = Math.sqrt(Math.max(0, l1 * l1 - a * a));
     return [H, v3.add(H, v3.add(v3.scale(u, a), v3.scale(nrm, hh))), A, F];
@@ -410,12 +428,15 @@ void main(){ vec3 N=normalize(vN), V=normalize(uCam-vWP), L=normalize(uLight);
     float ch=vL.y*1.1+abs(vL.x)*0.75; float band=step(0.52,fract(ch*2.1+0.35));
     band=max(band,smoothstep(0.55,0.75,vL.y)*step(0.45,abs(vL.x)));
     tone=mix(0.26,0.98,band)*(0.5+0.5*lam)+spec*0.3; ramp=mix(0.18,0.62,band)+(1.-ndv)*0.14+spec*0.2; sat=mix(0.5,1.,band); }
+  if(uPattern>1.5){ // leg segment, banded yellow at its far joint
+    float band=smoothstep(0.42,0.62,vL.y);
+    tone=mix(uTone,0.96,band)*(0.42+0.58*lam)+spec*0.45; ramp=mix(0.3,0.62,band)+(1.-ndv)*0.12+spec*0.2; sat=mix(0.16,1.,band); }
   o=vec4(clamp(tone,0.,1.),clamp(ramp,0.,1.),sat,1.); }`;
 const VS_QUAD = `#version 300 es
 in vec2 p; out vec2 uv; void main(){ uv=p*0.5+0.5; gl_Position=vec4(p,0.,1.); }`;
 const FS_LINES = `#version 300 es
 precision highp float; in vec2 uv; out vec4 o;
-uniform sampler2D uMask; uniform float uSpacing, uBloom, uBloomLod; uniform vec3 uInk; uniform vec3 uRamp[5];
+uniform sampler2D uMask; uniform float uSpacing, uBloom, uBloomLod; uniform vec3 uInk, uBg; uniform vec3 uRamp[5];
 vec3 ramp(float x){ x=clamp(x,0.,1.)*4.; int i=int(min(floor(x),3.)); return mix(uRamp[i],uRamp[i+1],smoothstep(0.,1.,x-float(i))); }
 void main(){ vec4 m=texture(uMask,uv);
   vec4 bl=textureLod(uMask,uv,uBloomLod); vec3 bloom=mix(uInk,ramp(bl.g),bl.b)*pow(bl.r,2.)*bl.a*uBloom*bl.b;
@@ -425,7 +446,8 @@ void main(){ vec4 m=texture(uMask,uv);
   float line=clamp(mix(0.14,0.44*uSpacing,t)-d+0.5,0.,1.)*mix(0.35,1.,t);
   float glow=exp(-pow(d/(0.55*uSpacing),2.))*t*t*0.25;
   vec3 col=mix(uInk,ramp(m.g),m.b)*mix(0.95,1.2,t);
-  float i=(line+glow)*m.a; vec3 c=col*i+bloom; o=vec4(min(c,vec3(1.)),min(1.,max(i,max(bloom.r,max(bloom.g,bloom.b))))); }`;
+  float i=clamp(line+glow,0.,1.); vec3 c=mix(uBg,col,i)*m.a+bloom; float bm=max(bloom.r,max(bloom.g,bloom.b));
+  o=vec4(min(c,vec3(1.)),min(1.,max(m.a,bm))); }`;
 const RAMP = ['#2a2108', '#6e5410', '#ffd21f', '#ffe66e', '#fff6d2'].map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255));
 
 class Renderer {
@@ -467,13 +489,13 @@ class Renderer {
     this.fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.ftex, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, this.fdepth);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
-  draw({ VP, cam, items, fw, fh, spacing, bloomLod }) {
+  draw({ VP, cam, items, fw, fh, spacing, bloomLod, light, bg }) {
     const gl = this.gl; this.ensureFBO(fw, fh);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.viewport(0, 0, fw, fh);
     gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
     const S = this.pS; gl.useProgram(S.p);
-    gl.uniformMatrix4fv(S.u.uVP, false, VP); gl.uniform3fv(S.u.uCam, cam); gl.uniform3f(S.u.uLight, -0.45, -0.75, 0.6);
+    gl.uniformMatrix4fv(S.u.uVP, false, VP); gl.uniform3fv(S.u.uCam, cam); gl.uniform3fv(S.u.uLight, light);
     for (const it of items) { const m = it.mesh === 'cube' ? this.cube : this.sphere; gl.bindVertexArray(m.v);
       gl.uniformMatrix4fv(S.u.uModel, false, it.model); gl.uniform3fv(S.u.uScale, it.scale); gl.uniform3fv(S.u.uOff, it.off || [0, 0, 0]);
       gl.uniform1f(S.u.uTone, it.tone); gl.uniform1f(S.u.uSat, it.sat || 0); gl.uniform1f(S.u.uRamp, it.ramp || 0); gl.uniform1f(S.u.uPattern, it.pattern || 0);
@@ -484,7 +506,7 @@ class Renderer {
     const L = this.pL; gl.useProgram(L.p); gl.bindVertexArray(this.quad);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.ftex); gl.generateMipmap(gl.TEXTURE_2D); gl.uniform1i(L.u.uMask, 0);
     gl.uniform1f(L.u.uSpacing, spacing); gl.uniform1f(L.u.uBloom, 0.3); gl.uniform1f(L.u.uBloomLod, bloomLod);
-    gl.uniform3f(L.u.uInk, 0.925, 0.922, 0.902); gl.uniform3fv(L.u.uRamp, new Float32Array(RAMP.flat()));
+    gl.uniform3f(L.u.uInk, 0.925, 0.922, 0.902); gl.uniform3fv(L.u.uBg, bg); gl.uniform3fv(L.u.uRamp, new Float32Array(RAMP.flat()));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 }
@@ -502,7 +524,8 @@ const KEYS = Object.keys(NAMES);
 class Specimen {
   constructor(el, { compact = false, host = el, seed = 11 } = {}) {
     this.el = el; this.compact = compact;
-    this.cv = document.createElement('canvas'); this.ov = document.createElement('canvas'); el.append(this.cv, this.ov); this.o = this.ov.getContext('2d');
+    this.bg = document.createElement('canvas'); this.cv = document.createElement('canvas'); this.ov = document.createElement('canvas'); el.append(this.bg, this.cv, this.ov);
+    this.o = this.ov.getContext('2d'); this.ob = this.bg.getContext('2d'); this.light = [-0.45, -0.75, 0.6]; this.instr = 0;
     this.r = new Renderer(this.cv);
     this.web = buildWeb(seed); this.sim = new WebSim(this.web); this.sp = new Spider(this.web, this.sim);
     this.camAz = new Spring(0, 2.5, 1); this.camEl = new Spring(0, 2.5, 1);
@@ -530,11 +553,12 @@ class Specimen {
     this.kick();
   }
   resize() { this.dpr = Math.min(2, devicePixelRatio || 1); const w = this.el.clientWidth, h = this.el.clientHeight;
-    this.cv.width = this.ov.width = Math.max(1, Math.round(w * this.dpr)); this.cv.height = this.ov.height = Math.max(1, Math.round(h * this.dpr)); }
+    this.bg.width = this.cv.width = this.ov.width = Math.max(1, Math.round(w * this.dpr)); this.bg.height = this.cv.height = this.ov.height = Math.max(1, Math.round(h * this.dpr));
+    this.bgColor = (getComputedStyle(this.el).backgroundColor.match(/[\d.]+/g) || [11, 11, 12]).slice(0, 3).map(v => v / 255); }
   kick() { clearTimeout(this.sleepT); if (this.running || !this.visible || document.hidden || !this.r.gl) return; this.running = true; this.last = performance.now() - 16; requestAnimationFrame(t => this.frame(t)); }
 
   camera(w, h) {
-    const S = this.compact ? Math.min(w / 2.9, h / 2.35) : w < 600 ? Math.min(w / 2.75, h / 2.6) : Math.min(w / 3.4, h / 3.0); this.S = S;
+    const S = this.compact ? Math.min(w / 2.9, h / 2.35) : w < 600 ? Math.min(w / 2.75, h / 2.6) : Math.min(w / 3.1, h / 2.75); this.S = S;
     const D = 6, fovy = 2 * Math.atan(h / 2 / (S * D)), az = -10 * DEG + this.camAz.x, el = 6 * DEG + this.camEl.x;
     const ctr = [0.04, 0, this.compact ? 1.0 : 1.04], eye = v3.add(ctr, [D * Math.cos(el) * Math.sin(az), -D * Math.cos(el) * Math.cos(az), D * Math.sin(el)]);
     return { VP: M4.mul(M4.persp(fovy, w / h, 0.1, 60), M4.lookAt(eye, ctr, [0, 0, 1])), cam: eye, S };
@@ -560,7 +584,17 @@ class Specimen {
     const pr = sim.proj; for (let i = 0; i < this.web.nodes.length; i++) { const p = this.project(VP, sim.pos(i), w, h); pr[2 * i] = p[0]; pr[2 * i + 1] = p[1]; }
     const B = sp.matrix(); this.bodyScreen = this.project(VP, M4.apply(B, [0, -0.03, 0]), w, h);
     const items = STRUCTURE.concat(BODY.map(([scale, off, tone, sat, ramp, pattern]) => ({ mesh: 'sphere', model: B, scale, off, tone, sat, ramp, pattern })));
-    this.r.draw({ VP, cam, items, fw: Math.max(1, Math.round(w)), fh: Math.max(1, Math.round(h)), spacing: (this.compact ? 2.5 : 3) * this.dpr, bloomLod: this.compact ? 2.6 : 3.4 });
+    const R = LEG_R.map(r => r * SC * (this.compact ? 1.45 : 1));
+    for (const L of sp.legs) { const [H, K, A, F] = sp.legJoints(L, B); items.push(limb(H, K, R[0]), limb(K, A, R[1]), limb(A, F, R[2], 0.55)); }
+    for (const s of [-1, 1]) { const a = M4.apply(B, [s * 0.014, 0.07, 0.008]), b = M4.apply(B, [s * 0.03, 0.1, 0.026]), c = M4.apply(B, [s * 0.022, 0.124, 0.016]);
+      items.push(limb(a, b, 0.0055 * SC), limb(b, c, 0.0045 * SC)); }
+    // the cursor is a lamp: light falls on the spider from where you are
+    let lt = [-0.45, -0.75, 0.6];
+    if (this.pointer && this.inside) { const inv = M4.inv(VP), nx = this.pointer.x / w * 2 - 1, ny = 1 - this.pointer.y / h * 2;
+      const a = M4.apply4(inv, [nx, ny, -1, 1]), b = M4.apply4(inv, [nx, ny, 1, 1]), p0 = [a[0] / a[3], a[1] / a[3], a[2] / a[3]], p1 = [b[0] / b[3], b[1] / b[3], b[2] / b[3]];
+      const tt = p0[1] / (p0[1] - p1[1]), q = v3.lerp(p0, p1, tt), c = sp.center(); lt = v3.norm([q[0] - c[0], -0.9, q[2] - c[2]]); }
+    const lk = this.reduced ? 1 : 1 - Math.exp(-dt * 5); this.light = v3.norm(v3.lerp(this.light, lt, lk)); this.lightMoving = v3.len(v3.sub(this.light, lt)) > 2e-3;
+    this.r.draw({ VP, cam, items, light: this.light, bg: this.bgColor, fw: Math.max(1, Math.round(w)), fh: Math.max(1, Math.round(h)), spacing: (this.compact ? 2.5 : 3) * this.dpr, bloomLod: this.compact ? 2.6 : 3.4 });
     this.annotate(w, h, VP, S, B);
     this.cost.push(performance.now() - t0); if (this.cost.length > 240) this.cost.shift();
     if (!this.settled()) { requestAnimationFrame(tt => this.frame(tt)); return; }
@@ -570,12 +604,13 @@ class Specimen {
   settled() {
     if (this.reduced) return !this.sp.busy && KEYS.every(k => this.labels[k] < 0.01 || this.labels[k] > 0.99);
     if (this.web.segs.some(s => s.snap > 0 || s.fade > 0)) return false;
-    return this.sp.settled() && this.sim.energy < 6e-3 && this.camAz.settled() && this.camEl.settled() && KEYS.every(k => this.labels[k] < 0.01) && !(this.inside && this.near);
+    return this.sp.settled() && !this.lightMoving && this.instr < 0.01 && this.sim.energy < 6e-3 && this.camAz.settled() && this.camEl.settled() && KEYS.every(k => this.labels[k] < 0.01) && !(this.inside && this.near);
   }
 
   annotate(w, h, VP, S, B) {
     const o = this.o, d = this.dpr, sp = this.sp, sim = this.sim, web = this.web, P = p => this.project(VP, p, w, h), pr = sim.proj;
     o.setTransform(d, 0, 0, d, 0, 0); o.clearRect(0, 0, w, h);
+    const ob = this.ob; ob.setTransform(d, 0, 0, d, 0, 0); ob.clearRect(0, 0, w, h); ob.lineCap = 'round'; ob.lineJoin = 'round';
     const ink = a => `rgba(236,235,230,${a})`, yel = a => `rgba(255,210,31,${a})`, mono = (px, wt = 400) => `${wt} ${px}px "Geist Mono", ui-monospace, monospace`;
     const k = clamp(S / 270, 0.55, 1.4);
     o.lineCap = 'round'; o.lineJoin = 'round';
@@ -619,35 +654,28 @@ class Specimen {
       const ea = s.a * 3, eb = s.b * 3, V = sim.v, e = Math.abs(V[ea]) + Math.abs(V[ea + 1]) + Math.abs(V[ea + 2]) + Math.abs(V[eb]) + Math.abs(V[eb + 1]) + Math.abs(V[eb + 2]);
       if (e > 0.16) hot[e > 0.7 ? 2 : e > 0.32 ? 1 : 0].push([ax, ay, bx, by]);
     }
-    const stroke = (list, style, lw) => { if (!list.length) return; o.strokeStyle = style; o.lineWidth = lw; o.beginPath(); for (const [a, b, c, e] of list) { o.moveTo(a, b); o.lineTo(c, e); } o.stroke(); };
+    const stroke = (list, style, lw) => { if (!list.length) return; ob.strokeStyle = style; ob.lineWidth = lw; ob.beginPath(); for (const [a, b, c, e] of list) { ob.moveTo(a, b); ob.lineTo(c, e); } ob.stroke(); };
     stroke(buckets.moor, ink(0.42), 0.9 * k); stroke(buckets.frame, ink(0.6), 1.05 * k); stroke(buckets.radius, ink(0.44), 0.8 * k); stroke(buckets.hub, ink(0.5), 0.7 * k);
     stroke(buckets.spiral, ink(0.3), 0.7 * k); stroke(buckets.glint, ink(0.72), 0.8 * k); stroke(buckets.fading, ink(0.35 * fadeA), 0.7 * k);
     stroke(buckets.stab, 'rgba(255,240,196,0.72)', 1.7 * k); stroke(buckets.laying, yel(0.85), 0.9 * k);
     hot.forEach((l, i) => stroke(l, yel([0.28, 0.5, 0.8][i]), (0.9 + i * 0.25) * k));
 
-    // ---- the spider: clear silk behind its body, then dragline, legs, palps
-    const ellPath = (c, a, b) => { const C = P(M4.apply(B, c)), A = P(M4.apply(B, v3.add(c, [0, a, 0]))), Bq = P(M4.apply(B, v3.add(c, [b, 0, 0])));
-      o.moveTo(C[0] + 1e-3, C[1]); o.ellipse(C[0], C[1], Math.hypot(A[0] - C[0], A[1] - C[1]) * 1.05, Math.hypot(Bq[0] - C[0], Bq[1] - C[1]) * 1.05, Math.atan2(A[1] - C[1], A[0] - C[0]), 0, 2 * Math.PI); };
-    const ell = (c, a, b) => { o.beginPath(); ellPath(c, a, b); o.fill(); };
-    o.save(); o.globalCompositeOperation = 'destination-out'; o.fillStyle = '#000';
-    ell([0, 0.026, 0], 0.045, 0.037); ell([0, -0.082, 0], 0.072, 0.05); o.restore();
-    if (sp.dropS || sp.drop.x < -0.005) { const a = P(sim.pos(web.hub)), b = P(M4.apply(B, [0, -0.158, 0])); o.strokeStyle = ink(0.7); o.lineWidth = 0.8; o.beginPath(); o.moveTo(a[0], a[1]); o.lineTo(b[0], b[1]); o.stroke(); }
-    if (this.reduced || sp.onWeb || true) {
-      const legs = sp.legs.map(L => sp.legJoints(L, B).map(P));
-      o.save(); o.beginPath(); o.rect(0, 0, w, h); ellPath([0, -0.082, 0], 0.072, 0.05); o.clip('evenodd');
-      for (const [H, K, A, F] of legs) {
-        o.strokeStyle = ink(0.88); o.lineWidth = 2.2 * k; o.beginPath(); o.moveTo(H[0], H[1]); o.lineTo(K[0], K[1]); o.stroke();
-        const m = [lerp(K[0], A[0], 0.3), lerp(K[1], A[1], 0.3)];
-        o.strokeStyle = yel(0.92); o.lineWidth = 1.75 * k; o.beginPath(); o.moveTo(K[0], K[1]); o.lineTo(m[0], m[1]); o.stroke();
-        o.strokeStyle = ink(0.84); o.lineWidth = 1.4 * k; o.beginPath(); o.moveTo(m[0], m[1]); o.lineTo(A[0], A[1]); o.stroke();
-        o.strokeStyle = ink(0.72); o.lineWidth = 1 * k; o.beginPath(); o.moveTo(A[0], A[1]); o.lineTo(F[0], F[1]); o.stroke();
-        o.fillStyle = yel(0.95); o.beginPath(); o.arc(K[0], K[1], 2 * k, 0, 7); o.fill();
-        o.fillStyle = ink(0.85); o.beginPath(); o.arc(A[0], A[1], 1.2 * k, 0, 7); o.fill(); }
-      o.restore();
-      o.strokeStyle = ink(0.7); o.lineWidth = 1 * k;
-      for (const s of [-1, 1]) { const a = P(M4.apply(B, [s * 0.016, 0.07, 0.01])), b = P(M4.apply(B, [s * 0.03, 0.1, 0.03])), c = P(M4.apply(B, [s * 0.024, 0.122, 0.02]));
-        o.beginPath(); o.moveTo(a[0], a[1]); o.lineTo(b[0], b[1]); o.lineTo(c[0], c[1]); o.stroke(); }
-    }
+    // ---- dragline (behind the engraving)
+    if (sp.dropS || sp.drop.x < -0.005) { const a = P(sim.pos(web.hub)), b = P(M4.apply(B, [0, -0.16, 0])); ob.strokeStyle = ink(0.75); ob.lineWidth = 0.9; ob.beginPath(); ob.moveTo(a[0], a[1]); ob.lineTo(b[0], b[1]); ob.stroke(); }
+
+    // ---- setting-out: come close and each foot is surveyed where it grips the silk; a plumb line drops from the body
+    const bs0 = this.bodyScreen, close = !!(this.pointer && this.inside && bs0 && Math.hypot(this.pointer.x - bs0[0], this.pointer.y - bs0[1]) < 0.75 * S) && sp.onWeb && !this.compact;
+    this.instr = this.reduced ? (close ? 1 : 0) : lerp(this.instr, close ? 1 : 0, 0.12);
+    if (this.instr > 0.01) { o.save(); o.globalAlpha = this.instr; o.font = mono(9.5, 500); o.lineWidth = 1;
+      sp.legs.forEach(L => { const F = P(sp.legJoints(L, B)[3]), tag = (L.side < 0 ? 'L' : 'R') + (L.k + 1), right = F[0] >= bs0[0];
+        o.strokeStyle = yel(0.85); o.beginPath(); o.arc(F[0], F[1], 4, 0, 7); o.moveTo(F[0] - 7, F[1]); o.lineTo(F[0] + 7, F[1]); o.moveTo(F[0], F[1] - 7); o.lineTo(F[0], F[1] + 7); o.stroke();
+        o.fillStyle = ink(0.7); o.textAlign = right ? 'left' : 'right'; o.fillText(tag, F[0] + (right ? 9 : -9), F[1] - 6); });
+      const c = sp.center(), top = P(c), foot = P([c[0], c[1], 0]);
+      o.strokeStyle = ink(0.4); o.setLineDash([3, 4]); o.beginPath(); o.moveTo(top[0], top[1]); o.lineTo(foot[0], foot[1]); o.stroke(); o.setLineDash([]);
+      o.fillStyle = yel(0.85); o.beginPath(); o.moveTo(foot[0] - 4, foot[1] - 9); o.lineTo(foot[0] + 4, foot[1] - 9); o.lineTo(foot[0], foot[1]); o.closePath(); o.fill();
+      o.strokeStyle = ink(0.9); o.beginPath(); o.arc(top[0], top[1], 5, 0, 7); o.stroke(); o.fillStyle = ink(0.9); o.beginPath(); o.moveTo(top[0], top[1]); o.arc(top[0], top[1], 5, -Math.PI / 2, 0); o.lineTo(top[0], top[1]); o.arc(top[0], top[1], 5, Math.PI / 2, Math.PI); o.fill();
+      o.fillStyle = ink(0.6); o.textAlign = 'left'; o.fillText(`C.O.G. +${(c[2] * 1.5).toFixed(3)}`, foot[0] + 8, foot[1] - 2);
+      o.restore(); }
 
     // ---- pointer: a probe, yellow when it is on the silk
     let nearSeg = Infinity;
