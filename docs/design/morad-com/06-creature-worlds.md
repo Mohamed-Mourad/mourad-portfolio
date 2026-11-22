@@ -1,6 +1,6 @@
 # morad.com — the creature worlds in the arm cards
 
-Status: **spec, written before the build** (22 Nov 2026). Measurements and review changes are filled in below as the build goes. This file supersedes sections 1, 2, 3, 4 and 6 of `05-creatures-in-cards.md` where it says so; the rest of `05` stands (see [What 05 still holds](#what-05-still-holds)).
+Status: **built and reviewed** (23 Nov 2026). Written before the build; measurements, the differences kept and review changes are filled in below. One open exception (WCAG 2.2.2, section 9) waits for the founder. This file supersedes sections 1, 2, 3, 4 and 6 of `05-creatures-in-cards.md` where it says so; the rest of `05` stands (see [What 05 still holds](#what-05-still-holds)).
 
 **Skills that informed this file:** `frontend-design` (one idea: the card *is* the world's plate, with the type printed over it), `impeccable` `shape` in pinned mode (seed: none (pinned); the direction contract's thesis is unchanged), `emil-design-eng` and `animate` (what runs, at what rate, what eases and what is instant), `choreograph` (the grid ripple still leads; letters are a wink, never a second show).
 
@@ -201,9 +201,8 @@ Replaces 05 section 5 where it differs.
   - `wake(origin?)`: Awake; the real pointer over `host` drives it, or a fixed point (`origin`, canvas CSS px).
   - `wakeAtFocus()`: Awake at the creature's focus point.
   - `rest()`: the input has gone; back to Roaming.
-  - `sleep()` / `resume()`: touch only: settle and stop / back to Roaming.
-  - `destroy()`, `ready`, `awake`.
-  The engine itself watches visibility (20% / 60%), the tab and reduced motion.
+    - `destroy()`, `ready`, `awake`.
+  The engine itself watches visibility (20% / 60%), the tab, reduced motion and, on touch, page gestures for the 20 s sleep.
 - **Frame-rate independent**: every timer and per-frame blend in the world prototypes is converted to per-second rates (`1 − (1 − f)^(60·dt)`), equal at 60 Hz.
 - **Colours from the tokens**: each ramp's accent stop is `--labs`, `--studio` or `--robotics`; the ground is `--bg-1`.
 - **Test hooks** (dev and test only, not in the production behaviour): `?fixed`, `?ts=`, `?warm=` for all three; the octopus's `?lamp=x,y`, `?threat=s`, `?home=s`. `window.__creatures[key]` exposes `stats()`, `snapshot()`, `probe()` (screen positions for the capture scenarios), `force()` (camera extremes for the edge script) and `textLog()` (the governor's counters).
@@ -215,13 +214,23 @@ Production build, Intel Arc 140T laptop (as 05). A real mid-range Android phone:
 
 | | Budget | Measured |
 | --- | --- | --- |
-| JS before WebGL (first load) | < 200 KB, no creature code | |
-| Each creature chunk, gzipped | reported; flag > 30 KB | |
-| Main thread, the hovered creature | < 2 ms per frame, p95 | |
-| Main thread, all three in view (one hovered, two at 30 fps) | < 4 ms per frame, p95 | |
-| GPU frame time | reported (watch the octopus) | |
-| Idle | nothing off screen or in a hidden tab; touch sleeps after 20 s | |
-| Lighthouse mobile | ≥ 90, TBT ≤ 50 ms, LCP and CLS no worse than 05 (3.39 s simulated, 2.5 s applied; CLS 0) | |
+| JS before WebGL (first load) | < 200 KB, no creature code | 175.6 KB transferred before the hero's WebGL chunk (05: 174.5 KB); no creature code in it |
+| Each creature chunk, gzipped | reported; flag > 30 KB | octopus 29.5 KB (closest to the flag), spider 24.2 KB, butterfly 23.0 KB; engine 9.7 KB + 4.2 KB shared; entry + island 2.1 KB |
+| Stills (AVIF, 1× / 2×, 1024 × 512) | reported | Labs 7.7 / 20.2 KB, Studio 14.1 / 33.9 KB, Robotics 7.8 / 21.7 KB |
+| Main thread, the hovered creature | < 2 ms per frame, p95 | Host's own measure (step + draw + GL submit), p95: octopus 1.2 ms, butterfly 1.3 ms, spider 1.1 ms |
+| Main thread, all three in view (one hovered, two at 30 fps) | < 4 ms per frame, p95 | Every rAF callback in one display frame, summed (`scripts/review/worlds-perf.mjs`): p95 2.8 ms (Labs hovered), 2.5 ms (Studio), 2.5 ms (Robotics); single-frame maxima 3.0–4.8 ms. Nothing hovered: p95 2.8 ms |
+| GPU frame time | reported | The WebGL timer query is not exposed in Chrome; as a proxy, display frame interval p50 16.7 ms, p95 16.8 ms in every scene above (steady 60 Hz with all three running) |
+| Idle | nothing off screen or in a hidden tab; touch sleeps after 20 s | Off screen: all three paused, no creature frames. Hidden tab: 0 rAF in 2 s. Touch sleep: octopus settled home 5.5 s after the 20 s; spider 2.9 s |
+| Lighthouse mobile, simulated | ≥ 90, TBT ≤ 50 ms, LCP and CLS no worse than 05 | 92 (3 runs); TBT 20 ms; LCP 3.3 s (05: 3.39 s); CLS 0; FCP 0.9 s |
+| Lighthouse mobile, applied throttling | | 93–96; FCP 1.8 s (unchanged); LCP 2.3 s (05: 2.5 s); CLS 0; TBT 140–220 ms, all from the framework bundle and parsing, none from creature code |
+
+Machine: Intel Arc 140T laptop (ANGLE D3D11), production build. **No real mid-range Android phone was reachable**; the phone numbers are Lighthouse's simulation only.
+
+**First measurement failed and was fixed:** Lighthouse mobile scored 64 with TBT 2.2 s: shader programs were linked with a synchronous status query (460 ms of main thread on the laptop, more on a phone), and on touch the first card mounted during the load though it could not yet roam. Fixed as recorded in section 7 (parallel compile; touch mounts after the first gesture). No allowed cut (shadow resolution, tessellation, instancing, snow, DPR) was needed.
+
+### Open exception: motion that starts on its own
+
+WCAG 2.2.2 (Pause, Stop, Hide, Level A) asks for a way to pause motion that starts by itself, lasts more than 5 s and sits beside other content. Roaming while in view (founder decision 1) is such motion. What limits it now: reduced motion keeps the still; nothing runs off screen or in a hidden tab; touch sleeps after 20 s without a gesture. On desktop it runs while the card is in view. **Open, for the founder:** a small pause control in the hero (recommended), a desktop sleep after a few seconds without input, or accepting the exception.
 
 **Cuts allowed** if a budget fails, each listed here when taken: shadow-map resolution or PCF taps on the ground; seabed and grass tessellation; instancing; fewer marine-snow particles; a lower DPR for creatures not hovered.
 
