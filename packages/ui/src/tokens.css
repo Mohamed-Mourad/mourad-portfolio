@@ -2,9 +2,10 @@
   Morad design tokens. Source of truth: docs/plans/00-overview.md and
   docs/design/morad-com/01-design-spec.md. Each app sets the three --font-* variables.
 */
-@property --lamp {
+/* Registered as a color so a card's light can ease its hue together with its opacity. */
+@property --light {
   syntax: "<color>";
-  inherits: true;
+  inherits: false;
   initial-value: #f4f4f1;
 }
 

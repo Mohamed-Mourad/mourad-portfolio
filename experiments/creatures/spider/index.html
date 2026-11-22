@@ -46,7 +46,7 @@ header h1 i{font-style:italic}
 <div class="wrap">
   <header>
     <h1>Specimen 02 · <i>the spider</i></h1>
-    <span class="label">Morad creatures · prototype 1 · Robotics</span>
+    <span class="label">Morad creatures · prototype 2 · Robotics</span>
   </header>
 
   <div class="stage" id="stage" role="img" aria-label="An orb-weaving spider at the hub of its web, strung across a concrete structural bay drawn like a construction sheet. Brush the silk and it feels the vibration; break threads and it walks out to re-spin them; tap it and it shakes its web."></div>
@@ -154,7 +154,7 @@ function buildWeb(seed) {
 class WebSim {
   constructor(web) { this.w = web; const n = web.nodes.length;
     this.d = new Float32Array(n * 3); this.v = new Float32Array(n * 3); this.proj = new Float32Array(n * 2);
-    this.drive = null; this.lastBreak = -99; this.energy = 0; }
+    this.load = new Float32Array(n * 3); this.lastBreak = -99; this.energy = 0; }
   pos(i) { const nd = this.w.nodes[i], j = i * 3; return [nd.x + this.d[j], this.d[j + 1], nd.z + this.d[j + 2]]; }
   rest(i) { const nd = this.w.nodes[i]; return [nd.x, nd.z]; }
   step(dt) {
@@ -164,10 +164,9 @@ class WebSim {
       for (const sg of segs) { if (sg.built < 1 || sg.fade > 0) continue; const a = sg.a * 3, b = sg.b * 3;
         for (let c = 0; c < 3; c++) { const f = K * (d[b + c] - d[a + c]) * h; v[a + c] += f; v[b + c] -= f; } }
       for (let i = 0; i < nodes.length; i++) { const j = i * 3; if (nodes[i].fixed) { v[j] = v[j + 1] = v[j + 2] = 0; continue; }
-        for (let c = 0; c < 3; c++) { v[j + c] -= (K0 * d[j + c] + C * v[j + c]) * h; d[j + c] += v[j + c] * h; } }
-      if (this.drive) { const j = this.w.hub * 3; d[j + 1] = this.drive; v[j + 1] = 0; }
+        for (let c = 0; c < 3; c++) { v[j + c] += (this.load[j + c] - K0 * d[j + c] - C * v[j + c]) * h; d[j + c] += v[j + c] * h; } }
     }
-    let e = 0; for (let i = 0; i < d.length; i++) { const x = Math.abs(d[i]) + Math.abs(v[i]) * 0.05; if (x > e) e = x; } this.energy = e;
+    let e = 0; for (let i = 0; i < v.length; i++) { const x = Math.abs(v[i]); if (x > e) e = x; } this.energy = e;
   }
   kick(i, vec) { if (this.w.nodes[i].fixed) return; const j = i * 3; this.v[j] += vec[0]; this.v[j + 1] += vec[1]; this.v[j + 2] += vec[2]; }
   // a stroke across the silk: nodes near it ring; returns the strongest touch
@@ -198,58 +197,75 @@ class WebSim {
 
 // ================================================================ the spider
 // legs: walking angle from forward, walking reach, resting angle, resting reach, femur, tibia
-const SC = 1.9, LK = 1.45; // drawn larger than life so it can carry the plate; long legs, as an orb-weaver's are
-const LEGDEF = [[38, 0.27, 16, 0.30, 0.17, 0.22], [72, 0.24, 30, 0.27, 0.15, 0.20], [112, 0.18, 146, 0.19, 0.12, 0.15], [148, 0.25, 162, 0.28, 0.15, 0.20]];
+const SC = 1.9, LK = 1.08; // drawn larger than life so it can carry the plate
+const LEGDEF = [[40, 0.27, 18, 0.30, 0.17, 0.22], [74, 0.24, 34, 0.27, 0.15, 0.20], [114, 0.18, 144, 0.19, 0.12, 0.15], [150, 0.25, 164, 0.28, 0.15, 0.20]];
 const BODY = [ // [scale, offset, tone, sat, ramp, pattern]
   [[0.037, 0.045, 0.02], [0, 0.026, 0.004], 0.62, 0.22, 0.72, 0],
   [[0.05, 0.072, 0.036], [0, -0.082, 0.012], 0.6, 0.9, 0.5, 1],
   [[0.011, 0.014, 0.009], [0, -0.158, 0.004], 0.5, 0.4, 0.4, 0]];
+const FOOTHOLD = new Set(['radius', 'hub', 'spiral', 'stab', 'frame']);
+const WEIGHT = [0, -9, -16];   // what each planted foot pulls on its thread: toward the spider, and down
 class Spider {
   constructor(web, sim) {
     this.web = web; this.sim = sim; const H = web.H;
-    this.pos = [H[0], H[1]]; this.speed = 0; this.t = 0; this.state = 'RESTING';
-    this.head = new Spring(-Math.PI / 2, 5, 1); this.pose = new Spring(1, 3, 1); this.tuck = new Spring(0, 4, 1);
-    this.lift = new Spring(0, 7, 0.85); this.yOff = new Spring(0, 6, 0.8); this.drop = new Spring(0, 2.4, 0.55);
+    this.pos = [H[0], H[1]]; this.speed = 0; this.t = 0; this.state = 'RESTING'; this.gate = 1; this.laying = -1;
+    this.head = { x: -Math.PI / 2, target: -Math.PI / 2 };
+    this.pose = new Spring(1, 3, 1); this.tuck = new Spring(0, 4, 1); this.lift = new Spring(0, 7, 0.85); this.drop = new Spring(0, 2.4, 0.55);
+    this.wd = [0, 0, 0]; this.wv = [0, 0, 0];   // body sway: follows the threads under its feet through a soft spring
     this.task = null; this.interest = 0; this.alertUntil = 0; this.alertDir = -Math.PI / 2; this.liftUntil = 0;
-    this.flex = null; this.lastFlexEnd = -9; this.dropS = null; this.onWeb = true; this.probe = false; this.gaitT = 0;
-    this.legs = []; for (const side of [-1, 1]) for (let k = 0; k < 4; k++) this.legs.push({ side, k, group: (k + (side > 0 ? 1 : 0)) % 2, foot: null, cur: null, step: null });
-    const ax = this.axes(), c = this.plane(); for (const L of this.legs) { L.foot = this.footTarget(L, ax, c); L.cur = L.foot; }
+    this.flex = null; this.lastFlexEnd = -9; this.dropS = null; this.onWeb = true; this.probe = false;
+    this.legs = []; for (const side of [-1, 1]) for (let k = 0; k < 4; k++) this.legs.push({ side, k, group: (k + (side > 0 ? 1 : 0)) % 2, att: null, free: null, step: null });
+    this.plant();
   }
   get busy() { return !!(this.task || this.flex || this.dropS); }
   axes() { const h = this.head.x, f = [Math.cos(h), 0, Math.sin(h)]; return { f, r: [f[2], 0, -f[0]], dz: [0, -1, 0] }; }
   plane() { return [this.pos[0], 0, this.pos[1]]; }
-  carry() { if (this.task || this.dropS) return [0, 0, 0]; const j = this.web.hub * 3, d = this.sim.d; return [d[j], d[j + 1], d[j + 2]]; }
-  center() { const c = this.carry(), flexY = this.flex ? this.flex.y : 0;
-    return [this.pos[0] + c[0], (-0.035 + this.tuck.x * 0.012) * SC + this.yOff.x + flexY + c[1], this.pos[1] + this.drop.x + c[2]]; }
+  plant() { const ax = this.axes(), c = this.plane(); for (const L of this.legs) { L.att = this.snap(this.footTarget(L, ax, c)); L.step = null; } }
+
+  // nearest point on a live thread: feet hold silk, not air
+  snap(D, avoid = -1, range = 0.24) {
+    let best = null, bd = range; const { segs, nodes } = this.web;
+    for (let si = 0; si < segs.length; si++) { const s = segs[si]; if (si === avoid || !FOOTHOLD.has(s.type) || s.built < 1 || s.fade > 0) continue;
+      const A = nodes[s.a], B = nodes[s.b], ex = B.x - A.x, ez = B.z - A.z, t = clamp(((D[0] - A.x) * ex + (D[2] - A.z) * ez) / (ex * ex + ez * ez || 1), 0, 1);
+      const d = Math.hypot(A.x + ex * t - D[0], A.z + ez * t - D[2]); if (d < bd) { bd = d; best = { si, t }; } }
+    if (!best && bd < 0.5) return this.snap(D, avoid, 0.6);   // nothing close: reach for the nearest strand (the frame, at the web's edge)
+    return best || { si: -1, p: [D[0], 0, D[2]] };
+  }
+  footWorld(att) { if (att.si < 0) return att.p.slice(); const s = this.web.segs[att.si]; return v3.lerp(this.sim.pos(s.a), this.sim.pos(s.b), att.t); }
+  footRest(att) { if (att.si < 0) return att.p.slice(); const s = this.web.segs[att.si], A = this.web.nodes[s.a], B = this.web.nodes[s.b]; return [lerp(A.x, B.x, att.t), 0, lerp(A.z, B.z, att.t)]; }
+  center() { const flexY = this.flex ? this.flex.y : 0;
+    return [this.pos[0] + this.wd[0], (-0.035 + this.tuck.x * 0.012) * SC + flexY + this.wd[1], this.pos[1] + this.drop.x + this.wd[2]]; }
   matrix() { const { f, r, dz } = this.axes(), c = this.center(), s = SC; return new Float32Array([r[0] * s, r[1] * s, r[2] * s, 0, f[0] * s, f[1] * s, f[2] * s, 0, dz[0] * s, dz[1] * s, dz[2] * s, 0, c[0], c[1], c[2], 1]); }
-  footTarget(L, ax, c) { const D = LEGDEF[L.k], a = lerp(D[0], D[2], this.pose.x) * DEG, rr = lerp(D[1], D[3], this.pose.x) * (1 - 0.32 * this.tuck.x) * SC * LK;
-    const lx = L.side * rr * Math.sin(a), ly = rr * Math.cos(a) + this.speed * 0.12;
+  footTarget(L, ax, c, lead = 0) { const D = LEGDEF[L.k], a = lerp(D[0], D[2], this.pose.x) * DEG, rr = lerp(D[1], D[3], this.pose.x) * (1 - 0.32 * this.tuck.x) * SC * LK;
+    const lx = L.side * rr * Math.sin(a), ly = rr * Math.cos(a) + lead;
     return [c[0] + ax.r[0] * lx + ax.f[0] * ly, 0, c[2] + ax.r[2] * lx + ax.f[2] * ly]; }
-  hipLocal(L) { const a = LEGDEF[L.k][0] * DEG; return [L.side * 0.03 * Math.sin(a), 0.026 + 0.032 * Math.cos(a), 0]; }
+  hipLocal(L) { const a = LEGDEF[L.k][0] * DEG; return [L.side * 0.03 * Math.sin(a), 0.026 + 0.03 * Math.cos(a), 0]; }
 
   // ---- input from the web and the pointer
   sense(src, mag) {
     if (this.busy || mag < 0.05) return;
     const dx = src[0] - this.pos[0], dz = src[1] - this.pos[1], dist = Math.hypot(dx, dz);
     this.interest += mag;
-    if (dist > 0.1) { this.alertDir = Math.atan2(dz, dx); this.alertUntil = this.t + 2.4; this.liftUntil = this.t + 0.8; }
+    if (dist > 0.1) { this.alertDir = Math.atan2(dz, dx); this.alertUntil = this.t + 2.6; this.liftUntil = this.t + 0.9; }
     if (this.interest > 5 && dist > 0.3) this.investigate(src);
   }
   tap() {
     if (this.task || this.dropS) return;
     if (this.flex || this.t - this.lastFlexEnd < 2.5) { this.flex = null; this.startDrop(); return; }
-    this.flex = { t0: this.t, y: 0 };
+    this.flex = { t0: this.t, y: 0, f: 0 };
   }
-  startDrop() { this.dropS = { phase: 'fall', t0: this.t }; this.onWeb = false; this.drop.set(-0.62, 2.2, 0.5); }
+  startDrop() { this.dropS = { phase: 'fall', t0: this.t }; this.onWeb = false; this.drop.set(-0.62, 2.2, 0.5);
+    const B = this.matrix(); for (const L of this.legs) { L.free = this.footWorld(L.att); L.step = null; } }
 
   // ---- plans
   walk(a, b, speed, state, lay = null) { return { kind: 'walk', a, b, speed, state, lay }; }
   investigate(src) {
     const W = this.web, ang = Math.atan2(src[1] - W.H[1], src[0] - W.H[0]);
     const R = W.radii.reduce((best, R) => Math.abs(wrapAngle(R.a - ang)) < Math.abs(wrapAngle(best.a - ang)) ? R : best, W.radii[0]);
-    const d = clamp(Math.hypot(src[0] - W.H[0], src[1] - W.H[1]), 0.15, R.L * 0.9), P = [W.H[0] + R.d[0] * d, W.H[1] + R.d[1] * d];
+    const d = clamp(Math.hypot(src[0] - W.H[0], src[1] - W.H[1]), 0.18, R.L * 0.85), P = [W.H[0] + R.d[0] * d, W.H[1] + R.d[1] * d];
     this.interest = 0;
-    this.task = { i: 0, steps: [this.walk(W.H, P, 0.42, 'INVESTIGATING'), { kind: 'wait', dur: 1.6, state: 'PROBING', probe: true, dir: R.a }, this.walk(P, W.H, 0.36, 'RETURNING')] };
+    this.task = { i: 0, steps: [{ kind: 'turn', dir: R.a, state: 'INVESTIGATING' }, this.walk(W.H, P, 0.42, 'INVESTIGATING'), { kind: 'wait', dur: 1.8, state: 'PROBING', probe: true, dir: R.a },
+      { kind: 'turn', dir: R.a + Math.PI, state: 'RETURNING' }, this.walk(P, W.H, 0.36, 'RETURNING')] };
   }
   layRepair(si, steps) { const s = this.web.segs[si], A = this.sim.rest(s.a), B = this.sim.rest(s.b), H = this.web.H;
     steps.push(this.walk(H, A, 0.5, 'REPAIRING'), this.walk(A, B, 0.34, 'REPAIRING', [si, s.a]), this.walk(B, H, 0.5, 'REPAIRING')); }
@@ -261,19 +277,15 @@ class Spider {
     if (broken.length > 12) {
       const down = W.segs.map((s, i) => [s, i]).filter(([s]) => (s.type === 'spiral' || s.type === 'stab') && s.built >= 1).map(([, i]) => i);
       steps.push({ kind: 'dissolve', dur: 1.4, state: 'TAKING DOWN', list: down });
-      const run = (list, state) => { const br = list.map((si, k) => [si, k]).filter(([si]) => W.segs[si].built < 1); if (!br.length) return;
-        const last = br[br.length - 1][1], s0 = W.segs[list[0]]; steps.push(this.walk(W.H, S.rest(s0.a), 0.6, state));
-        for (let k = 0; k <= last; k++) { const si = list[k], s = W.segs[si], lay = s.built < 1; steps.push(this.walk(S.rest(s.a), S.rest(s.b), lay ? 0.45 : 0.6, state, lay ? [si, s.a] : null)); }
-        steps.push(this.walk(S.rest(W.segs[list[last]].b), W.H, 0.6, state)); };
-      W.rings.forEach(r => run(r, 'REBUILDING')); W.radii.slice().sort((a, b) => a.a - b.a).forEach(R => run(R.segs, 'REBUILDING'));
       steps.push(this.walk(W.H, S.rest(W.spiral[0]), 0.5, 'REBUILDING'));
-      W.spiralSegs.forEach(si => { const s = W.segs[si]; steps.push(this.walk(S.rest(s.a), S.rest(s.b), 1.7, 'REBUILDING', [si, s.a])); });
+      W.spiralSegs.forEach(si => { const s = W.segs[si]; steps.push(this.walk(S.rest(s.a), S.rest(s.b), 1.5, 'REBUILDING', [si, s.a])); });
       steps.push(this.walk(S.rest(W.spiral[W.spiral.length - 1]), W.H, 0.5, 'REBUILDING'));
       for (const g of W.stabGroups) { const s0 = W.segs[g[0]]; steps.push(this.walk(W.H, S.rest(s0.a), 0.5, 'REBUILDING'));
         g.forEach(si => { const s = W.segs[si]; steps.push(this.walk(S.rest(s.a), S.rest(s.b), 0.5, 'REBUILDING', [si, s.a])); });
         steps.push(this.walk(S.rest(W.segs[g[g.length - 1]].b), W.H, 0.5, 'REBUILDING')); }
       this.rebuild = { total: W.spiralSegs.length };
     } else broken.sort((x, y) => ang(x) - ang(y)).forEach(([, i]) => this.layRepair(i, steps));
+    steps.push({ kind: 'turn', dir: -Math.PI / 2, state: 'SETTLING' });
     this.task = { i: 0, steps, repair: true };
   }
   ambient() { if (this.busy) return; const R = this.web.radii[Math.floor(rand() * this.web.radii.length)];
@@ -284,77 +296,103 @@ class Spider {
     const t = (this.t += dt);
     this.interest = Math.max(0, this.interest - dt * 0.8);
     let headT = -Math.PI / 2, poseT = 1, tuckT = 0, liftT = t < this.liftUntil ? 1 : 0;
-    this.speed = 0; this.probe = false;
+    this.speed = 0; this.probe = false; this.laying = -1;
     if (this.task && this.task.repair && !this.rebuild && now() - this.sim.lastBreak > 1.5 && this.web.segs.filter(s => BREAKABLE.has(s.type) && s.built < 1).length > 12) this.task = null;
     if (this.task) {
       const T = this.task, s = T.steps[T.i];
       if (!s) { this.task = null; this.rebuild = null; this.pos = this.web.H.slice(); }
       else {
         this.state = s.state;
-        if (s.kind === 'walk') { let budget = dt * (reduced ? 50 : 1), w = s;
+        if (s.kind === 'walk') { let budget = dt * (reduced ? 50 : this.gate), w = s;
           while (w && w.kind === 'walk') {   // carry movement across short segments within one frame
             const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1e-6, need = (L - (w.s || 0)) / w.speed, use = Math.min(budget, need);
             w.s = (w.s || 0) + use * w.speed; budget -= use; const k = Math.min(1, w.s / L);
-            this.pos = [lerp(w.a[0], w.b[0], k), lerp(w.a[1], w.b[1], k)]; this.speed = reduced ? 0 : w.speed; this.state = w.state;
+            this.pos = [lerp(w.a[0], w.b[0], k), lerp(w.a[1], w.b[1], k)]; this.speed = reduced ? 0 : w.speed * this.gate; this.state = w.state;
             if (L > 1e-3) headT = Math.atan2(w.b[1] - w.a[1], w.b[0] - w.a[0]); else headT = this.head.target;
-            if (w.lay) { const sg = this.web.segs[w.lay[0]]; sg.from = w.lay[1]; sg.built = Math.max(sg.built, k); sg.snap = 0; }
+            if (w.lay) { const sg = this.web.segs[w.lay[0]]; sg.from = w.lay[1]; sg.built = Math.max(sg.built, k); sg.snap = 0; if (k < 1) this.laying = w.lay[0]; }
             if (k < 1) break; T.i++; w = T.steps[T.i]; if (budget <= 1e-6) break; }
           poseT = 0;
-        } else if (s.kind === 'wait') { s.t = (s.t || 0) + dt; headT = s.dir; poseT = 0.3; liftT = 1; this.probe = true; if (s.t >= s.dur) T.i++; }
-        else if (s.kind === 'dissolve') { s.t = (s.t || 0) + dt; const k = Math.min(1, s.t / s.dur);
+        } else if (s.kind === 'turn') { headT = s.dir; poseT = 0.35; if (reduced || Math.abs(wrapAngle(s.dir - this.head.x)) < 0.05) T.i++; }
+        else if (s.kind === 'wait') { s.t = (s.t || 0) + dt; headT = s.dir; poseT = 0.3; liftT = 1; this.probe = true; if (s.t >= s.dur) T.i++; }
+        else if (s.kind === 'dissolve') { s.t = (s.t || 0) + dt; const k = Math.min(1, s.t / s.dur); headT = this.head.target;
           for (const i of s.list) this.web.segs[i].fade = k;
           if (k >= 1) { for (const i of s.list) { const sg = this.web.segs[i]; sg.built = 0; sg.fade = 0; } T.i++; } }
       }
     }
     if (this.flex) { const k = t - this.flex.t0; this.state = 'WEB-FLEXING';
-      if (k > 1.9 || reduced) { this.flex = null; this.lastFlexEnd = t; this.sim.drive = null; }
-      else { this.flex.y = 0.03 * Math.sin(2 * Math.PI * 2.2 * k) * Math.sin(Math.PI * k / 1.9); this.sim.drive = this.flex.y * 0.9; } }
+      if (k > 1.9 || reduced) { this.flex = null; this.lastFlexEnd = t; }
+      else { const env = Math.sin(Math.PI * k / 1.9), ph = Math.sin(2 * Math.PI * 2.2 * k); this.flex.y = -0.012 * SC * ph * env; this.flex.f = 90 * ph * env; } }
     if (this.dropS) { const D = this.dropS;
       if (D.phase === 'fall') { this.state = 'ON DRAGLINE'; tuckT = 1; if (t - D.t0 > 4) { D.phase = 'climb'; D.zt = this.drop.x; } }
       else { this.state = 'CLIMBING'; tuckT = 1; D.zt = Math.min(0, D.zt + 0.22 * dt); this.drop.set(D.zt, 6, 1);
-        if (this.drop.x > -0.004 && D.zt >= 0) { this.dropS = null; this.drop.set(0, 6, 1); this.drop.snap(); this.onWeb = true;
-          const ax = this.axes(), c = this.plane(); for (const L of this.legs) { L.foot = this.footTarget(L, ax, c); L.step = null; } } }
+        if (this.drop.x > -0.004 && D.zt >= 0) { this.dropS = null; this.drop.set(0, 6, 1); this.drop.snap(); this.onWeb = true; this.pos = this.web.H.slice(); this.plant(); } }
       const hang = clamp(-this.drop.x / 0.62, 0, 1); this.pos[0] = this.web.H[0] + 0.03 * Math.sin(t * 1.4) * hang; }
     if (!this.busy) {
       const broken = this.web.segs.some(s => BREAKABLE.has(s.type) && s.built < 1);
       if (broken && now() - this.sim.lastBreak > 2.2 && !reduced) { this.planRepair(); }
       else {
-        if (reduced && broken) { for (const s of this.web.segs) if (BREAKABLE.has(s.type)) { s.built = 1; s.snap = 0; } }
+        if (reduced && broken) { for (const s of this.web.segs) if (BREAKABLE.has(s.type)) { s.built = 1; s.snap = 0; } this.plant(); }
         const alert = t < this.alertUntil; this.state = inp.wary ? 'WARY' : alert ? 'ALERT' : 'RESTING';
-        if (alert) { headT = this.alertDir; poseT = 0.45; } if (inp.wary) { tuckT = 1; poseT = 1; headT = this.head.target; }
+        if (alert) { headT = this.alertDir; poseT = 0.45; } if (inp.wary) { tuckT = 1; poseT = 1; headT = this.head.x; }
       }
     }
-    // springs
-    this.head.set(this.head.x + wrapAngle(headT - this.head.x), this.task ? 7 : 4, 1);
+    // heading: a spider can only turn as fast as its legs can re-plant, so turns are rate-limited and gated by the gait
+    const diff = wrapAngle(headT - this.head.x); this.head.target = headT;
+    if (reduced) this.head.x = headT; else { const rate = (this.task ? 2.2 : 1.5) * this.gate; this.head.x += clamp(diff * 6 * dt, -rate * dt, rate * dt); }
     this.pose.set(poseT); this.tuck.set(tuckT); this.lift.set(liftT);
-    for (const s of [this.head, this.pose, this.tuck, this.lift, this.yOff, this.drop]) reduced ? s.snap() : s.step(dt);
-    // gait: two alternating groups of four legs; a foot steps when it falls too far behind where it wants to be
-    const ax = this.axes(), c = this.plane(), B = this.matrix(), walking = this.speed > 0.02;
+    for (const s of [this.pose, this.tuck, this.lift, this.drop]) reduced ? s.snap() : s.step(dt);
+    // gait: two alternating groups of four; a foot lifts when it lags its target, and lands on the nearest live thread
+    const ax = this.axes(), c = this.plane(), B = this.matrix(), walking = this.speed > 0.02, segs = this.web.segs;
+    let maxErr = 0;
     for (const L of this.legs) {
-      const def = LEGDEF[L.k], a = def[2] * DEG;
-      if (!this.onWeb) { const tuckL = [L.side * 0.2 * Math.sin(a), 0.2 * Math.cos(a) * 0.7, 0.08]; const D = M4.apply(B, tuckL);
-        L.foot = reduced ? D : v3.lerp(L.foot, D, 1 - Math.exp(-dt * 8)); L.cur = L.foot; L.step = null; continue; }
+      if (!this.onWeb) { const a = LEGDEF[L.k][2] * DEG, D = M4.apply(B, [L.side * 0.19 * Math.sin(a), 0.19 * Math.cos(a), 0.03]);
+        L.free = reduced ? D : v3.lerp(L.free || D, D, 1 - Math.exp(-dt * 6)); continue; }
       const D = this.footTarget(L, ax, c);
-      if (reduced) { L.foot = D; L.cur = D; L.step = null; continue; }
-      if (L.step) { L.step.p += dt / L.step.dur; const e = smooth(Math.min(1, L.step.p));
-        L.cur = v3.lerp(L.step.from, D, e); L.cur[1] -= 0.045 * SC * Math.sin(Math.PI * e);
-        if (L.step.p >= 1) { L.foot = D; L.cur = D; L.step = null; } }
-      else { const err = Math.hypot(L.foot[0] - D[0], L.foot[2] - D[2]), thr = (walking ? 0.085 : 0.02) * SC;
-        if (err > thr && !this.legs.some(o => o.step && o.group !== L.group)) L.step = { from: L.foot, p: 0, dur: walking ? clamp(0.09 / this.speed, 0.16, 0.3) : 0.32 };
-        L.cur = L.foot; }
+      if (reduced) { L.att = this.snap(D); L.step = null; continue; }
+      if (L.step) { L.step.p += dt / L.step.dur;
+        if (L.step.p >= 1) { L.att = L.step.to; L.step = null; if (L.att.si >= 0) { const s = segs[L.att.si]; this.sim.kick(s.a, [0, 0.09, 0]); this.sim.kick(s.b, [0, 0.09, 0]); } }
+        continue; }
+      const lost = L.att.si >= 0 && (segs[L.att.si].built < 1 || segs[L.att.si].fade > 0);
+      const F = this.footRest(L.att), err = Math.hypot(F[0] - D[0], F[2] - D[2]); maxErr = Math.max(maxErr, err);
+      const thr = (walking ? 0.07 : 0.05) * SC;
+      if ((err > thr || lost) && !this.legs.some(o => o.step && o.group !== L.group)) {
+        const to = this.snap(walking ? this.footTarget(L, ax, c, 0.06 * SC) : D, lost ? L.att.si : -1), R = this.footRest(to);
+        if (lost || Math.hypot(R[0] - F[0], R[2] - F[2]) > 0.025 * SC) L.step = { from: this.footWorld(L.att), to, p: 0, dur: walking ? clamp(0.12 / Math.max(this.speed, 0.1), 0.13, 0.3) : 0.28 };
+      }
     }
+    this.gate = reduced ? 1 : clamp(1 - (maxErr - 0.11 * SC) / (0.08 * SC), 0.06, 1);
+    // weight on the silk: planted feet pull their threads toward the spider and down; flexing pumps them
+    const load = this.sim.load; load.fill(0);
+    if (this.onWeb) for (const L of this.legs) { if (L.step || !L.att || L.att.si < 0) continue; const s = segs[L.att.si], f = [WEIGHT[0], WEIGHT[1] + (this.flex ? this.flex.f : 0), WEIGHT[2]];
+      for (let c3 = 0; c3 < 3; c3++) { load[s.a * 3 + c3] += f[c3] * (1 - L.att.t); load[s.b * 3 + c3] += f[c3] * L.att.t; } }
+    else { const j = this.web.hub * 3; load[j + 2] -= 60; load[j + 1] -= 10; }   // hanging from the dragline
+    // the body rides the threads under its feet, through a soft spring (sway)
+    let dx = 0, dy = 0, dz = 0, n = 0;
+    if (this.onWeb) for (const L of this.legs) { if (!L.att || L.step) continue; const w = this.footWorld(L.att), r = this.footRest(L.att); dx += w[0] - r[0]; dy += w[1] - r[1]; dz += w[2] - r[2]; n++; }
+    const tgt = n ? [dx / n, dy / n, dz / n] : [0, 0, 0];
+    if (reduced) { this.wd = tgt; this.wv = [0, 0, 0]; }
+    else { const m = Math.max(1, Math.ceil(dt * 240)), h = dt / m, w = 11, z = 0.45;
+      for (let s = 0; s < m; s++) for (let i = 0; i < 3; i++) { this.wv[i] += (w * w * (tgt[i] - this.wd[i]) - 2 * z * w * this.wv[i]) * h; this.wd[i] += this.wv[i] * h; } }
   }
-  settled() { return !this.busy && this.legs.every(L => !L.step) && [this.head, this.pose, this.tuck, this.lift, this.yOff, this.drop].every(s => s.settled()) && this.t > this.alertUntil; }
-  // leg joints in world space: hip, knee, foot
+  settled() { return !this.busy && this.legs.every(L => !L.step) && Math.abs(wrapAngle(this.head.target - this.head.x)) < 0.004
+    && [this.pose, this.tuck, this.lift, this.drop].every(s => s.settled()) && Math.hypot(...this.wv) < 2e-3 && this.t > this.alertUntil; }
+  // leg joints in world space: hip, knee, ankle, foot. Knees arch up and outward; the last segment drops onto the thread
   legJoints(L, B) {
-    const H = M4.apply(B, this.hipLocal(L)), def = LEGDEF[L.k], l1 = def[4] * SC * LK, l2 = def[5] * SC * LK;
-    let F = L.cur, c = this.carry(); F = [F[0] + c[0] * 0.6, F[1] + c[1] * 0.6, F[2] + c[2] * 0.6];
-    if (L.k === 0 && this.lift.x > 0.01) { const tap = this.probe ? 0.55 + 0.45 * Math.sin(this.t * 9 + (L.side > 0 ? 0 : 1.6)) : 1;
-      F = v3.lerp(F, M4.apply(B, [L.side * 0.1, 0.34, 0.16]), clamp(this.lift.x * tap, 0, 1)); }
-    let u = v3.sub(F, H), d = v3.len(u); u = v3.scale(u, 1 / (d || 1));
-    if (d > l1 + l2 - 1e-3) { d = l1 + l2 - 1e-3; F = v3.add(H, v3.scale(u, d)); }
-    const bend = [0, -1, 0], n = v3.norm(v3.sub(bend, v3.scale(u, v3.dot(bend, u)))), a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), hh = Math.sqrt(Math.max(0, l1 * l1 - a * a));
-    return [H, v3.add(H, v3.add(v3.scale(u, a), v3.scale(n, hh))), F];
+    const H = M4.apply(B, this.hipLocal(L)), def = LEGDEF[L.k], l1 = def[4] * SC * LK, l2 = def[5] * SC * LK * 0.74, l3 = def[5] * SC * LK * 0.36;
+    let F;
+    if (!this.onWeb) F = L.free;
+    else if (L.step) { const e = smooth(Math.min(1, L.step.p)); F = v3.lerp(L.step.from, this.footWorld(L.step.to), e); F[1] -= 0.05 * SC * Math.sin(Math.PI * e); }
+    else F = this.footWorld(L.att);
+    if (L.k === 0 && this.lift.x > 0.01 && this.onWeb) { const tap = this.probe ? 0.55 + 0.45 * Math.sin(this.t * 9 + (L.side > 0 ? 0 : 1.6)) : 1;
+      F = v3.lerp(F, M4.apply(B, [L.side * 0.1, 0.3, 0.14]), clamp(this.lift.x * tap, 0, 1)); }
+    let lat = [F[0] - H[0], 0, F[2] - H[2]]; const ll = Math.hypot(lat[0], lat[2]) || 1; lat = [lat[0] / ll, 0, lat[2] / ll];
+    const A = [F[0] - lat[0] * l3 * 0.3, F[1] - l3 * 0.95, F[2] - lat[2] * l3 * 0.3];
+    let u = v3.sub(A, H), d = v3.len(u); u = v3.scale(u, 1 / (d || 1));
+    if (d > l1 + l2 - 1e-3) d = l1 + l2 - 1e-3;
+    const c = this.center(); let perp = [lat[2], 0, -lat[0]]; if (v3.dot(perp, v3.sub(H, c)) < 0) perp = v3.scale(perp, -1);
+    const bend = v3.norm(v3.add([0, -1, 0], v3.scale(perp, 0.55))), nrm = v3.norm(v3.sub(bend, v3.scale(u, v3.dot(bend, u))));
+    const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), hh = Math.sqrt(Math.max(0, l1 * l1 - a * a));
+    return [H, v3.add(H, v3.add(v3.scale(u, a), v3.scale(nrm, hh))), A, F];
   }
 }
 
@@ -532,7 +570,7 @@ class Specimen {
   settled() {
     if (this.reduced) return !this.sp.busy && KEYS.every(k => this.labels[k] < 0.01 || this.labels[k] > 0.99);
     if (this.web.segs.some(s => s.snap > 0 || s.fade > 0)) return false;
-    return this.sp.settled() && this.sim.energy < 1.5e-4 && this.camAz.settled() && this.camEl.settled() && KEYS.every(k => this.labels[k] < 0.01) && !(this.inside && this.near);
+    return this.sp.settled() && this.sim.energy < 6e-3 && this.camAz.settled() && this.camEl.settled() && KEYS.every(k => this.labels[k] < 0.01) && !(this.inside && this.near);
   }
 
   annotate(w, h, VP, S, B) {
@@ -569,16 +607,17 @@ class Specimen {
     // ---- silk
     const G = 0.7 + this.camAz.x * 3, buckets = { moor: [], frame: [], radius: [], hub: [], spiral: [], glint: [], stab: [], fading: [], laying: [] }, hot = [[], [], []];
     let fadeA = 1;
+    const spinS = P(M4.apply(B, [0, -0.165, 0])), layS = sp.laying >= 0 ? web.segs[sp.laying] : null;
     for (const s of web.segs) {
       if (s.built <= 0 && s.snap <= 0) continue;
       let ax = pr[2 * s.a], ay = pr[2 * s.a + 1], bx = pr[2 * s.b], by = pr[2 * s.b + 1];
       if (s.built <= 0) { const q = s.snap * 0.5; buckets[s.type === 'stab' ? 'stab' : 'radius'].push([ax, ay, lerp(ax, bx, q), lerp(ay, by, q)], [bx, by, lerp(bx, ax, q), lerp(by, ay, q)]); continue; }
-      if (s.built < 1) { if (s.from === s.b) { [ax, ay, bx, by] = [bx, by, ax, ay]; } bx = lerp(ax, bx, s.built); by = lerp(ay, by, s.built); buckets.laying.push([ax, ay, bx, by]); continue; }
+      if (s.built < 1) { if (s.from === s.b) { [ax, ay, bx, by] = [bx, by, ax, ay]; } if (s === layS) { bx = spinS[0]; by = spinS[1]; } else { bx = lerp(ax, bx, s.built); by = lerp(ay, by, s.built); } buckets.laying.push([ax, ay, bx, by]); continue; }
       if (s.fade > 0) { fadeA = 1 - s.fade; buckets.fading.push([ax, ay, bx, by]); continue; }
       let key = s.type; if (key === 'spiral' && Math.abs(Math.sin(Math.atan2(by - ay, bx - ax) - G)) < 0.16) key = 'glint';
       buckets[key].push([ax, ay, bx, by]);
       const ea = s.a * 3, eb = s.b * 3, V = sim.v, e = Math.abs(V[ea]) + Math.abs(V[ea + 1]) + Math.abs(V[ea + 2]) + Math.abs(V[eb]) + Math.abs(V[eb + 1]) + Math.abs(V[eb + 2]);
-      if (e > 0.1) hot[e > 0.6 ? 2 : e > 0.25 ? 1 : 0].push([ax, ay, bx, by]);
+      if (e > 0.16) hot[e > 0.7 ? 2 : e > 0.32 ? 1 : 0].push([ax, ay, bx, by]);
     }
     const stroke = (list, style, lw) => { if (!list.length) return; o.strokeStyle = style; o.lineWidth = lw; o.beginPath(); for (const [a, b, c, e] of list) { o.moveTo(a, b); o.lineTo(c, e); } o.stroke(); };
     stroke(buckets.moor, ink(0.42), 0.9 * k); stroke(buckets.frame, ink(0.6), 1.05 * k); stroke(buckets.radius, ink(0.44), 0.8 * k); stroke(buckets.hub, ink(0.5), 0.7 * k);
@@ -587,20 +626,24 @@ class Specimen {
     hot.forEach((l, i) => stroke(l, yel([0.28, 0.5, 0.8][i]), (0.9 + i * 0.25) * k));
 
     // ---- the spider: clear silk behind its body, then dragline, legs, palps
-    const ell = (c, a, b) => { const C = P(M4.apply(B, c)), A = P(M4.apply(B, v3.add(c, [0, a, 0]))), Bq = P(M4.apply(B, v3.add(c, [b, 0, 0])));
-      o.beginPath(); o.ellipse(C[0], C[1], Math.hypot(A[0] - C[0], A[1] - C[1]) * 1.05, Math.hypot(Bq[0] - C[0], Bq[1] - C[1]) * 1.05, Math.atan2(A[1] - C[1], A[0] - C[0]), 0, 7); o.fill(); };
+    const ellPath = (c, a, b) => { const C = P(M4.apply(B, c)), A = P(M4.apply(B, v3.add(c, [0, a, 0]))), Bq = P(M4.apply(B, v3.add(c, [b, 0, 0])));
+      o.moveTo(C[0] + 1e-3, C[1]); o.ellipse(C[0], C[1], Math.hypot(A[0] - C[0], A[1] - C[1]) * 1.05, Math.hypot(Bq[0] - C[0], Bq[1] - C[1]) * 1.05, Math.atan2(A[1] - C[1], A[0] - C[0]), 0, 2 * Math.PI); };
+    const ell = (c, a, b) => { o.beginPath(); ellPath(c, a, b); o.fill(); };
     o.save(); o.globalCompositeOperation = 'destination-out'; o.fillStyle = '#000';
     ell([0, 0.026, 0], 0.045, 0.037); ell([0, -0.082, 0], 0.072, 0.05); o.restore();
     if (sp.dropS || sp.drop.x < -0.005) { const a = P(sim.pos(web.hub)), b = P(M4.apply(B, [0, -0.158, 0])); o.strokeStyle = ink(0.7); o.lineWidth = 0.8; o.beginPath(); o.moveTo(a[0], a[1]); o.lineTo(b[0], b[1]); o.stroke(); }
     if (this.reduced || sp.onWeb || true) {
       const legs = sp.legs.map(L => sp.legJoints(L, B).map(P));
-      for (const [H, K, F] of legs) {
-        o.strokeStyle = ink(0.88); o.lineWidth = 2.3 * k; o.beginPath(); o.moveTo(H[0], H[1]); o.lineTo(K[0], K[1]); o.stroke();
-        const m = [lerp(K[0], F[0], 0.22), lerp(K[1], F[1], 0.22)];
-        o.strokeStyle = yel(0.92); o.lineWidth = 1.8 * k; o.beginPath(); o.moveTo(K[0], K[1]); o.lineTo(m[0], m[1]); o.stroke();
-        o.strokeStyle = ink(0.82); o.lineWidth = 1.35 * k; o.beginPath(); o.moveTo(m[0], m[1]); o.lineTo(F[0], F[1]); o.stroke();
-        o.fillStyle = yel(0.95); o.beginPath(); o.arc(K[0], K[1], 2.1 * k, 0, 7); o.fill();
-        o.fillStyle = ink(0.8); o.beginPath(); o.arc(F[0], F[1], 1 * k, 0, 7); o.fill(); }
+      o.save(); o.beginPath(); o.rect(0, 0, w, h); ellPath([0, -0.082, 0], 0.072, 0.05); o.clip('evenodd');
+      for (const [H, K, A, F] of legs) {
+        o.strokeStyle = ink(0.88); o.lineWidth = 2.2 * k; o.beginPath(); o.moveTo(H[0], H[1]); o.lineTo(K[0], K[1]); o.stroke();
+        const m = [lerp(K[0], A[0], 0.3), lerp(K[1], A[1], 0.3)];
+        o.strokeStyle = yel(0.92); o.lineWidth = 1.75 * k; o.beginPath(); o.moveTo(K[0], K[1]); o.lineTo(m[0], m[1]); o.stroke();
+        o.strokeStyle = ink(0.84); o.lineWidth = 1.4 * k; o.beginPath(); o.moveTo(m[0], m[1]); o.lineTo(A[0], A[1]); o.stroke();
+        o.strokeStyle = ink(0.72); o.lineWidth = 1 * k; o.beginPath(); o.moveTo(A[0], A[1]); o.lineTo(F[0], F[1]); o.stroke();
+        o.fillStyle = yel(0.95); o.beginPath(); o.arc(K[0], K[1], 2 * k, 0, 7); o.fill();
+        o.fillStyle = ink(0.85); o.beginPath(); o.arc(A[0], A[1], 1.2 * k, 0, 7); o.fill(); }
+      o.restore();
       o.strokeStyle = ink(0.7); o.lineWidth = 1 * k;
       for (const s of [-1, 1]) { const a = P(M4.apply(B, [s * 0.016, 0.07, 0.01])), b = P(M4.apply(B, [s * 0.03, 0.1, 0.03])), c = P(M4.apply(B, [s * 0.024, 0.122, 0.02]));
         o.beginPath(); o.moveTo(a[0], a[1]); o.lineTo(b[0], b[1]); o.lineTo(c[0], c[1]); o.stroke(); }
@@ -623,7 +666,7 @@ class Specimen {
     if (this.pointer && this.inside && !sp.busy) { const p = this.pointer, near = (q) => Math.hypot(q[0] - p.x, q[1] - p.y);
       const add = (key, world) => { const q = P(world); cands.push([key, q, near(q)]); };
       add('hub', sim.pos(web.hub)); const sg = web.segs[web.stabGroups[0][5]]; add('stab', v3.lerp(sim.pos(sg.a), sim.pos(sg.b), 0.5));
-      add('ceph', M4.apply(B, [0, 0.03, 0.02])); add('abd', M4.apply(B, [0, -0.1, 0.05])); add('spin', M4.apply(B, [0, -0.165, 0.01])); add('leg', sp.legJoints(sp.legs[4], B)[2]);
+      add('ceph', M4.apply(B, [0, 0.03, 0.02])); add('abd', M4.apply(B, [0, -0.1, 0.05])); add('spin', M4.apply(B, [0, -0.165, 0.01])); add('leg', sp.legJoints(sp.legs[4], B)[3]);
       let an = null; for (const i of web.anchors) { const q = [pr[2 * i], pr[2 * i + 1]], dd = near(q); if (!an || dd < an[2]) an = ['anchor', q, dd]; } cands.push(an);
       for (const type of ['radius', 'spiral', 'frame', 'moor']) { let best = null;
         for (const s of web.segs) { if (s.type !== type || s.built < 1) continue; const q = [(pr[2 * s.a] + pr[2 * s.b]) / 2, (pr[2 * s.a + 1] + pr[2 * s.b + 1]) / 2], dd = near(q); if (!best || dd < best[2]) best = [type, q, dd]; }

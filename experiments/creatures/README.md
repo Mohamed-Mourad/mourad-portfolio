@@ -5,7 +5,7 @@ Living specimens, one per arm, drawn in the same vertical striation lines as the
 | Arm | Creature | Status |
 | --- | --- | --- |
 | Studio | Butterfly (`butterfly/index.html`) | Prototype 3 (3D, calm flight, side view at rest) |
-| Robotics | Spider (`spider/index.html`) | Prototype 1 (web physics, gait, repair and rebuild) |
+| Robotics | Spider (`spider/index.html`) | Prototype 2 (feet on threads, weight, gait-limited turning) |
 | Labs | Octopus: curious and tool-using, each arm moving semi-independently | Planned |
 
 Open either `index.html` directly in a browser. It has no build step. Fonts load from Google Fonts in the prototype only; the app self-hosts them.
@@ -61,17 +61,21 @@ The web hangs across a concrete structural bay (two columns, a beam, a slab), dr
 | Wary | Cursor close to the spider, moving slowly | Legs pull in, body presses to the web |
 | Repair | A stroke faster than 1 800 px/s snaps the capture spiral or stabilimentum it crosses | After 2.2 s it walks out and re-spins each broken piece, laying the new silk behind it |
 | Rebuild | More than 12 pieces broken | Takes the remaining spiral down, then spins the whole capture spiral from the outside in (about 20 s, with a % readout), then the stabilimentum |
-| Web-flexing | Tap the spider | The garden spider's defensive display: it pumps the hub at about 2.2 Hz for 1.9 s and the whole web shakes |
+| Web-flexing | Tap the spider | The garden spider's defensive display: it pumps the web through its legs at about 2.2 Hz for 1.9 s and the whole web shakes |
 | Dragline drop | Tap again within 2.5 s | Drops on a silk line, bounces, hangs 4 s with a slow sway, climbs back |
 | Reduced motion | `prefers-reduced-motion: reduce` | Static web and spider; nothing breaks or shakes; labels still appear |
 
 Radii, frame and hub never break: they're the strong frame silk, and only the sticky capture spiral tears, as in a real web. That also keeps the rebuild short.
 
-## How the spider is built (prototype 1)
+## How the spider is built (prototype 2)
 
 1. **Web:** generated from a hub, an irregular 7-sided frame moored to the structure, 30 radii, a 3-ring hub mesh, a continuous capture spiral (about 9 turns, denser below the hub as in real orb webs) and two stabilimentum zigzags. Every crossing is a node.
 2. **Physics:** each node carries a 3D displacement on springs along its live threads, plus weak restoring and damping, sub-stepped at 240 Hz. Strokes kick nodes within 16 px; fast strokes cut the threads they cross (screen-space segment intersection).
-3. **Spider:** two ellipsoids plus spinnerets, engraved in the striation lines. The abdomen carries stylised chevron bands, like hazard tape, in the Robotics yellow. Eight legs run on a procedural two-group gait: a foot steps when it falls behind its target, and the knees are solved by 2-bone IK bending toward the viewer. Legs are drawn as ink lines with yellow joints and bands.
+3. **Spider:** two ellipsoids plus spinnerets, engraved in the striation lines. The abdomen carries stylised chevron bands, like hazard tape, in the Robotics yellow. Legs have three drawn segments (femur, tibia, metatarsus dropping onto the thread), with knees solved by IK and arched up and outward; they're drawn as ink lines with yellow knees and bands, clipped behind the abdomen.
+   - **Feet hold silk.** Every foot is attached to a point on a live thread (nearest radius, spiral, hub, stabilimentum or frame strand) and rides it, so the legs move when the web rings. If its thread snaps, the foot re-plants.
+   - **Weight.** Planted feet pull their threads toward the spider and down, so the web sags under it; the body follows the threads under its feet through a soft spring, so it sways with the web. Each footfall sends a small ripple.
+   - **Gait-limited turning and walking.** Two alternating groups of four legs. Turning and walking speed are throttled by how far the feet lag their targets, so the spider pivots at the hub in small steps and never stretches or crosses its legs.
+   - **Web-flexing** pumps the threads through its planted feet, not by moving the hub directly.
 4. **Plans:** walking is a queue of straight walks along radii and threads, with carry-over so short segments don't cost a frame each; a laying walk grows its thread behind the spider.
 5. **Rendering:** the same two-pass striation renderer as the butterfly (WebGL2 mask with depth, then vertical hairlines with a mip-chain bloom), with a bronze-to-yellow ramp. Silk, drafting, legs, labels and readouts are on a 2D overlay; the silk behind the body is cleared from the overlay.
 

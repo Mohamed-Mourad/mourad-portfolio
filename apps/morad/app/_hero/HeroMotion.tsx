@@ -69,8 +69,12 @@ export function HeroMotion({ signals }: { signals: HeroSignals }) {
         window.clearTimeout(reset);
         if (curtain) {
           gsap.killTweensOf(curtain);
-          if (fade) gsap.to(curtain, { autoAlpha: 0, duration: 0.2, ease: "out" });
-          else gsap.set(curtain, { autoAlpha: 0 });
+          const done = () => curtain.style.removeProperty("--arm");
+          if (fade) gsap.to(curtain, { autoAlpha: 0, duration: 0.2, ease: "out", onComplete: done });
+          else {
+            gsap.set(curtain, { autoAlpha: 0 });
+            done();
+          }
         }
         gsap.killTweensOf(faders);
         gsap.set(faders, { clearProps: "opacity" });

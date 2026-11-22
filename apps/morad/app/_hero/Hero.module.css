@@ -438,7 +438,10 @@
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
   pointer-events: none;
-  transition: opacity var(--dur-exit) var(--ease-out);
+  /* Hue and brightness move together (--light is a registered color). */
+  transition:
+    opacity var(--dur-exit) var(--ease-out),
+    --light var(--dur-exit) var(--ease-out);
 }
 
 /* The contribution-grid border (section B). Drawn by GridBorders.tsx; placed and sized there. */
