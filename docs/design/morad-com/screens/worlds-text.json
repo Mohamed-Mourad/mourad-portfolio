@@ -12,18 +12,18 @@
     "longestVisit": 0,
     "contrast": {
       "name": {
-        "worldY": 0.0166,
-        "ratio": 13.21,
+        "worldY": 0.0204,
+        "ratio": 12.49,
         "need": 3
       },
       "line": {
-        "worldY": 0.023,
-        "ratio": 7.23,
+        "worldY": 0.0221,
+        "ratio": 7.33,
         "need": 4.5
       },
       "host": {
-        "worldY": 0.0381,
-        "ratio": 9.98,
+        "worldY": 0.0395,
+        "ratio": 9.83,
         "need": 4.5
       }
     },
@@ -82,8 +82,8 @@
         "need": 4.5
       },
       "host": {
-        "worldY": 0.0527,
-        "ratio": 8.56,
+        "worldY": 0.0203,
+        "ratio": 12.51,
         "need": 4.5
       }
     },
