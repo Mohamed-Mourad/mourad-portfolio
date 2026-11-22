@@ -86,7 +86,7 @@ morad.com ships dark only in this build. There is no light theme toggle.
 | `--labs` | `#2f6bff` | Labs accent |
 | `--studio` | `#ff6a4d` | Studio accent |
 | `--robotics` | `#ffd21f` | Robotics accent |
-| `--field-cap` | `#2a2a2e` | Not a paint color. The brightest the falling light may get underneath any text |
+| `--field-cap` | `#343437` | Not a paint color. The brightest the falling light may get underneath any text |
 
 Neutral and accent values are the starting values from `docs/plans/00-overview.md` and the type specimen. `--ink-soft`, `--border-control` and `--field-cap` are new and derived for contrast.
 
@@ -97,9 +97,9 @@ Neutral and accent values are the starting values from `docs/plans/00-overview.m
 | `--ink` | `--bg-0` | 16.38 | AA, AAA |
 | `--ink` | `--bg-1` | 15.69 | AA, AAA |
 | `--ink` | `--bg-2` | 15.14 | AA, AAA |
-| `--ink` | `--field-cap` (text in the falling light, worst case) | 11.98 | AA, AAA |
+| `--ink` | `--field-cap` (text in the falling light, worst case) | 10.4 | AA, AAA |
 | `--ink-soft` | `--bg-0` | 9.83 | AA, AAA |
-| `--ink-soft` | `--field-cap` (subline in the falling light, worst case) | 7.19 | AA, AAA |
+| `--ink-soft` | `--field-cap` (subline in the falling light, worst case) | 6.2 | AA |
 | `--ink-quiet` | `--bg-0` | 5.95 | AA |
 | `--ink-quiet` | `--bg-2` (placeholder tag in a card) | 5.50 | AA |
 | `--black` | `--paper` (Contact pill, hover) | 17.74 | AA, AAA |
@@ -112,7 +112,7 @@ Rules that follow from the numbers:
 
 - **No text is ever set on an accent ground.** Near-black on Labs blue is 4.35 and fails AA for small text. The accent fill lives in the card shell, and all card text sits outside the shell on `--bg-0`.
 - **No accent is used as a text color.**
-- `--ink-quiet` on `--field-cap` is 4.35 and fails, so quiet ink never sits in the falling light. The clock's "Cairo" label uses `--ink-soft` for that reason.
+- `--ink-quiet` on `--field-cap` fails, so quiet ink never sits in the falling light. The clock's "Cairo" label uses `--ink-soft` for that reason.
 - No text is ever placed over the lit letters themselves.
 - The field cap is enforced in the shader and the still, and verified in Phase 2 by sampling screenshots under every text box.
 
@@ -253,7 +253,7 @@ The wall is dark. The name is cut through it. Behind the wall is a lamp. What th
 
 ### The letters
 
-- **Fill.** Fine vertical striations in `--paper`, 3 to 4 px apart at 1440, each bar slightly different in brightness. Brighter toward the foot of each letter, where the light pools before it falls.
+- **Fill.** Fine vertical striations in `--paper`, each bar slightly different in brightness, slightly brighter toward the foot of each letter. The spacing is always a whole number of device pixels (a 2 px line every 4 px at 1x, a 1.5 px line every 3.5 px on dense screens), because a fractional period beats into moiré.
 - **Depth.** The wall has thickness. The inner edge of each letter that faces the lamp is lit, the opposite inner edge is in shadow. The effect is two pixels wide and is what makes the letters read as openings and not as paint.
 - **Material.** The plan's "frosted glass": the openings are glazed with fluted, frosted glass, which is why the light arrives as striations and why it never shows a hard hot spot.
 
@@ -273,11 +273,11 @@ The lamp behind the wall follows the pointer slightly. Letters nearer the pointe
 The still is not an image. It is the same picture drawn with inline SVG and CSS, so it costs no request, is sharp at every size, and is on screen in the first frame:
 
 - The wordmark path filled with an SVG pattern of vertical bars under a vertical brightness ramp.
-- The shafts: the same path stretched downward from the baseline, blurred, masked by the bar pattern and a vertical fade.
+- The shafts: columns of the same bars under the stems of the letters, fading down the page. Where the stems are is computed from the wordmark's outline by the generator script and shipped as a plain CSS gradient (`WORDMARK_STEMS`), so the columns sit exactly under the strokes.
 - The gels: three radial gradients at the foot.
 - The tint on card hover works in the still too, through CSS `:has()`, with no JavaScript.
 
-With no JavaScript, no WebGL, or reduced motion, the still is the finished hero. When WebGL is ready it draws the same picture in the same place, from the same path and the wordmark's measured position, and crossfades over the still.
+With no JavaScript, no WebGL, reduced motion, or a touch device, the still is the finished hero. On devices with a fine pointer, WebGL draws the same picture in the same place, from the same path and the wordmark's measured position, and crossfades over the still. Phones and tablets keep the still on purpose: on a dense screen the vector name is sharper than any texture, and a 240 KB download is not worth a shimmer.
 
 ### Provisional parts
 
@@ -318,7 +318,7 @@ Nothing real exists for any of the three (founder, 22 Nov 2026), so each visual 
 | --- | --- | --- |
 | Labs | A tiny live experiment (one of the playground letters) | A letter "L" built from a field of short white strokes that lean while the card is hovered. SVG and CSS only, no script |
 | Studio | The latest case-study still | An empty frame with crop marks and a stepped tone ramp, plainly a slot waiting for an image. No fake client, no fake UI |
-| Robotics | A raw concrete room with a wireframe of the finished interior | A one-point-perspective room in flat concrete greys with a `--robotics` wireframe of walls and a ceiling grid over it. Tagged "Concept" |
+| Robotics | A raw concrete room with a wireframe of the finished interior | A one-point-perspective room in flat concrete greys with a wireframe of walls and a ceiling grid over it. The wireframe is `--robotics` mixed to 45% at rest and full strength on hover, focus and press, so the accent rule in section 2 holds and one arm does not outweigh the other two. Tagged "Concept" |
 
 ### States
 
@@ -336,7 +336,8 @@ The inner panel never changes color, so the placeholder visual and its tag keep 
 
 ## 7. Details
 
-- **Wordmark as a link.** The wordmark is the home link, with the accessible name "Morad, home". It is the first stop in the tab order.
+- **Skip link.** "Skip to the three arms" is the first tab stop, hidden until focused.
+- **Wordmark as a link.** The wordmark is the home link, with the accessible name "Morad, home". It is the second stop in the tab order.
 - **Dateline.** One row under the wordmark, closed by one `--rule` hairline. It is the only rule on the page.
 - **Cairo clock.** "● Cairo 00:15". The dot is `--ink`, 6 px, not green. The time is real, in the `Africa/Cairo` zone through `Intl.DateTimeFormat`, 24-hour, tabular figures, inside a `<time>` element. A tiny inline script writes it before first paint so there is no flash and no stale server time. Width is reserved. It is not an ARIA live region. Its accessible label is "Local time in Cairo".
 - **Contact pill.** Secondary style from the CTA system: a ghost pill with a 1 px `--border-control` border, 36 px tall with a 44 px hit area, label "Contact", linking to `/contact`. On hover it fills `--paper` with `--black` text.

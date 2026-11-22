@@ -148,14 +148,14 @@ Hover effects are wrapped in `@media (hover: hover) and (pointer: fine)`. Focus 
 | 9 | Pointer move | The lamp behind the wall | Lamp position toward the pointer × 0.35 of the viewport. Letters near it brighten up to +30%. Smoothing `1 − exp(−4·dt)` per frame (about 0.064 at 60 fps), X and Y independent | Continuous | Exponential smoothing | Fixed at center | R3F `useFrame`, reads a shared signals object, writes uniforms |
 | 10 | Pointer move | Letter depth | The lit inner edge of each letter moves to the side facing the lamp (a 2 px edge), and the shafts lean up to 6 px. Smoothing `1 − exp(−2.5·dt)` (about 0.041 at 60 fps), so depth trails the lamp | Continuous | Exponential smoothing | No change | R3F `useFrame` |
 | 11 | Scroll | Wordmark light | Strength 1 → 0.55. The letters themselves scroll away with the page | Scrubbed over the hero's exit | `linear` | Not scrubbed. Static | GSAP ScrollTrigger scrub writing the signals object |
-| 12 | Always, while visible | Striations, idle | Each bar's brightness varies by ±6% from a slow noise that drifts upward about 12 px/s. No global pulse | Continuous | — | Frozen | Shader, `uTime` |
+| 12 | While there is activity | Striations, idle | Each bar's brightness varies by ±10% from a slow noise that drifts upward. No global pulse. After 5 s with no pointer, hover or scroll activity the shimmer eases to rest over 1.2 s and drawing stops; any activity brings it back over 0.8 s | Until it settles | Linear ramp | Frozen | Shader, `uTime` and `uShimmer` |
 | 13 | Pointer move | Striations | Bars within 180 px of the pointer's x brighten up to +12%, sharing the pointer light's smoothing | Continuous | Exponential smoothing | Off | Shader, `uPointer` |
-| 14 | Scroll | Striations | Phase moves up at 0.3 × scroll, overall strength 1 → 0.5 | Scrubbed | `linear` | Static | GSAP ScrollTrigger scrub → `uScroll` |
+| 14 | Scroll | Striations | Overall strength 1 → 0.55, with the light in the name (row 11). Returns to full while an arm holds the light | Scrubbed | `linear` | Static | GSAP ScrollTrigger scrub → `strength` |
 | 15 | Hover | Card | Rise 16 px | 240 ms in, 200 ms out | `--ease-out` | No rise | CSS transition on `transform` |
 | 16 | Hover | Card shell | Accent layer slides up from below the shell, `translateY(100% → 0)`, clipped by the shell's rounded edge, under the inner panel. A slide, not `scaleY(0)`, so nothing appears from nothing | 240 ms in, 200 ms out | `--ease-out` | Opacity 0 → 1, 160 ms, no slide | CSS transition on `transform` |
 | 17 | Hover | Card action text | "Enter Labs" slides up and out, "labs.morad.com" slides up and in, each by its own height, inside a clipped line | 240 ms | `--ease-out` | Opacity crossfade, 160 ms | CSS transition on `transform` and `opacity` |
 | 18 | Hover | Robotics card | Rotation 5° → 0° | 240 ms in, 200 ms out | `--ease-out` | Stays at 5° | CSS transition, same `transform` as the rise |
-| 19 | Hover or focus | The light in the name | Tint toward the arm accent (up to 35%), that card's gel 14% → 45% | 400 ms in, 400 ms out | `"out"` | Tint only, 160 ms, on the still through CSS `:has()` | `gsap.to` on the signals object, inside `contextSafe`. The still does the same in CSS with no JavaScript |
+| 19 | Hover, press on touch, or focus | The light in the name | Tint toward the arm accent (up to 35%), that card's gel 14% → 45%. On keyboard focus the change is instant | 400 ms in, 400 ms out; 0 on focus | `"out"` | Tint only, 160 ms, on the still through CSS `:has()` | `gsap.to` on the signals object, inside `contextSafe`. The still does the same in CSS with no JavaScript |
 | 20 | Focus-visible | Card | The hover end state with no transition, plus the double focus ring around the card | Instant | — | Same | CSS `:focus-visible` with `transition: none` |
 | 21 | Press | Card shell | `scale(0.985)` | 120 ms | `--ease-out` | No scale. On touch the fill appears on press | CSS `:active` |
 | 22 | Page load | Headline | See "Headline entrance" | 700 ms | `--ease-out` | Opacity only, 300 ms, both lines together | CSS keyframes |
@@ -261,7 +261,7 @@ Design, following the `react-view-transitions` skill:
 **Exit, on morad.com** (built in Phase 2):
 
 1. The visitor clicks a card. The link is a normal anchor and its navigation is **not** intercepted or delayed. The browser starts loading the arm site immediately.
-2. On the same click, the card's accent layer grows from the card's rectangle to cover the viewport: a `transform` (translate and scale) over 480 ms on `--ease-in-out`. It is a flat color, so non-uniform scaling does not show. The headline, nav and the other cards fade to 0 in 200 ms. The lamp goes to the full accent.
+2. On the same click, a layer in the arm's accent opens out from the card's own rounded shape to cover the viewport: a `clip-path` inset over 480 ms on `--ease-in-out`. The masthead, the statement and the cards fade to 0 in 200 ms. The light goes to the full accent.
 3. The old page keeps painting until the new document commits, so the animation plays for as long as the network takes. If the arm site answers in 100 ms, the fill is cut short, and that is fine because of step 4.
 
 **Entrance, on the arm site** (a reusable piece in `packages/ui`, specified here, built with the first arm site):
@@ -311,7 +311,7 @@ How it is wired: CSS uses `@media (prefers-reduced-motion: reduce)`. GSAP uses `
 | --- | --- | --- | --- |
 | Load entrance | CSS keyframes | 0 ms of main-thread work per frame | `transform` and `opacity` only. Compositor |
 | WebGL scene, desktop | R3F, one canvas | 4 ms GPU per frame at 1440×900, device pixel ratio capped at 1.5 | Two draw calls: one full-screen triangle and the mark. No post-processing, no render targets, no shadows, no textures. Procedural noise, two lookups per pixel at most |
-| WebGL scene, phone | Same | 6 ms GPU per frame at device pixel ratio 1 | Lower bar density, no pointer terms |
+| WebGL scene, phone | Not loaded | 0 | Touch devices keep the still |
 | Per-frame JavaScript | `useFrame` | 0.5 ms | Mutates uniforms through refs. No React state inside the frame loop, ever |
 | Pointer tracking | One passive `pointermove` listener | 0.1 ms per event | Writes two numbers to the signals object. The smoothing happens in the frame loop |
 | Scroll exit | GSAP ScrollTrigger scrub | 0.3 ms per scroll frame | Three DOM transforms and two numbers. Lenis runs on GSAP's ticker, so there is one `requestAnimationFrame` loop on the page, not three |
@@ -323,7 +323,8 @@ How it is wired: CSS uses `@media (prefers-reduced-motion: reduce)`. GSAP uses `
 
 ### What pauses
 
-- **Hero off screen:** an IntersectionObserver stops the R3F frame loop (`frameloop="never"`) when less than 1% of the hero is visible, and restarts it on return.
+- **At rest:** the scene draws on demand (`frameloop="demand"`). Once the shimmer has settled and the lamp has stopped moving, no frames are produced at all until the pointer, a hover, a press or a scroll wakes it. Nothing on the page moves for more than a few seconds on its own (WCAG 2.2.2).
+- **Hero off screen:** an IntersectionObserver stops the R3F frame loop (`frameloop="never"`) when the hero is not visible, and restarts it on return.
 - **Tab in the background:** `visibilitychange` stops the frame loop and Lenis. The clock keeps its timer and corrects itself when the tab returns.
 - **Page restored from the back-forward cache:** the loops restart on `pageshow`.
 - **Labs card experiment:** its own IntersectionObserver. It only animates while the card is on screen and the pointer is over the card.
@@ -334,9 +335,9 @@ Nothing on the page runs continuously while it cannot be seen.
 
 | Tier | Detected by | Gets |
 | --- | --- | --- |
-| 0, still | Reduced motion, or `Save-Data`, or no WebGL, or `deviceMemory` of 2 GB or less, or a lost WebGL context | The poster. No WebGL download |
-| 1, light | Coarse pointer (phones and tablets) | WebGL at device pixel ratio 1, lower bar density, no pointer light, no tilt |
-| 2, full | Fine pointer | WebGL at device pixel ratio up to 1.5, everything |
+| Still | Reduced motion | The still only. No WebGL, no GSAP, no Lenis |
+| Still with motion | Touch devices (no fine pointer), or `Save-Data`, or no WebGL, or `deviceMemory` of 2 GB or less, or a lost WebGL context | The still, plus the GSAP layer: press tint, scroll exit, handoff. No WebGL download |
+| Live | Fine pointer | WebGL at device pixel ratio up to 2, everything |
 
 A frame monitor watches the first two seconds of live frames. If the median frame takes longer than 40 ms (slower than a steady 30 fps), it first drops the device pixel ratio to 1. If that is not enough, it fades the canvas out and leaves the poster. It measures time, not frame counts, so a phone in Low Power Mode running a steady 30 fps is left alone.
 

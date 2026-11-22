@@ -235,7 +235,7 @@ All eight must pass. Every finding is fixed and the gate is rerun until it is cl
 | 4 | Interface check | `web-design-guidelines` on the hero files | No open findings |
 | 5 | Impeccable checks | `/impeccable critique`, then `audit`, then `polish`, plus `impeccable detect --json` once on the changed files | Every finding at or above "should fix" is fixed |
 | 6 | Performance | Lighthouse, mobile preset, on `next start` of the production build, three runs, median reported. First-load JavaScript read from the build output | Performance at least 90. LCP at most 2.0 s. First-load JavaScript under 200 KB. CLS 0 |
-| 7 | Keyboard | A Playwright script tabs through the page and records the focused element and a screenshot at each stop | Order is wordmark, Labs, Studio, Robotics, About, Contact, then the three cards. The ring is visible at every stop. Nothing is skipped or trapped |
+| 7 | Keyboard | A Playwright script tabs through the page and records the focused element and a screenshot at each stop | Order is skip link, wordmark, Labs, Studio, Robotics, About, Contact, then the three cards. The ring is visible at every stop. Nothing is skipped or trapped |
 | 8 | Finish | Impeccable's finish review with a fresh reviewer, then the documenter | The reviewer's disposition is "ship". `DESIGN.md` and `.impeccable/design.json` are written from what was built |
 
 Reported honestly: anything that could not be verified on this machine (most importantly, behavior on a real mid-range phone) is listed as not verified, with what it would take to check.
