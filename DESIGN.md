@@ -1,6 +1,6 @@
 ---
 name: Morad
-description: The name "Morad" cut through a near-black wall as striated light, with three type-led doors standing in the light that falls from it.
+description: The name "Morad" cut through a near-black wall as striated light, with three type-led doors standing in the light that falls from it, each with its arm's creature at its foot.
 colors:
   bg-0: "#0c0c0d"
   bg-1: "#121212"
@@ -100,7 +100,8 @@ components:
     textColor: "{colors.ink}"
     typography: "{typography.data}"
   creature-slot:
-    height: "132px"
+    height: "240px"
+    width: "100%"
   skip-link:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.black}"
@@ -115,7 +116,7 @@ components:
 
 # Design System: Morad
 
-Recorded from the built morad.com hero after its revision (`apps/morad/app/_hero/`, `apps/morad/app/layout.tsx`, `packages/ui/src/`, `packages/three/src/`). Scope: the masthead, the statement and the three arm cards. Nothing below the cards exists yet. Where this file and the code disagree, the code is right and this file is stale.
+Recorded from the built morad.com hero after its revision (`apps/morad/app/_hero/`, `apps/morad/app/layout.tsx`, `packages/ui/src/`, `packages/three/src/`, `packages/creatures/src/`). Scope: the masthead, the statement and the three arm cards with their creatures. Nothing below the cards exists yet. Where this file and the code disagree, the code is right and this file is stale.
 
 ## Overview
 
@@ -123,17 +124,17 @@ Recorded from the built morad.com hero after its revision (`apps/morad/app/_hero
 
 The page is a near-black wall. The name "Morad" is cut through it at the scale of a newspaper masthead, as wide as the content column, and the only light on the page is what comes through its five letters: fine vertical bars of paper-white light inside the letters, and columns of the same light falling straight down from their stems onto everything below. Under the name sits one dateline row (a sentence of links, the live time in Cairo, a Contact pill) closed by a single hairline, then one statement, then three doors standing in the falling light, one per arm.
 
-The system is dark only (`color-scheme: dark`, no theme toggle) and deliberately sparse: one material, one hairline, three families of type. The doors are made of type: an arm's name, one line on what it does, and where the link goes, with empty room at the foot where the light that falls from the name passes through the card and a little way beyond it. Color is almost absent. At rest the page carries three 6 px dots of color and nothing else. An arm's color wakes only while that arm is pointed at, focused or pressed, as a border of small grid cells around its card and a warmer light inside it. The light in the name is paper-white at every moment.
+The system is dark only (`color-scheme: dark`, no theme toggle) and deliberately sparse: one material, one hairline, three families of type. The doors are made of type: an arm's name, one line on what it does, and where the link goes. At the foot of each lives the arm's creature (an octopus for Labs, a butterfly for Studio, a spider for Robotics), engraved in the same striated light, with the light that falls from the name passing through the card around it and a little way beyond. Color is almost absent. At rest the page carries three 6 px dots of color and, as the one stated exception, the three creatures in their rest palettes. An arm's color wakes only while that arm is pointed at, focused or pressed, as a border of small grid cells around its card and a warmer light inside it. The light in the name is paper-white at every moment.
 
-The page is finished at first paint. The server-rendered HTML and CSS draw the complete lit hero, a still made of gradients and a mask, with no image request and no script. On desktop pointers a WebGL layer later draws the same picture in the same place and adds one thing: near the pointer, the bars of light in the name brighten and thicken. Everything else keeps the still. When nothing is being pointed at, nothing on the page is animating.
+The page is finished at first paint. The server-rendered HTML and CSS draw the complete lit hero, a still made of gradients and a mask, with no script; the only images are the three creature stills, one per card. On desktop pointers a WebGL layer later draws the same picture in the same place and adds one thing: near the pointer, the bars of light in the name brighten and thicken. When a card is approached its creature replaces its still in the same pose, in one frame, and lives only while that card is awake. When nothing is being pointed at, nothing on the page is animating.
 
 **Key Characteristics:**
 - One light source, one material: vertical bars of paper-white light, in the letters, falling from them, and passing through each card.
 - A masthead, not a centered hero: name, dateline, statement, three ways in, all on one left edge.
-- Doors, not screens: the cards are type, and they show nothing they do not have.
-- Color has one job: three dots at rest, one arm awake at a time.
+- Doors, not screens: the cards are type and their arm's creature, and they show nothing they do not have.
+- Color has one job: three dots (and the creatures' rest palettes) at rest, one arm awake at a time.
 - Serif for the name, the statement and the arm names; mono for facts; sans for the sentence nav, the card lines and actions.
-- Light changes; objects do not move. Nothing lifts, tilts, fills or scales except the Contact pill under a press.
+- Light changes; objects do not move. Nothing lifts, tilts, fills or scales except the Contact pill under a press. The creatures are the one thing alive, and only while their card is awake.
 - Complete without JavaScript, without WebGL, and with reduced motion. Idle when nothing moves.
 
 ### Motion grammar
@@ -145,19 +146,20 @@ Motion is brightness first. Almost nothing changes position.
 - **Entrance from a visible state.** On load the light in the letters comes up from 0.22 of its resting opacity over 1100 ms on `--ease-soft` (the shafts from 0.03 to their resting 0.13). The two headline lines start at 0.45 opacity and rise 12 px and 10 px over 700 ms, delayed 80 ms and 160 ms. The cards start at 0.4 opacity and rise 28 px over 700 ms, delayed 380, 440 and 480 ms. Only the subline starts from 0 (600 ms, delayed 300 ms, 6 px). The nav, clock and pill do not animate. All of it is CSS keyframes with `animation-fill-mode: backwards`, so it runs from the first frame without script, and it ends at 1180 ms.
 - **One pointer interaction on the name.** In the live scene, within a Gaussian radius around the pointer (sigma 150 px), the bars in the name brighten by up to 30% and the lit part of each bar thickens from 43% to 55% of the period. The position follows the pointer smoothly (`1 - exp(-6 * dt)` per frame) and the effect fades in and out with a 100 ms time constant, about 300 ms to complete, as the pointer arrives or leaves the window. Nothing else in the name moves: no shimmer, no lamp, no lean, no color.
 - **The grid border.** Pointing at a card wakes a border of small cells around it (see Components): it ripples in from where the pointer entered, shimmers slowly, rests after 5 s without pointer movement, and fades out in 200 ms when the pointer leaves.
+- **The creatures.** The grid ripple leads and the creature follows: a card's creature receives its input 140 ms after the pointer enters (leaving sooner never wakes it), eases in on its own springs while the ripple travels, and makes its larger moves after the ripple settles at 580 ms. Keyboard focus wakes it at once, as if the pointer rested at a fixed point in the slot, for 5 s; blur or leaving puts it to rest, and it settles back to its rest pose (within 12 s at most) and stops. At most one creature is awake; a settling creature beside an awake one draws at 30 fps. There is no idle life in the cards. How each creature looks and moves is a port of the founder-approved prototypes and is not restyled here.
 - **Hover is read from the thing that does not move.** Card hover is matched on the list item, which holds the link and its border canvas. Hover styles exist only inside `@media (hover: hover) and (pointer: fine)`.
 - **Keyboard focus is never animated.** On `:focus-visible` a card's outline, its light and its grid border appear at once, in their settled state, and leave at once. While keyboard focus is among the cards, no card's light eases. Activating a card from the keyboard navigates with no curtain.
-- **Zero animation frames at rest.** There is no smooth-scroll library and no scroll-trigger library. The WebGL scene draws on demand and stops when the pointer stops. The grid loop runs only while a grid is changing. Both stop while their subject is off screen, and the scene also stops in a hidden tab.
+- **Zero animation frames at rest.** There is no smooth-scroll library and no scroll-trigger library. The WebGL scene draws on demand and stops when the pointer stops. The grid loop runs only while a grid is changing. A creature runs only while awake or settling, then holds its last frame with no loop and no timers. All of them stop while their subject is off screen, and the scene and the creatures also stop in a hidden tab.
 - **Scroll.** Where the page can scroll, a passive scroll handler maps two values at most once per frame, linearly: the statement rises up to 28 px, and the live scene's light falls from 1 to 0.88 (it recedes only slightly, so the name is still the brightest thing with the cards in full view). The statement never fades. Nothing is pinned.
 - **Handoff.** A click or tap on a card never delays the link. The curtain, which is the bare wall with the name's columns of light on it in that arm's color, opens from the card's own box to the full viewport (480 ms, `--ease-in-out`) while the masthead, statement and cards fade out in 200 ms. If the navigation has not committed after 1.2 s, the curtain fades out in 200 ms and the page is given back.
-- **Reduced motion is a designed still.** With `prefers-reduced-motion: reduce` the hero is fully lit from the first frame; the headline, subline and cards fade together from 0.6 over 300 ms with no movement; the arrow does not nudge; a card's light changes in 160 ms; the grid border is one fixed grid that fades in and out in 160 ms on hover and appears at once on focus; the clock dot does not pulse; the pill does not scale; and neither the WebGL scene nor the scroll and handoff script is loaded.
+- **Reduced motion is a designed still.** With `prefers-reduced-motion: reduce` the hero is fully lit from the first frame; the headline, subline and cards fade together from 0.6 over 300 ms with no movement; the arrow does not nudge; a card's light changes in 160 ms; the grid border is one fixed grid that fades in and out in 160 ms on hover and appears at once on focus; the clock dot does not pulse; the pill does not scale; a creature changes pose without animation (one drawn frame in its awake pose on hover or focus, one in its rest pose on leave, and on touch the still stays); and neither the WebGL scene nor the scroll and handoff script is loaded.
 
 ### What is provisional
 
 - **The wordmark typeface.** The name is set in Instrument Serif 400 and shipped as outlines generated by `packages/ui/scripts/make-wordmark.mjs` into `packages/ui/src/wordmark-path.ts`. It is provisional until the founder signs off. Changing it means changing one font path and rerunning the script; the measure constant below and the letter-stem gradient change with it.
 - **The headline and the subline.** "One team. Three ways to *build*." and "Labs, Studio, Robotics. One senior team in Cairo." are placeholder copy.
 - **The three card lines.** The one line on each card saying what the arm does is placeholder copy, built only from `CLAUDE.md` and `PRODUCT.md`.
-- **The creature slots.** Each card keeps empty room at its foot for a creature that does not exist yet. Nothing stands in for it.
+- **The creature stills.** Each is generated from its creature at rest by `scripts/creature-stills.mjs` and is regenerated whenever a creature, a token it reads or the slot changes. They are never drawn by hand.
 - **The accent values.** The three arm accents are starting values, not yet confirmed.
 
 Placeholder copy carries a `data-placeholder` attribute with a short label. It is never outlined or tagged on the page. In development builds only, a small fixed badge counts and lists it (see Components).
@@ -171,12 +173,12 @@ A near-black ground, warm paper-white ink and light, and three arm accents held 
 
 ### Secondary
 The three arms are equals; none is "the" brand color.
-- **Labs Blue** (`labs`, #2f6bff), **Studio Coral** (`studio`, #ff6a4d), **Robotics Yellow** (`robotics`, #ffd21f): each appears as the 6 px dot before its arm's subdomain. While its arm is awake it also colors that card's grid border, 30% of that card's light, the 2 px focus outline and the 1 px press line. On the way out it colors the bars of the handoff curtain (34% of the accent over Wall Black on the lines, 12% between).
+- **Labs Blue** (`labs`, #2f6bff), **Studio Coral** (`studio`, #ff6a4d), **Robotics Yellow** (`robotics`, #ffd21f): each appears as the 6 px dot before its arm's subdomain, and as the accent stop of its creature's color ramp (read from the token, so the creature always matches its dot). While its arm is awake it also colors that card's grid border, 30% of that card's light, the 2 px focus outline and the 1 px press line. On the way out it colors the bars of the handoff curtain (34% of the accent over Wall Black on the lines, 12% between).
 - **Robotics Amber** (`robotics-dim`, #ffb41f): the three faintest levels of the Robotics grid border. Yellow turns olive at low opacity on a dark ground; amber holds its hue. It is used nowhere else.
 
 ### Neutral
 - **Wall Black** (`bg-0`, #0c0c0d): the page ground and the browser theme color. `black` is the same value under the name used for text on Lamp Paper and for the dark band of the focus ring.
-- **Shell Black** (`bg-1`, #121212): the ground of each arm card, one step up from the wall.
+- **Shell Black** (`bg-1`, #121212): the ground of each arm card, one step up from the wall, and the ground a creature's opaque engraving (the spider's structure, the octopus's tank) is drawn over, so it reads as the card's own surface.
 - **Panel Black** (`bg-2`, #161618): defined in the tokens. Nothing on the production page uses it now; it is the ground of the development-only placeholder badge.
 - **Hairline** (`rule`, #26262a): the one decorative rule under the dateline. Not a control boundary.
 - **Control Border Grey** (`border-control`, #6f6e69): the 1 px border of the Contact pill at rest.
@@ -186,7 +188,7 @@ The three arms are equals; none is "the" brand color.
 - **Quiet Ink** (`ink-quiet`, #8f8e88): the commas between nav links.
 
 ### Named Rules
-**The Three Dots Rule.** At rest, on a device with a hovering pointer, the only color on the page is three 6 px dots, one before each arm's subdomain. On touch there is no hover, so after a card has first come into view its grid border stays as a faint, still frame at its two lowest levels; that is the only other color a resting page may carry.
+**The Three Dots Rule.** At rest, on a device with a hovering pointer, the only color on the page is three 6 px dots, one before each arm's subdomain, with one stated exception: each card's creature carries its own rest palette (the octopus in blue, the butterfly in coral, the spider in yellow, each ramp ending in its arm's accent). On touch there is no hover, so after a card has first come into view its grid border stays as a faint, still frame at its two lowest levels; that is the only other color a resting page may carry.
 
 **The Color Wakes With an Arm Rule.** An arm's color appears only while that arm is under the pointer, under keyboard focus or being pressed, and only in two places: the grid border around its card, and its card's own light, which rises from 0.22 to 0.4 opacity and takes 30% of the accent (0.14 to 0.3 when the cards are stacked). The other two arms stay at rest and are never dimmed.
 
@@ -220,7 +222,7 @@ The three arms are equals; none is "the" brand color.
 
 **The Shared Baseline Rule.** When the subline sits beside the headline, its last line shares the headline's baseline. The lift is computed from the two fonts' metrics (`max(0px, headline size * 0.168 - 0.523em)`), not nudged by eye, so it holds at every headline size.
 
-**The Mono Is for Facts Rule.** Mono carries the clock, the subline and the subdomains, in sentence case or lower case as written. There is no uppercase tracked label anywhere. Mono is never used for the nav, an arm's name or a call to action.
+**The Mono Is for Facts Rule.** Mono carries the clock, the subline and the subdomains, in sentence case or lower case as written. There is no uppercase tracked label anywhere in the page's own type; the one upper-case mono word is a creature's state readout, drawn inside its canvas only while it is awake. Mono is never used for the nav, an arm's name or a call to action.
 
 **The Name Leads Rule.** A card begins with its arm's name. No small labeled row sits above it; the subdomain row is the last line of text, so the card reads in its natural order: what it is, what it does, where it goes.
 
@@ -237,7 +239,7 @@ Vertical structure, top to bottom:
 - The top block (name, dateline, statement) is at least `100svh - peek` tall, so the cards show a fixed amount above the fold. `svh` is used so mobile browser chrome never crops them.
 - The wordmark starts 24 px from the top. The dateline sits 8 px under it with 8 px beneath, then the hairline.
 - The statement is pushed to the bottom of the top block (`margin-top: auto`, at least 48 px above it), so on tall screens the open space between the dateline and the headline is where the falling light is seen. 32 px separates it from the cards.
-- The cards are three equal columns that share four row tracks through CSS subgrid (name, line, subdomain, slot), so names, lines, subdomain rows and slots align across the three cards whatever the length of their copy. The hero ends 64 px below them.
+- The cards are three equal columns that share four row tracks through CSS subgrid (name, line, subdomain, slot), so names, lines, subdomain rows and slots align across the three cards whatever the length of their copy. The creature slot is 240 px tall at every width, 8 px under the subdomain row, and bled to the card's left, right and bottom edges. The hero ends 64 px below them.
 
 Everything is left-aligned to one edge except the right-hand group of the dateline and the subline, which are set against the right edge of the measure in line with each other. Nothing breaks the grid.
 
@@ -245,14 +247,14 @@ Everything is left-aligned to one edge except the right-hand group of the dateli
 
 | Condition | What changes |
 | --- | --- |
-| 1280 px and up | Gutter 64 px. Peek 184 px. Cards three across, 48 px gap, 24 px padding, name 3.5rem, slot 132 px. Headline on one line with the subline at its right. |
+| 1280 px and up | Gutter 64 px. Peek 184 px. Cards three across, 48 px gap, 24 px padding, name 3.5rem, creature slot 240 px. Headline on one line with the subline at its right. |
 | Below 1280 px | Gutter 40 px. Peek 196 px, so the fold falls under the subdomain row. Card gap 40 px. Card name 2.75rem. |
-| Below 1024 px | Gutter 32 px. Peek 328 px. Headline switches to its smaller clamp and breaks into its two sentences; the subline moves under it, left-aligned, 16 px below; statement padding 32 px. The cards stack, one per row at full width, 40 px apart: three columns would be too narrow to hold a subdomain on one line. Card name 2.5rem, slot 88 px. Each card now spans the whole name, so its light shows all of the name's columns and is quieter (0.14 at rest, 0.3 awake). The shafts are brighter (0.2) because the gap under the name is taller. |
-| Below 700 px | Gutter 24 px. Peek 316 px. Top padding 16 px. The dateline becomes two rows: the sentence nav, then the clock at the left and the Contact pill at the right in a row at least 44 px tall that wraps at large text sizes. Statement padding 24 px, and 24 px between the statement and the cards. Cards 48 px apart, 16 px padding, name 2.25rem, line 0.875rem, slot 64 px. The hero ends 48 px below the cards. |
+| Below 1024 px | Gutter 32 px. Peek 328 px. Headline switches to its smaller clamp and breaks into its two sentences; the subline moves under it, left-aligned, 16 px below; statement padding 32 px. The cards stack, one per row at full width, 40 px apart: three columns would be too narrow to hold a subdomain on one line. Card name 2.5rem; the creature slot stays 240 px, under the card's text. Each card now spans the whole name, so its light shows all of the name's columns and is quieter (0.14 at rest, 0.3 awake). The shafts are brighter (0.2) because the gap under the name is taller. |
+| Below 700 px | Gutter 24 px. Peek 316 px. Top padding 16 px. The dateline becomes two rows: the sentence nav, then the clock at the left and the Contact pill at the right in a row at least 44 px tall that wraps at large text sizes. Statement padding 24 px, and 24 px between the statement and the cards. Cards 48 px apart, 16 px padding, name 2.25rem, line 0.875rem; the creature slot stays 240 px and its readout moves to 16 px from the edge. The first card's still is the largest thing on the first screen, so it loads eagerly. The hero ends 48 px below the cards. |
 | Below 480 px | The bars become a 1 px line every 3 px at every pixel density, so the small name's thin strokes hold at least three bars and the period is a whole number of device pixels at 2x and 3x. |
 | Landscape and under 500 px tall | The name is capped at 36svh and the column keeps its full width. The dateline and the statement keep their one-row desktop form, and the headline uses its smallest clamp with the two baselines aligned by the browser (`align-items: last baseline`). |
 | 2 device pixels per CSS pixel and up | The bars change from a 2 px line every 4 px to a 1.5 px line every 3.5 px (above 480 px wide). |
-| No hovering fine pointer (touch) | No WebGL scene and no hover styles. Each card's grid border ripples once when the card is first 60% in view, then holds as a faint, still frame. |
+| No hovering fine pointer (touch) | No WebGL scene in the name and no hover styles. Each card's grid border ripples once when the card is first 60% in view, then holds as a faint, still frame. After the first scroll or touch, each card's creature comes alive once, for 3.5 s, when the card is first 60% in view, then settles and sleeps (not with reduced motion). |
 
 DOM order equals visual order at every width: skip link, wordmark, nav links, clock, Contact, headline, subline, cards (Labs, Studio, Robotics).
 
@@ -273,7 +275,7 @@ One material, used for the letters, the shafts, the light in each card and the h
 
 ### Still and live
 
-- **The still** is the server-rendered hero: CSS gradients and one inline SVG mask, no image file. It is the first paint and it is complete.
+- **The still** is the server-rendered hero: CSS gradients and one inline SVG mask, no image file for the light. It is the first paint and it is complete. The creatures have stills of their own (see Creature slot under Components).
 - **Touch devices get the still and no WebGL, by design.** The live scene is requested only when the device has a hovering fine pointer, has not asked to save data, reports more than 2 GB of memory where it reports any, and can create a WebGL context. On a dense phone screen the vector name is sharper than a texture. Touch devices still load the scroll and handoff script and the grid borders, which are requested at the same moment as the scene.
 - **The swap is one frame, not a crossfade.** The live scene is never requested before 1200 ms, after the scripted entrance has ended, and then waits for idle. When its first frames are drawn the still's letters are hidden in the same frame; two half-faded layers of light are visibly darker or brighter than one. The shafts of the still fade out over 400 ms. The canvas fades only on the way out. The light inside the cards is always the CSS layer; the live scene does not replace it.
 - **Failing safe.** If the WebGL context is lost, or the median frame over the first two seconds is slower than 40 ms even after dropping to a device pixel ratio of 1, the canvas fades out and the still remains.
@@ -302,7 +304,7 @@ One material, used for the letters, the shafts, the light in each card and the h
 
 ## Components
 
-**The Doors Show Nothing They Do Not Have Rule.** A card contains only what is true today: the arm's name, one line on what it does, and where the link goes. There is no device frame, no drawn stand-in, no "Sample" or "Concept" tag and no image. Room kept for something that does not exist yet stays empty.
+**The Doors Show Nothing They Do Not Have Rule.** A card contains only what is true today: the arm's name, one line on what it does, where the link goes, and the arm's creature. There is no device frame, no drawn stand-in, no "Sample" or "Concept" tag and no image other than the creature's own generated still.
 
 ### Wordmark link
 The name is the home link (accessible name "Morad, home") and the second tab stop. It is a block exactly the size of the outline, filled with the bars of light. It has no hover state of its own; in the live scene its bars answer the pointer. Focus shows the default double ring. In Windows high contrast mode the masked fill is replaced by solid `CanvasText` so the name does not vanish.
@@ -332,7 +334,7 @@ One link per arm; the whole card is the target. A flat, square-cornered rectangl
 - **Name row.** The arm's name in Card name type, Warm Paper Ink. It is the first thing in the card.
 - **Line row.** One line on what the arm does in Card line type, Soft Ink, 12 px under the name (8 px below 700 px). Placeholder copy.
 - **Subdomain row.** 16 px under the line (12 px below 700 px): a 6 px dot in the arm's accent, 8 px, the subdomain in Data type, 8 px, then ↗ in Action type. If the subdomain must wrap at large text sizes it breaks before a dot, and the accent dot and the arrow stay on its first line.
-- **Creature slot.** Empty room at the foot of the card (132 px; 88 px stacked; 64 px below 700 px), marked `data-creature-slot` and hidden from assistive technology. It is where the card's light is strongest.
+- **Creature slot.** The arm's creature at the foot of the card (see Creature slot below), marked `data-creature-slot` and hidden from assistive technology. It is where the card's light is strongest.
 - **Hover (fine pointers only).** The grid border wakes. The card's light rises from 0.22 to 0.4 opacity and takes 30% of the arm's accent, 240 ms in on `--ease-out` and 200 ms out. The ↗ moves 2 px up and right, 160 ms in and 200 ms out. Nothing lifts, fills, tilts or swaps, and the name's light does not change.
 - **Focus.** The same grid, at once, plus a 2 px solid outline in the arm's accent on the card's own edge (offset 0), in place of the default double ring. The card's light changes at once. The outline is CSS, so focus is unmistakable before the grid script has loaded.
 - **Press.** In CSS, with no script: the press line appears and the card's light goes 0.06 above its awake opacity. With script, the grid pulses. The card does not scale.
@@ -344,6 +346,17 @@ A layer behind each card's content (`.card::before`), not a box of its own.
 - **Where it falls.** Masked by the same letter-stem gradient the shafts use, stretched across the whole card row and shifted to the card's place in it, so each card shows the columns that actually cross it and the three cards differ. When the cards are stacked, each spans the whole name and shows all of its columns.
 - **How it gathers.** Held at 16% of its strength from the top of the card to 42% of its height, where the text sits; rising to full strength at the card's foot; then carrying on 28 px below the card as it fades to nothing.
 - **Strength.** 0.22 opacity at rest and 0.4 awake; 0.14 and 0.3 when stacked. Awake, its color is 70% Lamp Paper and 30% the arm's accent.
+
+### Creature slot
+Each arm's creature lives at the foot of its card: an octopus in its tank for Labs, a butterfly for Studio, a spider in its web for Robotics, from `packages/creatures`. They are a straight port of the founder-approved prototypes (`experiments/creatures/`); their look and motion are not restyled. Spec: `docs/design/morad-com/05-creatures-in-cards.md`.
+- **Geometry.** 240 px tall at every width, the card's full width, 8 px under the subdomain row, bled to the card's left, right and bottom edges. A creature's scale follows the slot's height only, so a wider card shows more empty plate at the sides, never a different creature.
+- **No box.** No border, radius or background. A mask keeps the top 20 px clear and fades the slot in by 88 px down, and over 24 px at each side; the bottom is the card's own edge, like a window sill. The card's light falls through wherever the creature draws nothing, and opaque engraving is drawn over Shell Black.
+- **First paint is a still.** A `<picture>` of the creature at rest (AVIF and WebP at 1x and 2x, 1024 by 240 CSS px, centered and cropped by the slot, empty `alt`). The first card's still loads eagerly at high priority (it is the largest thing on a phone's first screen); the other two are lazy. The slot's height is fixed, so nothing shifts.
+- **Live.** When the pointer comes within 160 px of a card, or it is focused, or (touch) first seen, its creature's chunk loads and mounts, is run to rest, and replaces the still in one frame in the same pose, color and line phase. Without WebGL2, or on a failed shader or lost context, the still stays.
+- **States.** Still, asleep (holding its last frame, no loop), awake (hovered, focused or in its one touch showing), settling (back to rest, then asleep). See Motion grammar for timing.
+- **Readout.** A small state word drawn by the creature, shown only while it is awake (fading in over about 0.3 s), right-aligned at the card's padding from the slot's right edge (24 px, 16 px below 700 px) and 14 px above its foot, in Geist Mono 500 at 10 px, at 0.62 of Warm Paper Ink. It is the prototypes' own readout, carried over; never at rest.
+- **Input.** The pointer anywhere over the card drives the creature (the butterfly's sun, the spider's lamp, a fingertip on the octopus's glass). There is no tap or click handler in the card: every click and tap navigates.
+- **Accessibility.** The slot, its still and its canvases are `aria-hidden` and not focusable; the link's accessible name does not change. Nothing flashes more than three times a second.
 
 ### Grid border
 A border of small square cells around a card, in the arm's color, that wakes when the card is approached. Drawn on one canvas per card, a sibling of the link inside the list item, hidden from assistive technology and from the pointer.
@@ -380,7 +393,8 @@ A small fixed badge near the bottom-left corner that reads "Placeholder copy · 
 ### Do:
 - **Do** draw light as vertical bars: a 2 px line every 4 px at 1x, a 1.5 px line every 3.5 px on dense screens, and a 1 px line every 3 px below 480 px wide.
 - **Do** keep the content column at `min(1312px, 50svh * 2.9372)` so every block ends on the name's right edge, and update 2.9372 if the wordmark outline is regenerated.
-- **Do** lead a card with its arm's name, then one line, then the subdomain row, and leave the creature slot empty until a creature exists.
+- **Do** lead a card with its arm's name, then one line, then the subdomain row, then its creature in a 240 px slot bled to the card's edges.
+- **Do** paint each creature's slot first with its generated still, and regenerate the stills (`scripts/creature-stills.mjs`) whenever a creature or a token it reads changes.
 - **Do** let a card's light run through the whole card and 28 px past its foot, masked by the letter stems that actually cross it.
 - **Do** keep about 17 px of clear wall around every card for its grid border.
 - **Do** give each arm its own opacity ramp in the grid border, and draw the faint Robotics levels in `--robotics-dim`.
@@ -396,10 +410,11 @@ A small fixed badge near the bottom-left corner that reads "Placeholder copy · 
 
 ### Don't:
 - **Don't** set text on an accent ground or use an accent as a text color.
-- **Don't** color anything at rest beyond the three 6 px dots (and, on touch, the faint held grid).
+- **Don't** color anything at rest beyond the three 6 px dots and the creatures' rest palettes (and, on touch, the faint held grid).
 - **Don't** tint the light in the name or on the wall. It is paper-white at every moment.
 - **Don't** wake more than one arm at a time, and don't dim the other two cards.
-- **Don't** put a frame, bezel, drawn stand-in, tag or image in a card, and don't fill the creature slot with a substitute.
+- **Don't** put a frame, bezel, drawn stand-in, tag or other image in a card, don't box the creature slot, and don't draw or substitute a creature still by hand.
+- **Don't** restyle or retime the creatures, show a creature's readout at rest, or let more than one creature be awake.
 - **Don't** lift, tilt, fill or scale a card, or swap its text, on hover, focus or press.
 - **Don't** put a small labeled row above a card's name.
 - **Don't** box the light: no rectangle of striations, and no bars that stop on a card's edge.
@@ -408,9 +423,9 @@ A small fixed badge near the bottom-left corner that reads "Placeholder copy · 
 - **Don't** animate anything in response to the keyboard.
 - **Don't** draw light as a smooth glow, a mesh gradient or a blur; and don't add drop shadows.
 - **Don't** place text over the lit letters, and don't let the falling light behind text exceed the cap.
-- **Don't** load the WebGL scene on touch devices, with Save-Data, or with reduced motion.
+- **Don't** load the name's WebGL scene on touch devices, with Save-Data, or with reduced motion.
 - **Don't** add a library that runs a loop every frame. The page requests zero animation frames at rest.
-- **Don't** let anything move on its own for more than 5 s.
+- **Don't** let anything move on its own for more than 5 s. A creature's settle back to rest after its input has gone (12 s at most) is the one exception.
 - **Don't** delay or intercept a card's navigation for the sake of an animation.
 - **Don't** outline or tag placeholder copy on the page.
 - **Don't** add a second hairline or a second typeface per role.

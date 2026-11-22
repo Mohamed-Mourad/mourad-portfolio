@@ -396,9 +396,10 @@
 
 /*
   The creature slot (05-creatures-in-cards.md, section 1). 240 px tall at every width, bled to
-  the card's left, right and bottom edges. It has no box: it fades in over its top 64 px and its
-  side 24 px, the card's light (.card::before) falls through wherever the creature draws nothing,
-  and an opaque engraving is drawn over the card's own surface colour.
+  the card's left, right and bottom edges. It has no box: it is clear for its first 20 px and
+  fades in by 88 px down, and over 24 px at each side; the bottom is the card's own edge. The
+  card's light (.card::before) falls through wherever the creature draws nothing, and an opaque
+  engraving is drawn over the card's own surface color.
 */
 .slot {
   /* Where the creature's readout sits from the slot's right edge: the card's padding, in px. */
@@ -409,17 +410,17 @@
   margin: var(--space-8) calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad));
   overflow: hidden;
   -webkit-mask-image:
-    linear-gradient(180deg, transparent, #000 64px),
+    linear-gradient(180deg, transparent 20px, #000 88px),
     linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
   mask-image:
-    linear-gradient(180deg, transparent, #000 64px),
+    linear-gradient(180deg, transparent 20px, #000 88px),
     linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
   pointer-events: none;
 }
 
-/* The still: wider than any card and centred, so the slot crops it the way the live canvas
+/* The still: wider than any card and centered, so the slot crops it the way the live canvas
    frames the creature (its scale follows the slot's height only). */
 .still {
   position: absolute;
@@ -434,6 +435,7 @@
   display: block;
   width: 1024px;
   height: 240px;
+  -webkit-user-select: none;
   user-select: none;
 }
 
@@ -603,7 +605,6 @@
   .item:hover .grid[data-mode="static"] {
     opacity: 1;
   }
-
 }
 
 /* ---------- Keyframes ---------- */

@@ -61,9 +61,11 @@ export function ArmCard({ arm, index }: { arm: Arm; index: number }) {
               alt=""
               width={STILL_W}
               height={STILL_H}
-              loading="lazy"
-              decoding="async"
-              fetchPriority="low"
+              // On phones the first card's still is in the first screen and is the largest thing
+              // painted: it loads at once so LCP does not wait on it. The others are below the fold.
+              loading={index === 0 ? "eager" : "lazy"}
+              fetchPriority={index === 0 ? "high" : "low"}
+              decoding={index === 0 ? "sync" : "async"}
               draggable={false}
             />
           </picture>

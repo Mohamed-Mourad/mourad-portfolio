@@ -19,7 +19,7 @@ Status: **built and reviewed** (22 Nov 2026). Written before the build; measurem
 | Slot height | 240 px | 240 px | 240 px | 240 px |
 | Slot width | the card's full width | the card's full width | the card's full width | the card's full width |
 | Bleed | to the card's left, right and bottom edges (`margin: 0 calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad))`) | same | same | same |
-| Above it | the subdomain row, 16 px (12 px on phones) | same | same | same |
+| Above it | the subdomain row, then 8 px (the 88 px top fade does the separating) | same | same | same |
 | Peek (unchanged) | 184 px | 196 px | 328 px | 316 px |
 
 - **240 px everywhere**, because the creatures were tuned in a slot 240 px tall and their card framing is set by the slot's height (below). The cards share their four subgrid rows as before, so the slot row starts at the same height in all three cards.
