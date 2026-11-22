@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morad creature: robot spider</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: an engineer's unit drawing of a small machine with a personality; precise, playful, proud of its work.
+IDEA: a cybernetic spider on a robotics bench that builds circuits, plays with the lab's machines and chases your laser pointer.
+PICTURE: a workbench drawn as a construction sheet: cutting mat, breadboard, charging dock, a DC motor, a desk robot arm; the spider in industrial yellow, engraved in the MORAD striation lines.
+COLOUR and TYPE: near-black sheet, paper-ink lines, Robotics yellow for paint, LEDs and the laser. Instrument Serif italic labels, Geist Mono readouts.
+LAYOUT: one full stage, then the Robotics card beside the behaviour notes. Stacks on phones.
+*/
+:root{color-scheme:dark;--bg:#0b0b0c;--ink:#ecebe6;--quiet:#8f8e88;--rule:#232327;--robotics:#ffd21f;
+--serif:"Instrument Serif",Georgia,serif;--sans:"Geist",system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;margin-bottom:18px}
+header h1{font:400 clamp(30px,4vw,44px)/1.05 var(--serif);margin:0}
+header h1 i{font-style:italic}
+.label{font:500 11.5px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--quiet)}
+.stage{position:relative;height:min(80vh,780px);min-height:460px;border:1px solid var(--rule);background:#0b0b0c;touch-action:none;cursor:none;overflow:hidden}
+.stage canvas,.slot canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:28px;align-items:start}
+.card{position:relative;display:grid;grid-template-rows:auto 1fr;border:1px solid var(--rule);background:#0f0f11;text-decoration:none;color:inherit;min-height:330px}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;padding:18px 20px 0;gap:12px}
+.card-head h2{font:400 40px/1 var(--serif);margin:0}
+.card-head .sub{font:400 12.5px var(--mono);color:var(--quiet);white-space:nowrap}
+.card-head .sub b{color:var(--ink);font-weight:500}
+.card p{margin:6px 20px 0;color:var(--quiet);font-size:15px}
+.slot{position:relative;min-height:240px;margin-top:6px;background:#0f0f11;touch-action:manipulation;cursor:none}
+.notes h3{font:400 28px/1.1 var(--serif);margin:0 0 12px}
+.notes dl{margin:0;display:grid;gap:12px}
+.notes dt{font:500 11.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--quiet)}
+.notes dd{margin:2px 0 0;font-size:15px;line-height:1.5}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--robotics);margin-right:8px;vertical-align:1px}
+@media(max-width:820px){.row{grid-template-columns:minmax(0,1fr)}.stage{height:72vh;min-height:400px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Unit 02 · <i>the robot spider</i></h1>
+    <span class="label">Morad creatures · prototype 4 · Robotics</span>
+  </header>
+
+  <div class="stage" id="stage" role="img" aria-label="A small yellow robot spider on a robotics workbench with a breadboard, a charging dock, a DC motor and a desk robot arm. It builds a circuit by plugging LEDs into the breadboard, scans the machines, plays with the motor and recharges. Your cursor is a laser pointer it chases."></div>
+
+  <div class="row">
+    <a class="card" id="card" href="#card">
+      <div>
+        <div class="card-head"><h2>Robotics</h2><span class="sub"><span class="dot"></span><b>robotics</b>.morad.com ↗</span></div>
+        <p>Construction robotics for interior finishing, once the frame is up.</p>
+      </div>
+      <div class="slot" id="slot" data-creature-slot="robotics"></div>
+    </a>
+    <div class="notes">
+      <h3>How it behaves</h3>
+      <dl>
+        <dt>It always has something to do</dt><dd>It plugs LEDs into the breadboard until the row lights up, then celebrates. It scans the machines, spins up the motor, fist-bumps the arm and walks onto its dock when the battery runs low.</dd>
+        <dt>The arm runs the supply line</dt><dd>It takes LEDs from the parts bin and sets them on the hand-off pad for the spider, checks each one the spider plugs in, returns a finished row to the bin and tidies stray parts. It travels high over the spider and waits for it to move away.</dd>
+        <dt>Your cursor is a laser pointer</dt><dd>Sweep the dot across the bench and it gives chase, then pounces. The arm turns to follow the dot when it comes near.</dd>
+        <dt>Point at something and hold</dt><dd>It walks over and scans whatever you are pointing at, and names it.</dd>
+        <dt>Circle it, or startle it</dt><dd>Draw circles around it and it dances. A fast swipe across it hits the emergency stop: it folds up, then reboots.</dd>
+      </dl>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+{
+// ================================================================ math
+const DEG = Math.PI / 180, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
+const wrapAngle = a => Math.atan2(Math.sin(a), Math.cos(a)), smooth = x => x * x * (3 - 2 * x), sstep = (a, b, x) => smooth(clamp((x - a) / (b - a), 0, 1));
+const v3 = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+  scale: (a, s) => [a[0] * s, a[1] * s, a[2] * s], len: a => Math.hypot(a[0], a[1], a[2]), lerp: (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)],
+  norm: a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] };
+const M4 = {
+  mul(a, b) { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[i + 4 * k] * b[k + 4 * j]; o[i + 4 * j] = s; } return o; },
+  persp(fovy, asp, n, f) { const t = 1 / Math.tan(fovy / 2); return new Float32Array([t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]); },
+  lookAt(e, c, up) { const z = v3.norm(v3.sub(e, c)), x = v3.norm(v3.cross(up, z)), y = v3.cross(z, x);
+    return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -v3.dot(x, e), -v3.dot(y, e), -v3.dot(z, e), 1]); },
+  ortho: (l, r, b, t, n, f) => new Float32Array([2 / (r - l), 0, 0, 0, 0, 2 / (t - b), 0, 0, 0, 0, -2 / (f - n), 0, -(r + l) / (r - l), -(t + b) / (t - b), -(f + n) / (f - n), 1]),
+  T: (x, y, z) => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]),
+  I: () => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]),
+  apply4(m, p) { const [x, y, z, w] = p; return [0, 1, 2, 3].map(i => m[i] * x + m[4 + i] * y + m[8 + i] * z + m[12 + i] * w); },
+  inv(a) { const o = new Float32Array(16);
+    const a00 = a[0], a01 = a[1], a02 = a[2], a03 = a[3], a10 = a[4], a11 = a[5], a12 = a[6], a13 = a[7], a20 = a[8], a21 = a[9], a22 = a[10], a23 = a[11], a30 = a[12], a31 = a[13], a32 = a[14], a33 = a[15];
+    const b00 = a00 * a11 - a01 * a10, b01 = a00 * a12 - a02 * a10, b02 = a00 * a13 - a03 * a10, b03 = a01 * a12 - a02 * a11, b04 = a01 * a13 - a03 * a11, b05 = a02 * a13 - a03 * a12,
+      b06 = a20 * a31 - a21 * a30, b07 = a20 * a32 - a22 * a30, b08 = a20 * a33 - a23 * a30, b09 = a21 * a32 - a22 * a31, b10 = a21 * a33 - a23 * a31, b11 = a22 * a33 - a23 * a32;
+    const det = 1 / (b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06);
+    o[0] = (a11 * b11 - a12 * b10 + a13 * b09) * det; o[1] = (a02 * b10 - a01 * b11 - a03 * b09) * det; o[2] = (a31 * b05 - a32 * b04 + a33 * b03) * det; o[3] = (a22 * b04 - a21 * b05 - a23 * b03) * det;
+    o[4] = (a12 * b08 - a10 * b11 - a13 * b07) * det; o[5] = (a00 * b11 - a02 * b08 + a03 * b07) * det; o[6] = (a32 * b02 - a30 * b05 - a33 * b01) * det; o[7] = (a20 * b05 - a22 * b02 + a23 * b01) * det;
+    o[8] = (a10 * b10 - a11 * b08 + a13 * b06) * det; o[9] = (a01 * b08 - a00 * b10 - a03 * b06) * det; o[10] = (a30 * b04 - a31 * b02 + a33 * b00) * det; o[11] = (a21 * b02 - a20 * b04 - a23 * b00) * det;
+    o[12] = (a11 * b07 - a10 * b09 - a12 * b06) * det; o[13] = (a00 * b09 - a01 * b07 + a02 * b06) * det; o[14] = (a31 * b01 - a30 * b03 - a32 * b00) * det; o[15] = (a20 * b03 - a21 * b01 + a22 * b00) * det;
+    return o; },
+};
+// a model matrix from a centre and two axes (x, y); z completes the frame
+function frame(c, x, y) { y = v3.norm(y); x = v3.norm(v3.sub(x, v3.scale(y, v3.dot(x, y)))); const z = v3.cross(x, y);
+  return new Float32Array([x[0], x[1], x[2], 0, y[0], y[1], y[2], 0, z[0], z[1], z[2], 0, c[0], c[1], c[2], 1]); }
+class Spring {
+  constructor(x = 0, omega = 6, zeta = 0.9) { this.x = x; this.v = 0; this.target = x; this.omega = omega; this.zeta = zeta; }
+  set(t, w, z) { this.target = t; if (w) this.omega = w; if (z) this.zeta = z; }
+  step(dt) { const n = Math.max(1, Math.ceil(dt * this.omega / 0.25)); const h = dt / n;
+    for (let i = 0; i < n; i++) { const a = this.omega * this.omega * (this.target - this.x) - 2 * this.zeta * this.omega * this.v; this.v += a * h; this.x += this.v * h; } }
+  snap() { this.x = this.target; this.v = 0; }
+  settled(e = 2e-3) { return Math.abs(this.v) < e && Math.abs(this.target - this.x) < e; }
+}
+const prng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const rand = prng(53);
+const TS = +new URLSearchParams(location.search).get('ts') || 1; // test-only time scale
+const FIXED = new URLSearchParams(location.search).has('fixed'); // test-only: one 60 Hz step per frame, so captures show true speed
+
+// ================================================================ the bench (1 unit = 0.25 m on the drawing)
+// world: x right, y away from the viewer, z up. The bench top is z = 0.
+const BENCH = { x: 1.45, yF: -0.6, yB: 0.62 };
+const BOARD = { c: [-0.3, -0.2], hw: 0.3, hd: 0.11, h: 0.03 };
+const SOCKETS = [0, 1, 2, 3, 4].map(i => [BOARD.c[0] - 0.2 + i * 0.1, BOARD.c[1] + 0.02, BOARD.h]);
+const DOCK = { c: [-1.0, 0.26], r: 0.2 };
+const MOTOR = { c: [1.02, -0.12], r: 0.055, h: 0.12 };
+const BUTTON = [0.8, -0.24];
+// the arm stands on a pedestal behind the bench: nothing of it is on the bench but what reaches down to work
+const ARMB = { c: [0.05, 0.78], l1: 0.62, l2: 0.58, ped: 0.42 };
+const BIN = { c: [0.62, 0.43], hw: 0.135, hd: 0.075, h: 0.045 };
+const BIN_SLOTS = [0, 1, 2, 3, 4, 5, 6, 7].map(i => [BIN.c[0] - 0.09 + (i % 4) * 0.06, BIN.c[1] - 0.03 + Math.floor(i / 4) * 0.06, 0.01]);
+const PAD = [0.12, 0.12];
+// things you can point at, with where the spider stands to look at them
+const POI = {
+  board: { name: 'breadboard', at: [BOARD.c[0], BOARD.c[1], 0.04], r: 0.3 },
+  dock: { name: 'charging dock', at: [DOCK.c[0], DOCK.c[1], 0.02], r: 0.22 },
+  motor: { name: 'DC motor', at: [MOTOR.c[0], MOTOR.c[1], 0.1], r: 0.16 },
+  button: { name: 'push button', at: [BUTTON[0], BUTTON[1], 0.03], r: 0.07 },
+  arm: { name: 'arm A-1', at: [ARMB.c[0], BENCH.yB - 0.05, 0.3], r: 0.2 },
+  bin: { name: 'parts bin', at: [BIN.c[0], BIN.c[1], 0.05], r: 0.16 },
+  pad: { name: 'hand-off pad', at: [PAD[0], PAD[1], 0.01], r: 0.08 },
+};
+const OBST = [[[BUTTON[0], BUTTON[1]], 0.04], [BIN.c, 0.15]];
+const UP = [0, 0, 1];
+const rot = (v, k, a) => { const c = Math.cos(a), s = Math.sin(a), d = v3.dot(k, v), x = v3.cross(k, v); return [v[0] * c + x[0] * s + k[0] * d * (1 - c), v[1] * c + x[1] * s + k[1] * d * (1 - c), v[2] * c + x[2] * s + k[2] * d * (1 - c)]; };
+// closest distance between segments p1-q1 and p2-q2
+function segDist(p1, q1, p2, q2) {
+  const d1 = v3.sub(q1, p1), d2v = v3.sub(q2, p2), r = v3.sub(p1, p2), a = v3.dot(d1, d1), e = v3.dot(d2v, d2v), f = v3.dot(d2v, r);
+  let s, u; if (a < 1e-9 && e < 1e-9) return v3.len(r);
+  if (a < 1e-9) { s = 0; u = clamp(f / e, 0, 1); } else { const c = v3.dot(d1, r); if (e < 1e-9) { u = 0; s = clamp(-c / a, 0, 1); } else { const b = v3.dot(d1, d2v), den = a * e - b * b; s = den > 1e-9 ? clamp((b * f - c * e) / den, 0, 1) : 0; u = (b * s + f) / e; if (u < 0) { u = 0; s = clamp(-c / a, 0, 1); } else if (u > 1) { u = 1; s = clamp((b - c) / a, 0, 1); } } }
+  return v3.len(v3.sub(v3.add(p1, v3.scale(d1, s)), v3.add(p2, v3.scale(d2v, u))));
+}
+const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;   // servo-like: smooth start, firm stop
+const d2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+// a two-bone reach from A toward T with segment lengths l1, l2; the joint bends toward `bend`
+function ik2(A, T, l1, l2, bend) {
+  let u = v3.sub(T, A), d = v3.len(u); u = v3.scale(u, 1 / (d || 1)); d = clamp(d, Math.abs(l1 - l2) + 1e-3, l1 + l2 - 1e-3);
+  const n = v3.norm(v3.sub(bend, v3.scale(u, v3.dot(bend, u)))), a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
+  return [v3.add(A, v3.add(v3.scale(u, a), v3.scale(n, h))), v3.add(A, v3.scale(u, d))];
+}
+
+// ================================================================ the robot spider
+// legs: hip angle from forward (deg), foot angle, foot radius, femur, tibia, tarsus
+const SS = 1.2;   // the unit is drawn larger than life so it carries the bench
+const LEGDEF = [[30, 32, 0.5, 0.22, 0.26, 0.07], [66, 68, 0.46, 0.2, 0.24, 0.065], [112, 114, 0.45, 0.2, 0.235, 0.065], [150, 150, 0.5, 0.22, 0.26, 0.07]].map(([a, b, R, l1, l2, l3]) => [a, b, R * SS, l1 * SS, l2 * SS, l3 * SS]);
+const RIDE = 0.15 * SS;   // body height when walking
+class Spider {
+  constructor() {
+    this.p = [DOCK.c[0], DOCK.c[1]]; this.v = [0, 0]; this.yaw = -0.35; this.t = 0;
+    this.z = new Spring(0.06 * SS, 9, 0.8); this.pitch = new Spring(0, 8, 0.75); this.roll = new Spring(0, 8, 0.75);
+    this.headYaw = new Spring(0, 7, 0.75); this.headPitch = new Spring(0, 7, 0.75); this.palp = new Spring(0, 9, 0.8); this.pinch = new Spring(1, 14, 0.7);
+    this.eyes = new Spring(0, 6, 1); this.battery = 0.55; this.state = 'BOOTING'; this.task = { kind: 'boot', t0: 0 }; this.idleUntil = 0; this.carry = null;
+    this.legs = []; for (const s of [1, -1]) for (let k = 0; k < 4; k++) this.legs.push({ k, s, name: (s > 0 ? 'R' : 'L') + (k + 1), g: (k + (s > 0 ? 0 : 1)) % 2, foot: null, step: null, ov: null, ovw: new Spring(0, 10, 0.8) });
+    this.angVel = 0; this.spin = 0; this.scan = 0; this.scanT = null; this.look = null; this.say = ''; this.dance = null; this.estop = null; this.bumpT = 0; this.sparks = [];
+    this.home();
+  }
+  axes() { const f0 = [Math.cos(this.yaw), Math.sin(this.yaw), 0], r0 = [f0[1], -f0[0], 0];
+    const f = rot(f0, r0, this.pitch.x), r = rot(r0, f, this.roll.x), u = v3.cross(r, f); return { f, r, u, f0, r0 }; }
+  center() { return [this.p[0], this.p[1], this.z.x]; }
+  toW(l, A = this.axes(), c = this.center()) { return v3.add(c, v3.add(v3.scale(A.r, l[0] * SS), v3.add(v3.scale(A.f, l[1] * SS), v3.scale(A.u, l[2] * SS)))); }
+  hipL(L) { const a = LEGDEF[L.k][0] * DEG; return [L.s * Math.sin(a) * 0.085, Math.cos(a) * 0.1 + 0.02, -0.005]; }   // body units: toW scales them
+  restFoot(L, p = this.p, yaw = this.yaw, spread = 1) { const D = LEGDEF[L.k], a = D[1] * DEG, R = D[2] * spread, f = [Math.cos(yaw), Math.sin(yaw)], r = [f[1], -f[0]];
+    const lx = L.s * Math.sin(a) * R, ly = Math.cos(a) * R + 0.02 * SS; let F = [p[0] + r[0] * lx + f[0] * ly, p[1] + r[1] * lx + f[1] * ly];
+    for (const [c, rr] of OBST) { const m = rr + 0.06, o = [F[0] - c[0], F[1] - c[1]], ol = Math.hypot(o[0], o[1]); if (ol < m && ol > 1e-4) F = [c[0] + o[0] / ol * m, c[1] + o[1] / ol * m]; }
+    return [clamp(F[0], -BENCH.x + 0.04, BENCH.x - 0.04), clamp(F[1], BENCH.yF + 0.04, BENCH.yB - 0.04), 0]; }
+  home() { for (const L of this.legs) { L.foot = this.restFoot(L); L.step = null; } }
+  // ---- locomotion: steer toward a goal, keep clear of the machines, alternate tetrapod gait
+  drive(dt, goal, face, vmax, R) {
+    const dist = d2(goal, this.p), BODY = 0.25;
+    if (R) { this.p = goal.slice(0, 2); if (face != null) this.yaw = face; this.v = [0, 0]; this.home(); return true; }
+    // steer for the goal, or around the first machine standing on the straight line to it
+    let tgt = goal;
+    for (const [c, r] of OBST.concat(this.dyn || [])) { const R0 = r + BODY; if (d2(goal, c) < R0) continue;
+      const ax = goal[0] - this.p[0], ay = goal[1] - this.p[1], L2 = ax * ax + ay * ay || 1e-9, u = clamp(((c[0] - this.p[0]) * ax + (c[1] - this.p[1]) * ay) / L2, 0, 1);
+      const qx = this.p[0] + ax * u, qy = this.p[1] + ay * u, dq = Math.hypot(qx - c[0], qy - c[1]);
+      if (dq < R0 && u > 0.02 && u < 0.98) { let nx = qx - c[0], ny = qy - c[1]; if (Math.hypot(nx, ny) < 1e-3) { nx = -ay; ny = ax; }
+        // go round on the side with room (the bench edge may close the other)
+        const side = s => { const k = (R0 + 0.05) / Math.hypot(nx, ny), w = [c[0] + s * nx * k, c[1] + s * ny * k]; return [clamp(w[0], -BENCH.x + 0.32, BENCH.x - 0.32), clamp(w[1], BENCH.yF + 0.42, BENCH.yB - 0.3)]; };
+        const w1 = side(1), w2 = side(-1), room = w => d2(w, c) - R0; tgt = room(w1) > -0.02 || room(w1) >= room(w2) ? w1 : w2; break; } }
+    const d = [tgt[0] - this.p[0], tgt[1] - this.p[1]], dl = Math.hypot(d[0], d[1]), sp0 = Math.min(vmax, dist * 2.2);
+    let want = dist > 0.02 && dl > 1e-4 ? [d[0] / dl * sp0, d[1] / dl * sp0] : [0, 0];
+    const sp = Math.hypot(want[0], want[1]), hdg = sp > 0.03 ? Math.atan2(want[1], want[0]) : face != null ? face : this.yaw, dy = wrapAngle(hdg - this.yaw);
+    const turn = clamp(dy, -1.9 * dt, 1.9 * dt); this.yaw += turn;
+    const align = clamp(1 - Math.abs(dy) / 1.2, 0, 1); want = [want[0] * align, want[1] * align];   // turn first, then walk
+    this.v = v3.lerp([this.v[0], this.v[1], 0], [want[0], want[1], 0], 1 - Math.exp(-dt * 6)).slice(0, 2);
+    let np = [this.p[0] + this.v[0] * dt, this.p[1] + this.v[1] * dt];
+    // and never through one
+    for (const [c, r] of OBST.concat(this.dyn || [])) { const R0 = r + BODY - 0.04, o = [np[0] - c[0], np[1] - c[1]], ol = Math.hypot(o[0], o[1]); if (ol < R0 && ol > 1e-4) np = [c[0] + o[0] / ol * R0, c[1] + o[1] / ol * R0]; }
+    this.p = [clamp(np[0], -BENCH.x + 0.32, BENCH.x - 0.32), clamp(np[1], BENCH.yF + 0.42, BENCH.yB - 0.3)];
+    return dist < 0.03 && (face == null || Math.abs(wrapAngle(face - this.yaw)) < 0.12);
+  }
+  gait(dt, R) {
+    if (R) { this.home(); return; }
+    const lead = 0.22, pred = [this.p[0] + this.v[0] * lead, this.p[1] + this.v[1] * lead], spread = this.dance ? 1.05 : 1;
+    const stepping = [0, 1].map(g => this.legs.some(L => L.g === g && L.step));
+    for (const L of this.legs) {
+      if (L.step) { L.step.p += dt / L.step.dur; if (L.step.p >= 1) { L.foot = L.step.to; L.step = null; this.z.v -= 0.08 * SS; } continue; }
+      if (L.ovw.x > 0.05) continue;
+      const tgt = this.restFoot(L, pred, this.yaw + this.angVel * lead, spread), err = d2(L.foot, tgt);
+      if ((err > 0.055 * SS && !stepping[1 - L.g] || err > 0.16 * SS) && !this.estop) { L.step = { from: L.foot.slice(), to: tgt, p: 0, dur: clamp(0.2 + err * 0.5, 0.2, 0.32) }; stepping[L.g] = true; }
+    }
+  }
+  // a stepping foot swings around the body (in angle and radius), not across it, and around the machines
+  footNow(L) { if (!L.step) return L.foot; const e = ease(Math.min(1, L.step.p)), p = this.p, A = L.step.from, B = L.step.to;
+    const a0 = Math.atan2(A[1] - p[1], A[0] - p[0]), a1 = Math.atan2(B[1] - p[1], B[0] - p[0]), r0 = d2(A, p), r1 = d2(B, p), a = a0 + wrapAngle(a1 - a0) * e, r = lerp(r0, r1, e);
+    let F = [p[0] + Math.cos(a) * r, p[1] + Math.sin(a) * r];
+    for (const [c, rr] of OBST) { const m = rr + 0.06, o = [F[0] - c[0], F[1] - c[1]], ol = Math.hypot(o[0], o[1]); if (ol < m && ol > 1e-4) F = [c[0] + o[0] / ol * m, c[1] + o[1] / ol * m]; }
+    return [clamp(F[0], -BENCH.x + 0.04, BENCH.x - 0.04), clamp(F[1], BENCH.yF + 0.04, BENCH.yB - 0.04), 0.06 * SS * Math.sin(Math.PI * e)]; }
+  // joints of one leg in the world: hip, knee, ankle, foot
+  legJoints(L, A, c) {
+    const D = LEGDEF[L.k], H = this.toW(this.hipL(L), A, c); let F = this.footNow(L);
+    const ov = L.ov || L.ovLast; if (L.ovw.x > 0.001 && ov) F = v3.lerp(F, ov, clamp(L.ovw.x, 0, 1));
+    let out = [F[0] - H[0], F[1] - H[1], 0]; const ol = Math.hypot(out[0], out[1]) || 1; out = [out[0] / ol, out[1] / ol, 0];
+    let An = v3.add(F, v3.add(v3.scale(UP, D[5] * 0.92), v3.scale(out, D[5] * 0.32)));
+    // never draw an overstretched leg: a foot left too far behind is pulled in to the leg's reach
+    const reach = (D[3] + D[4]) * 0.97, hv = v3.sub(An, H), hl = v3.len(hv); if (hl > reach) { const fix = v3.scale(hv, reach / hl - 1); An = v3.add(An, fix); F = v3.add(F, fix); F[2] = Math.max(0, F[2]); }
+    const [K, A2] = ik2(H, An, D[3], D[4], v3.norm(v3.add(UP, v3.scale(out, 0.35))));
+    return [H, K, A2, F];
+  }
+  // ---- the day's work
+  update(dt, inp, lab, R) {
+    const t = (this.t += dt), prevYaw = this.yaw; this.say = '';
+    for (const L of this.legs) L.ov = null;
+    let zT = RIDE, pitchT = 0, rollT = 0, palpT = 0, pinchT = 1, eyesT = 1, look = null, vmax = 0.34;
+    // the battery drains with work and charges on the dock
+    this.battery = clamp(this.battery - dt * (0.0035 + 0.006 * Math.hypot(this.v[0], this.v[1])), 0, 1);
+    // ---- interruptions: emergency stop, the dance, your laser
+    if (inp.threat && !R && !this.estop && this.task.kind !== 'boot') { this.interrupt(lab); this.estop = { t0: t }; this.dance = null; }
+    if (inp.circle && !R && !this.estop && !this.dance && this.task.kind !== 'boot') { this.interrupt(lab); this.dance = { t0: t, dir: inp.circle }; }
+    if (inp.tapSpider && !R && !this.estop && !this.dance && this.task.kind !== 'boot' && this.task.kind !== 'wave') { this.interrupt(lab); this.task = { kind: 'wave', t0: t }; }
+    if (this.estop) { const k = t - this.estop.t0;
+      this.state = k < 1.5 ? 'E-STOP' : 'REBOOTING'; this.v = [0, 0];
+      if (k < 1.5) { zT = 0.055 * SS; eyesT = 0; for (const L of this.legs) { L.step = null; const q = this.toW([L.s * 0.52 * Math.sin(LEGDEF[L.k][0] * DEG), Math.cos(LEGDEF[L.k][0] * DEG) * 0.46 + 0.02, 0]); L.ov = [q[0], q[1], 0.01]; L.ovw.set(1, 18, 0.7); } }
+      else { const b = (k - 1.5) / 1.4; eyesT = b < 1 ? (Math.floor(b * 12) % 2 ? 0.2 : 0.9) * Math.min(1, b * 2) : 1; zT = b < 0.5 ? 0.06 * SS : RIDE; for (const L of this.legs) L.ovw.set(0, 6, 0.9); }
+      if (k > 2.9) { this.estop = null; this.idleUntil = t + 0.4; this.task = { kind: 'idle' }; }
+      return this.finish(dt, { zT, pitchT, rollT, palpT, pinchT, eyesT, look }, lab, R, prevYaw); }
+    if (this.dance) { const k = t - this.dance.t0; this.state = 'DANCING'; this.v = [0, 0];
+      this.yaw += this.dance.dir * dt * 3.2 * Math.sin(Math.PI * clamp(k / 3, 0, 1)); zT = RIDE + 0.03 * SS * Math.sin(t * 14);
+      rollT = 0.12 * Math.sin(t * 7); const up = this.legs.filter(L => L.k === 0)[Math.floor(t * 3) % 2];
+      up.ov = this.toW([up.s * 0.2, 0.26, 0.12 + 0.04 * Math.sin(t * 12)]); up.ovw.set(1, 12, 0.7);
+      for (const L of this.legs) if (L !== up) L.ovw.set(0, 10, 0.8);
+      if (k > 3.2 || R) { this.dance = null; for (const L of this.legs) L.ovw.set(0); this.idleUntil = t + 0.5; this.task = { kind: 'idle' }; }
+      return this.finish(dt, { zT, pitchT, rollT, palpT, pinchT, eyesT: 1, look }, lab, R, prevYaw); }
+    // the laser pointer: chase a moving dot; point and hold at something and it goes to scan it
+    const L0 = inp.laser;
+    if (L0 && !R && this.task.kind !== 'boot' && this.task.kind !== 'charge') {
+      if (inp.laserStill > 0.8 && inp.target && (!this.task.inspect || this.task.inspect !== inp.target.key) && !this.carry) {
+        this.interrupt(lab); this.task = { kind: 'scan', poi: inp.target, inspect: inp.target.key, t0: t, phase: 'go' }; }
+      else if (inp.laserStill < 0.8 && inp.laserSpeed > 60 && this.task.kind !== 'chase' && !this.carry && this.task.kind !== 'scan' && this.task.kind !== 'wave' && this.task.kind !== 'celebrate') { this.interrupt(lab); this.task = { kind: 'chase', t0: t, pounce: -9 }; }
+    }
+    // no dot, or a dot held still for a while: it loses interest and goes back to work
+    if (this.task.kind === 'chase' && (!L0 || inp.laserStill > 2.5)) { this.task = { kind: 'idle' }; this.idleUntil = t + 0.6; }
+    // a part you dropped: if the arm is not already on its way to it, the spider goes for it straight away
+    { const drop = lab.leds.find(l => l.state === 'bench' && l.dropped && !l.claimed), k = this.task.kind;
+      if (drop && !R && !this.carry && !this.estop && !this.dance && ['idle', 'wander', 'scan', 'motor', 'charge'].includes(k) && !(k === 'charge' && this.battery < 0.15) && !(k === 'scan' && this.task.inspect)) {
+        this.interrupt(lab); drop.claimed = true; this.task = { kind: 'build', led: drop, phase: 'go', t0: t, eager: true }; } }
+    if (this.task.eager) vmax = 0.5;
+    // ---- tasks
+    const T = this.task;
+    if (T.kind === 'boot') { const k = t - T.t0; this.state = 'BOOTING'; eyesT = k < 1.2 ? (Math.floor(k * 10) % 2 ? 0.15 : 0.8) : 1; zT = k < 1.4 ? 0.06 * SS : RIDE;
+      if (k > 2.2 || R) { this.task = { kind: 'idle' }; this.idleUntil = t + 0.3; } }
+    else if (T.kind === 'idle') { this.state = 'IDLE'; look = lab.interesting(this); this.drive(dt, this.p, null, 0, R); if (t > this.idleUntil + (R ? 5 : 0)) this.task = this.nextTask(lab); }
+    else if (T.kind === 'wave') { const k = t - T.t0; this.state = 'HELLO'; this.drive(dt, this.p, null, 0, R); eyesT = Math.floor(k * 6) % 2 ? 1 : 0.5; rollT = -0.08;
+      const leg = this.legs.find(L => L.k === 0 && L.s > 0); leg.ov = this.toW([0.2 + 0.05 * Math.sin(k * 14), 0.26, 0.17]); leg.ovw.set(1, 12, 0.7);
+      if (k > 1.6 || R) { this.task = { kind: 'idle' }; this.idleUntil = t + 0.4; } }
+    else if (T.kind === 'chase') { this.state = 'CHASING'; vmax = 0.62; look = L0;
+      const dd = d2(L0, this.p), face = Math.atan2(L0[1] - this.p[1], L0[0] - this.p[0]);
+      const pk = t - T.pounce;
+      if (pk < 0.7) { this.state = 'POUNCING'; const e = pk / 0.7; pitchT = e < 0.4 ? -0.35 : 0.18; zT = e < 0.4 ? RIDE + 0.05 * SS : 0.09 * SS;
+        for (const L of this.legs.filter(L => L.k === 0)) { L.ov = e < 0.45 ? this.toW([L.s * 0.12, 0.3, 0.16]) : [L0[0] + L.s * 0.04 * Math.cos(this.yaw), L0[1] - L.s * 0.04 * Math.sin(this.yaw), 0.01]; L.ovw.set(1, 16, 0.6); }
+        this.drive(dt, this.p, face, 0, R); }
+      else { for (const L of this.legs) L.ovw.set(0, 9, 0.8);
+        const stand = dd > 0.24 ? L0 : this.p; this.drive(dt, [L0[0] - Math.cos(face) * 0.2 * SS, L0[1] - Math.sin(face) * 0.2 * SS], face, vmax, R);
+        if (dd < 0.3 * SS && inp.laserSpeed < 500 && pk > 1.6) T.pounce = t; } }
+    else if (T.kind === 'scan') { const P = T.poi, face = Math.atan2(P.at[1] - this.p[1], P.at[0] - this.p[0]); look = P.at;
+      if (T.phase === 'go') { this.state = 'WALKING'; if (!T.st) T.st = lab.standNear(P.at, P.r + 0.2 * SS, Math.atan2(this.p[1] - P.at[1], this.p[0] - P.at[0])); if (this.drive(dt, T.st.p, T.st.face, vmax, R)) { T.phase = 'scan'; T.t1 = t; } if (t - T.t0 > 9) T.phase = 'scan', T.t1 = t; }
+      else { this.state = 'SCANNING'; this.say = P.name; this.drive(dt, this.p, face, 0, R); this.scanT = P; this.scan = (t - T.t1) / 1.9; pitchT = -0.06;
+        if (t - T.t1 > 1.9) { this.scanT = null; this.scan = 0; this.task = { kind: 'idle', after: T.inspect }; this.idleUntil = t + 0.5; } } }
+    else if (T.kind === 'build') { const led = T.led;
+      if (T.phase === 'go') { this.state = 'FETCHING'; look = led.pos; const face = Math.atan2(led.pos[1] - this.p[1], led.pos[0] - this.p[0]);
+        const armBusy = d2(lab.arm.tip(), led.pos) < 0.28 && lab.arm.tip()[2] < 0.36;
+        if ((led.state !== 'bench' && led.state !== 'pad') || led.claimed === 'arm') { this.task = { kind: 'idle' }; this.idleUntil = t + 0.3; if (led.claimed !== 'arm') led.claimed = false; }
+        else if (armBusy) { this.state = 'WAITING'; look = lab.arm.tip(); this.drive(dt, this.p, face, 0, R); }
+        else { if (!T.st) T.st = lab.standNear(led.pos, 0.2 * SS, face + Math.PI); if (this.drive(dt, T.st.p, T.st.face, vmax, R) || t - T.t0 > 12) { T.phase = 'pick'; T.t1 = t; } } }
+      else if (T.phase === 'pick') { this.state = 'PICKING UP'; look = led.pos; this.drive(dt, this.p, null, 0, R); const k = (t - T.t1) / 0.9; zT = 0.1 * SS; pitchT = -0.22; palpT = 1; pinchT = k < 0.55 ? 1 : 0; this.palpTarget = led.pos;
+        if (k > 0.55 && (led.state === 'bench' || led.state === 'pad')) { led.state = 'held'; this.carry = led; }
+        if (k >= 1 || R) { if (led.state !== 'held') { led.state = 'held'; this.carry = led; } T.phase = 'carry'; T.t0 = t; T.sock = lab.freeSocket(); led.dropped = false; } }
+      else if (T.phase === 'carry') { this.state = 'CARRYING'; const S = T.sock >= 0 ? SOCKETS[T.sock] : [PAD[0], PAD[1], 0], face = Math.atan2(S[1] - this.p[1], S[0] - this.p[0]); look = S; pinchT = 0;
+        if (T.sock >= 0 && lab.board[T.sock]) T.sock = lab.freeSocket();   // taken meanwhile: another socket, or the hand-off pad if the row is full
+        else { if (!T.st || T.stSock !== T.sock) { T.st = lab.standNear(S, 0.23 * SS, Math.PI / 2); T.stSock = T.sock; } if (this.drive(dt, T.st.p, T.st.face, vmax * 0.85, R) || t - T.t0 > 12) { T.phase = 'place'; T.t1 = t; } } }
+      else if (T.phase === 'place') { this.state = 'PLACING'; const S = T.sock >= 0 ? SOCKETS[T.sock] : [PAD[0], PAD[1], -0.025]; look = S; this.drive(dt, this.p, T.st ? T.st.face : -Math.PI / 2, 0, R); const k = (t - T.t1) / 1.0;
+        zT = 0.11 * SS; pitchT = -0.2; palpT = 1; pinchT = k < 0.6 ? 0 : 1; this.palpTarget = [S[0], S[1], S[2] + 0.025];
+        if ((k > 0.6 || R) && this.carry) { if (T.sock >= 0) { lab.plug(this.carry, T.sock); lab.inspect.push(T.sock); } else { const c = this.carry; c.state = 'pad'; c.pos = [PAD[0], PAD[1], 0]; c.claimed = false; c.dropped = false; } this.carry = null; }
+        if (k >= 1 || R) { this.task = { kind: 'idle' }; this.idleUntil = t + 0.35; } } }
+    else if (T.kind === 'motor') { const B = [BUTTON[0], BUTTON[1], 0.04];
+      if (T.phase === 'go') { this.state = 'WALKING'; look = B; if ((T.st || (T.st = lab.standNear(B, 0.24 * SS, Math.PI))) && this.drive(dt, T.st.p, T.st.face, vmax, R) || t - T.t0 > 10) { T.phase = 'press'; T.t1 = t; } }
+      else { const k = t - T.t1; this.drive(dt, this.p, T.st ? T.st.face : 0.05, 0, R); look = k < 0.8 ? B : [MOTOR.c[0], MOTOR.c[1], 0.17]; this.state = k < 0.8 ? 'PRESSING' : 'WATCHING';
+        const leg = this.legs.find(L => L.k === 0 && L.s > 0); if (k < 0.8) { leg.ov = k < 0.35 ? v3.add(B, [0, 0, 0.12]) : v3.add(B, [0, 0, 0.012 + 0.04 * (k > 0.6)]); leg.ovw.set(1, 14, 0.7); if (k > 0.45 && !T.pressed) { T.pressed = true; lab.pressButton(); } }
+        else leg.ovw.set(0, 8, 0.8);
+        pitchT = k > 0.8 ? 0.12 : 0; rollT = k > 1 ? 0.05 * Math.sin(t * 5) : 0;
+        if (k > 4.2 || R) { this.task = { kind: 'idle' }; this.idleUntil = t + 0.4; } } }
+    else if (T.kind === 'charge') { const C = DOCK.c;
+      if (T.phase === 'go') { this.state = 'TO DOCK'; look = [C[0], C[1], 0]; if (this.drive(dt, C, -0.35, vmax, R) || t - T.t0 > 14) { T.phase = 'charge'; T.t1 = t; } }
+      else { this.state = 'CHARGING'; this.drive(dt, this.p, -0.35, 0, R); zT = 0.075 * SS; eyesT = 0.45; this.battery = Math.min(1, this.battery + dt * 0.16); lab.charging = true;
+        if (this.battery >= 0.995 || R) { this.task = { kind: 'idle' }; this.idleUntil = t + 0.5; } } }
+    else if (T.kind === 'bump') { const arm = lab.arm;
+      if (T.phase === 'go') { this.state = 'WALKING'; if (!T.st) T.st = lab.standNear(ARMB.c, 0.62, Math.atan2(this.p[1] - ARMB.c[1], this.p[0] - ARMB.c[0])); const st = T.st.p, face = T.st.face; look = [ARMB.c[0], ARMB.c[1], 0.3];
+        if (this.drive(dt, st, face, vmax, R) || t - T.t0 > 10) { T.phase = 'bump'; T.t1 = t; T.pt = this.toW([0.06, 0.27, 0.12]); arm.bump(T.pt); } }
+      else { const k = t - T.t1; this.state = 'FIST BUMP'; this.drive(dt, this.p, null, 0, R); look = T.pt;
+        const leg = this.legs.find(L => L.k === 0 && L.s > 0); leg.ov = k < 1.2 ? v3.lerp(this.toW([0.12, 0.24, 0.0]), T.pt, clamp((k - 0.4) / 0.6, 0, 1)) : this.toW([0.12, 0.24, 0.05]); leg.ovw.set(k < 1.8 ? 1 : 0, 10, 0.8);
+        if (k > 1.05 && !T.hit) { T.hit = true; this.burst(T.pt, 14); }
+        if (k > 2.4 || R) { arm.release(); leg.ovw.set(0); this.task = { kind: 'idle' }; this.idleUntil = t + 0.5; } } }
+    else if (T.kind === 'wander') { this.state = 'PATROLLING'; look = T.to; if (this.drive(dt, T.to, null, vmax * 0.8, R) || t - T.t0 > 7) { this.task = { kind: 'idle' }; this.idleUntil = t + 0.4 + rand() * 0.6; } }
+    else if (T.kind === 'celebrate') { this.state = 'CELEBRATING'; this.drive(dt, this.p, null, 0, R); look = [BOARD.c[0], BOARD.c[1], 0.05]; zT = RIDE + 0.025 * SS * Math.abs(Math.sin(t * 9)); rollT = 0.08 * Math.sin(t * 9);
+      if (t - T.t0 > 2.4 || R) { this.task = { kind: 'idle' }; this.idleUntil = t + 0.3; } }
+    if (L0 && this.task.kind !== 'chase' && !look) look = L0;
+    return this.finish(dt, { zT, pitchT, rollT, palpT, pinchT, eyesT, look }, lab, R, prevYaw);
+  }
+  finish(dt, { zT, pitchT, rollT, palpT, pinchT, eyesT, look }, lab, R, prevYaw) {
+    for (const L of this.legs) { if (L.ov) L.ovLast = L.ov; else if (!this.estop) L.ovw.set(0, 9, 0.8); }
+    this.angVel = wrapAngle(this.yaw - prevYaw) / Math.max(dt, 1e-3);
+    const bob = R ? 0 : 0.006 * SS * Math.sin(this.t * 2.1);
+    this.z.set(zT + bob); this.pitch.set(pitchT); this.roll.set(rollT); this.palp.set(palpT); this.pinch.set(pinchT); this.eyes.set(eyesT);
+    // the sensor turret turns toward what it is looking at
+    let hy = 0, hp = 0; if (look) { const c = this.center(), d = v3.sub(look, c); hy = clamp(wrapAngle(Math.atan2(d[1], d[0]) - this.yaw), -0.7, 0.7); hp = clamp(Math.atan2(d[2], Math.hypot(d[0], d[1])) * 0.8, -0.5, 0.35); }
+    else hy = 0.35 * Math.sin(this.t * 0.6) * Math.sin(this.t * 0.23);
+    this.headYaw.set(hy); this.headPitch.set(hp);
+    for (const s of [this.z, this.pitch, this.roll, this.palp, this.pinch, this.eyes, this.headYaw, this.headPitch, ...this.legs.map(L => L.ovw)]) R ? s.snap() : s.step(dt);
+    this.gait(dt, R);
+    { const A = this.axes(), c = this.center(), caps = [[c, c, 0.12 * SS], [this.toW([0, -0.155, 0.028], A, c), this.toW([0, -0.155, 0.028], A, c), 0.085 * SS], [this.headPos(A, c), this.headPos(A, c), 0.05 * SS]];
+      for (const L of this.legs) { const [H, K, An, F] = this.legJoints(L, A, c); caps.push([H, K, 0.022 * SS, L.name], [K, An, 0.018 * SS, L.name], [An, F, 0.01 * SS, L.name]); }
+      this.caps = caps; }
+    if (this.carry) this.carry.pos = this.gripPoint();
+    for (const s of this.sparks) { s.life += dt; s.v[2] -= 1.6 * dt; s.p = v3.add(s.p, v3.scale(s.v, dt)); if (s.p[2] < 0.003) { s.p[2] = 0.003; s.v = [s.v[0] * 0.4, s.v[1] * 0.4, -s.v[2] * 0.3]; } }
+    this.sparks = this.sparks.filter(s => s.life < 0.9 && !R);
+  }
+  interrupt(lab) { const T = this.task; if (T.kind === 'build' && T.led && (T.led.state === 'bench' || T.led.state === 'pad') && T.led.claimed !== 'arm') T.led.claimed = false; if (T.kind === 'bump') lab.arm.release(); this.dropCarry(lab); this.scanT = null; this.scan = 0; }
+  burst(p, n) { for (let i = 0; i < n; i++) { const a = rand() * 6.28, e = rand() * 1.2; this.sparks.push({ p: p.slice(), v: [Math.cos(a) * Math.cos(e) * 0.7, Math.sin(a) * Math.cos(e) * 0.7, Math.sin(e) * 0.8 + 0.2], life: rand() * 0.2 }); } }
+  dropCarry(lab) { if (this.carry) { const c = this.carry; c.state = 'bench'; c.claimed = false; c.pos = [c.pos[0], c.pos[1], 0]; this.carry = null; } }
+  nextTask(lab) {
+    const t = this.t;
+    if (this.battery < 0.25) return { kind: 'charge', phase: 'go', t0: t };
+    const led = lab.freeLed(this.p), sock = lab.freeSocket(), opts = [];
+    if (led && sock >= 0) opts.push([0.8, () => { led.claimed = true; return { kind: 'build', led, phase: 'go', t0: t }; }]);
+    opts.push([0.12, () => { const keys = Object.keys(POI).filter(k => k !== this.lastScan), k = keys[Math.floor(rand() * keys.length)]; this.lastScan = k; return { kind: 'scan', poi: { ...POI[k], key: k }, phase: 'go', t0: t }; }]);
+    if (lab.motorIdle()) opts.push([0.1, () => ({ kind: 'motor', phase: 'go', t0: t })]);
+    if (lab.arm.free() && t - this.bumpT > 18) opts.push([0.1, () => { this.bumpT = t; return { kind: 'bump', phase: 'go', t0: t }; }]);
+    opts.push([0.08, () => ({ kind: 'wander', to: lab.standNear([lerp(-0.8, 0.6, rand()), lerp(-0.1, 0.1, rand())], 0.01, rand() * 6.28).p, t0: t })]);
+    if (this.battery < 0.4) opts.push([0.08, () => ({ kind: 'charge', phase: 'go', t0: t })]);
+    let s = opts.reduce((a, o) => a + o[0], 0) * rand(); for (const o of opts) { s -= o[0]; if (s <= 0) return o[1](); } return opts[0][1]();
+  }
+  // where the two gripper palps meet, under the front of the body
+  palpJoints(A, c) {
+    const out = []; const reach = this.palp.x, tgt = this.palpTarget || this.toW([0, 0.2, -0.12], A, c);
+    for (const s of [1, -1]) { const base = this.toW([s * 0.032, 0.13, -0.03], A, c), rest = this.toW([s * 0.028, 0.2, -0.07], A, c);
+      const T = v3.lerp(rest, v3.add(tgt, v3.scale(A.r, s * (0.012 + 0.016 * this.pinch.x) * SS)), reach);
+      const [K, E] = ik2(base, T, 0.07 * SS, 0.075 * SS, v3.norm(v3.add(A.u, v3.scale(A.f, 0.3)))); out.push([base, K, E]); }
+    return out;
+  }
+  gripPoint() { const A = this.axes(), c = this.center(), [a, b] = this.palpJoints(A, c); const m = v3.lerp(a[2], b[2], 0.5); return [m[0], m[1], m[2] - 0.012 * SS]; }
+  headPos(A = this.axes(), c = this.center()) { return this.toW([0, 0.155, 0.02], A, c); }
+}
+
+// ================================================================ the desk arm
+// The arm runs the bench's supply chain: it takes LEDs from the parts bin and sets them on the hand-off pad for the
+// spider, checks each LED the spider plugs in, puts the full row back in the bin for the next round, and tidies stray
+// parts off the bench. It never swings through the spider: it travels high over it and waits for it to move away.
+class Arm {
+  constructor() { this.T = [0, 1, 2].map(i => new Spring([ARMB.c[0] + 0.3, ARMB.c[1] - 0.25, 0.45][i], 4, 0.95)); this.grip = new Spring(0.5, 10, 0.8); this.cam = new Spring(0.4, 6, 1);
+    this.mode = 'idle'; this.t = 0; this.queue = []; this.job = null; this.frozen = 0; this.state = 'IDLE'; this.say = ''; }
+  free() { return this.mode === 'idle' && !this.job; }
+  bump(p) { this.mode = 'bump'; this.bumpPt = p; }
+  release() { if (this.mode === 'bump') this.mode = 'idle'; }
+  tip() { return this.T.map(s => s.x); }
+  plan(lab) {
+    const sp = lab.spider;
+    while (this.queue.length) { const led = this.queue.shift(); const slot = lab.binSlot(); if (led.state === 'board' && slot >= 0) return { kind: 'RECYCLING', led, to: slot }; }
+    const stray = lab.leds.find(l => l.state === 'bench' && !l.claimed && !l.offered && d2(l.pos, ARMB.c) < 1.14 && d2(l.pos, sp.p) > 0.4);
+    if (stray) { const to = lab.padFree() && lab.needParts() ? 'pad' : lab.binSlot(); if (to !== -1) return { kind: 'TIDYING', led: stray, to }; }
+    if (lab.padFree() && lab.needParts()) { const led = lab.leds.find(l => l.state === 'bin'); if (led) return { kind: 'SUPPLYING', led, to: 'pad' }; }
+    while (lab.inspect.length) { const s = lab.inspect.shift(); if (lab.board[s]) return { kind: 'QC CHECK', sock: s, led: lab.board[s] }; }
+    return null;
+  }
+  update(dt, inp, lab, R) {
+    const t = (this.t += dt), sp = lab.spider, sc = sp.center(); let T = null, g = 0.5, w = 5, state = 'IDLE', camT = 0.35; this.say = this.caughtT && t - this.caughtT < 1.5 ? 'CAUGHT' : '';
+    if (this.frozen > 0) { this.frozen -= dt; this.state = 'HOLD'; return; }
+    const near = (p, r) => d2(p, sc) < r;   // is the spider in the way of this point?
+    // travel height: low and quick on an open bench, high over the spider when it is under the path
+    const travel = to => { const a = this.tip(), ax = to[0] - a[0], ay = to[1] - a[1], L2 = ax * ax + ay * ay || 1e-9, u = clamp(((sc[0] - a[0]) * ax + (sc[1] - a[1]) * ay) / L2, 0, 1);
+      return Math.hypot(a[0] + ax * u - sc[0], a[1] + ay * u - sc[1]) < 0.75 ? 0.7 : 0.36; };
+    // a part you drop is the most interesting thing on the bench: the arm drops what it is doing (unless it is holding something),
+    // swings over fast and tries to catch it in the air; if it lands first it snatches it off the bench
+    if (!R && this.mode !== 'bump') { const drop = lab.leds.find(l => (l.state === 'falling' || (l.state === 'bench' && l.dropped)) && !l.claimed && d2(l.pos, ARMB.c) < 1.14 && (l.state === 'falling' || d2(l.pos, sc) > 0.35));
+      const Jc = this.job, busy = Jc && Jc.led && Jc.led.state === 'arm';
+      if (drop && !busy && !(Jc && Jc.fast)) {
+        if (Jc && Jc.led && Jc.led.claimed === 'arm' && Jc.kind !== 'QC CHECK') { Jc.led.claimed = false; if (Jc.kind === 'RECYCLING') this.queue.unshift(Jc.led); }
+        const to = lab.padFree() && lab.needParts() ? 'pad' : lab.binSlot();
+        this.job = { kind: drop.state === 'falling' ? 'CATCHING' : 'FETCHING', led: drop, to: to === -1 ? 'pad' : to, phase: drop.state === 'falling' ? 'catch' : 'reach', t, fast: true }; drop.claimed = 'arm'; } }
+    if (!this.job && this.mode !== 'bump' && !R) { this.job = this.plan(lab); if (this.job) { this.job.phase = 'reach'; this.job.t = t; if (this.job.led && this.job.kind !== 'QC CHECK') this.job.led.claimed = 'arm'; } }
+    if (R && !this.job && this.mode !== 'bump') { const j = this.plan(lab); if (j && j.led && j.kind !== 'QC CHECK') this.instant(j, lab); }
+    const J = this.job, led0 = J && J.led;
+    if (J && J.kind === 'QC CHECK') { state = 'QC CHECK'; const S = SOCKETS[J.sock]; T = [S[0], S[1] + 0.02, 0.16]; camT = 1; g = 0.2;
+      if (t - J.t > 0.9) { this.say = `LED ${J.led.id} PASS`; lab.qc = { sock: J.sock, t }; }
+      if (t - J.t > 2.1 || !lab.board[J.sock]) this.job = null; }
+    else if (J) { const led = J.led, dest = J.to === 'pad' ? [PAD[0], PAD[1], 0] : J.to === 'spot' ? J.spot : BIN_SLOTS[J.to]; state = J.kind;
+      const src = led.pos, hold = led.state === 'arm';
+      if (!hold && led.claimed !== 'arm' && J.phase !== 'release' && J.phase !== 'clear') { this.job = null; }   // the spider got there first
+      else if (J.phase === 'catch') { state = 'CATCHING'; g = 1; w = 9; camT = 1;
+        if (led.state === 'falling') { T = [src[0], src[1], Math.max(0.1, src[2] + 0.055 - 0.12)]; if (v3.len(v3.sub(this.tip(), [src[0], src[1], src[2] + 0.055])) < 0.07) { led.state = 'arm'; led.dropped = false; this.say = 'CAUGHT'; this.caughtT = t; J.phase = 'travel'; J.t = t; } }
+        else { J.phase = 'reach'; J.kind = 'FETCHING'; } }
+      else if (J.phase === 'reach') { T = [src[0], src[1], J.fast ? Math.max(0.2, travel(src) - 0.1) : travel(src)]; g = 1; if (J.fast) w = 8; if (v3.len(v3.sub(this.tip(), T)) < (J.fast ? 0.06 : 0.04)) { J.phase = 'down'; J.t = t; } }
+      else if (J.phase === 'down') { T = [src[0], src[1], src[2] + 0.05]; g = 1; if (J.fast) w = 8; if (t - J.t > (J.fast ? 0.15 : 0.35) && v3.len(v3.sub(this.tip(), T)) < 0.03) { J.phase = 'grip'; J.t = t; } }
+      else if (J.phase === 'grip') { T = [src[0], src[1], src[2] + 0.05]; g = 0; if (t - J.t > (J.fast ? 0.12 : 0.2)) { if (led.state === 'board') lab.unplug(led); led.state = 'arm'; led.dropped = false; J.phase = 'travel'; J.t = t; } }
+      else if (J.phase === 'travel') { T = [dest[0], dest[1], travel(dest)]; g = 0; w = 4.6; if (v3.len(v3.sub(this.tip(), T)) < 0.04) { J.phase = 'lower'; J.t = t; } }
+      else if (J.phase === 'lower') { T = [dest[0], dest[1], dest[2] + 0.06]; g = 0; if (t - J.t > 0.35 && v3.len(v3.sub(this.tip(), T)) < 0.03) { J.phase = 'release'; J.t = t; } }
+      else if (J.phase === 'release') { T = [dest[0], dest[1], dest[2] + 0.06]; g = 1; if (t - J.t > 0.15 && led.state === 'arm') this.place(led, J.to, lab); if (t - J.t > 0.3) { J.phase = 'clear'; J.t = t; } }
+      else if (J.phase === 'clear') { T = [dest[0], dest[1], 0.32]; g = 0.6; if (t - J.t > 0.3) this.job = null; }
+      if (led.state === 'arm') { const a = this.tip(); led.pos = [a[0], a[1], a[2] - 0.055]; } }
+    else if (this.mode === 'bump') { T = this.bumpPt.slice(); T[2] += 0.05; g = 0; state = 'FIST BUMP'; camT = 1; }
+    else if (inp.laser && d2(inp.laser, ARMB.c) < 1.14 && d2(inp.laser, ARMB.c) > 0.18 && d2(inp.laser, sc) > 0.4) { const L = inp.laser; T = [L[0], L[1], 0.2 + 0.03 * Math.sin(t * 2)]; g = 0.55 + 0.45 * Math.sin(t * 4); state = 'TRACKING'; camT = 1; }
+    else { // nothing to do: it keeps its camera on the spider, from above and to one side, at a polite distance
+      const d = [sc[0] - ARMB.c[0], sc[1] - ARMB.c[1]], l = Math.hypot(d[0], d[1]) || 1, reach = Math.min(0.7, Math.max(0.25, l - 0.6));
+      T = [ARMB.c[0] + d[0] / l * reach + 0.04 * Math.sin(t * 0.7), ARMB.c[1] + d[1] / l * reach, 0.6 + 0.04 * Math.sin(t * 0.5)]; g = 0.45 + 0.08 * Math.sin(t * 0.9); w = 2.2; state = 'WATCHING'; camT = 0.7; }
+    if (!T) T = this.tip();
+    // never through the spider: the whole arm (every link, not only the tool) is tested against the spider's legs and body.
+    // If the wanted pose would touch it, the arm rises; if rising is not enough it draws back; failing that it parks upright, turned away.
+    this.blocked = false;
+    if (sp.caps && !R) { const skip = state === 'FIST BUMP' ? 'R1' : null, ahead = [sp.v[0] * 0.5, sp.v[1] * 0.5, 0], capsA = sp.caps.map(([p, q, r, g]) => [v3.add(p, ahead), v3.add(q, ahead), r, g]);
+      const ok = P => this.clearance(P, sp.caps, skip) > 0.06 && this.clearance(P, capsA, skip) > 0.04;
+      if (!ok(this.reach(T))) { this.blocked = true; let found = null;
+        for (const dz of [0.12, 0.24, 0.36, 0.5, 0.64]) { const P = this.reach([T[0], T[1], Math.min(0.84, T[2] + dz)]); if (ok(P)) { found = this.reach([P[0], P[1], P[2] + 0.1]); break; } }
+        if (!found) { const d = [T[0] - ARMB.c[0], T[1] - ARMB.c[1]], l = Math.hypot(d[0], d[1]) || 1; for (const k of [0.7, 0.45, 0.25]) { const P = this.reach([ARMB.c[0] + d[0] * k, ARMB.c[1] + d[1] * k, 0.78]); if (ok(P)) { found = P; break; } } }
+        if (!found) { const a = Math.atan2(sc[1] - ARMB.c[1], sc[0] - ARMB.c[0]) + Math.PI; found = [ARMB.c[0] + Math.cos(a) * 0.18, ARMB.c[1] + Math.sin(a) * 0.18, 0.84]; }
+        T = found; w = Math.max(w, 6); if (J) { J.t = t; state = 'WAITING'; J.wait = (J.wait || 0) + dt;
+          // kept waiting at the pad by a spider standing over it: set the part down somewhere clear for it instead
+          if (J.to === 'pad' && J.wait > 1.2 && led0 && led0.state === 'arm') { const s = lab.clearSpot(sc); if (s) { J.to = 'spot'; J.spot = s; J.phase = 'travel'; J.wait = 0; } }
+          if (J.kind === 'QC CHECK' && J.wait > 3) this.job = null; } }
+      // already touching (the spider walked into it): get out of the way upward first
+      if (this.clearance(this.tip(), sp.caps, skip) < 0.05 || this.clearance(this.tip(), capsA, skip) < 0.03) { const a = this.tip(); T = this.reach([a[0], a[1], a[2] + 0.3]); w = 9; } }
+    this.state = state;
+    T = this.reach(T);
+    this.T.forEach((s, i) => { s.set(T[i], w, 0.95); R ? s.snap() : s.step(dt); }); this.grip.set(g); this.cam.set(camT); for (const s of [this.grip, this.cam]) R ? s.snap() : s.step(dt);
+  }
+  place(led, to, lab) { led.claimed = false; led.offered = false; if (to === 'pad') { led.state = 'pad'; led.pos = [PAD[0], PAD[1], 0]; } else if (to === 'spot') { led.state = 'bench'; led.offered = true; led.pos = this.job.spot.slice(); } else { led.state = 'bin'; led.slot = to; led.pos = BIN_SLOTS[to].slice(); } }
+  instant(j, lab) { if (j.led.state === 'board') lab.unplug(j.led); this.place(j.led, j.to, lab); }
+  // the chain: base, shoulder, elbow, wrist, tool point
+  reach(T) { const dv = [T[0] - ARMB.c[0], T[1] - ARMB.c[1]], dl = Math.hypot(dv[0], dv[1]) || 1e-6, k = clamp(dl, 0.12, 1.16) / dl; return [ARMB.c[0] + dv[0] * k, ARMB.c[1] + dv[1] * k, clamp(T[2], 0.05, 0.86)]; }
+  // the least gap between any link of the arm, posed with its tool at T, and any part of the spider
+  clearance(T, caps, skip = null) { const J = this.joints(T), W1 = v3.add(J.W, [0, 0, -0.06]), links = [[J.S, J.E, 0.05], [J.E, J.W, 0.04], [J.W, W1, 0.03], [W1, J.T, 0.035]];
+    let m = 9; for (const [a, b, r] of links) for (const [p, q, rr, tag] of caps) { if (skip && tag === skip) continue; const d = segDist(a, b, p, q) - r - rr; if (d < m) m = d; } return m; }
+  joints(Tin) { const T = Tin || this.tip(), yaw = Math.atan2(T[1] - ARMB.c[1], T[0] - ARMB.c[0]), S = [ARMB.c[0], ARMB.c[1], ARMB.ped + 0.19];
+    const W = [T[0], T[1], T[2] + 0.13], [E, W2] = ik2(S, W, ARMB.l1, ARMB.l2, [0, 0, 1]); return { yaw, S, E, W: W2, T: [W2[0], W2[1], W2[2] - 0.13] }; }
+}
+
+// ================================================================ the lab: the spider, the arm, the parts and machines
+class Lab {
+  constructor() {
+    this.spider = new Spider(); this.arm = new Arm(); this.t = 0; this.prop = 0; this.propV = new Spring(0, 1.6, 1); this.btn = new Spring(0, 30, 0.6); this.motorT = -9; this.charging = false; this.dockGlow = new Spring(0, 3, 1);
+    this.board = [null, null, null, null, null]; this.leds = [];
+    for (let i = 0; i < 5; i++) this.leds.push({ pos: [0, 0, 0], state: 'bin', rot: rand() * 6.28, lit: new Spring(0, 6, 1), socket: -1, claimed: false, id: i + 1 });
+    this.leds.forEach((l, i) => { if (i < 2) this.plug(l, i); else { l.slot = i; l.pos = BIN_SLOTS[i].slice(); } });
+    this.celebrateT = -9; this.inspect = []; this.qc = null;
+  }
+  freeSocket() { return this.board.findIndex(b => !b); }
+  // the spider takes parts from the hand-off pad first, then strays on the bench
+  freeLed(from) { let best = null, bd = 9; for (const l of this.leds) if ((l.state === 'bench' || l.state === 'pad') && !l.claimed) { const d = d2(l.pos, from) - (l.state === 'pad' ? 1 : 0); if (d < bd) { bd = d; best = l; } } return best; }
+  // an open spot on the bench, in the arm's reach and well away from the spider, to hand a part over
+  clearSpot(sc) { for (let i = 0; i < 40; i++) { const p = [lerp(-0.6, 0.7, rand()), lerp(-0.1, 0.25, rand()), 0];
+      if (d2(p, ARMB.c) < 1.1 && d2(p, sc) > 0.95 && d2(p, DOCK.c) > 0.3 && !(Math.abs(p[0] - BOARD.c[0]) < BOARD.hw + 0.06 && Math.abs(p[1] - BOARD.c[1]) < BOARD.hd + 0.06) && OBST.every(([c, r]) => d2(p, c) > r + 0.1) && this.leds.every(l => d2(l.pos, p) > 0.12)) return p; } return null; }
+  padFree() { return !this.leds.some(l => l.state === 'pad' || (l.state === 'arm' && this.arm.job && this.arm.job.to === 'pad')); }
+  needParts() { const free = this.board.filter(b => !b).length, on = this.leds.filter(l => l.state === 'pad' || l.state === 'held' || (l.state === 'bench' && l.claimed !== 'arm') || (l.state === 'arm' && this.arm.job && (this.arm.job.to === 'pad' || this.arm.job.to === 'spot'))).length; return free > on; }
+  binSlot() { for (let i = 0; i < BIN_SLOTS.length; i++) if (!this.leds.some(l => (l.state === 'bin' && l.slot === i) || (l.state === 'arm' && this.arm.job && this.arm.job.to === i))) return i; return -1; }
+  plug(led, s) { led.state = 'board'; led.socket = s; led.pos = SOCKETS[s].slice(); led.claimed = false; this.board[s] = led; }
+  unplug(led) { if (led.socket >= 0) this.board[led.socket] = null; led.socket = -1; }
+  // (unused since the arm recycles to the bin)
+  dropSpot() { for (let i = 0; i < 40; i++) { const a = lerp(-1.5, -0.35, rand()), d = lerp(0.4, 0.88, rand()), p = [ARMB.c[0] + Math.cos(a) * d, ARMB.c[1] + Math.sin(a) * d, 0];
+      if (p[0] > 0.15 && p[0] < 0.85 && p[1] > -0.3 && p[1] < 0.15 && d2(p, MOTOR.c) > 0.22 && d2(p, BUTTON) > 0.14 && this.leds.every(l => d2(l.pos, p) > 0.12)) return p; } return [0.4, -0.1, 0]; }
+  pressButton() { this.btnT = this.t; this.motorT = this.t; }
+  motorIdle() { return this.t - this.motorT > 8; }
+  // what the spider glances at when it has nothing to do
+  interesting(sp) { const c = Math.floor(this.t / 2.4) % 4; return c === 0 || c === 2 ? this.arm.tip() : c === 1 ? [MOTOR.c[0], MOTOR.c[1], 0.1] : [BOARD.c[0], BOARD.c[1], 0.04]; }
+  // somewhere to stand `dist` from a point and face it: on the bench, clear of every machine; tried around the preferred side
+  standNear(at, dist, pref) { for (const k of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7, 8]) { const a = pref + k * 0.4, p = [at[0] + Math.cos(a) * dist, at[1] + Math.sin(a) * dist];
+      if (Math.abs(p[0]) > BENCH.x - 0.34 || p[1] < BENCH.yF + 0.43 || p[1] > BENCH.yB - 0.31) continue;
+      if (OBST.some(([c, r]) => d2(p, c) < r + 0.27)) continue;
+      return { p, face: Math.atan2(at[1] - p[1], at[0] - p[0]) }; }
+    // nowhere fully clear: the spot with the most room
+    let best = null, bm = -9; for (let k = 0; k < 24; k++) { const a = k / 24 * 6.283, p = [clamp(at[0] + Math.cos(a) * dist, -BENCH.x + 0.34, BENCH.x - 0.34), clamp(at[1] + Math.sin(a) * dist, BENCH.yF + 0.43, BENCH.yB - 0.31)];
+      const m = Math.min(...OBST.map(([c, r]) => d2(p, c) - r)); if (m > bm) { bm = m; best = p; } }
+    return { p: best, face: Math.atan2(at[1] - best[1], at[0] - best[0]) }; }
+  standPoint(P, from) { const d = [from[0] - P.at[0], from[1] - P.at[1]], l = Math.hypot(d[0], d[1]) || 1, m = P.r + 0.2 * SS; let s = [P.at[0] + d[0] / l * m, P.at[1] + d[1] / l * m];
+    return [clamp(s[0], -BENCH.x + 0.34, BENCH.x - 0.34), clamp(s[1], BENCH.yF + 0.44, BENCH.yB - 0.32)]; }
+  // what the laser is pointing at
+  targetAt(L) { let best = null, bd = 9;
+    for (const [k, P] of Object.entries(POI)) { const d = d2(L, P.at); if (d < P.r && d < bd) { bd = d; best = { ...P, key: k }; } }
+    for (const l of this.leds) if (l.state !== 'held' && l.state !== 'arm') { const d = d2(L, l.pos); if (d < 0.07 && d < bd) { bd = d; best = { name: `LED ${l.id}`, at: [l.pos[0], l.pos[1], 0.03], r: 0.05, key: 'led' + l.id }; } }
+    const sp = this.spider; if (d2(L, sp.p) < 0.16 * SS) best = null;
+    return best; }
+  update(dt, inp, R) {
+    const t = (this.t += dt); this.charging = false;
+    const target = inp.laser ? this.targetAt(inp.laser) : null;
+    const tip = this.arm.tip(); const AJ = this.arm.joints(); this.spider.dyn = [[tip, 0.1], [AJ.W, 0.08]].filter(([q]) => q[2] < 0.42);
+    this.spider.update(dt, { ...inp, target }, this, R);
+    if (inp.threat) this.arm.frozen = 1.6;
+    this.arm.update(dt, inp, this, R);
+    // a full row of LEDs: a light chase, a little celebration, then the arm takes them out for the next round
+    const full = this.board.every(Boolean);
+    if (full && t - this.celebrateT > 12 && !(this.arm.job && this.arm.job.kind !== 'QC CHECK') && !this.arm.queue.length) { this.celebrateT = t; const sp = this.spider; if (!sp.estop && !sp.dance && !sp.carry) { sp.interrupt(this); sp.task = { kind: 'celebrate', t0: sp.t }; } this.pendingReset = t + 2.6; }
+    if (this.pendingReset && t > this.pendingReset) { this.pendingReset = 0; this.arm.queue = this.board.filter(Boolean); this.inspect = []; if (this.arm.job && this.arm.job.kind === 'QC CHECK') this.arm.job = null; }
+    const chase = t - this.celebrateT < 2.6;
+    const qc = this.qc && t - this.qc.t < 0.9 ? this.qc.sock : -1;
+    for (const l of this.leds) { const on = l.state === 'board' ? (chase ? (Math.floor((t - this.celebrateT) * 8) % 5 === l.socket ? 1 : 0.35) : l.socket === qc ? (Math.floor((t - this.qc.t) * 7) % 2 ? 0.4 : 1) : 1) : 0; l.lit.set(on); R ? l.lit.snap() : l.lit.step(dt); }
+    const spinning = t - this.motorT < 3.4; this.propV.set(spinning ? 22 : 0); this.btn.set(t - (this.btnT || -9) < 0.35 ? 1 : 0);
+    for (const s of [this.propV, this.btn]) R ? s.snap() : s.step(dt); this.prop += this.propV.x * dt;
+    this.dockGlow.set(this.charging ? 1 : 0.15); R ? this.dockGlow.snap() : this.dockGlow.step(dt);
+    if (inp.drop) { const [x, y] = inp.drop; this.leds.push({ pos: [x, y, 0.9], vz: 0, dropped: true, state: 'falling', rot: rand() * 6.28, lit: new Spring(0, 6, 1), socket: -1, claimed: false, id: this.leds.length + 1 }); if (this.leds.length > 9) { const old = this.leds.find(l => l.state === 'bench' && !l.claimed); if (old) this.leds.splice(this.leds.indexOf(old), 1); } }
+    for (const l of this.leds) if (l.state === 'falling') { l.vz -= 2.2 * dt; l.pos[2] += l.vz * dt; l.rot += dt * 4; if (l.pos[2] <= 0 || R) { l.pos[2] = 0; l.state = 'bench'; this.spider.burst([l.pos[0], l.pos[1], 0.01], 5); } }
+  }
+}
+
+// ================================================================ renderer: engraved machine parts
+const VS_SOLID = `#version 300 es
+in vec3 aPos; in vec3 aNor; in vec2 aUV; uniform mat4 uVP, uModel; uniform vec3 uScale; out vec3 vWP, vN, vL; out vec2 vUV;
+void main(){ vec4 w=uModel*vec4(aPos*uScale,1.); vWP=w.xyz; vN=normalize(mat3(uModel)*(aNor/uScale)); vL=aPos; vUV=aUV; gl_Position=uVP*w; }`;
+const FS_DEPTH = `#version 300 es
+precision highp float; out vec4 o; void main(){ o=vec4(1.); }`;
+// patterns: 0 paint, 1 metal, 2 plated paint, 3 lens, 4 light, 5 cutting mat, 6 breadboard, 7 rubber, 8 battery pack, 9 charging coil
+const FS_SOLID = `#version 300 es
+precision highp float; precision highp sampler2DShadow;
+in vec3 vWP, vN, vL; in vec2 vUV; out vec4 o;
+uniform vec3 uCam, uLight, uKey; uniform float uTone, uSat, uRamp, uPattern, uGlow, uClock; uniform mat4 uLVP; uniform sampler2DShadow uShadow;
+float h3(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
+float vn(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }
+vec3 bump(vec3 N, float h, float k){ vec3 dx=dFdx(vWP), dy=dFdy(vWP); float hx=dFdx(h), hy=dFdy(h);
+  vec3 r1=cross(dy,N), r2=cross(N,dx); float det=dot(dx,r1); vec3 g=sign(det)*(hx*r1+hy*r2); return normalize(abs(det)*N-k*g); }
+// soft shadow from the bench lamp above (5x5 PCF)
+float shade(float soft){ vec4 lp=uLVP*vec4(vWP,1.); vec3 q=lp.xyz/lp.w*0.5+0.5; if(q.x<0.||q.x>1.||q.y<0.||q.y>1.) return 1.;
+  float s=0., ts=soft/1024.; for(int i=-2;i<=2;i++) for(int j=-2;j<=2;j++) s+=texture(uShadow,vec3(q.xy+vec2(i,j)*ts,q.z-0.002)); return s/25.; }
+float grid(float x, float w){ float f=abs(fract(x)-0.5); return 1.-smoothstep(0.5-w-fwidth(x),0.5-w+fwidth(x),f); }
+void main(){ vec3 N=normalize(vN), V=normalize(uCam-vWP); if(dot(N,V)<0.) N=-N;
+  int P=int(uPattern+0.5); float glow=0., edge=0.;
+  if(P==2){ vec3 q=normalize(vL); vec2 g=vec2(atan(q.y,q.x)*0.955,asin(clamp(q.z,-1.,1.))*1.27); vec2 f=abs(fract(g)-0.5);
+    edge=1.-smoothstep(0.,0.03+fwidth(g.x),min(0.5-f.x,0.5-f.y)); float riv=1.-smoothstep(0.035,0.06,length(f-vec2(0.38)));
+    N=bump(N,-edge*0.8+riv*0.5,0.0035); }
+  if(P==8){ float rib=0.5+0.5*sin(vL.y*26.); N=bump(N,rib*0.5,0.003); }
+  float ndv=max(dot(N,V),0.), sh=shade(P==5||P==6?2.4:1.4);
+  vec3 Lk=normalize(uKey), Lf=normalize(uLight), Lr=normalize(vec3(-0.3,0.9,0.35));
+  float dk=max(dot(N,Lk),0.)*mix(0.2,1.,sh), df=max(dot(N,Lf),0.), rim=pow(1.-ndv,3.)*clamp(dot(N,Lr)+0.4,0.,1.);
+  float lam=0.12+dk*0.82+df*0.3;
+  float gloss=P==1?90.:P==7?8.:P==3?140.:44., specK=pow(max(dot(N,normalize(Lk+V)),0.),gloss)*sh, specF=pow(max(dot(N,normalize(Lf+V)),0.),gloss*0.7);
+  float spec=specK*(P==7?0.12:P==1?1.2:0.75)+specF*0.35, sheen=pow(max(dot(N,normalize(Lk+V)),0.),6.)*sh*(P==1?0.25:0.08);
+  float tone=uTone*lam+spec*0.6+sheen+rim*0.35*uTone, ramp=uRamp+(1.-ndv)*0.1+spec*0.2, sat=uSat;
+  if(P==1){ float br=vn(vec3(vUV.x*3.,vUV.y*160.,0.))*0.12; tone=uTone*(0.55*lam+0.1+br)+spec+sheen+rim*0.4; ramp=0.62+spec*0.3; sat=0.; }
+  if(P==2){ tone*=1.-edge*0.55; }
+  if(P==3){ vec3 q=normalize(vL); float core=smoothstep(0.55,0.92,q.y), ring=smoothstep(0.012,0.,abs(q.y-0.7));
+    tone=0.06+specK*1.6+specF*0.6+rim*0.3; ramp=0.2; sat=0.2; glow=uGlow*(core*0.9+ring*0.5); }
+  if(P==4){ glow=uGlow; }
+  if(P==5){ vec2 g=vWP.xy*10.; float l=max(grid(g.x,0.03),grid(g.y,0.03))*0.5+max(grid(g.x*0.2,0.012),grid(g.y*0.2,0.012))*0.5, top=step(0.7,N.z);
+    float spk=vn(vWP*90.)*0.08; tone=uTone*(0.78+spk)*(0.22+0.78*sh)*(1.-0.38*l*top)+specK*0.12; ramp=0.5; sat=0.; }
+  if(P==6){ float top=step(0.7,N.z); vec2 g=vWP.xy*40.; float hole=(1.-smoothstep(0.16,0.26,length(fract(g)-0.5)))*top;
+    float rail=top*(1.-smoothstep(0.004,0.007,abs(abs(vWP.y-(${BOARD.c[1].toFixed(3)}))-0.088)));
+    tone=uTone*lam*(0.2+0.8*sh)*(1.-0.7*hole)+specK*0.2; ramp=0.75; sat=rail*0.9; tone=mix(tone,0.75*lam,rail*0.6); }
+  if(P==7){ tone=uTone*lam+specK*0.08+rim*0.12; ramp=0.3; sat=0.; }
+  if(P==8){ vec3 q=vL; float strip=step(0.62,q.z)*step(abs(q.x),0.28)*step(abs(q.y),0.8), seg=step(0.18,abs(fract(q.y*5.)-0.5)*2.), lev=step((q.y*0.625+0.5),uGlow);
+    glow=strip*seg*mix(0.12,1.,lev); tone*=1.-strip*0.5; }
+  if(P==9){ float top=step(0.7,N.z), r=length(vL.xz); float coil=(1.-smoothstep(0.08,0.2,abs(fract(r*7.)-0.5)*2.))*step(r,0.85)*top;
+    glow=coil*uGlow*(0.75+0.25*sin(uClock*5.-r*9.)); tone=uTone*lam*(0.3+0.7*sh); }
+  if(glow>0.){ tone=mix(tone,1.,clamp(glow,0.,1.)); ramp=mix(ramp,0.74,glow); sat=mix(sat,1.,glow); }
+  o=vec4(clamp(tone,0.,1.),clamp(ramp,0.,1.),clamp(sat,0.,1.),1.); }`;
+const VS_QUAD = `#version 300 es
+in vec2 p; out vec2 uv; void main(){ uv=p*0.5+0.5; gl_Position=vec4(p,0.,1.); }`;
+const FS_LINES = `#version 300 es
+precision highp float; in vec2 uv; out vec4 o;
+uniform sampler2D uMask; uniform float uSpacing, uBloom, uBloomLod; uniform vec3 uInk, uBg; uniform vec3 uRamp[5];
+vec3 ramp(float x){ x=clamp(x,0.,1.)*4.; int i=int(min(floor(x),3.)); return mix(uRamp[i],uRamp[i+1],smoothstep(0.,1.,x-float(i))); }
+void main(){ vec4 m=texture(uMask,uv);
+  vec4 bl=textureLod(uMask,uv,uBloomLod); vec3 bloom=mix(uInk,ramp(bl.g),bl.b)*pow(bl.r,2.)*bl.a*uBloom*bl.b;
+  if(m.a<0.004){ o=vec4(bloom,max(bloom.r,max(bloom.g,bloom.b))); return; }
+  float t=pow(clamp(m.r,0.,1.),0.9), d=abs(fract(gl_FragCoord.x/uSpacing)-0.5)*uSpacing;
+  float line=clamp(mix(0.14,0.44*uSpacing,t)-d+0.5,0.,1.)*mix(0.35,1.,t), glow=exp(-pow(d/(0.55*uSpacing),2.))*t*t*0.25;
+  vec3 col=mix(uInk,ramp(m.g),m.b)*mix(0.95,1.2,t); float i=clamp(line+glow,0.,1.);
+  vec3 c=mix(uBg,col,i)*m.a+bloom; float bm=max(bloom.r,max(bloom.g,bloom.b)); o=vec4(min(c,vec3(1.)),min(1.,max(m.a,bm))); }`;
+const RAMP = ['#2a2108', '#6e5410', '#ffd21f', '#ffe66e', '#fff6d2'].map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255));
+
+class Renderer {
+  constructor(canvas) {
+    const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, alpha: true, antialias: false });
+    this.gl = gl; this.canvas = canvas; if (!gl) return;
+    const prog = (vs, fs) => { const mk = (ty, src) => { const s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+      const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs));
+      ['aPos', 'aNor', 'aUV'].forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+      const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const info = gl.getActiveUniform(p, i); u[info.name.replace('[0]', '')] = gl.getUniformLocation(p, info.name); }
+      return { p, u }; };
+    this.pS = prog(VS_SOLID, FS_SOLID); this.pL = prog(VS_QUAD, FS_LINES); this.pD = prog(VS_SOLID, FS_DEPTH);
+    this.SM = 1024; this.sdepth = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.sdepth); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, this.SM, this.SM);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    this.sfbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.sfbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.sdepth, 0);
+    gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    const cp = [], cn = [], ci = [];
+    for (const [ax, s] of [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]]) { const b = cp.length / 3, u = (ax + 1) % 3, v = (ax + 2) % 3;
+      for (const [a, c] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const p = [0, 0, 0]; p[ax] = s; p[u] = a; p[v] = c; cp.push(...p); const n = [0, 0, 0]; n[ax] = s; cn.push(...n); }
+      ci.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+    this.cube = this.mesh(cp, cn, null, ci);
+    const sp = [], si = [], SL = 22, ST = 16;
+    for (let a = 0; a <= ST; a++) { const th = a / ST * Math.PI; for (let b = 0; b <= SL; b++) { const ph = b / SL * 2 * Math.PI; sp.push(Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)); } }
+    for (let a = 0; a < ST; a++) for (let b = 0; b < SL; b++) { const i0 = a * (SL + 1) + b; si.push(i0, i0 + SL + 1, i0 + 1, i0 + 1, i0 + SL + 1, i0 + SL + 2); }
+    this.sphere = this.mesh(sp, sp, null, si);   // poles on local y: a lens looks along y
+    // a capped cylinder along local y
+    const yp = [], yn = [], yu = [], yi = [], M = 18;
+    for (let j = 0; j <= M; j++) { const a = j / M * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a); yp.push(c, -1, s, c, 1, s); yn.push(c, 0, s, c, 0, s); yu.push(j / M, 0, j / M, 1); }
+    for (let j = 0; j < M; j++) { const i = j * 2; yi.push(i, i + 1, i + 2, i + 1, i + 3, i + 2); }
+    for (const y of [-1, 1]) { const b = yp.length / 3; yp.push(0, y, 0); yn.push(0, y, 0); yu.push(0.5, 0.5); for (let j = 0; j <= M; j++) { const a = j / M * 2 * Math.PI; yp.push(Math.cos(a), y, Math.sin(a)); yn.push(0, y, 0); yu.push(0.5 + Math.cos(a) * 0.5, 0.5 + Math.sin(a) * 0.5); }
+      for (let j = 0; j < M; j++) yi.push(b, b + 1 + j, b + 2 + j); }
+    this.cyl = this.mesh(yp, yn, yu, yi);
+    this.quad = gl.createVertexArray(); gl.bindVertexArray(this.quad); const qb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qb);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const ql = gl.getAttribLocation(this.pL.p, 'p'); gl.enableVertexAttribArray(ql); gl.vertexAttribPointer(ql, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
+  }
+  mesh(p, n, uv, idx) { const gl = this.gl, v = gl.createVertexArray(); gl.bindVertexArray(v);
+    for (const [name, data, size] of [['aPos', p, 3], ['aNor', n, 3], ['aUV', uv, 2]]) { const l = gl.getAttribLocation(this.pS.p, name); if (!data) { if (l >= 0) { gl.disableVertexAttribArray(l); gl.vertexAttrib2f(l, 0, 0); } continue; }
+      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0); }
+    const e = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+    gl.bindVertexArray(null); return { v, count: idx.length }; }
+  ensureFBO(w, h) { const gl = this.gl; if (this.fbo && this.fw === w && this.fh === h) return; this.fw = w; this.fh = h;
+    if (this.fbo) { gl.deleteFramebuffer(this.fbo); gl.deleteTexture(this.ftex); gl.deleteRenderbuffer(this.fdepth); }
+    this.ftex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.ftex);
+    gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(w, h))) + 1, gl.RGBA8, w, h);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    this.fdepth = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, this.fdepth); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h);
+    this.fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.ftex, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, this.fdepth);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
+  draw({ VP, cam, items, fw, fh, spacing, bloomLod, light, key, LVP, bg, clock }) {
+    const gl = this.gl; this.ensureFBO(fw, fh);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.sfbo); gl.viewport(0, 0, this.SM, this.SM); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2, 4);
+    const D = this.pD; gl.useProgram(D.p); gl.uniformMatrix4fv(D.u.uVP, false, LVP);
+    for (const it of items) { if (it.cast === false) continue; const m = this[it.mesh]; gl.bindVertexArray(m.v);
+      gl.uniformMatrix4fv(D.u.uModel, false, it.model); gl.uniform3fv(D.u.uScale, it.scale); gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0); }
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.viewport(0, 0, fw, fh);
+    gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+    const S = this.pS; gl.useProgram(S.p);
+    gl.uniformMatrix4fv(S.u.uVP, false, VP); gl.uniform3fv(S.u.uCam, cam); gl.uniform3fv(S.u.uLight, light); gl.uniform3fv(S.u.uKey, key); gl.uniformMatrix4fv(S.u.uLVP, false, LVP);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.sdepth); gl.uniform1i(S.u.uShadow, 1); gl.activeTexture(gl.TEXTURE0); gl.uniform1f(S.u.uClock, clock);
+    for (const it of items) { const m = this[it.mesh]; gl.bindVertexArray(m.v);
+      gl.uniformMatrix4fv(S.u.uModel, false, it.model); gl.uniform3fv(S.u.uScale, it.scale);
+      gl.uniform1f(S.u.uTone, it.tone); gl.uniform1f(S.u.uSat, it.sat || 0); gl.uniform1f(S.u.uRamp, it.ramp ?? 0.5); gl.uniform1f(S.u.uPattern, it.pattern || 0); gl.uniform1f(S.u.uGlow, it.glow || 0);
+      gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    gl.disable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    const L = this.pL; gl.useProgram(L.p); gl.bindVertexArray(this.quad);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.ftex); gl.generateMipmap(gl.TEXTURE_2D); gl.uniform1i(L.u.uMask, 0);
+    gl.uniform1f(L.u.uSpacing, spacing); gl.uniform1f(L.u.uBloom, 0.4); gl.uniform1f(L.u.uBloomLod, bloomLod);
+    gl.uniform3f(L.u.uInk, 0.925, 0.922, 0.902); gl.uniform3fv(L.u.uBg, bg); gl.uniform3fv(L.u.uRamp, new Float32Array(RAMP.flat()));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+}
+// parts between two points: a beam (box) or a rod (cylinder), and a cylinder about an axis
+function beam(P0, P1, w, h, up, extra = {}) { const d = v3.sub(P1, P0), L = v3.len(d) || 1e-6, y = v3.scale(d, 1 / L); let x = v3.cross(y, up); if (v3.len(x) < 1e-4) x = v3.cross(y, [1, 0, 0]);
+  return { mesh: 'cube', model: frame(v3.lerp(P0, P1, 0.5), v3.norm(x), y), scale: [w / 2, L / 2, h / 2], ...extra }; }
+function rod(P0, P1, r, extra = {}) { const d = v3.sub(P1, P0), L = v3.len(d) || 1e-6, y = v3.scale(d, 1 / L); let x = v3.cross(y, [0, 0, 1]); if (v3.len(x) < 1e-4) x = [1, 0, 0];
+  return { mesh: 'cyl', model: frame(v3.lerp(P0, P1, 0.5), v3.norm(x), y), scale: [r, L / 2, r], ...extra }; }
+function drum(c, axis, r, half, extra = {}) { return rod(v3.sub(c, v3.scale(axis, half)), v3.add(c, v3.scale(axis, half)), r, extra); }
+
+// ================================================================ a specimen: bench + spider + arm + camera + input + drawing
+const reduceQ = matchMedia('(prefers-reduced-motion: reduce)');
+const NAMES = { bin: 'parts bin', pad: 'hand-off pad', turret: 'sensor turret', carapace: 'carapace module', coxa: 'coxa servo', knee: 'knee actuator', ram: 'hydraulic ram', battery: 'battery pack', palp: 'gripper palps',
+  arm: 'arm A-1', board: 'breadboard', dock: 'charging dock', motor: 'DC motor', led: 'LED' };
+const KEYS = Object.keys(NAMES);
+const bez = (a, b, c, n) => Array.from({ length: n }, (_, i) => { const t = i / (n - 1); return [0, 1, 2].map(k => (1 - t) * (1 - t) * a[k] + 2 * (1 - t) * t * b[k] + t * t * c[k]); });
+const CABLES = [bez([-1.15, 0.33, 0.012], [-0.95, -0.12, 0.01], [-0.72, -0.22, 0.012], 11), bez([0.98, -0.06, 0.012], [0.4, -0.5, 0.01], [-0.08, -0.26, 0.012], 12),
+  bez([-1.15, 0.36, 0.012], [-1.1, 0.55, 0.01], [-1.3, 0.6, 0.012], 5)];
+class Specimen {
+  constructor(el, { compact = false, host = el } = {}) {
+    this.el = el; this.compact = compact;
+    this.bg = document.createElement('canvas'); this.cv = document.createElement('canvas'); this.ov = document.createElement('canvas'); el.append(this.bg, this.cv, this.ov);
+    this.o = this.ov.getContext('2d'); this.ob = this.bg.getContext('2d');
+    this.r = new Renderer(this.cv); this.lab = new Lab();
+    this.camAz = new Spring(0, 2.5, 1); this.camEl = new Spring(0, 2.5, 1); this.light = [0.3, -0.8, 0.6];
+    this.pointer = null; this.speed = 0; this.inside = false; this.still = 0; this.ev = {}; this.circ = { acc: 0, prev: null, t: 0 };
+    this.labels = Object.fromEntries(KEYS.map(k => [k, 0])); this.lastLabelPos = {};
+    this.reduced = reduceQ.matches; reduceQ.addEventListener('change', e => { this.reduced = e.matches; this.kick(); });
+    this.visible = true; this.running = false; this.cost = []; this.S = 100;
+    const pos = e => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: e.timeStamp || performance.now() }; };
+    host.addEventListener('pointermove', e => { const p = pos(e);
+      if (this.pointer && this.inside && !this.reduced) { const q = this.pointer, dt = Math.max(4, p.t - q.t) / 1000, v = Math.hypot(p.x - q.x, p.y - q.y) / dt;
+        this.speed = lerp(this.speed, v, 0.5); if (Math.hypot(p.x - q.x, p.y - q.y) > 3) this.still = 0;
+        const hs = this.bodyScreen; if (hs && v > 2400) { const sx = p.x - q.x, sy = p.y - q.y, L2 = sx * sx + sy * sy || 1, k = clamp(((hs[0] - q.x) * sx + (hs[1] - q.y) * sy) / L2, 0, 1);
+          if (Math.hypot(q.x + sx * k - hs[0], q.y + sy * k - hs[1]) < 0.3 * this.S) this.ev.threat = true; }
+        // circles drawn around the spider
+        if (hs) { const a = Math.atan2(p.y - hs[1], p.x - hs[0]), rr = Math.hypot(p.x - hs[0], p.y - hs[1]), C = this.circ;
+          if (rr > 0.12 * this.S && rr < 0.9 * this.S) { if (C.prev != null) { const da = wrapAngle(a - C.prev); C.acc = C.acc * Math.exp(-Math.max(0, p.t - C.t) / 1500) + da; } C.prev = a; C.t = p.t;
+            if (Math.abs(C.acc) > 1.8 * Math.PI) { this.ev.circle = Math.sign(C.acc); C.acc = 0; } } else { C.prev = null; C.acc *= 0.5; } } }
+      this.pointer = p; this.inside = true; this.kick(); });
+    host.addEventListener('pointerenter', e => { this.inside = true; this.pointer = pos(e); this.still = 0; this.kick(); });
+    host.addEventListener('pointerleave', () => { this.inside = false; this.kick(); });
+    if (!compact) el.addEventListener('pointerdown', e => { const p = pos(e); this.pointer = p; this.inside = true; const hs = this.bodyScreen;
+      if (hs && Math.hypot(p.x - hs[0], p.y - hs[1]) < 0.22 * this.S) this.ev.tapSpider = true;
+      else { const g = this.lastVP && this.benchAt(this.lastVP, p.x, p.y, el.clientWidth, el.clientHeight); if (g && d2(g, this.lab.spider.p) > 0.2) this.ev.drop = [g[0], g[1]]; }
+      this.kick(); });
+    new ResizeObserver(() => { this.resize(); this.kick(); }).observe(el);
+    new IntersectionObserver(([en]) => { this.visible = en.isIntersecting; this.kick(); }).observe(el);
+    document.addEventListener('visibilitychange', () => this.kick());
+    this.resize();
+    if (!this.r.gl) { this.o.fillStyle = '#8f8e88'; this.o.font = '12px "Geist Mono", monospace'; this.o.fillText('This specimen needs WebGL2.', 20, 30); return; }
+    this.kick();
+  }
+  resize() { this.dpr = Math.min(2, devicePixelRatio || 1); const w = this.el.clientWidth, h = this.el.clientHeight;
+    for (const c of [this.bg, this.cv, this.ov]) { c.width = Math.max(1, Math.round(w * this.dpr)); c.height = Math.max(1, Math.round(h * this.dpr)); }
+    this.bgColor = (getComputedStyle(this.el).backgroundColor.match(/[\d.]+/g) || [11, 11, 12]).slice(0, 3).map(v => v / 255); }
+  kick() { if (this.running || !this.visible || document.hidden || !this.r.gl) return; this.running = true; this.last = performance.now() - 16; requestAnimationFrame(t => this.frame(t)); }
+  camera(w, h) {
+    const S = this.compact ? Math.min(w / 2.85, h / 1.78) : w < 600 ? Math.min(w / 2.6, h / 2.1) : Math.min(w / 2.8, h / 1.82); this.S = S;
+    const D = 6, fovy = 2 * Math.atan(h / 2 / (S * D)), az = this.camAz.x, el = (h > w * 1.2 ? 34 : 24) * DEG + this.camEl.x;
+    const ctr = [0, 0.08, this.compact ? 0.38 : 0.34], eye = v3.add(ctr, [D * Math.cos(el) * Math.sin(az), -D * Math.cos(el) * Math.cos(az), D * Math.sin(el)]);
+    return { VP: M4.mul(M4.persp(fovy, w / h, 0.1, 60), M4.lookAt(eye, ctr, [0, 0, 1])), cam: eye, S };
+  }
+  project(VP, p, w, h) { const x = VP[0] * p[0] + VP[4] * p[1] + VP[8] * p[2] + VP[12], y = VP[1] * p[0] + VP[5] * p[1] + VP[9] * p[2] + VP[13], ww = VP[3] * p[0] + VP[7] * p[1] + VP[11] * p[2] + VP[15];
+    return [(x / ww * 0.5 + 0.5) * w, (1 - (y / ww * 0.5 + 0.5)) * h, ww]; }
+  // where a screen point lands on the bench top
+  benchAt(VP, x, y, w, h) { const inv = M4.inv(VP), nx = x / w * 2 - 1, ny = 1 - y / h * 2, a = M4.apply4(inv, [nx, ny, -1, 1]), b = M4.apply4(inv, [nx, ny, 1, 1]);
+    const p0 = [a[0] / a[3], a[1] / a[3], a[2] / a[3]], p1 = [b[0] / b[3], b[1] / b[3], b[2] / b[3]]; if (Math.abs(p1[2] - p0[2]) < 1e-6) return null; const t = -p0[2] / (p1[2] - p0[2]), g = v3.lerp(p0, p1, t);
+    return t > 0 && Math.abs(g[0]) < BENCH.x - 0.02 && g[1] > BENCH.yF + 0.02 && g[1] < BENCH.yB - 0.02 ? g : null; }
+
+  frame(t) {
+    if (!this.visible || document.hidden) { this.running = false; return; }
+    const t0 = performance.now(), dt = FIXED ? 1 / 60 : clamp((t - this.last) / 1000, 0.001, this.reduced ? 1 : 1 / 20) * TS; this.last = t;
+    const w = this.el.clientWidth, h = this.el.clientHeight, lab = this.lab, sp = lab.spider; this.clock = (this.clock || 0) + (this.reduced ? 0 : dt);
+    const px = this.pointer && this.inside ? clamp(this.pointer.x / w * 2 - 1, -1, 1) : 0, py = this.pointer && this.inside ? clamp(this.pointer.y / h * 2 - 1, -1, 1) : 0;
+    this.camAz.set(px * 6 * DEG); this.camEl.set(-py * 3 * DEG); if (this.reduced) { this.camAz.snap(); this.camEl.snap(); } else { this.camAz.step(dt); this.camEl.step(dt); }
+    const { VP, cam, S } = this.camera(w, h); this.lastVP = VP;
+    const laser = this.pointer && this.inside ? this.benchAt(VP, this.pointer.x, this.pointer.y, w, h) : null;
+    this.still = laser ? this.still + dt : 0; this.laser = laser;
+    lab.update(dt, { laser, laserSpeed: this.speed, laserStill: this.still, ...this.ev }, this.reduced); this.ev = {};
+    this.speed *= Math.exp(-dt * 6);
+    const lt = laser ? v3.norm([laser[0] * 0.4, -0.9, 0.75]) : [0.3, -0.8, 0.6];
+    this.light = v3.norm(v3.lerp(this.light, lt, this.reduced ? 1 : 1 - Math.exp(-dt * 5)));
+    const items = this.scene(); this.bodyScreen = this.project(VP, sp.center(), w, h);
+    const key = v3.norm([-0.35, -0.3, 1]), LVP = M4.mul(M4.ortho(-1.8, 1.8, -1.5, 1.5, 0.5, 10), M4.lookAt(v3.add([0, 0, 0.2], v3.scale(key, 5)), [0, 0, 0.2], [0, 1, 0]));
+    this.r.draw({ VP, cam, items, light: this.light, key, LVP, bg: this.bgColor, clock: this.clock, fw: Math.max(1, Math.round(w)), fh: Math.max(1, Math.round(h)), spacing: (this.compact ? 2.4 : 2.6) * this.dpr, bloomLod: this.compact ? 2.6 : 3.4 });
+    this.annotate(w, h, VP, S, laser);
+    this.cost.push(performance.now() - t0); if (this.cost.length > 240) this.cost.shift();
+    // it never stops working: full rate while visible; with reduced motion, a still frame every half second
+    if (this.reduced) this.sleepT = setTimeout(() => requestAnimationFrame(tt => this.frame(tt)), 500); else requestAnimationFrame(tt => this.frame(tt));
+  }
+
+  scene() {
+    const lab = this.lab, sp = lab.spider, arm = lab.arm, A = sp.axes(), c = sp.center(), I = [];
+    const yel = { pattern: 0, tone: 0.66, sat: 0.92, ramp: 0.55 }, graph = { pattern: 0, tone: 0.34, sat: 0.08, ramp: 0.4 }, metal = { pattern: 1, tone: 0.7 }, rub = { pattern: 7, tone: 0.2 };
+    // ---- the bench and its machines
+    I.push({ mesh: 'cube', model: M4.T(0, (BENCH.yF + BENCH.yB) / 2, -0.04), scale: [BENCH.x, (BENCH.yB - BENCH.yF) / 2, 0.04], pattern: 5, tone: 0.34, cast: false });
+    I.push({ mesh: 'cube', model: M4.T(BOARD.c[0], BOARD.c[1], BOARD.h / 2), scale: [BOARD.hw, BOARD.hd, BOARD.h / 2], pattern: 6, tone: 0.62 });
+    I.push(drum([DOCK.c[0], DOCK.c[1], 0.009], UP, DOCK.r, 0.009, { pattern: 9, tone: 0.3, glow: lab.dockGlow.x }));
+    I.push({ mesh: 'cube', model: M4.T(DOCK.c[0] - 0.16, DOCK.c[1] + 0.1, 0.06), scale: [0.035, 0.03, 0.06], ...graph });
+    I.push({ mesh: 'sphere', model: M4.T(DOCK.c[0] - 0.16, DOCK.c[1] + 0.07, 0.1), scale: [0.012, 0.012, 0.012], pattern: 4, tone: 0.4, glow: 0.3 + 0.7 * lab.dockGlow.x });
+    const M0 = [MOTOR.c[0], MOTOR.c[1], 0];
+    I.push({ mesh: 'cube', model: M4.T(M0[0], M0[1], 0.015), scale: [0.085, 0.085, 0.015], ...graph });
+    I.push(drum([M0[0], M0[1], 0.03 + MOTOR.h / 2], UP, MOTOR.r, MOTOR.h / 2, { ...metal, tone: 0.6 }));
+    I.push(rod([M0[0], M0[1], 0.15], [M0[0], M0[1], 0.2], 0.007, metal)); I.push({ mesh: 'sphere', model: M4.T(M0[0], M0[1], 0.2), scale: [0.018, 0.012, 0.018], ...metal });
+    for (let i = 0; i < 3; i++) { const a = lab.prop + i * 2.094, tip = [M0[0] + Math.cos(a) * 0.12, M0[1] + Math.sin(a) * 0.12, 0.2]; I.push(beam([M0[0], M0[1], 0.2], tip, 0.045, 0.006, UP, yel)); }
+    I.push({ mesh: 'cube', model: M4.T(BUTTON[0], BUTTON[1], 0.016), scale: [0.045, 0.045, 0.016], ...rub });
+    I.push(drum([BUTTON[0], BUTTON[1], 0.04 - 0.01 * lab.btn.x], UP, 0.026, 0.01, { pattern: 4, tone: 0.5, sat: 0.6, glow: 0.15 + 0.85 * Math.min(1, lab.propV.x / 10) }));
+    // the parts bin and the hand-off pad
+    I.push({ mesh: 'cube', model: M4.T(BIN.c[0], BIN.c[1], 0.006), scale: [BIN.hw, BIN.hd, 0.006], ...graph });
+    for (const [x, y, hx, hy] of [[0, -BIN.hd, BIN.hw, 0.005], [0, BIN.hd, BIN.hw, 0.005], [-BIN.hw, 0, 0.005, BIN.hd], [BIN.hw, 0, 0.005, BIN.hd]]) I.push({ mesh: 'cube', model: M4.T(BIN.c[0] + x, BIN.c[1] + y, BIN.h / 2), scale: [hx, hy, BIN.h / 2], ...yel, tone: 0.5 });
+    I.push({ mesh: 'cube', model: M4.T(PAD[0], PAD[1], 0.003), scale: [0.075, 0.075, 0.003], ...rub, tone: 0.26, cast: false });
+    for (const [x, y, hx, hy] of [[0, -0.07, 0.075, 0.005], [0, 0.07, 0.075, 0.005], [-0.07, 0, 0.005, 0.075], [0.07, 0, 0.005, 0.075]]) I.push({ mesh: 'cube', model: M4.T(PAD[0] + x, PAD[1] + y, 0.004), scale: [hx, hy, 0.004], ...yel, cast: false });
+    for (const cb of CABLES) for (let i = 0; i < cb.length - 1; i++) I.push(rod(cb[i], cb[i + 1], 0.011, { ...rub, cast: false }));
+    // ---- LEDs
+    for (const l of lab.leds) { const p = l.pos, inBoard = l.state === 'board', base = inBoard ? [p[0], p[1], p[2] + 0.004] : p, up = l.state === 'held' || l.state === 'arm' ? [0, 0, 1] : UP;
+      const lit = l.lit.x, gl = { pattern: 4, tone: 0.55, sat: 0.55, ramp: 0.7, glow: 0.12 + 0.88 * lit };
+      if (!inBoard) for (const s of [-1, 1]) I.push(rod(v3.add(base, [s * 0.006, 0, 0.0]), v3.add(base, [s * 0.006, 0, 0.022]), 0.0022, metal));
+      const b0 = v3.add(base, [0, 0, inBoard ? 0 : 0.02]); I.push(drum(v3.add(b0, [0, 0, 0.004]), up, 0.017, 0.004, gl)); I.push(drum(v3.add(b0, [0, 0, 0.02]), up, 0.014, 0.014, gl));
+      I.push({ mesh: 'sphere', model: M4.T(b0[0], b0[1], b0[2] + 0.034), scale: [0.014, 0.014, 0.014], ...gl }); }
+    // ---- the arm
+    const J = arm.joints(), ay = J.yaw, side = [-Math.sin(ay), Math.cos(ay), 0], AB = [ARMB.c[0], ARMB.c[1], 0];
+    const PZ = ARMB.ped; I.push(drum([AB[0], AB[1], (PZ - 0.2) / 2], UP, 0.07, (PZ + 0.2) / 2, metal)); I.push(drum([AB[0], AB[1], -0.21], UP, 0.17, 0.015, graph)); I.push({ mesh: 'cube', model: M4.T(AB[0], (AB[1] + BENCH.yB) / 2, -0.03), scale: [0.05, (AB[1] - BENCH.yB) / 2 + 0.02, 0.025], ...graph });
+    I.push(drum([AB[0], AB[1], PZ + 0.022], UP, 0.14, 0.022, graph)); I.push(drum([AB[0], AB[1], PZ + 0.1], UP, 0.09, 0.06, yel));
+    I.push({ mesh: 'cube', model: frame([AB[0], AB[1], PZ + 0.17], side, [Math.cos(ay), Math.sin(ay), 0]), scale: [0.075, 0.05, 0.035], ...graph });
+    I.push(drum(J.S, side, 0.065, 0.075, metal)); I.push(beam(J.S, J.E, 0.075, 0.06, UP, yel)); I.push(drum(J.E, side, 0.052, 0.06, metal));
+    I.push(beam(J.E, J.W, 0.058, 0.048, UP, yel)); I.push(drum(J.W, side, 0.036, 0.05, metal));
+    const W1 = v3.add(J.W, [0, 0, -0.06]); I.push(rod(J.W, W1, 0.022, graph)); I.push({ mesh: 'cube', model: frame(v3.add(W1, [0, 0, -0.012]), side, [Math.cos(ay), Math.sin(ay), 0]), scale: [0.05, 0.022, 0.012], ...graph });
+    for (const s of [-1, 1]) { const o = v3.add(W1, v3.scale(side, s * (0.012 + 0.03 * arm.grip.x))); I.push(beam(v3.add(o, [0, 0, -0.02]), v3.add(o, [0, 0, -0.075]), 0.012, 0.03, [Math.cos(ay), Math.sin(ay), 0], metal)); }
+    I.push({ mesh: 'sphere', model: frame(v3.add(W1, [Math.cos(ay) * 0.028, Math.sin(ay) * 0.028, -0.01]), side, [Math.cos(ay), Math.sin(ay), -0.6]), scale: [0.012, 0.012, 0.012], pattern: 3, tone: 0.3, glow: arm.cam.x });
+    this.anchorsArm = { arm: v3.lerp(J.E, J.W, 0.5) };
+    // ---- the spider (sizes in body units, times SS)
+    const k = SS, hull = { pattern: 2, tone: 0.66, sat: 0.9, ramp: 0.55 };
+    I.push({ mesh: 'sphere', model: frame(c, A.r, A.f), scale: [0.088 * k, 0.112 * k, 0.042 * k], ...hull });
+    I.push({ mesh: 'sphere', model: frame(sp.toW([0, 0, -0.016], A, c), A.r, A.f), scale: [0.078 * k, 0.1 * k, 0.034 * k], ...graph });
+    const bc = sp.toW([0, -0.155, 0.028], A, c), bf = rot(A.f, A.r, 0.2);
+    I.push({ mesh: 'sphere', model: frame(bc, A.r, bf), scale: [0.07 * k, 0.1 * k, 0.055 * k], pattern: 8, tone: 0.44, sat: 0.1, glow: sp.battery });
+    I.push(rod(sp.toW([0, -0.07, 0.008], A, c), sp.toW([0, -0.1, 0.02], A, c), 0.022 * k, metal));
+    // the sensor turret pans and tilts on its own
+    const hf = rot(rot(A.f, A.u, sp.headYaw.x), rot(A.r, A.u, sp.headYaw.x), sp.headPitch.x), hr = rot(A.r, A.u, sp.headYaw.x), hu = v3.cross(hr, hf), hc = sp.toW([0, 0.108, 0.03], A, c);
+    I.push(drum(sp.toW([0, 0.1, 0.012], A, c), A.u, 0.022 * k, 0.012 * k, metal));
+    I.push({ mesh: 'sphere', model: frame(hc, hr, hf), scale: [0.048 * k, 0.04 * k, 0.03 * k], ...graph, tone: 0.36 });
+    const eye = sp.eyes.x; this.lenses = [];
+    for (const s of [-1, 1]) { const e = v3.add(hc, v3.add(v3.scale(hf, 0.03 * k), v3.scale(hr, s * 0.019 * k))); this.lenses.push(e); I.push({ mesh: 'sphere', model: frame(e, hr, hf), scale: [0.0135 * k, 0.0135 * k, 0.0135 * k], pattern: 3, tone: 0.3, glow: eye }); }
+    for (const [x, z] of [[-0.03, 0.017], [0.03, 0.017], [-0.011, 0.024], [0.011, 0.024]]) { const e = v3.add(hc, v3.add(v3.scale(hf, 0.022 * k), v3.add(v3.scale(hr, x * k), v3.scale(hu, z * k)))); I.push({ mesh: 'sphere', model: frame(e, hr, hf), scale: [0.0065 * k, 0.0065 * k, 0.0065 * k], pattern: 3, tone: 0.3, glow: eye * 0.8 }); }
+    // legs: coxa servo, femur with its hydraulic ram, knee actuator, tibia, ankle, tarsus, foot
+    this.legJ = [];
+    for (const L of sp.legs) { const [H, K, An, F] = sp.legJoints(L, A, c); this.legJ.push([L, H, K, An, F]);
+      I.push(drum(H, A.u, 0.021 * k, 0.019 * k, metal)); I.push(beam(H, K, 0.026 * k, 0.03 * k, A.u, yel));
+      const nk = v3.norm(v3.cross(v3.sub(K, H), v3.sub(An, K))), r0 = v3.add(H, v3.scale(A.u, 0.024 * k)), r1 = v3.add(v3.lerp(H, K, 0.6), v3.scale(A.u, 0.022 * k));
+      I.push(rod(r0, v3.lerp(r0, r1, 0.55), 0.008 * k, graph)); I.push(rod(v3.lerp(r0, r1, 0.45), r1, 0.0045 * k, { ...metal, tone: 0.85 }));
+      I.push(drum(K, nk, 0.02 * k, 0.017 * k, metal)); I.push(beam(K, An, 0.018 * k, 0.021 * k, A.u, graph));
+      I.push({ mesh: 'sphere', model: M4.T(...An), scale: [0.011 * k, 0.011 * k, 0.011 * k], ...metal }); I.push(rod(An, F, 0.0062 * k, metal));
+      I.push({ mesh: 'sphere', model: M4.T(F[0], F[1], F[2] + 0.006 * k), scale: [0.013 * k, 0.008 * k, 0.013 * k], ...rub }); }
+    // gripper palps
+    this.palps = sp.palpJoints(A, c);
+    for (const [B0, K, E] of this.palps) { I.push(drum(B0, A.r, 0.011 * k, 0.01 * k, metal)); I.push(beam(B0, K, 0.012 * k, 0.014 * k, A.u, yel)); I.push(beam(K, E, 0.009 * k, 0.011 * k, A.u, graph));
+      I.push({ mesh: 'sphere', model: M4.T(...E), scale: [0.007 * k, 0.007 * k, 0.007 * k], ...metal }); }
+    this.anchors = { turret: hc, carapace: sp.toW([0, 0.02, 0.04], A, c), battery: sp.toW([0, -0.16, 0.08], A, c), palp: this.palps[0][1] };
+    return I;
+  }
+
+  annotate(w, h, VP, S, laser) {
+    const o = this.o, ob = this.ob, d = this.dpr, lab = this.lab, sp = lab.spider, P = p => this.project(VP, p, w, h);
+    for (const c of [o, ob]) { c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h); c.lineCap = 'round'; c.lineJoin = 'round'; }
+    const ink = a => `rgba(236,235,230,${a})`, yel = a => `rgba(255,210,31,${a})`, mono = (px, wt = 400) => `${wt} ${px}px "Geist Mono", ui-monospace, monospace`;
+    const line = (c, pts, style, lw = 1, dash = null) => { c.strokeStyle = style; c.lineWidth = lw; if (dash) c.setLineDash(dash); c.beginPath(); pts.forEach((p, i) => { const q = P(p); i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }); c.stroke(); if (dash) c.setLineDash([]); };
+    const { x: X, yF, yB } = BENCH, WY = yB + 0.32, WT = 1.45;
+    // ---- the wall behind: pegboard, tools on hooks, a shelf of parts bins (under the engraving)
+    for (let x = -X + 0.06; x < X; x += 0.1) for (let z = 0.12; z < WT - 0.05; z += 0.1) { const q = P([x, WY, z]); ob.fillStyle = ink(0.16); ob.fillRect(q[0] - 1, q[1] - 1, 2, 2); }
+    line(ob, [[-X, WY, 0], [-X, WY, WT]], ink(0.14)); line(ob, [[X, WY, 0], [X, WY, WT]], ink(0.14));
+    const shelfZ = 1.02; line(ob, [[-X, WY, shelfZ], [X, WY, shelfZ]], ink(0.3), 1.2);
+    for (let i = 0; i < 9; i++) { const x0 = -1.32 + i * 0.3; line(ob, [[x0, WY, shelfZ], [x0, WY, shelfZ + 0.13], [x0 + 0.24, WY, shelfZ + 0.13], [x0 + 0.24, WY, shelfZ]], ink(0.2)); line(ob, [[x0 + 0.08, WY, shelfZ + 0.065], [x0 + 0.16, WY, shelfZ + 0.065]], ink(0.25)); }
+    // pliers, screwdriver, wrench: line drawings on hooks
+    const tool = (pts, s = 0.2) => line(ob, pts.map(([x, z]) => [x, WY, z]), ink(s), 1);
+    tool([[-1.1, 0.82], [-1.08, 0.6], [-1.12, 0.38]]); tool([[-1.1, 0.82], [-1.12, 0.6], [-1.06, 0.38]]); tool([[-1.13, 0.84], [-1.07, 0.84]]);
+    tool([[-0.82, 0.86], [-0.82, 0.7]], 0.24); tool([[-0.835, 0.7], [-0.805, 0.7], [-0.81, 0.42], [-0.83, 0.42], [-0.835, 0.7]]);
+    tool([[-0.6, 0.85], [-0.6, 0.45]]); tool([[-0.63, 0.88], [-0.6, 0.85], [-0.57, 0.88]]); tool([[-0.63, 0.42], [-0.6, 0.45], [-0.57, 0.42]]);
+    // a coil of solder wire on a hook
+    for (let k = 0; k < 3; k++) line(ob, Array.from({ length: 25 }, (_, i) => { const a = i / 24 * 6.283; return [1.0 + 0.09 * Math.cos(a), WY, 0.62 + k * 0.012 + 0.09 * Math.sin(a)]; }), ink(0.18));
+    // the bench's edge and legs
+    line(ob, [[-X, yF, -0.08], [X, yF, -0.08]], ink(0.3)); line(ob, [[-X, yF, -0.08], [-X, yF, -0.9]], ink(0.18)); line(ob, [[X, yF, -0.08], [X, yF, -0.9]], ink(0.18));
+    if (!this.compact) {
+      o.font = mono(10.5); o.fillStyle = ink(0.5); o.textAlign = 'center';
+      const a = P([-X, yF, -0.2]), b = P([X, yF, -0.2]); line(o, [[-X, yF, -0.2], [X, yF, -0.2]], ink(0.3));
+      for (const q of [a, b]) { o.strokeStyle = ink(0.3); o.beginPath(); o.moveTo(q[0] - 4, q[1] + 4); o.lineTo(q[0] + 4, q[1] - 4); o.stroke(); }
+      o.fillText('725', (a[0] + b[0]) / 2, a[1] + 14); o.textAlign = 'left';
+      const dq = P([DOCK.c[0], DOCK.c[1] + 0.25, 0.02]); o.fillText('DOCK · 24 V', dq[0] - 30, dq[1]);
+    }
+    // ---- the scanner's beam
+    if (sp.scanT && this.lenses) { const T = sp.scanT, e = P(v3.lerp(this.lenses[0], this.lenses[1], 0.5)), rr = T.r * 0.9;
+      const ax = [Math.cos(sp.yaw + Math.PI / 2), Math.sin(sp.yaw + Math.PI / 2)], k = 0.5 + 0.5 * Math.sin(sp.scan * Math.PI * 4 - Math.PI / 2);
+      const a = P([T.at[0] - ax[0] * rr, T.at[1] - ax[1] * rr, T.at[2]]), b = P([T.at[0] + ax[0] * rr, T.at[1] + ax[1] * rr, T.at[2]]), m = [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+      o.fillStyle = yel(0.08); o.beginPath(); o.moveTo(e[0], e[1]); o.lineTo(a[0], a[1]); o.lineTo(b[0], b[1]); o.closePath(); o.fill();
+      o.strokeStyle = yel(0.3); o.lineWidth = 1; o.beginPath(); o.moveTo(e[0], e[1]); o.lineTo(a[0], a[1]); o.moveTo(e[0], e[1]); o.lineTo(b[0], b[1]); o.stroke();
+      o.strokeStyle = yel(0.9); o.lineWidth = 1.4; o.beginPath(); o.moveTo(e[0], e[1]); o.lineTo(m[0], m[1]); o.stroke();
+      const tq = P(T.at); o.strokeStyle = yel(0.7); o.lineWidth = 1; const bx = 14 + 6 * Math.sin(this.clock * 6);
+      for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { o.beginPath(); o.moveTo(tq[0] + sx * bx, tq[1] + sy * (bx - 6)); o.lineTo(tq[0] + sx * bx, tq[1] + sy * bx); o.lineTo(tq[0] + sx * (bx - 6), tq[1] + sy * bx); o.stroke(); }
+      o.font = mono(10, 500); o.fillStyle = yel(0.95); o.fillText(T.name.toUpperCase(), tq[0] + bx + 6, tq[1] - bx); }
+    // ---- sparks
+    for (const s of sp.sparks) { const q = P(s.p), a = clamp(1 - s.life / 0.9, 0, 1); o.fillStyle = `rgba(255,236,150,${a})`; o.beginPath(); o.arc(q[0], q[1], 1.6 * a + 0.4, 0, 7); o.fill(); }
+    // ---- the laser dot
+    if (laser) { const q = P(laser), g = o.createRadialGradient(q[0], q[1], 0, q[0], q[1], 16); g.addColorStop(0, yel(0.55)); g.addColorStop(1, yel(0)); o.fillStyle = g; o.beginPath(); o.arc(q[0], q[1], 16, 0, 7); o.fill();
+      o.fillStyle = 'rgba(255,248,214,1)'; o.beginPath(); o.ellipse(q[0], q[1], 3, 2, 0, 0, 7); o.fill(); }
+    if (this.compact) { o.fillStyle = ink(0.45); o.font = mono(10, 500); o.textAlign = 'right'; o.fillText(sp.state, w - 16, h - 14); o.textAlign = 'left'; return; }
+    // ---- labels where you point
+    const cands = [];
+    if (laser) { const p = P(laser), near = q => Math.hypot(q[0] - p[0], q[1] - p[1]), add = (k, wpt) => { const q = P(wpt); cands.push([k, q, near(q)]); };
+      for (const k of ['turret', 'carapace', 'battery', 'palp']) add(k, this.anchors[k]); add('arm', this.anchorsArm.arm);
+      add('board', [BOARD.c[0], BOARD.c[1], 0.03]); add('bin', [BIN.c[0], BIN.c[1], 0.05]); add('pad', [PAD[0], PAD[1], 0.01]); add('dock', [DOCK.c[0], DOCK.c[1], 0.02]); add('motor', [MOTOR.c[0], MOTOR.c[1], 0.12]);
+      let b1 = null, b2 = null, b3 = null; for (const [L, H, K, An] of this.legJ) { const qh = P(H), qk = P(K), qr = P(v3.lerp(H, K, 0.35)); if (!b1 || near(qh) < b1[2]) b1 = ['coxa', qh, near(qh)]; if (!b2 || near(qk) < b2[2]) b2 = ['knee', qk, near(qk), L.name]; if (!b3 || near(qr) < b3[2]) b3 = ['ram', qr, near(qr)]; }
+      cands.push(b1, b2, b3); let bl = null; for (const l of lab.leds) { const q = P(l.pos); if (!bl || near(q) < bl[2]) bl = ['led', q, near(q)]; } if (bl) cands.push(bl); }
+    cands.sort((a, b) => a[2] - b[2]); const show = new Map(cands.filter(c => c[2] < 0.3 * S).slice(0, 3).map(c => [c[0], c]));
+    const hs = this.bodyScreen, placed = { l: [], r: [] };
+    KEYS.forEach((key, idx) => { if (show.has(key)) this.lastLabelPos[key] = show.get(key);
+      this.labels[key] = this.reduced ? (show.has(key) ? 1 : 0) : lerp(this.labels[key], show.has(key) ? 1 : 0, 0.14); const a = this.labels[key]; if (a < 0.01) return;
+      const c = this.lastLabelPos[key]; if (!c) return; const p = c[1];
+      let dx = p[0] - hs[0], dy = p[1] - hs[1]; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l; if (l < 4) { dx = 0.7; dy = -0.7; }
+      const right = dx >= 0, ex = p[0] + dx * 40; let ey = p[1] + dy * 40 - 20; const col = placed[right ? 'r' : 'l']; for (const y of col) if (Math.abs(ey - y) < 34) ey = y + 34; col.push(ey);
+      const lx = ex + (right ? 26 : -26), name = key === 'knee' ? `knee actuator ${c[3]}` : NAMES[key];
+      o.globalAlpha = a; o.strokeStyle = ink(0.55); o.lineWidth = 1; o.beginPath(); o.moveTo(p[0], p[1]); o.lineTo(ex, ey); o.lineTo(lx, ey); o.stroke();
+      o.fillStyle = ink(0.95); o.beginPath(); o.arc(p[0], p[1], 2.2, 0, 7); o.fill(); o.textAlign = right ? 'left' : 'right';
+      o.font = `italic 400 17px "Instrument Serif", Georgia, serif`; o.fillText(name, lx + (right ? 6 : -6), ey + 5);
+      o.fillStyle = ink(0.45); o.font = mono(9.5); o.fillText(`02.${String(idx + 1).padStart(2, '0')}`, lx + (right ? 6 : -6), ey - 12);
+      o.textAlign = 'left'; o.globalAlpha = 1; });
+    // ---- caption and readouts
+    o.fillStyle = ink(0.92); o.font = `italic 400 ${clamp(w * 0.03, 20, 28)}px "Instrument Serif", Georgia, serif`; o.fillText('Fig. 02, Arachne machina', 30, h - 46);
+    o.fillStyle = ink(0.5); o.font = mono(10.5); o.fillText(w >= 480 ? 'MORAD ROBOTICS · UNIT 02 · BENCH R-2' : 'MORAD ROBOTICS · UNIT 02', 30, h - 26);
+    const lit = lab.board.filter(Boolean).length;
+    const rows = [[sp.say ? `${sp.state} · ${sp.say.toUpperCase()}` : sp.state, 0.88, 500], [`BATTERY ${Math.round(sp.battery * 100)}% · BOARD ${lit}/5 LIT · BIN ${lab.leds.filter(l => l.state === 'bin').length}`, 0.55, 400], [`ARM A-1 ${lab.arm.state}${lab.arm.say ? ' · ' + lab.arm.say : ''}`, 0.55, 400]];
+    o.textAlign = 'right';
+    if (w >= 640) rows.forEach(([s, a, wt], i) => { o.fillStyle = ink(a); o.font = mono(i ? 10.5 : 11, wt); o.fillText(s, w - 30, h - 62 + i * 18); });
+    else rows.slice(0, 2).forEach(([s, a, wt], i) => { o.fillStyle = ink(a); o.font = mono(i ? 10.5 : 11, wt); o.fillText(s, w - 30, 42 + i * 18); });
+    o.textAlign = 'left';
+  }
+}
+
+const stage = new Specimen(document.getElementById('stage'));
+const card = document.getElementById('card');
+const slot = new Specimen(document.getElementById('slot'), { compact: true, host: card });
+card.addEventListener('click', e => e.preventDefault());
+window.__specimens = { stage, slot };
+}
+</script>
+</body>
+</html>

@@ -10,6 +10,8 @@ Living specimens, one per arm, drawn in the same vertical striation lines as the
 
 Open either `index.html` directly in a browser. It has no build step. Fonts load from Google Fonts in the prototype only; the app self-hosts them.
 
+**Prototype set 2, the worlds (22 Nov 2026):** `worlds/` holds the founder-approved second set: each creature in its own world (a forest clearing, a robotics workbench, the deep seabed), roaming on its own, with more cursor interactions. They are the spec for `prompts/04-creature-worlds-in-cards.md`; see `worlds/README.md`.
+
 **The creatures now live in `packages/creatures`** (TypeScript, raw WebGL2, `mountCreature()`), ported from these prototypes and running in the morad.com arm cards; see `docs/design/morad-com/05-creatures-in-cards.md`. These pages stay as the reference: the package's parity harness (`pnpm --filter @morad/creatures dev`) shows each one beside its port. All three accept `?fixed` (one 1/60 s step per drawn frame) for judging timing on slow renderers.
 
 ## Clean-room rules

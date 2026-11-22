@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morad creature: butterfly</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a naturalist's field plate that has come alive; exact, luminous, unhurried.
+IDEA: a butterfly living in a small forest clearing, drawn in the MORAD striation lines: it feeds, basks and explores, and lands on your fingertip if you hold still.
+PICTURE: a clearing with flowers on swaying stems, a mossy log, a twig in the light, ferns, tree trunks and light shafts behind; the butterfly coloured by iridescence the way real scales are.
+COLOUR and TYPE: near-black plate, paper-ink lines, a wine-to-coral-to-gold iridescent ramp (Studio). Instrument Serif italic labels, Geist Mono readouts.
+LAYOUT: one full stage, then the card preview beside the behaviour notes. Stacks on phones.
+*/
+:root{color-scheme:dark;--bg:#0b0b0c;--ink:#ecebe6;--quiet:#8f8e88;--rule:#232327;--studio:#ff6a4d;
+--serif:"Instrument Serif",Georgia,serif;--sans:"Geist",system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;margin-bottom:18px}
+header h1{font:400 clamp(30px,4vw,44px)/1.05 var(--serif);margin:0}
+header h1 i{font-style:italic}
+.label{font:500 11.5px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--quiet)}
+.stage{position:relative;height:min(80vh,780px);min-height:460px;border:1px solid var(--rule);background:#0b0b0c;touch-action:none;cursor:none;overflow:hidden}
+.stage canvas,.slot canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:28px;align-items:start}
+.card{position:relative;display:grid;grid-template-rows:auto 1fr;border:1px solid var(--rule);background:#0f0f11;text-decoration:none;color:inherit;min-height:330px}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;padding:18px 20px 0;gap:12px}
+.card-head h2{font:400 40px/1 var(--serif);margin:0}
+.card-head .sub{font:400 12.5px var(--mono);color:var(--quiet);white-space:nowrap}
+.card-head .sub b{color:var(--ink);font-weight:500}
+.card p{margin:6px 20px 0;color:var(--quiet);font-size:15px}
+.slot{position:relative;min-height:240px;margin-top:6px;touch-action:manipulation}
+.notes h3{font:400 28px/1.1 var(--serif);margin:0 0 12px}
+.notes dl{margin:0;display:grid;gap:12px}
+.notes dt{font:500 11.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--quiet)}
+.notes dd{margin:2px 0 0;font-size:15px;line-height:1.5}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--studio);margin-right:8px;vertical-align:1px}
+@media(max-width:820px){.row{grid-template-columns:minmax(0,1fr)}.stage{height:72vh;min-height:400px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Specimen 01 · <i>the butterfly</i></h1>
+    <span class="label">Morad creatures · prototype 4 · Studio</span>
+  </header>
+
+  <div class="stage" id="stage" role="img" aria-label="A butterfly in a forest clearing, engraved in vertical lines. It flies between flowers to feed, basks on a sunlit twig and explores. Your cursor is the sun and a fingertip: hold still and it lands on it; point at a flower and it goes there; swipe and it flees. Click the ground to grow a flower."></div>
+
+  <div class="row">
+    <a class="card" id="card" href="#card">
+      <div>
+        <div class="card-head"><h2>Studio</h2><span class="sub"><span class="dot"></span><b>studio</b>.morad.com ↗</span></div>
+        <p>Products, platforms and AI systems, built for clients.</p>
+      </div>
+      <div class="slot" id="slot" data-creature-slot="studio"></div>
+    </a>
+    <div class="notes">
+      <h3>How it behaves</h3>
+      <dl>
+        <dt>It lives in a clearing</dt><dd>It drifts from flower to flower on slow beats and glides, uncoils its proboscis to feed, basks on a sunlit twig with its wings spread, and rests side-on with them folded. It never stays put for long.</dd>
+        <dt>Your cursor is the sun, and a fingertip</dt><dd>Flowers open in your light and the butterfly basks in it. Move slowly near it in flight and it follows you. Hold still and it comes to land on your fingertip.</dd>
+        <dt>Point, and it goes</dt><dd>Hold the cursor over a flower and that is where it flies next. On the full page, click the ground and a new flower grows there; it visits the fresh one first.</dd>
+        <dt>Startle it and it flees</dt><dd>A fast swipe and it claps its wings shut and flies off high to the far side of the clearing. Tap it and it flashes its eyespots.</dd>
+      </dl>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+{
+// ================================================================ math
+const DEG = Math.PI / 180, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
+const wrapAngle = a => Math.atan2(Math.sin(a), Math.cos(a));
+const v3 = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+  scale: (a, s) => [a[0] * s, a[1] * s, a[2] * s], len: a => Math.hypot(a[0], a[1], a[2]),
+  norm: a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] };
+const M4 = {
+  mul(a, b) { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[i + 4 * k] * b[k + 4 * j]; o[i + 4 * j] = s; } return o; },
+  persp(fovy, asp, n, f) { const t = 1 / Math.tan(fovy / 2); return new Float32Array([t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]); },
+  lookAt(e, c, up) { const z = v3.norm(v3.sub(e, c)), x = v3.norm(v3.cross(up, z)), y = v3.cross(z, x);
+    return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -v3.dot(x, e), -v3.dot(y, e), -v3.dot(z, e), 1]); },
+  T: (x, y, z) => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]),
+  rz: a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); },
+  rx: a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]); },
+  ry: a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]); },
+  apply(m, p) { const x = p[0], y = p[1], z = p[2]; return [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14], m[3] * x + m[7] * y + m[11] * z + m[15]]; },
+  inv(m) { const a = m, o = new Float32Array(16);
+    const a00 = a[0], a01 = a[1], a02 = a[2], a03 = a[3], a10 = a[4], a11 = a[5], a12 = a[6], a13 = a[7], a20 = a[8], a21 = a[9], a22 = a[10], a23 = a[11], a30 = a[12], a31 = a[13], a32 = a[14], a33 = a[15];
+    const b00 = a00 * a11 - a01 * a10, b01 = a00 * a12 - a02 * a10, b02 = a00 * a13 - a03 * a10, b03 = a01 * a12 - a02 * a11, b04 = a01 * a13 - a03 * a11, b05 = a02 * a13 - a03 * a12,
+      b06 = a20 * a31 - a21 * a30, b07 = a20 * a32 - a22 * a30, b08 = a20 * a33 - a23 * a30, b09 = a21 * a32 - a22 * a31, b10 = a21 * a33 - a23 * a31, b11 = a22 * a33 - a23 * a32;
+    const det = 1 / (b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06);
+    o[0] = (a11 * b11 - a12 * b10 + a13 * b09) * det; o[1] = (a02 * b10 - a01 * b11 - a03 * b09) * det; o[2] = (a31 * b05 - a32 * b04 + a33 * b03) * det; o[3] = (a22 * b04 - a21 * b05 - a23 * b03) * det;
+    o[4] = (a12 * b08 - a10 * b11 - a13 * b07) * det; o[5] = (a00 * b11 - a02 * b08 + a03 * b07) * det; o[6] = (a32 * b02 - a30 * b05 - a33 * b01) * det; o[7] = (a20 * b05 - a22 * b02 + a23 * b01) * det;
+    o[8] = (a10 * b10 - a11 * b08 + a13 * b06) * det; o[9] = (a01 * b08 - a00 * b10 - a03 * b06) * det; o[10] = (a30 * b04 - a31 * b02 + a33 * b00) * det; o[11] = (a21 * b02 - a20 * b04 - a23 * b00) * det;
+    o[12] = (a11 * b07 - a10 * b09 - a12 * b06) * det; o[13] = (a00 * b09 - a01 * b07 + a02 * b06) * det; o[14] = (a31 * b01 - a30 * b03 - a32 * b00) * det; o[15] = (a20 * b03 - a21 * b01 + a22 * b00) * det;
+    return o; }
+};
+class Spring {
+  constructor(x = 0, omega = 6, zeta = 0.9) { this.x = x; this.v = 0; this.target = x; this.omega = omega; this.zeta = zeta; }
+  set(t, w, z) { this.target = t; if (w) this.omega = w; if (z) this.zeta = z; }
+  step(dt) { const n = Math.max(1, Math.ceil(dt * this.omega / 0.25)); const h = dt / n;
+    for (let i = 0; i < n; i++) { const a = this.omega * this.omega * (this.target - this.x) - 2 * this.zeta * this.omega * this.v; this.v += a * h; this.x += this.v * h; } }
+  settled(e = 2e-3) { return Math.abs(this.v) < e && Math.abs(this.target - this.x) < e; }
+}
+let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// ================================================================ anatomy (right wing; u along the span, v along the body, head at v < 0)
+const FORE = [[0.03,-0.10],[0.20,-0.33],[0.45,-0.52],[0.72,-0.64],[0.90,-0.62],[0.97,-0.50],[0.90,-0.34],[0.78,-0.18],[0.60,-0.06],[0.38,0.00],[0.14,0.02],[0.04,-0.02]];
+const HIND = [[0.04,0.02],[0.22,0.00],[0.48,0.05],[0.66,0.17],[0.70,0.32],[0.62,0.46],[0.54,0.56],[0.50,0.70],[0.47,0.84],[0.42,0.85],[0.41,0.70],[0.36,0.60],[0.22,0.52],[0.10,0.38],[0.04,0.20]];
+const FORE_VEINS = [[0.70,-0.62],[0.88,-0.55],[0.93,-0.42],[0.84,-0.27],[0.66,-0.10],[0.44,-0.01]];
+const HIND_VEINS = [[0.62,0.20],[0.67,0.34],[0.57,0.50],[0.46,0.72],[0.31,0.57],[0.17,0.45]];
+const FORE_SPOTS = [[0.84,-0.55],[0.88,-0.45],[0.83,-0.33],[0.73,-0.21],[0.58,-0.11]];
+const HIND_SPOTS = [[0.60,0.24],[0.61,0.36],[0.42,0.62],[0.30,0.50]];
+const WING = { fore: { umax: 1.0, v0: -0.70, v1: 0.08, vc: -0.30 }, hind: { umax: 0.75, v0: -0.04, v1: 0.90, vc: 0.35 } };
+// slim, stylised body: [scale, offset, tone] for abdomen, thorax, head
+const BODY = [[[0.019, 0.185, 0.021], [0, -0.2, 0.022], 0.6], [[0.029, 0.072, 0.03], [0, 0.03, 0.028], 0.7], [[0.021, 0.021, 0.021], [0, 0.122, 0.034], 0.78]];
+const HINGE = 0.022;
+const ANATOMY = [
+  { name: 'apex', part: 'fore', u: 0.93, v: -0.56 }, { name: 'costa', part: 'fore', u: 0.46, v: -0.50 },
+  { name: 'discal cell', part: 'fore', u: 0.30, v: -0.22 }, { name: 'ocellus', part: 'hind', u: 0.47, v: 0.40 },
+  { name: 'tail', part: 'hind', u: 0.46, v: 0.80 }, { name: 'tornus', part: 'hind', u: 0.30, v: 0.56 },
+  { name: 'thorax', part: 'body', p: [0, 0.03, 0.05] }, { name: 'abdomen', part: 'body', p: [0, -0.28, 0.03] },
+];
+
+function splinePath(ctx, pts) {
+  const n = pts.length; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 0; i < n; i++) { const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    ctx.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]); }
+  ctx.closePath();
+}
+function densify(pts, k = 10) { const n = pts.length, out = [];
+  for (let i = 0; i < n; i++) { const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    for (let j = 0; j < k; j++) { const s = j / k, m = 1 - s; out.push([0, 1].map(q => m * m * m * p1[q] + 3 * m * m * s * c1[q] + 3 * m * s * s * c2[q] + s * s * s * p2[q])); } }
+  return out; }
+function inPoly(poly, x, y) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j];
+  if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
+function innerContour(ctx, pts, origin, k, style) {
+  ctx.save(); ctx.translate(origin[0], origin[1]); ctx.scale(k, k); ctx.translate(-origin[0], -origin[1]); splinePath(ctx, pts); ctx.restore();
+  ctx.strokeStyle = style; ctx.lineWidth = 0.012; ctx.stroke();
+}
+
+// Paint one wing's pattern texture. R = upper-side tone, G = scale colour (1.0 marks the eyespot), B = underside tone, A = coverage.
+function paintWing(kind, N = 512) {
+  const W = WING[kind], outline = kind === 'fore' ? FORE : HIND;
+  const mk = () => { const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d');
+    x.setTransform(N / W.umax, 0, 0, N / (W.v1 - W.v0), 0, -W.v0 * N / (W.v1 - W.v0)); return [c, x]; };
+  const [cu, u] = mk(), [cd, d] = mk();
+  const C = (tone, sat = 0) => `rgb(${Math.round(clamp(tone, 0, 1) * 255)},${Math.round(clamp(sat, 0, 1) * 255)},0)`;
+  // ---- upper side
+  splinePath(u, outline); u.save(); u.clip();
+  const base = kind === 'fore' ? [0.04, -0.04] : [0.04, 0.04];
+  const g = u.createRadialGradient(base[0], base[1], 0, base[0], base[1], kind === 'fore' ? 1.0 : 0.85);
+  g.addColorStop(0, C(0.9, 0.30)); g.addColorStop(0.5, C(0.56, 0.82)); g.addColorStop(1, C(0.28, 0.9));
+  u.fillStyle = g; u.fillRect(-0.2, -1, 1.4, 2.2);
+  if (kind === 'fore') { u.fillStyle = C(0.66, 0.55); u.beginPath(); u.moveTo(0.06, -0.06); u.lineTo(0.40, -0.35); u.lineTo(0.47, -0.21); u.lineTo(0.09, -0.02); u.closePath(); u.fill(); }
+  u.lineJoin = 'round'; u.strokeStyle = C(0.05, 0.25); u.lineWidth = kind === 'fore' ? 0.17 : 0.16; splinePath(u, outline); u.stroke();
+  innerContour(u, outline, base, kind === 'fore' ? 0.86 : 0.84, C(0.78, 0.4));
+  if (kind === 'fore') { u.strokeStyle = C(0.96, 0.9); u.lineWidth = 0.05; u.lineCap = 'round'; u.beginPath(); u.moveTo(0.60, -0.55); u.lineTo(0.79, -0.40); u.stroke(); u.lineCap = 'butt'; }
+  u.strokeStyle = C(0.05, 0.15); u.lineWidth = 0.014;
+  for (const [x, y] of (kind === 'fore' ? FORE_VEINS : HIND_VEINS)) { u.beginPath(); u.moveTo(base[0], base[1]); u.quadraticCurveTo(x * 0.5, y * (kind === 'fore' ? 0.62 : 0.45) + (kind === 'fore' ? -0.02 : 0.04), x, y); u.stroke(); }
+  for (const [x, y] of (kind === 'fore' ? FORE_SPOTS : HIND_SPOTS)) { u.fillStyle = C(0.94, 0.1); u.beginPath(); u.arc(x, y, 0.018, 0, 7); u.fill(); }
+  if (kind === 'hind') { const ex = 0.47, ey = 0.40;
+    u.fillStyle = C(0.06, 0.2); u.beginPath(); u.arc(ex, ey, 0.098, 0, 7); u.fill();
+    u.fillStyle = C(0.97, 1); u.beginPath(); u.arc(ex, ey, 0.08, 0, 7); u.fill();
+    u.fillStyle = C(0.34, 1); u.beginPath(); u.arc(ex, ey, 0.052, 0, 7); u.fill();
+    u.fillStyle = C(1, 0); u.beginPath(); u.arc(ex - 0.013, ey - 0.013, 0.016, 0, 7); u.fill(); }
+  u.restore();
+  // ---- underside: what you see at rest. Soft wine-to-coral, a postmedian line, pale crescents, a ringed eyespot
+  splinePath(d, outline); d.save(); d.clip();
+  const gd = d.createRadialGradient(base[0], base[1], 0, base[0], base[1], kind === 'fore' ? 1 : 0.85);
+  gd.addColorStop(0, C(0.62)); gd.addColorStop(0.55, C(0.46)); gd.addColorStop(1, C(0.3));
+  d.fillStyle = gd; d.fillRect(-0.2, -1, 1.4, 2.2);
+  for (let i = 0; i < 36; i++) { d.fillStyle = C(0.3 + rand() * 0.25); d.globalAlpha = 0.3; d.beginPath();
+    d.ellipse(rand() * W.umax, W.v0 + rand() * (W.v1 - W.v0), 0.02 + rand() * 0.04, 0.008 + rand() * 0.016, rand() * 3, 0, 7); d.fill(); }
+  d.globalAlpha = 1;
+  innerContour(d, outline, base, 0.64, C(0.82)); innerContour(d, outline, base, 0.87, C(0.7));
+  d.strokeStyle = C(0.24); d.lineWidth = 0.009;
+  for (const [x, y] of (kind === 'fore' ? FORE_VEINS : HIND_VEINS)) { d.beginPath(); d.moveTo(base[0], base[1]); d.quadraticCurveTo(x * 0.5, y * 0.55, x, y); d.stroke(); }
+  outline.forEach(([x, y], i) => { if (i < 2 || i > outline.length - 2) return; const cx = base[0] + (x - base[0]) * 0.93, cy = base[1] + (y - base[1]) * 0.93;
+    d.fillStyle = C(0.95); d.beginPath(); d.arc(cx, cy, 0.013, 0, 7); d.fill(); });
+  const eye = kind === 'hind' ? [0.47, 0.40, 0.062] : [0.80, -0.48, 0.04];
+  d.fillStyle = C(0.18); d.beginPath(); d.arc(eye[0], eye[1], eye[2] * 1.15, 0, 7); d.fill();
+  d.fillStyle = C(0.9); d.beginPath(); d.arc(eye[0], eye[1], eye[2], 0, 7); d.fill();
+  d.fillStyle = C(0.22); d.beginPath(); d.arc(eye[0], eye[1], eye[2] * 0.62, 0, 7); d.fill();
+  d.fillStyle = C(1); d.beginPath(); d.arc(eye[0] - eye[2] * 0.2, eye[1] - eye[2] * 0.2, eye[2] * 0.2, 0, 7); d.fill();
+  d.strokeStyle = C(0.16); d.lineWidth = 0.1; splinePath(d, outline); d.stroke();
+  d.restore();
+  // ---- pack
+  const iu = cu.getContext('2d').getImageData(0, 0, N, N), id = cd.getContext('2d').getImageData(0, 0, N, N);
+  const out = new ImageData(N, N);
+  for (let i = 0; i < N * N * 4; i += 4) { out.data[i] = iu.data[i]; out.data[i + 1] = iu.data[i + 1]; out.data[i + 2] = id.data[i]; out.data[i + 3] = iu.data[i + 3]; }
+  return out;
+}
+
+const smooth = x => x * x * (3 - 2 * x), sstep = (a, b, x) => smooth(clamp((x - a) / (b - a), 0, 1));
+const TS = +new URLSearchParams(location.search).get('ts') || 1; // test-only time scale
+const FIXED = new URLSearchParams(location.search).has('fixed'); // test-only: one 60 Hz step per frame
+// a model matrix from a centre and two axes (x, y); z completes the frame
+function frame(c, x, y) { y = v3.norm(y); x = v3.norm(v3.sub(x, v3.scale(y, v3.dot(x, y)))); const z = v3.cross(x, y);
+  return new Float32Array([x[0], x[1], x[2], 0, y[0], y[1], y[2], 0, z[0], z[1], z[2], 0, c[0], c[1], c[2], 1]); }
+const rotv = (v, k, a) => { const c = Math.cos(a), s = Math.sin(a), d = v3.dot(k, v), x = v3.cross(k, v); return [v[0] * c + x[0] * s + k[0] * d * (1 - c), v[1] * c + x[1] * s + k[1] * d * (1 - c), v[2] * c + x[2] * s + k[2] * d * (1 - c)]; };
+const UP = [0, 0, 1];
+if (!v3.lerp) v3.lerp = (a, b, s) => [lerp(a[0], b[0], s), lerp(a[1], b[1], s), lerp(a[2], b[2], s)];
+M4.Sc = s => new Float32Array([s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1]);
+const bez2 = (a, b, c, s) => [0, 1, 2].map(k => (1 - s) * (1 - s) * a[k] + 2 * (1 - s) * s * b[k] + s * s * c[k]);
+
+// ================================================================ the clearing (1 unit = the butterfly's forewing, about 4 cm)
+// world: x right, y away from you, z up. The forest floor is z = 0.
+const WORLD = { x: 3.3, y0: -1.2, y1: 1.6 };
+const FLY = { x: 3.0, y: 1.2, z: 1.65 };
+class Flower {
+  constructor(x, y, h, r, kind, lean, grown = 1) {
+    this.base = [x, y, 0]; this.h = h; this.r = r; this.kind = kind; this.lean = lean; this.ph = rand() * 6.28;
+    this.grow = new Spring(grown, 1.4, 1); this.grow.set(1); this.open = new Spring(0.7, 1.2, 1); this.dip = new Spring(0, 7, 0.5);
+    this.nectar = 0.6 + rand() * 0.4; this.name = { daisy: 'Leucanthemum', cone: 'Echinacea', umbel: 'Lantana' }[kind];
+  }
+  // the bloom: where the stem ends, which way it faces
+  top(t) { const g = this.grow.x, sw = 0.035 * this.h * Math.sin(t * 0.7 + this.ph) + 0.015 * this.h * Math.sin(t * 1.9 + this.ph * 2);
+    return [this.base[0] + (this.lean * this.h + sw) * g, this.base[1] + 0.02 * Math.sin(t * 0.6 + this.ph), this.h * g - this.dip.x * 0.06]; }
+  // where a butterfly stands on it
+  surfaceAt(t) { const T = this.top(t), up = this.kind === 'cone' ? this.r * 0.36 : this.kind === 'umbel' ? this.r * 0.52 : this.r * 0.12; return [T[0], T[1], T[2] + up * this.grow.x]; }
+  perchAt(t) { const s = this.surfaceAt(t); return [s[0], s[1], s[2] + LIFT]; }
+  step(dt, sun, R) { this.open.set(clamp(0.55 + 0.45 * sun, 0, 1)); this.nectar = Math.min(1, this.nectar + dt / 26);
+    for (const s of [this.grow, this.open, this.dip]) R ? s.snap?.() ?? (s.x = s.target) : s.step(dt); }
+}
+class World {
+  constructor() {
+    this.flowers = [[-2.0, 0.25, 0.8, 0.17, 'daisy', 0.1], [-0.5, 0.75, 1.15, 0.19, 'cone', -0.06], [0.55, -0.2, 0.55, 0.15, 'daisy', -0.12], [1.7, 0.5, 0.95, 0.16, 'umbel', 0.08], [2.5, -0.4, 0.45, 0.13, 'daisy', 0.15]]
+      .map(a => new Flower(...a));
+    // a fallen branch with a young leafy shoot rising into a patch of light; a broad-leaved plant; a fern
+    this.branch = buildBranch();
+    this.leafPlant = { base: [1.0, 1.05, 0], leaves: [[0.28, 0.6, 0.25], [0.42, -2.2, 0.15], [0.54, 2.0, 0.05]] };   // [height, heading, droop]
+    this.fern = { base: [2.75, 1.15, 0] };
+    this.t = 0;
+  }
+  // places to land: every flower (to feed), the sunlit twig leaf and the broad leaf (to bask), the log (to rest)
+  perches() { const t = this.t, out = this.flowers.filter(f => f.grow.x > 0.85).map(f => ({ kind: 'flower', ref: f, name: f.name, pos: f.perchAt(t) }));
+    out.push({ kind: 'leaf', name: 'leafy shoot', pos: this.baskAt(), key: 'twig' });
+    const bl = this.plantLeaf(0); out.push({ kind: 'leaf', name: 'broad leaf', pos: v3.add(bl.c, [0, 0, 0.014 + LIFT]), key: 'leafplant' });
+    out.push({ kind: 'log', name: 'fallen branch', pos: v3.add(this.branch.rest, [0, 0, LIFT]), key: 'log' }); return out; }
+  refresh(p) { if (p.kind === 'flower') p.pos = p.ref.perchAt(this.t); else if (p.key === 'twig') p.pos = this.baskAt(); else if (p.key === 'leafplant') p.pos = v3.add(this.plantLeaf(0).c, [0, 0, 0.014 + LIFT]); return p; }
+  // the bask leaf, gently fluttering
+  leafDir(L) { const k = Math.sin(this.t * 1.7 + L.ph) * 0.05 + Math.sin(this.t * 0.6 + L.ph * 2) * 0.03; return v3.norm(v3.add(L.dir, [k, 0, k * 0.6])); }
+  baskAt() { const L = this.branch.bask, d = this.leafDir(L); return v3.add(L.base, [d[0] * L.len * 0.5, d[1] * L.len * 0.5, d[2] * L.len * 0.5 + 0.012 + LIFT]); }
+  plantLeaf(k) { const B = this.leafPlant.base, [h, hd, droop] = this.leafPlant.leaves[k], p = [B[0], B[1], h], dir = v3.norm([Math.cos(hd), Math.sin(hd) * 0.6, -droop + 0.05 * Math.sin(this.t * 0.8 + k)]);
+    return { p, dir, c: v3.add(p, v3.scale(dir, 0.2)) }; }
+  step(dt, sunAt, R) { this.t += dt; for (const f of this.flowers) f.step(dt, sunAt ? clamp(1 - d2(sunAt, f.base) / 1.6, 0, 1) : 0.2, R); }
+  grow(x, y) { if (this.flowers.length >= 8) this.flowers.splice(5, 1); const kinds = ['daisy', 'cone', 'umbel'], f = new Flower(x, y, 0.45 + rand() * 0.5, 0.13 + rand() * 0.05, kinds[Math.floor(rand() * 3)], (rand() - 0.5) * 0.25, 0.02); f.nectar = 1; f.fresh = true; this.flowers.push(f); return f; }
+}
+const d2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+// ================================================================ the creature
+const REST_Z = 0.07, BS = 1.0, LIFT = REST_Z * BS;   // the butterfly is drawn at 0.6 of its model size, about life size against the flowers
+const POLY = { fore: densify(FORE), hind: densify(HIND) };
+class Butterfly {
+  constructor(world) {
+    this.world = world; const P = world.perches(); this.perch = P[2]; this.pos = this.perch.pos.slice(); this.vel = [0, 0, 0];
+    this.thF = new Spring(84 * DEG, 6, 0.9); this.thH = new Spring(78 * DEG, 4, 0.85);
+    this.twF = 0; this.twH = 0; this.bendF = 0; this.bendH = 0;
+    this.yaw = new Spring(Math.PI / 2, 2.5, 1); this.pitch = new Spring(0, 5, 1); this.roll = new Spring(0, 4, 1);
+    this.ant = new Spring(0, 9, 0.7); this.sun = new Spring(0, 3.5, 1); this.tongue = new Spring(0, 3, 1);
+    this.temp = 26; this.flash = 0; this.sweepF = 0; this.env = 1; this.t = 0; this.mode = 'perched'; this.state = 'FEEDING';
+    this.alertUntil = 0; this.alertCD = 0; this.display = null; this.lastDisplayEnd = -9; this.settleUntil = 0;
+    this.phase = 0; this.freq = 0; this.prevF = this.thF.x; this.prevH = this.thH.x; this.visits = 0; this.fingerCD = 0;
+    this.begin(); this.yaw.x = this.yaw.target = this.perchYaw;
+  }
+  get flying() { return this.mode !== 'perched'; }
+  // Is the world point behind a wing (or inside the body) as seen from the camera? Both points in body space.
+  occluded(camL, pL, withBody = true) {
+    const d = v3.sub(pL, camL);
+    for (const kind of ['fore', 'hind']) { const th0 = kind === 'fore' ? this.thF.x : this.thH.x, bend = kind === 'fore' ? this.bendF : this.bendH, W = WING[kind];
+      for (const side of [-1, 1]) { let th = th0;
+        for (let it = 0; it < 2; it++) { const c = Math.cos(th), s = Math.sin(th), n = [-s, 0, side * c], den = v3.dot(n, d); if (Math.abs(den) < 1e-6) break;
+          const tt = v3.dot(n, v3.sub([side * HINGE, 0, 0.025], camL)) / den; if (tt <= 0.001 || tt >= 0.985) break;
+          const hp = v3.add(camL, v3.scale(d, tt)), u = (hp[0] - side * HINGE) * side * c + (hp[2] - 0.025) * s, v = -hp[1];
+          if (it === 0) { th = th0 + bend * u * u; continue; }
+          const sw = kind === 'fore' ? this.sweepF : 0, uu = u * Math.cos(sw) + v * Math.sin(sw), vv = -u * Math.sin(sw) + v * Math.cos(sw);
+          if (uu >= 0 && uu <= W.umax && inPoly(POLY[kind], uu, vv)) return true; } } }
+    if (withBody) for (const [sc, off] of BODY) { const oo = [(camL[0] - off[0]) / sc[0], (camL[1] - off[1]) / sc[1], (camL[2] - off[2]) / sc[2]], dd = [d[0] / sc[0], d[1] / sc[1], d[2] / sc[2]];
+      const a = v3.dot(dd, dd), bq = 2 * v3.dot(oo, dd), cq = v3.dot(oo, oo) - 1, disc = bq * bq - 4 * a * cq; if (disc < 0) continue;
+      const t1 = (-bq - Math.sqrt(disc)) / (2 * a); if (t1 > 0.001 && t1 < 0.985) return true; }
+    return false;
+  }
+  // what it does once it has landed, and for how long: never long
+  begin() { const p = this.perch, t = this.t;
+    if (p.kind === 'flower') { this.act = { kind: 'feed', until: t + 3.5 + rand() * 2.5 }; p.ref.dip.v -= 1.2; }
+    else if (p.kind === 'finger') this.act = { kind: 'finger', until: t + 9 };
+    else if (p.kind === 'leaf') this.act = { kind: 'bask', until: t + 3 + rand() * 2 };
+    else this.act = { kind: 'rest', until: t + 2 + rand() * 1.5 };
+    // side-on to you when it settles with its wings folded; turned a little toward the light to bask
+    // (whichever side is nearer the way it is already facing, so it settles without spinning round)
+    const cur = this.yaw ? this.yaw.x : Math.PI / 2, pick = opts => opts.reduce((a, b) => Math.abs(wrapAngle(a - cur)) < Math.abs(wrapAngle(b - cur)) ? a : b);
+    this.perchYaw = p.kind === 'leaf' ? pick([-1, 1].map(s => s * (0.35 + rand() * 0.4))) : pick([Math.PI / 2, -Math.PI / 2]) + (rand() - 0.5) * 0.5;
+  }
+  warn() { if (this.flying) return; if (this.display || this.t - this.lastDisplayEnd < 2.5) { this.flee(null); return; }
+    this.display = { t0: this.t }; this.flash = 1; this.ant.v += 8; }
+  startle() { if (this.flying || this.t < this.alertCD || this.display) return; this.alertUntil = this.t + 0.45; this.alertCD = this.t + 1.6; this.ant.v += 6; }
+  // pick somewhere to go next: flowers with nectar, the one you point at, never the same place twice in a row
+  choose(pointed) { const P = this.world.perches().filter(p => !(this.perch && p.kind === this.perch.kind && (p.ref ? p.ref === this.perch.ref : p.key === this.perch.key)));
+    if (pointed) { const m = P.find(p => p.ref === pointed); if (m) return m; }
+    const fresh = P.find(p => p.ref && p.ref.fresh); if (fresh) { fresh.ref.fresh = false; return fresh; }
+    const w = P.map(p => p.kind === 'flower' ? 0.25 + p.ref.nectar * 1.6 : p.kind === 'leaf' ? 0.7 : 0.25);
+    let s = w.reduce((a, b) => a + b, 0) * rand(); for (let i = 0; i < P.length; i++) { s -= w[i]; if (s <= 0) return P[i]; } return P[0]; }
+  // fly to a perch on a lazy arc: lift off, drift over in the open, come in from above
+  flyTo(perch, kind = 'travel', extra = 0) {
+    const P0 = this.pos, P1 = perch.pos, b = FLY, at = p => [clamp(p[0], -b.x, b.x), clamp(p[1], -b.y, b.y), clamp(p[2], 0.25, b.z)];
+    const mid = v3.lerp(P0, P1, 0.5), side = v3.norm([-(P1[1] - P0[1]) || 1, P1[0] - P0[0], 0]), wig = (rand() - 0.5) * 1.2;
+    const wps = [at(v3.add(P0, [(rand() - 0.5) * 0.4, -0.25, 0.5])), at(v3.add(mid, [side[0] * wig, side[1] * wig - 0.2, Math.max(P0[2], P1[2]) - mid[2] + 0.35 + extra * 0.5]))];
+    for (let i = 0; i < extra * 2; i++) wps.push(at([(rand() - 0.5) * 4.6, (rand() - 0.5) * 1.6, 0.9 + rand() * 0.6]));
+    wps.push(at(v3.add(P1, [0, -0.25, 0.45])));
+    if (this.flying) wps.shift();
+    this.flight = { wps, i: 0, t0: this.t, kind }; this.perch = perch;
+    if (!this.flying) { this.phase = Math.PI / 2; this.freq = 2.4; this.vel = [0, 0, 0.45]; this.env = 1; this.rhythm = { gliding: false, until: this.t + 1.6 }; }
+    this.mode = 'flight'; this.display = null; this.act = null;
+  }
+  flee(cursor) { const P = this.world.perches(), far = P.slice().sort((a, b) => d2(b.pos, this.pos) - d2(a.pos, this.pos))[0]; this.flyTo(far, 'flee', 0.6); this.ant.v += 6; }
+
+  update(dt, inp, reduced) {
+    const t = (this.t += dt);
+    this.sun.set(inp.sunPresent ? 1 : 0, 3.2, 1); this.sun.step(dt);
+    const sun = clamp(Math.max(this.sun.x, inp.shaft || 0), 0, 1);
+    const open = Math.max(0, Math.cos(this.thF.x));
+    this.temp += dt * (6 * sun * open + (this.flying ? 2 : 0) - 0.35 * (this.temp - 24));
+    if (this.temp > 35.5) this.cooling = true; if (this.temp < 33.5) this.cooling = false;
+    this.flash = Math.max(0, this.flash - dt / 2.2);
+    if (this.perch && !this.flying && this.perch.kind !== 'finger') this.world.refresh(this.perch);
+    if (reduced) {
+      // no flight: it changes perch every few seconds without moving between them
+      if (!this.act || t > this.act.until + 4) { this.perch = this.choose(inp.pointFlower); this.begin(); }
+      this.mode = 'perched'; this.flight = null; this.pos = this.perch.pos.slice(); this.vel = [0, 0, 0];
+      const feed = this.act.kind === 'feed'; this.thF.x = sun > 0.25 && !feed ? 16 * DEG : 82 * DEG; this.thH.x = this.thF.x - 4 * DEG; this.thF.v = this.thH.v = 0;
+      this.yaw.x = this.perchYaw; this.pitch.x = this.roll.x = 0; this.ant.x = 0; this.tongue.x = feed ? 1 : 0; this.sun.x = this.sun.target; this.sun.v = 0;
+      this.twF = this.twH = this.bendF = this.bendH = 0; this.sweepF = 0; this.state = feed ? 'FEEDING' : sun > 0.25 ? 'BASKING' : 'RESTING'; return;
+    }
+    if (this.flying) this.updateFlight(dt, inp); else this.updatePerched(dt, inp, sun);
+    const dF = (this.thF.x - this.prevF) / Math.max(dt, 1e-3), dH = (this.thH.x - this.prevH) / Math.max(dt, 1e-3);
+    this.bendF = lerp(this.bendF, clamp(-0.009 * dF, -0.5, 0.5), 0.6); this.bendH = lerp(this.bendH, clamp(-0.011 * dH, -0.55, 0.55), 0.6);
+    this.prevF = this.thF.x; this.prevH = this.thH.x;
+    this.yaw.step(dt); this.pitch.step(dt); this.roll.step(dt); this.ant.step(dt); this.tongue.step(dt);
+    this.sweepF = 24 * DEG * clamp((this.thF.x - 45 * DEG) / (40 * DEG), 0, 1) * (this.flying ? 0.35 : 1);
+  }
+
+  updatePerched(dt, inp, sun) {
+    const t = this.t, A = this.act; let thT = 84 * DEG, w = 5, z = 0.9, state = 'RESTING', tongueT = 0;
+    if (inp.threat === 'flee' && t > this.settleUntil) { this.flee(inp.finger); return; }
+    if (inp.threat) this.startle();
+    // hold still and it comes to your fingertip; point at a flower and it goes there next
+    if (inp.fingerStill > 1.2 && inp.finger && !inp.pointFlower && A.kind !== 'finger' && t > this.fingerCD && t > this.settleUntil + 0.4) { this.flyTo({ kind: 'finger', name: 'fingertip', pos: v3.add(inp.finger, [0, 0, LIFT]) }, 'visit'); return; }
+    if (A.kind === 'finger' && (!inp.finger || inp.fingerStill < 0.05 && inp.speed > 140 || t > A.until)) { this.fingerCD = t + 6; this.flyTo(this.choose(inp.pointFlower), 'travel'); return; }
+    if (inp.pointFlower && inp.pointHeld > 0.6 && this.perch.ref !== inp.pointFlower && t > this.settleUntil + 0.6 && A.kind !== 'finger') { this.flyTo(this.choose(inp.pointFlower), 'travel'); return; }
+    if (t > A.until && t > this.settleUntil) { this.flyTo(this.choose(inp.pointFlower), 'travel'); return; }
+    const breath = Math.sin(t * 2 * Math.PI / 3.4) * 0.5 + 0.5;
+    if (A.kind === 'feed') { state = 'FEEDING'; tongueT = t > this.settleUntil ? 1 : 0; this.perch.ref.nectar = Math.max(0, this.perch.ref.nectar - dt / 9);
+      const k = ((t - A.until) % 2.8 + 2.8) % 2.8; thT = (k < 0.9 ? lerp(84, 48, Math.sin(Math.PI * k / 0.9)) : 84) * DEG; w = 3.2; }
+    else if (A.kind === 'bask' || A.kind === 'finger') { state = A.kind === 'finger' ? 'ON YOUR FINGER' : sun > 0.25 ? (this.temp < 31 ? 'WARMING' : 'BASKING') : 'RESTING';
+      if (sun > 0.25 || A.kind === 'finger') thT = (this.cooling ? 46 - 5 * breath : 4 + 9 * breath) * DEG; else thT = (40 + 8 * breath) * DEG; w = 3.2; }
+    else { state = 'RESTING'; const k = (t * 0.7) % 3; if (k < 0.4) thT = 50 * DEG; }
+    if (inp.finger && inp.cursorDist < 0.6 && inp.speed < 650 && A.kind !== 'finger') { thT = Math.max(thT, 58 * DEG); state = 'WARY'; w = 3.2; }
+    if (t < this.settleUntil) state = 'SETTLING';
+    if (t < this.alertUntil) { thT = 86 * DEG; w = 11; z = 1; state = 'ALERT'; }
+    let flick = null;
+    if (this.display) { const k = Math.min(4, Math.floor((t - this.display.t0) / 0.42)); flick = [4, 40, 4, 4, 4][k] * DEG; state = 'DISPLAY';
+      if (t - this.display.t0 > 2.2) { this.display = null; this.lastDisplayEnd = t; } }
+    const tF = flick ?? thT, tH = flick != null ? flick + 4 * DEG : thT - (thT > 60 * DEG ? 7 : 3) * DEG;
+    this.thF.set(tF, flick != null ? 13 : w, flick != null ? 0.75 : z); this.thH.set(tH, flick != null ? 10 : w * 0.66, flick != null ? 0.8 : z);
+    this.thF.step(dt); this.thH.step(dt);
+    this.twF = lerp(this.twF, 0, 0.1); this.twH = lerp(this.twH, 0, 0.1);
+    let yawT = this.perchYaw;
+    if (inp.sunPlate && sun > 0.25 && A.kind !== 'feed') { const dx = inp.sunPlate[0] - this.pos[0], dy = inp.sunPlate[1] - this.pos[1]; yawT = this.perchYaw + clamp(wrapAngle(Math.atan2(dx, -dy) - this.perchYaw), -0.6, 0.6); }
+    this.yaw.set(this.yaw.x + wrapAngle(yawT - this.yaw.x), 2.3, 1); this.pitch.set(A.kind === 'feed' ? -0.12 : 0, 4, 1); this.roll.set(0, 3, 1);
+    this.ant.set(state === 'WARY' || state === 'ALERT' || state === 'DISPLAY' ? 0.4 : A.kind === 'finger' ? 0.25 : 0, 9, 0.7); this.tongue.set(tongueT, 3, 1);
+    if (A.kind === 'finger' && inp.finger) this.perch.pos = v3.add(inp.finger, [0, 0, LIFT]);
+    this.pos = this.perch.pos.slice(); this.vel = [0, 0, 0];
+    this.state = state;
+  }
+
+  updateFlight(dt, inp) {
+    const t = this.t, f = this.flight, b = FLY;
+    if (inp.threat === 'flee' && f.kind !== 'flee' && t - f.t0 > 0.6) { this.flee(inp.finger); return; }
+    // in the air it changes its mind: your fingertip, a flower you point at
+    if (inp.fingerStill > 1.2 && inp.finger && !inp.pointFlower && this.perch.kind !== 'finger' && t > this.fingerCD) { this.flyTo({ kind: 'finger', name: 'fingertip', pos: v3.add(inp.finger, [0, 0, LIFT]) }, 'visit'); return; }
+    if (this.perch.kind === 'finger') { if (!inp.finger || (inp.speed > 140 && inp.fingerStill < 0.05)) { this.fingerCD = t + 6; this.flyTo(this.choose(inp.pointFlower), 'travel'); return; } this.perch.pos = v3.add(inp.finger, [0, 0, LIFT]); }
+    else if (inp.pointFlower && inp.pointHeld > 0.6 && this.perch.ref !== inp.pointFlower) { this.flyTo(this.choose(inp.pointFlower), 'travel'); return; }
+    else this.world.refresh(this.perch);
+    const landing = f.i >= f.wps.length || t - f.t0 > 16;
+    // move slowly near it in the air and it follows you for a while
+    const follow = !landing && f.kind !== 'flee' && inp.finger && inp.speed > 30 && inp.speed < 500 && v3.len(v3.sub(inp.finger, this.pos)) < 1.6 && (f.followed || 0) < 6;
+    if (follow) f.followed = (f.followed || 0) + dt;
+    let target = landing ? this.perch.pos : follow ? v3.add(inp.finger, [0.35 * Math.cos(t * 0.9), -0.2, 0.25 + 0.15 * Math.sin(t * 1.3)]) : f.wps[f.i];
+    const dx = v3.sub(target, this.pos), dist = v3.len(dx);
+    // a calm rhythm: a few slow beats, then a glide on still wings
+    if (!landing && t > this.rhythm.until) { const g = !this.rhythm.gliding; this.rhythm = { gliding: g, until: t + (g ? 0.7 + rand() * 0.8 : (2 + Math.floor(rand() * 3)) / 2.2) }; }
+    const glide = this.rhythm.gliding && !landing;
+    this.env = lerp(this.env, glide ? 0.1 : 1, 1 - Math.exp(-dt * 3));
+    const speed = landing ? clamp(dist * 1.3, 0.12, 0.6) : f.kind === 'flee' ? 1.1 : follow ? 0.55 : 0.72;
+    const des = v3.scale(v3.norm(dx), speed); des[2] += landing ? 0 : (glide ? -0.1 : 0.08);
+    const k = Math.min(1, dt * (landing ? 2.2 : 1.4));
+    this.vel = v3.add(this.vel, v3.scale(v3.sub(des, this.vel), k));
+    const j = landing ? Math.min(1, dist * 2) : 1;
+    this.vel[0] += (Math.sin(t * 1.3) + 0.5 * Math.sin(t * 2.1 + 1)) * 0.3 * dt * j;
+    this.vel[1] += (Math.cos(t * 1.1) + 0.4 * Math.sin(t * 1.9 + 2)) * 0.3 * dt * j;
+    this.vel[2] += Math.sin(t * 1.7 + 0.5) * 0.18 * dt * j;
+    this.pos = v3.add(this.pos, v3.scale(this.vel, dt));
+    if (landing && dist < 0.45) { const a = 1 - Math.exp(-dt * 2.2), np = v3.add(this.pos, v3.scale(v3.sub(this.perch.pos, this.pos), a));
+      this.vel = v3.scale(v3.sub(np, this.pos), 1 / Math.max(dt, 1e-3)); this.pos = np; }
+    this.pos[0] = clamp(this.pos[0], -b.x * 1.05, b.x * 1.05); this.pos[1] = clamp(this.pos[1], -b.y * 1.05, b.y * 1.05); this.pos[2] = clamp(this.pos[2], 0.12, b.z * 1.05);
+    if (!landing && !follow && dist < 0.25) f.i++;
+    // flapping: slow, deep beats; the hindwing lags the forewing, wings twist at stroke reversal
+    const near = landing ? clamp(dist / 0.4, 0, 1) : 1;
+    this.freq = lerp(this.freq, landing ? lerp(1.5, 2.2, near) : glide ? 1.4 : f.kind === 'flee' ? 3 : 2.2, 1 - Math.exp(-dt * 2));
+    this.phase += 2 * Math.PI * this.freq * dt;
+    const e = this.env, amp = lerp(30, 50, near) * e * DEG, mid = lerp(12, 26, e) * DEG;
+    this.thF.x = mid + amp * Math.sin(this.phase); this.thH.x = mid - 2 * DEG + amp * 0.9 * Math.sin(this.phase - 0.55);
+    this.thF.v = this.thH.v = 0; this.thF.target = this.thF.x; this.thH.target = this.thH.x;
+    this.twF = 0.26 * e * Math.cos(this.phase); this.twH = 0.2 * e * Math.cos(this.phase - 0.55);
+    const sp = Math.hypot(this.vel[0], this.vel[1]);
+    if (sp > 0.05) { const yt = Math.atan2(-this.vel[0], this.vel[1]); const prev = this.yaw.target;
+      this.yaw.set(this.yaw.x + wrapAngle(yt - this.yaw.x), 2.6, 1);
+      this.roll.set(clamp(-wrapAngle(this.yaw.target - prev) / Math.max(dt, 1e-3) * 0.12, -0.35, 0.35), 2.5, 1); }
+    this.pitch.set(clamp(0.12 + this.vel[2] * 0.4, -0.15, 0.4), 2.5, 1);
+    this.ant.set(0.15, 9, 0.7); this.tongue.set(0, 4, 1);
+    this.state = landing ? 'LANDING' : follow ? 'FOLLOWING' : f.kind === 'flee' ? 'FLEEING' : f.kind === 'visit' ? 'COMING TO YOU' : 'EXPLORING';
+    if (landing && dist < 0.03) { // touchdown: wings snap shut, then settle
+      this.mode = 'perched'; this.pos = this.perch.pos.slice(); this.vel = [0, 0, 0]; this.flight = null; this.visits++;
+      this.thF.set(84 * DEG, 3.2, 0.9); this.thH.set(78 * DEG, 2.4, 0.9); this.settleUntil = t + 1.0; this.state = 'SETTLING'; this.begin();
+    }
+  }
+  bodyMatrix() {
+    const bob = this.flying ? 0.035 * BS * this.env * Math.sin(this.phase + Math.PI / 2) : 0;
+    return M4.mul(M4.T(this.pos[0], this.pos[1], this.pos[2] + bob), M4.mul(M4.rz(this.yaw.x), M4.mul(M4.rx(this.pitch.x), M4.mul(M4.ry(this.roll.x), M4.Sc(BS)))));
+  }
+  wingPoint(kind, u0, v0, side, B) {
+    const sw = kind === 'fore' ? this.sweepF : 0, u = u0 * Math.cos(sw) - v0 * Math.sin(sw), v = u0 * Math.sin(sw) + v0 * Math.cos(sw);
+    const th = (kind === 'fore' ? this.thF.x : this.thH.x) + (kind === 'fore' ? this.bendF : this.bendH) * u * u;
+    const tw = kind === 'fore' ? this.twF : this.twH, vc = WING[kind].vc;
+    const p = [side * (HINGE + u * Math.cos(th)), -v, 0.025 + u * Math.sin(th) + tw * (v - vc) * u];
+    return M4.apply(B, p);
+  }
+}
+
+// ================================================================ natural forms: a fallen branch with a leafy shoot, leaves, a grass sward
+let wseed = 911; const wr = () => (wseed = (wseed * 16807) % 2147483647) / 2147483647;
+const wrs = () => wr() * 2 - 1;
+// a limb that grows by small kinks: a centre line and a radius at each step
+function limb(start, dir, len, r0, r1, kink = 0.08, lift = 0, step = 0.05) {
+  const n = Math.max(3, Math.ceil(len / step)), pts = [start.slice()], rad = [r0]; let d = v3.norm(dir), p = start.slice();
+  for (let i = 1; i <= n; i++) { d = v3.norm(v3.add(d, [wrs() * kink, wrs() * kink, wrs() * kink * 0.6 + lift])); p = v3.add(p, v3.scale(d, len / n)); pts.push(p); const s = i / n; rad.push(lerp(r0, r1, Math.pow(s, 0.8)) * (1 + 0.06 * wrs())); }
+  return { pts, rad, cap: true };
+}
+const along = (L, s) => { const n = L.pts.length - 1, f = s * n, i = Math.min(n - 1, Math.floor(f)), k = f - i; return { p: v3.lerp(L.pts[i], L.pts[i + 1], k), r: lerp(L.rad[i], L.rad[i + 1], k), d: v3.norm(v3.sub(L.pts[i + 1], L.pts[i])) }; };
+function buildBranch() {
+  const tubes = [], leaves = [];
+  // the fallen branch, lying on the floor: it tapers, wanders a little and ends in a broken stump
+  const main = limb([-3.6, 1.32, 0], [1, -0.1, 0], 2.75, 0.2, 0.085, 0.05, 0, 0.06);
+  main.pts.forEach((p, i) => { p[2] = main.rad[i] * 0.82 + 0.015 * Math.sin(i * 0.9); }); tubes.push(main);
+  // two broken side limbs
+  for (const [s, dir, len, r] of [[0.3, [0.25, 0.5, 0.85], 0.32, 0.065], [0.62, [0.5, -0.55, 0.45], 0.24, 0.05]]) { const a = along(main, s); tubes.push(limb(v3.add(a.p, v3.scale(v3.norm(dir), a.r * 0.6)), dir, len, r, r * 0.7, 0.06)); }
+  // a young shoot that rises from it into the light, forks twice and carries its leaves
+  const a = along(main, 0.8), shoot = limb(v3.add(a.p, [0, 0, a.r * 0.7]), [0.12, -0.12, 1], 1.3, 0.045, 0.011, 0.13, 0.015, 0.05); tubes.push(shoot);
+  const twigs = [shoot];
+  for (const [s, dir, len] of [[0.42, [0.9, -0.2, 0.75], 0.55], [0.64, [-0.8, -0.3, 0.8], 0.45], [0.82, [0.5, 0.4, 0.9], 0.3]]) { const b = along(shoot, s); const t = limb(b.p, v3.norm(v3.add(v3.scale(b.d, 0.5), dir)), len, b.r * 0.62, 0.006, 0.16, 0.02, 0.045); tubes.push(t); twigs.push(t); }
+  // leaves alternate along the twigs, larger toward the light, a small cluster at each tip
+  for (const T of twigs) { const start = T === shoot ? 0.32 : 0.25; let side = 1;
+    for (let s = start; s <= 1.001; s += T === shoot ? 0.085 : 0.16) { const b = along(T, Math.min(1, s)), out = v3.norm(v3.cross(b.d, [0.3, -1, 0.2])), sd = v3.scale(out, side); side = -side;
+      const dir = v3.norm(v3.add(v3.add(v3.scale(b.d, 0.45), v3.scale(sd, 0.85)), [0, -0.25, 0.25 + 0.2 * wr()])), len = (0.17 + 0.09 * s + 0.03 * wr()) * (T === shoot ? 1 : 0.85);
+      leaves.push({ base: v3.add(b.p, v3.scale(dir, 0.02)), dir, len, ph: wr() * 6.28 }); }
+    const e = along(T, 1); for (let k = 0; k < 2; k++) { const dir = v3.norm(v3.add(e.d, [wrs() * 0.7, wrs() * 0.4 - 0.2, 0.2])); leaves.push({ base: e.p, dir, len: 0.13 + 0.04 * wr(), ph: wr() * 6.28 }); } }
+  // where it basks: the broadest, most upward-facing leaf high on the shoot
+  let best = null, bs = -9; for (const L of leaves) { const up = L.dir[2] < 0.55 ? L.base[2] + L.len * 2 - Math.abs(L.dir[2]) : -9; if (up > bs) { bs = up; best = L; } }
+  best.len = 0.27; best.dir = v3.norm([best.dir[0], best.dir[1] - 0.15, 0.12]); best.perch = true;
+  return { tubes, leaves, bask: best, rest: v3.add(along(main, 0.45).p, [0, 0, along(main, 0.45).r * 0.95]) };
+}
+// tube geometry along each limb: rings carried by parallel transport, a flat cap where it ends
+function tubeGeometry(tubes) {
+  const P = [], N = [], U = [], I = [], M = 10;
+  for (const T of tubes) { const n = T.pts.length, base = P.length / 3; let nrm = null, len = 0;
+    for (let i = 0; i < n; i++) { const d = v3.norm(v3.sub(T.pts[Math.min(n - 1, i + 1)], T.pts[Math.max(0, i - 1)]));
+      if (!nrm) nrm = v3.norm(v3.cross(d, Math.abs(d[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1])); nrm = v3.norm(v3.sub(nrm, v3.scale(d, v3.dot(nrm, d)))); const bin = v3.cross(d, nrm);
+      if (i) len += v3.len(v3.sub(T.pts[i], T.pts[i - 1]));
+      for (let j = 0; j <= M; j++) { const a = j / M * 2 * Math.PI, w = 1 + 0.05 * Math.sin(a * 3 + i * 0.7), o = v3.add(v3.scale(nrm, Math.cos(a) * w), v3.scale(bin, Math.sin(a) * w));
+        P.push(...v3.add(T.pts[i], v3.scale(o, T.rad[i]))); N.push(...o); U.push(j / M, len * 3 / (T.rad[0] * 6 + 0.2)); } }
+    for (let i = 0; i < n - 1; i++) for (let j = 0; j < M; j++) { const a = base + i * (M + 1) + j; I.push(a, a + M + 1, a + 1, a + 1, a + M + 1, a + M + 2); }
+    for (const [i, sgn] of [[0, -1], [n - 1, 1]]) { const c = P.length / 3, d = v3.norm(v3.sub(T.pts[Math.min(n - 1, i + 1)], T.pts[Math.max(0, i - 1)])); P.push(...T.pts[i]); N.push(...v3.scale(d, sgn)); U.push(0.5, 0);
+      for (let j = 0; j < M; j++) { const r0 = base + i * (M + 1) + j; I.push(c, r0, r0 + 1); } } }
+  return { P, N, U, I };
+}
+// one leaf: a pointed oval, cupped along the midrib and arching toward the tip (length 1 along +y, width across x)
+function leafGeometry() {
+  const P = [], N = [], U = [], I = [], R = 10, C = 6;
+  for (let r = 0; r <= R; r++) { const y = r / R, w = 0.36 * Math.pow(Math.sin(Math.PI * Math.min(1, y * 1.02)), 0.75) * (1 - 0.25 * y);
+    for (let c = 0; c <= C; c++) { const x = (c / C * 2 - 1) * w, z = 0.5 * x * x / Math.max(w, 0.05) * 0.35 - 0.12 * y * y;
+      P.push(x, y, z); const dzx = x / Math.max(w, 0.05) * 0.35, dzy = -0.24 * y; N.push(...v3.norm([-dzx, -dzy, 1])); U.push(c / C, y); } }
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const a = r * (C + 1) + c; I.push(a, a + C + 1, a + 1, a + 1, a + C + 1, a + C + 2); }
+  return { P, N, U, I };
+}
+// the sward: thousands of blades, short in the clearing and taller toward its edges; uv = (blade's own random, height along it)
+function grassGeometry(n) {
+  const P = [], N = [], U = [];
+  for (let k = 0; k < n; k++) {
+    const x = wrs() * (WORLD.x - 0.05), y = lerp(WORLD.y0 + 0.05, WORLD.y1 - 0.05, wr()), edge = Math.max(sstep(1.9, 3.2, Math.abs(x)), sstep(0.6, 1.5, y), sstep(-0.7, -1.15, y));
+    const h = (0.08 + 0.14 * wr()) * (1 + 1.8 * edge * (0.6 + 0.4 * wr())), wd = 0.022 + 0.02 * wr(), a = wr() * 6.283, lean = (0.2 + 0.5 * wr()) * h, rnd = wr();
+    const dir = [Math.cos(a), Math.sin(a), 0], side = [-Math.sin(a), Math.cos(a), 0], nr = v3.norm([dir[0] * 0.4, dir[1] * 0.4 - 0.5, 1]);
+    const pt = s => [x + dir[0] * lean * s * s, y + dir[1] * lean * s * s, h * s * (1 - 0.15 * s)];
+    const seg = [0, 0.35, 0.7, 1]; let prevL = null, prevR = null;
+    for (let i = 0; i < seg.length; i++) { const s = seg[i], c = pt(s), ww = wd * (1 - s) * 0.5, L = v3.add(c, v3.scale(side, -ww)), Rr = v3.add(c, v3.scale(side, ww));
+      if (prevL) { for (const [p, v] of [[prevL, seg[i - 1]], [prevR, seg[i - 1]], [L, s], [prevR, seg[i - 1]], [Rr, s], [L, s]]) { P.push(...p); N.push(...nr); U.push(rnd, v); } }
+      prevL = L; prevR = Rr; } }
+  return { P, N, U, I: null };
+}
+// ================================================================ renderer
+const VS_WING = `#version 300 es
+in vec2 aUV; uniform mat4 uVP, uBody; uniform float uSide, uTheta, uBend, uTwist, uVc, uUmax, uShadow, uSweep; uniform vec2 uVR; uniform vec3 uLight, uSunDir;
+out vec2 vTex; out vec3 vWP; out vec3 vN;
+void main(){ float cs=cos(uSweep), sn=sin(uSweep); float u=aUV.x*cs-aUV.y*sn, v=aUV.x*sn+aUV.y*cs; float th=uTheta+uBend*u*u; float c=cos(th), s=sin(th);
+  vec3 p=vec3(uSide*(0.022+u*c), -v, 0.025+u*s+uTwist*(v-uVc)*u);
+  vec4 wp=uBody*vec4(p,1.); vec3 w=wp.xyz;
+  vN=normalize(mat3(uBody)*vec3(-uSide*s,0.,c));
+  if(uShadow>0.5){ w=w-uSunDir*(w.z/uSunDir.z); w.z=0.; }
+  vWP=w; vTex=vec2(aUV.x/uUmax,(aUV.y-uVR.x)/(uVR.y-uVR.x)); gl_Position=uVP*vec4(w,1.); }`;
+const FS_WING = `#version 300 es
+precision highp float; in vec2 vTex; in vec3 vWP; in vec3 vN; out vec4 o;
+uniform sampler2D uPat; uniform vec3 uCam, uLight; uniform float uLightAmt, uFlash, uShadow, uShadowA;
+void main(){ vec4 t=texture(uPat,vTex); if(t.a<0.5) discard;
+  if(uShadow>0.5){ o=vec4(0.,0.,0.,uShadowA); return; }
+  vec3 V=normalize(uCam-vWP), N=normalize(vN); bool up=dot(N,V)>0.; N=up?N:-N;
+  vec3 L=normalize(uLight-vWP); float lam=max(dot(N,L),0.), ndv=max(dot(N,V),0.);
+  // scales: each tiny scale tilts a little, so highlights break into glints
+  vec2 cell=floor(vTex*vec2(70.,90.)); float h=fract(sin(dot(cell,vec2(12.9898,78.233)))*43758.5453);
+  vec3 Nj=normalize(N+vec3((h-0.5)*0.22,(fract(h*7.13)-0.5)*0.22,0.));
+  float spec=pow(max(dot(Nj,normalize(L+V)),0.),110.)*uLightAmt*0.28;
+  float sheen=pow(max(dot(N,normalize(L+V)),0.),6.)*uLightAmt;
+  float base=up?t.r:t.b, sat=up?clamp(t.g*1.15,0.,0.96):0.62; bool eye=up&&t.g>0.97;
+  float tone=base*mix(0.55,1.08,mix(0.55,lam,uLightAmt))+(spec+sheen*0.22)*(up?1.:0.3);
+  float ramp=up?clamp(0.08+0.42*base+(1.-ndv)*0.42+sheen*0.28+spec*0.45,0.,1.):clamp(0.04+0.6*base+(1.-ndv)*0.22+sheen*0.2,0.,1.);
+  if(eye){ tone=mix(tone,1.,uFlash*0.85); ramp=mix(0.55,0.92,base)+uFlash*0.1; sat=1.; }
+  o=vec4(clamp(tone,0.,1.),clamp(ramp,0.,1.),sat,smoothstep(0.03,0.24,ndv)); }`;
+const VS_BODY = `#version 300 es
+in vec3 aPos; uniform mat4 uVP, uBody; uniform vec3 uScale, uOff, uLight, uSunDir; uniform float uShadow;
+out vec3 vWP, vN, vL;
+void main(){ vec3 p=aPos*uScale+uOff; vec3 w=(uBody*vec4(p,1.)).xyz; vN=normalize(mat3(uBody)*(aPos/uScale)); vL=p;
+  if(uShadow>0.5){ w=w-uSunDir*(w.z/uSunDir.z); w.z=0.; }
+  vWP=w; gl_Position=uVP*vec4(w,1.); }`;
+const FS_BODY = `#version 300 es
+precision highp float; in vec3 vWP, vN, vL; out vec4 o;
+uniform vec3 uCam, uLight; uniform float uTone, uStripe, uLightAmt, uShadow, uShadowA;
+void main(){ if(uShadow>0.5){ o=vec4(0.,0.,0.,uShadowA); return; }
+  vec3 N=normalize(vN), V=normalize(uCam-vWP), L=normalize(uLight-vWP);
+  float lam=max(dot(N,L),0.), spec=pow(max(dot(N,normalize(L+V)),0.),16.)*uLightAmt, rim=pow(1.-max(dot(N,V),0.),2.);
+  float tone=uTone*mix(0.6,1.,mix(0.6,lam,uLightAmt))+spec*0.18+rim*0.08;
+  o=vec4(clamp(tone,0.,1.),0.22+rim*0.15,0.42,1.); }`;
+const VS_QUAD = `#version 300 es
+in vec2 p; out vec2 uv; void main(){ uv=p*0.5+0.5; gl_Position=vec4(p,0.,1.); }`;
+const FS_PLATE = `#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform float uAspect, uPlate;
+void main(){ vec2 q=(uv-vec2(0.5,0.47))*vec2(uAspect,1.); float r=length(q);
+  o=vec4(uPlate*(1.-smoothstep(0.1,0.75,r)),0.,0.,1.); }`;
+const FS_LINES = `#version 300 es
+precision highp float; in vec2 uv; out vec4 o;
+uniform sampler2D uMask; uniform float uSpacing; uniform vec3 uInk; uniform vec3 uRamp[5];
+vec3 ramp(float x){ x=clamp(x,0.,1.)*4.; int i=int(min(floor(x),3.)); return mix(uRamp[i],uRamp[i+1],smoothstep(0.,1.,x-float(i))); }
+uniform float uBloom, uBloomLod;
+void main(){ vec4 m=texture(uMask,uv);
+  vec4 bl=textureLod(uMask,uv,uBloomLod); vec3 bloom=mix(uInk,ramp(bl.g),bl.b)*pow(bl.r,2.)*bl.a*uBloom;
+  if(m.a<0.004){ o=vec4(bloom,max(bloom.r,max(bloom.g,bloom.b))); return; }
+  float t=pow(clamp(m.r,0.,1.),0.9);
+  float d=abs(fract(gl_FragCoord.x/uSpacing)-0.5)*uSpacing;
+  float line=clamp(mix(0.14,0.44*uSpacing,t)-d+0.5,0.,1.)*mix(0.35,1.,t);
+  float glow=exp(-pow(d/(0.55*uSpacing),2.))*t*t*0.25;
+  vec3 col=mix(uInk,ramp(m.g),m.b)*mix(0.95,1.2,t);
+  float i=(line+glow)*m.a; vec3 c=col*i+bloom; o=vec4(min(c,vec3(1.)),min(1.,max(i,max(bloom.r,max(bloom.g,bloom.b))))); }`;
+
+const STUDIO_RAMP = ['#5a1650', '#c2265a', '#ff5a47', '#ff9a52', '#ffe0b0'].map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255));
+
+// the clearing's plants, log and floor: lit solids in the same mask (R tone, G ramp, B colour, A coverage)
+const VS_WORLD = `#version 300 es
+in vec3 aPos; in vec3 aNor; in vec2 aUV; uniform mat4 uVP, uModel; uniform vec3 uScale; out vec3 vWP, vN, vL; out vec2 vUV;
+uniform float uPattern, uClock;
+void main(){ vec4 w=uModel*vec4(aPos*uScale,1.);
+  if(uPattern>7.5){ float k=aUV.y*aUV.y; w.x+=(sin(uClock*1.3+w.x*1.7+w.y*2.3)*0.03+sin(uClock*2.9+w.x*5.1)*0.008)*k; w.y+=sin(uClock*1.1+w.x*2.2)*0.012*k; }   // grass in the breeze
+  vWP=w.xyz; vN=normalize(mat3(uModel)*(aNor/uScale)); vL=aPos; vUV=aUV; gl_Position=uVP*w; }`;
+// patterns: 0 stem, 1 bark, 2 leaf, 3 petal, 4 flower centre, 5 forest floor, 6 stone, 7 floret, 8 grass
+const FS_WORLD = `#version 300 es
+precision highp float; in vec3 vWP, vN, vL; in vec2 vUV; out vec4 o;
+uniform vec3 uCam, uLight; uniform float uTone, uSat, uRamp, uPattern, uLightAmt, uGlow, uClock;
+float h3(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
+float vn(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }
+vec3 bump(vec3 N, float h, float k){ vec3 dx=dFdx(vWP), dy=dFdy(vWP); float hx=dFdx(h), hy=dFdy(h);
+  vec3 r1=cross(dy,N), r2=cross(N,dx); float det=dot(dx,r1); vec3 g=sign(det)*(hx*r1+hy*r2); return normalize(abs(det)*N-k*g); }
+void main(){ vec3 N=normalize(vN), V=normalize(uCam-vWP); if(dot(N,V)<0.) N=-N; int P=int(uPattern+0.5);
+  // dappled light through the canopy, drifting slowly
+  float dap=smoothstep(0.5,0.75,vn(vec3(vWP.xy*1.6+vec2(uClock*0.05,0.),uClock*0.07)))*0.35+smoothstep(0.55,0.8,vn(vec3(vWP.xy*4.,uClock*0.1)))*0.15;
+  if(P==1){ float g=vn(vec3(vUV.x*6.,vUV.y*40.,0.)); N=bump(N,g*0.8+vn(vL*30.)*0.3,0.01); }
+  if(P==5){ N=bump(N,vn(vWP*14.)*0.7+vn(vWP*40.)*0.3,0.006); }
+  if(P==6){ N=bump(N,vn(vWP*22.)*0.6,0.006); }
+  vec3 L=normalize(uLight-vWP); float lam=max(dot(N,L),0.), ndv=max(dot(N,V),0.), back=max(dot(-N,L),0.);
+  float amb=0.22+0.18*N.z, sun=lam*mix(0.35,1.,uLightAmt)+dap*0.35*(0.5+0.5*N.z);
+  float spec=pow(max(dot(N,normalize(L+V)),0.),40.)*uLightAmt, rim=pow(1.-ndv,3.);
+  float tone=uTone*(amb+sun*0.75)+spec*0.25+rim*0.08, ramp=uRamp+(1.-ndv)*0.08, sat=uSat;
+  if(P==0){ tone*=0.9+0.1*sin(vUV.y*60.); }
+  if(P==1){ float g=vn(vec3(vUV.x*6.,vUV.y*40.,0.)), moss=smoothstep(0.55,0.75,vn(vL*6.))*step(0.2,N.z); tone*=0.65+0.45*g; tone=mix(tone,uTone*1.1*(amb+sun),moss*0.6); ramp=mix(0.28,0.45,moss); sat=moss*0.25; }
+  if(P==2){ vec2 q=vL.xy; float rib=1.-smoothstep(0.0,0.06,abs(q.x)), vein=1.-smoothstep(0.,0.05,abs(fract((q.y-abs(q.x)*0.8)*4.)-0.5)*2.-0.92);
+    float thru=back*0.45; tone=uTone*(amb+sun*0.75+thru)*(1.-0.25*rib)*(1.-0.12*vein)+spec*0.4; ramp=0.4+thru*0.4; sat=uSat+thru*0.3; }
+  if(P==3){ float tip=clamp(vL.y*0.5+0.5,0.,1.), thru=back*0.5; tone=uTone*(amb+sun*0.8+thru)*(0.7+0.4*tip)+spec*0.3; ramp=uRamp+0.25*tip+thru*0.15; sat=uSat; }
+  if(P==4){ float d=smoothstep(0.35,0.6,vn(vL*26.)); N=bump(N,d,0.004); tone=uTone*(amb+lam*0.8)*(0.7+0.3*d); ramp=0.12+0.1*d; sat=0.9; }
+  if(P==5){ float leafy=smoothstep(0.45,0.7,vn(vWP*3.5)), twigs=1.-smoothstep(0.,0.03,abs(fract(vn(vWP*2.)*6.+vWP.x*2.)-0.5));
+    float fade=(1.-smoothstep(${(WORLD.x - 1.2).toFixed(2)},${WORLD.x.toFixed(2)},abs(vWP.x)))*(1.-smoothstep(${(WORLD.y1 - 0.6).toFixed(2)},${WORLD.y1.toFixed(2)},vWP.y))*smoothstep(${WORLD.y0.toFixed(2)},${(WORLD.y0 + 0.5).toFixed(2)},vWP.y);
+    float back=smoothstep(-0.6,1.5,vWP.y); tone=uTone*(amb+sun*0.55)*(0.8+0.25*leafy)*(1.-0.2*twigs)*(1.-0.45*back); ramp=0.3+0.1*leafy; sat=leafy*0.07; o=vec4(clamp(tone,0.,1.),ramp,sat,fade); return; }
+  if(P==7){ tone=uTone*(amb+sun*0.8+back*0.3)+spec*0.3; }
+  if(P==8){ float v=vUV.y, r=vUV.x; tone=uTone*mix(0.08,1.25,pow(v,0.85))*(0.45+0.55*r)*(amb+sun*0.7+back*0.35)+spec*0.2*v; ramp=0.34+0.12*v+0.06*r; sat=0.04+0.08*r*v; }
+  o=vec4(clamp(tone,0.,1.),clamp(ramp,0.,1.),clamp(sat,0.,1.),1.); }`;
+
+class Renderer {
+  constructor(canvas) {
+    const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, alpha: true, antialias: false });
+    this.gl = gl; this.canvas = canvas; if (!gl) return;
+    const prog = (vs, fs, attrs) => { const mk = (ty, src) => { const s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+      const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs));
+      if (attrs) attrs.forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+      const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const info = gl.getActiveUniform(p, i); u[info.name.replace('[0]', '')] = gl.getUniformLocation(p, info.name); }
+      return { p, u }; };
+    this.pWing = prog(VS_WING, FS_WING); this.pBody = prog(VS_BODY, FS_BODY); this.pLines = prog(VS_QUAD, FS_LINES); this.pWorld = prog(VS_WORLD, FS_WORLD, ['aPos', 'aNor', 'aUV']);
+    // wing grid
+    const N = 30, uv = [], idx = [];
+    for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) uv.push(i / N, j / N);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i; idx.push(a, a + 1, a + N + 2, a, a + N + 2, a + N + 1); }
+    this.wingVAO = {}; for (const kind of ['fore', 'hind']) { const W = WING[kind];
+      const data = new Float32Array(uv.length); for (let k = 0; k < uv.length; k += 2) { data[k] = uv[k] * W.umax; data[k + 1] = W.v0 + uv[k + 1] * (W.v1 - W.v0); }
+      this.wingVAO[kind] = this.vao(this.pWing.p, 'aUV', data, 2, new Uint16Array(idx)); }
+    this.wingCount = idx.length;
+    // unit sphere for the body (poles on y)
+    const sp = [], si = [], SL = 18, ST = 12;
+    for (let a = 0; a <= ST; a++) { const th = a / ST * Math.PI; for (let b = 0; b <= SL; b++) { const ph = b / SL * 2 * Math.PI; sp.push(Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)); } }
+    for (let a = 0; a < ST; a++) for (let b = 0; b < SL; b++) { const i0 = a * (SL + 1) + b; si.push(i0, i0 + SL + 1, i0 + 1, i0 + 1, i0 + SL + 1, i0 + SL + 2); }
+    this.sphere = this.vao(this.pBody.p, 'aPos', new Float32Array(sp), 3, new Uint16Array(si)); this.sphereCount = si.length;
+    this.quadLines = this.vao(this.pLines.p, 'p', new Float32Array([-1, -1, 3, -1, -1, 3]), 2, null);
+    // world meshes: sphere (with normals), capped cylinder along y, box
+    const wsp = [], wsu = []; for (let a = 0; a <= ST; a++) for (let b = 0; b <= SL; b++) wsu.push(b / SL, a / ST);
+    this.mesh = { sphere: this.wmesh(sp, sp, wsu, si) };
+    const yp = [], yn = [], yu = [], yi = [], M = 12;
+    for (let j = 0; j <= M; j++) { const a = j / M * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a); yp.push(c, -1, s, c, 1, s); yn.push(c, 0, s, c, 0, s); yu.push(j / M, 0, j / M, 1); }
+    for (let j = 0; j < M; j++) { const i = j * 2; yi.push(i, i + 1, i + 2, i + 1, i + 3, i + 2); }
+    for (const y of [-1, 1]) { const b = yp.length / 3; yp.push(0, y, 0); yn.push(0, y, 0); yu.push(0.5, 0.5); for (let j = 0; j <= M; j++) { const a = j / M * 2 * Math.PI; yp.push(Math.cos(a), y, Math.sin(a)); yn.push(0, y, 0); yu.push(0.5, 0.5); }
+      for (let j = 0; j < M; j++) yi.push(b, b + 1 + j, b + 2 + j); }
+    this.mesh.cyl = this.wmesh(yp, yn, yu, yi);
+    const cp = [], cn = [], cu = [], ci = [];
+    for (const [ax, s] of [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]]) { const b = cp.length / 3, u = (ax + 1) % 3, v = (ax + 2) % 3;
+      for (const [a, c] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const p = [0, 0, 0]; p[ax] = s; p[u] = a; p[v] = c; cp.push(...p); const n = [0, 0, 0]; n[ax] = s; cn.push(...n); cu.push(a * 0.5 + 0.5, c * 0.5 + 0.5); }
+      ci.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+    this.mesh.cube = this.wmesh(cp, cn, cu, ci);
+    // pattern textures
+    this.tex = {}; for (const kind of ['fore', 'hind']) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, paintWing(kind)); gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); this.tex[kind] = t; }
+    this.fbo = null;
+  }
+  vao(p, name, data, size, idx) { const gl = this.gl, v = gl.createVertexArray(); gl.bindVertexArray(v);
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    const l = gl.getAttribLocation(p, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0);
+    if (idx) { const e = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW); }
+    gl.bindVertexArray(null); return v; }
+  wmesh(p, n, uv, idx) { const gl = this.gl, v = gl.createVertexArray(); gl.bindVertexArray(v);
+    [[p, 3], [n, 3], [uv, 2]].forEach(([d, s], i) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, s, gl.FLOAT, false, 0, 0); });
+    if (!idx) { gl.bindVertexArray(null); return { v, count: p.length / 3, arrays: true }; }
+    const e = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW); gl.bindVertexArray(null); return { v, count: idx.length }; }
+  addGeometry(name, g) { this.mesh[name] = this.wmesh(g.P, g.N, g.U, g.I); }
+  ensureFBO(w, h) { const gl = this.gl; if (this.fbo && this.fw === w && this.fh === h) return; this.fw = w; this.fh = h;
+    if (this.fbo) { gl.deleteFramebuffer(this.fbo); gl.deleteTexture(this.ftex); gl.deleteRenderbuffer(this.fdepth); }
+    this.ftex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.ftex);
+    const lv = Math.floor(Math.log2(Math.max(w, h))) + 1; gl.texStorage2D(gl.TEXTURE_2D, lv, gl.RGBA8, w, h);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    this.fdepth = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, this.fdepth); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h);
+    this.fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.ftex, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, this.fdepth);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
+  drawWorld(items, VP, cam, light, lightAmt, clock) { const gl = this.gl, S = this.pWorld; gl.useProgram(S.p);
+    gl.uniformMatrix4fv(S.u.uVP, false, VP); gl.uniform3fv(S.u.uCam, cam); gl.uniform3fv(S.u.uLight, light); gl.uniform1f(S.u.uLightAmt, lightAmt); gl.uniform1f(S.u.uClock, clock);
+    for (const it of items) { const m = this.mesh[it.mesh]; gl.bindVertexArray(m.v);
+      gl.uniformMatrix4fv(S.u.uModel, false, it.model); gl.uniform3fv(S.u.uScale, it.scale);
+      gl.uniform1f(S.u.uTone, it.tone); gl.uniform1f(S.u.uSat, it.sat || 0); gl.uniform1f(S.u.uRamp, it.ramp ?? 0.4); gl.uniform1f(S.u.uPattern, it.pattern || 0);
+      if (m.arrays) gl.drawArrays(gl.TRIANGLES, 0, m.count); else gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0); } }
+
+  draw(scene) {
+    const gl = this.gl, { b, VP, cam, light, sunDir, lightAmt, fw, fh, spacing, ground, items, clock } = scene;
+    this.ensureFBO(fw, fh);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.viewport(0, 0, fw, fh);
+    gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+    // the forest floor first, then the butterfly's shadow darkens it, then everything that stands on it
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); this.drawWorld(ground, VP, cam, light, lightAmt, clock);
+    const B = b.bodyMatrix(), altitude = b.pos[2] - REST_Z, shadowA = (0.22 + 0.35 * lightAmt) * clamp(1 - altitude * 0.45, 0.15, 1);
+    for (const pass of ['shadow', 'lit']) {
+      const sh = pass === 'shadow';
+      if (sh) { gl.enable(gl.BLEND); gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); }
+      else { gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); this.drawWorld(items, VP, cam, light, lightAmt, clock); }
+      const W = this.pWing; gl.useProgram(W.p);
+      gl.uniformMatrix4fv(W.u.uVP, false, VP); gl.uniformMatrix4fv(W.u.uBody, false, B);
+      gl.uniform3fv(W.u.uLight, light); gl.uniform3fv(W.u.uSunDir, sunDir); gl.uniform3fv(W.u.uCam, cam); gl.uniform1f(W.u.uLightAmt, lightAmt);
+      gl.uniform1f(W.u.uFlash, b.flash); gl.uniform1f(W.u.uShadow, sh ? 1 : 0); gl.uniform1f(W.u.uShadowA, shadowA);
+      gl.activeTexture(gl.TEXTURE0); gl.uniform1i(W.u.uPat, 0);
+      for (const kind of ['hind', 'fore']) { const Wg = WING[kind]; gl.bindTexture(gl.TEXTURE_2D, this.tex[kind]); gl.bindVertexArray(this.wingVAO[kind]);
+        gl.uniform1f(W.u.uTheta, kind === 'fore' ? b.thF.x : b.thH.x); gl.uniform1f(W.u.uBend, kind === 'fore' ? b.bendF : b.bendH);
+        gl.uniform1f(W.u.uTwist, kind === 'fore' ? b.twF : b.twH); gl.uniform1f(W.u.uSweep, kind === 'fore' ? b.sweepF : 0); gl.uniform1f(W.u.uVc, Wg.vc); gl.uniform1f(W.u.uUmax, Wg.umax); gl.uniform2f(W.u.uVR, Wg.v0, Wg.v1);
+        for (const side of [-1, 1]) { gl.uniform1f(W.u.uSide, side); gl.drawElements(gl.TRIANGLES, this.wingCount, gl.UNSIGNED_SHORT, 0); } }
+      const P = this.pBody; gl.useProgram(P.p); gl.bindVertexArray(this.sphere);
+      gl.uniformMatrix4fv(P.u.uVP, false, VP); gl.uniformMatrix4fv(P.u.uBody, false, B);
+      gl.uniform3fv(P.u.uLight, light); gl.uniform3fv(P.u.uSunDir, sunDir); gl.uniform3fv(P.u.uCam, cam); gl.uniform1f(P.u.uLightAmt, lightAmt);
+      gl.uniform1f(P.u.uShadow, sh ? 1 : 0); gl.uniform1f(P.u.uShadowA, shadowA);
+      for (const [sc, off, tone] of BODY) { gl.uniform3fv(P.u.uScale, sc); gl.uniform3fv(P.u.uOff, off); gl.uniform1f(P.u.uTone, tone); gl.uniform1f(P.u.uStripe, 0); gl.drawElements(gl.TRIANGLES, this.sphereCount, gl.UNSIGNED_SHORT, 0); }
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    const L = this.pLines; gl.useProgram(L.p); gl.bindVertexArray(this.quadLines);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.ftex); gl.generateMipmap(gl.TEXTURE_2D); gl.uniform1i(L.u.uMask, 0);
+    gl.uniform1f(L.u.uBloom, scene.bloom ?? 0.32); gl.uniform1f(L.u.uBloomLod, scene.bloomLod ?? 3.6);
+    gl.uniform1f(L.u.uSpacing, spacing); gl.uniform3f(L.u.uInk, 0.925, 0.922, 0.902);
+    gl.uniform3fv(L.u.uRamp, new Float32Array(STUDIO_RAMP.flat()));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+}
+// parts between points: a stem segment, a petal or leaf, a cylinder about an axis
+function rod(P0, P1, r, extra = {}) { const d = v3.sub(P1, P0), L = v3.len(d) || 1e-6, y = v3.scale(d, 1 / L); let x = v3.cross(y, [0, 0, 1]); if (v3.len(x) < 1e-4) x = [1, 0, 0];
+  return { mesh: 'cyl', model: frame(v3.lerp(P0, P1, 0.5), v3.norm(x), y), scale: [r, L / 2, r], ...extra }; }
+// a blade (petal, leaf): its length along `dir`, its width across, flat facing `up`
+// a leaf (the leaf mesh), its length along `dir`, its face turned toward `face`
+function leafItem(base, dir, len, face, extra = {}) { let x = v3.cross(dir, face); if (v3.len(x) < 1e-4) x = v3.cross(dir, [1, 0, 0]);
+  return { mesh: 'leaf', model: frame(base, v3.norm(x), dir), scale: [len, len, len], pattern: 2, tone: 0.5, ramp: 0.4, sat: 0.1, ...extra }; }
+function blade(base, dir, len, wid, up, extra = {}) { let x = v3.cross(dir, up); if (v3.len(x) < 1e-4) x = v3.cross(dir, [1, 0, 0]);
+  return { mesh: 'sphere', model: frame(v3.add(base, v3.scale(dir, len / 2)), v3.norm(x), dir), scale: [wid / 2, len / 2, Math.max(0.006, wid * 0.06)], ...extra }; }
+
+// ================================================================ the scene: plants, log, stones, floor
+const FACE = v3.norm([0, -0.75, 1]);   // leaves turn their faces up toward the light and toward you
+function scene(world) {
+  const t = world.t, G = [], I = [];
+  const bark = { pattern: 1, tone: 0.46, ramp: 0.3 }, stem = { pattern: 0, tone: 0.5, ramp: 0.38, sat: 0.08 }, leaf = { pattern: 2, tone: 0.52, ramp: 0.4, sat: 0.1 };
+  G.push({ mesh: 'cube', model: frame([0, (WORLD.y0 + WORLD.y1) / 2, -0.02], [1, 0, 0], [0, 1, 0]), scale: [WORLD.x, (WORLD.y1 - WORLD.y0) / 2, 0.02], pattern: 5, tone: 0.24 });
+  G.push({ mesh: 'grass', model: frame([0, 0, 0], [1, 0, 0], [0, 1, 0]), scale: [1, 1, 1], pattern: 8, tone: 0.62 });
+  for (const [c, s] of [[[-0.95, -0.62, 0.04], [0.24, 0.17, 0.09]], [[1.25, -0.8, 0.03], [0.16, 0.12, 0.07]], [[-2.75, -0.3, 0.03], [0.13, 0.1, 0.06]]]) I.push({ mesh: 'sphere', model: frame(c, [1, 0, 0], [0, 1, 0]), scale: s, pattern: 6, tone: 0.45, ramp: 0.3 });
+  // the fallen branch and its leafy shoot
+  I.push({ mesh: 'branch', model: frame([0, 0, 0], [1, 0, 0], [0, 1, 0]), scale: [1, 1, 1], ...bark });
+  for (const L of world.branch.leaves) I.push(leafItem(L.base, world.leafDir(L), L.len, FACE, L.perch ? { tone: 0.56 } : {}));
+  // a broad-leaved plant and a fern at the back
+  const B = world.leafPlant.base; I.push(rod(B, [B[0], B[1], 0.58], 0.016, stem));
+  world.leafPlant.leaves.forEach((_, k) => { const L = world.plantLeaf(k); I.push(leafItem(L.p, L.dir, 0.36, FACE, { tone: 0.44 })); });
+  const F = world.fern.base;
+  for (const [hd, h, reach] of [[2.6, 0.85, 0.7], [2.15, 0.72, 0.6], [3.0, 0.66, 0.56]]) {
+    const dir = [Math.cos(hd), Math.sin(hd) * 0.5, 0], tip = v3.add(F, [dir[0] * reach, dir[1] * reach, h * 0.55]), ctrl = v3.add(F, [dir[0] * reach * 0.2, dir[1] * reach * 0.2, h]), sw = 0.03 * Math.sin(t * 0.6 + hd);
+    let prev = F; for (let i = 1; i <= 10; i++) { const s = i / 10, p = v3.add(bez2(F, ctrl, tip, s), [sw * s, 0, 0]); I.push(rod(prev, p, lerp(0.016, 0.006, s), stem));
+      if (i >= 2) { const d = v3.norm(v3.sub(p, prev)), side = v3.norm(v3.cross(d, UP)), len = 0.16 * Math.sin(Math.PI * (s * 0.85 + 0.1));
+        for (const sg of [-1, 1]) I.push(leafItem(p, v3.norm(v3.add(v3.add(v3.scale(side, sg), v3.scale(d, 0.35)), [0, 0, -0.15])), len, FACE)); }
+      prev = p; } }
+  // flowers: a stem that sways, two leaves, and a bloom that opens in your light
+  for (const f of world.flowers) { const T = f.top(t), g = f.grow.x, ctrl = [f.base[0], f.base[1], f.h * g * 0.55];
+    let prev = f.base; for (let i = 1; i <= 7; i++) { const p = bez2(f.base, ctrl, T, i / 7); I.push(rod(prev, p, 0.016 * Math.max(0.3, g), stem)); prev = p; }
+    if (g > 0.3) for (const [s, hd] of [[0.3, 0.8 + f.ph], [0.5, 3.6 + f.ph]]) { const p = bez2(f.base, ctrl, T, s); I.push(blade(p, v3.norm([Math.cos(hd), Math.sin(hd) * 0.5, 0.45]), 0.22 * g, 0.07 * g, FACE, leaf)); }
+    const r = f.r * g, open = f.open.x;
+    if (f.kind === 'daisy') { const tilt = lerp(55, 6, open) * DEG;
+      for (let i = 0; i < 15; i++) { const a = i / 15 * 6.283 + f.ph, rad = [Math.cos(a), Math.sin(a), 0], d = v3.norm(v3.add(v3.scale(rad, Math.cos(tilt)), [0, 0, Math.sin(tilt)]));
+        I.push(blade(v3.add(T, v3.scale(rad, r * 0.16)), d, r * 0.84, r * 0.21, UP, { pattern: 3, tone: 0.8, ramp: 0.82, sat: 0.32 })); }
+      I.push({ mesh: 'sphere', model: frame(v3.add(T, [0, 0, r * 0.02]), [1, 0, 0], [0, 1, 0]), scale: [r * 0.27, r * 0.27, r * 0.12], pattern: 4, tone: 0.66, ramp: 0.8, sat: 0.9 }); }
+    else if (f.kind === 'cone') { const tilt = lerp(-5, -38, open) * DEG;
+      for (let i = 0; i < 13; i++) { const a = i / 13 * 6.283 + f.ph, rad = [Math.cos(a), Math.sin(a), 0], d = v3.norm(v3.add(v3.scale(rad, Math.cos(tilt)), [0, 0, Math.sin(tilt)]));
+        I.push(blade(v3.add(T, v3.scale(rad, r * 0.2)), d, r * 0.9, r * 0.26, UP, { pattern: 3, tone: 0.62, ramp: 0.34, sat: 0.85 })); }
+      I.push({ mesh: 'sphere', model: frame(v3.add(T, [0, 0, r * 0.1]), [1, 0, 0], [0, 1, 0]), scale: [r * 0.3, r * 0.3, r * 0.28], pattern: 4, tone: 0.48, ramp: 0.55, sat: 0.9 }); }
+    else { for (let i = 0; i < 19; i++) { const ring = i === 0 ? 0 : i < 7 ? 1 : 2, a = (ring === 1 ? i / 6 : (i - 7) / 12) * 6.283 + f.ph, el = [90, 52, 18][ring] * DEG * lerp(0.75, 1, open);
+        const p = v3.add(T, [Math.cos(a) * Math.cos(el) * r * 0.48, Math.sin(a) * Math.cos(el) * r * 0.48, Math.sin(el) * r * 0.4]);
+        I.push({ mesh: 'sphere', model: frame(p, [1, 0, 0], [0, 1, 0]), scale: [r * 0.15, r * 0.15, r * 0.1], pattern: 7, tone: 0.72, ramp: [0.86, 0.62, 0.3][ring], sat: 0.9 }); } } }
+  return { ground: G, items: I };
+}
+
+// ================================================================ a specimen: the clearing + camera + input + drawing
+const reduceQ = matchMedia('(prefers-reduced-motion: reduce)');
+class Specimen {
+  constructor(el, { compact = false, sunHost = el } = {}) {
+    this.el = el; this.compact = compact;
+    this.bg = document.createElement('canvas'); this.cv = document.createElement('canvas'); this.ov = document.createElement('canvas'); el.append(this.bg, this.cv, this.ov);
+    this.o = this.ov.getContext('2d'); this.ob = this.bg.getContext('2d');
+    this.r = new Renderer(this.cv); this.world = new World(); this.b = new Butterfly(this.world);
+    if (this.r.gl) { this.r.addGeometry('branch', tubeGeometry(this.world.branch.tubes)); this.r.addGeometry('leaf', leafGeometry()); this.r.addGeometry('grass', grassGeometry(compact ? 3200 : 5000)); }
+    this.camAz = new Spring(0, 3, 1); this.camEl = new Spring(0, 3, 1); this.camX = new Spring(0, 0.9, 1); this.camZ = new Spring(0.9, 0.9, 1);
+    this.pointer = null; this.speed = 0; this.inside = false; this.tapSunUntil = 0; this.labels = ANATOMY.map(() => 0); this.still = 0; this.pointHeld = 0; this.pointed = null; this.clock = 0;
+    this.reduced = reduceQ.matches; reduceQ.addEventListener('change', e => { this.reduced = e.matches; this.kick(); });
+    this.visible = true; this.running = false; this.cost = [];
+    const pos = e => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: e.timeStamp || performance.now() }; };
+    sunHost.addEventListener('pointermove', e => { const p = pos(e);
+      if (this.pointer) { const q = this.pointer, dt = Math.max(4, p.t - q.t) / 1000, v = Math.hypot(p.x - q.x, p.y - q.y) / dt;
+        this.speed = lerp(this.speed, v, 0.5); if (Math.hypot(p.x - q.x, p.y - q.y) > 2.5) this.still = 0;
+        const bs = this.bodyScreen; if (bs && this.S) { const dx = p.x - q.x, dy = p.y - q.y, L2 = dx * dx + dy * dy || 1;
+          const k = clamp(((bs[0] - q.x) * dx + (bs[1] - q.y) * dy) / L2, 0, 1), dmin = Math.hypot(q.x + dx * k - bs[0], q.y + dy * k - bs[1]) / this.S;
+          if (dmin < 0.5 && v > 900) this.threat = { kind: 'flee', at: p.t };
+          else if (dmin < 0.9 && v > 550 && !this.threat) this.threat = { kind: 'startle', at: p.t }; } }
+      this.pointer = p; if (e.pointerType === 'mouse') this.inside = true; this.kick(); });
+    sunHost.addEventListener('pointerenter', e => { this.inside = true; this.pointer = pos(e); this.still = 0; this.kick(); });
+    sunHost.addEventListener('pointerleave', () => { this.inside = false; this.kick(); });
+    if (!compact) el.addEventListener('pointerdown', e => { const p = pos(e); this.pointer = p;
+      if (e.pointerType !== 'mouse') { this.inside = true; this.tapSunUntil = performance.now() + 3500; }
+      if (this.bodyScreen && Math.hypot(p.x - this.bodyScreen[0], p.y - this.bodyScreen[1]) < 0.35 * this.S) this.b.warn();
+      else { const g = this.lastVP && this.ground(this.lastVP, p.x, p.y, el.clientWidth, el.clientHeight);
+        if (g && Math.abs(g[0]) < FLY.x - 0.2 && g[1] > -0.9 && g[1] < 0.6 && this.world.flowers.every(f => d2(f.base, g) > 0.45)) this.world.grow(g[0], g[1]); }
+      this.kick(); });
+    new ResizeObserver(() => { this.resize(); this.kick(); }).observe(el);
+    new IntersectionObserver(([en]) => { this.visible = en.isIntersecting; this.kick(); }).observe(el);
+    document.addEventListener('visibilitychange', () => this.kick());
+    this.resize();
+    if (!this.r.gl) { this.o.fillStyle = '#8f8e88'; this.o.font = '12px "Geist Mono", monospace'; this.o.fillText('This specimen needs WebGL2.', 20, 30); return; }
+    this.kick();
+  }
+  resize() { this.dpr = Math.min(2, devicePixelRatio || 1); const w = this.el.clientWidth, h = this.el.clientHeight;
+    for (const c of [this.bg, this.cv, this.ov]) { c.width = Math.max(1, Math.round(w * this.dpr)); c.height = Math.max(1, Math.round(h * this.dpr)); } }
+  kick() { if (this.running || !this.visible || document.hidden || !this.r.gl) return; this.running = true; this.last = performance.now() - 16; requestAnimationFrame(t => this.frame(t)); }
+  camera(w, h) {
+    const S = this.compact ? Math.min(w / 4.4, h / 2.2) : w < 600 ? Math.min(w / 5.2, h / 4.0) : Math.min(w / 6.2, h / 3.3); this.S = S;
+    const D = 9, fovy = 2 * Math.atan(h / 2 / (S * D)), az = this.camAz.x, el = (h > w * 1.2 ? 28 : 17) * DEG + this.camEl.x;
+    const ctr = [this.camX.x, 0.2, this.camZ.x], eye = v3.add(ctr, [D * Math.cos(el) * Math.sin(az), -D * Math.cos(el) * Math.cos(az), D * Math.sin(el)]);
+    return { VP: M4.mul(M4.persp(fovy, w / h, 0.1, 80), M4.lookAt(eye, ctr, [0, 0, 1])), cam: eye, S };
+  }
+  project(VP, p, w, h) { const c = M4.apply(VP, p); return [(c[0] / c[3] * 0.5 + 0.5) * w, (1 - (c[1] / c[3] * 0.5 + 0.5)) * h, c[3]]; }
+  ray(VP, x, y, w, h) { const inv = M4.inv(VP), nx = x / w * 2 - 1, ny = 1 - y / h * 2, a = M4.apply(inv, [nx, ny, -1]), b = M4.apply(inv, [nx, ny, 1]);
+    return [[a[0] / a[3], a[1] / a[3], a[2] / a[3]], [b[0] / b[3], b[1] / b[3], b[2] / b[3]]]; }
+  ground(VP, x, y, w, h) { const [p0, p1] = this.ray(VP, x, y, w, h); if (p1[2] > p0[2] - 1e-6) return null; const t = p0[2] / (p0[2] - p1[2]); return v3.lerp(p0, p1, t); }
+  // your fingertip in the clearing: where the cursor's ray crosses the middle of it
+  finger(VP, x, y, w, h) { const [p0, p1] = this.ray(VP, x, y, w, h), Y = 0.15; if (Math.abs(p1[1] - p0[1]) < 1e-6) return null; const t = (Y - p0[1]) / (p1[1] - p0[1]), g = v3.lerp(p0, p1, t);
+    if (g[2] < 0.05 || g[2] > FLY.z + 0.8 || Math.abs(g[0]) > FLY.x) return null; g[2] = clamp(g[2], 0.3, FLY.z); return g; }
+
+  frame(now) {
+    if (!this.visible || document.hidden) { this.running = false; return; }
+    const t0 = performance.now(), dt = FIXED ? 1 / 60 : clamp((now - this.last) / 1000, 0.001, this.reduced ? 1 : 1 / 20) * TS; this.last = now;
+    const w = this.el.clientWidth, h = this.el.clientHeight, b = this.b, W = this.world; this.clock += this.reduced ? 0 : dt;
+    const px = this.pointer && this.inside ? clamp(this.pointer.x / w * 2 - 1, -1, 1) : 0, py = this.pointer && this.inside ? clamp(this.pointer.y / h * 2 - 1, -1, 1) : 0;
+    if (!this.reduced) { this.camAz.set(px * 6 * DEG); this.camEl.set(-py * 3 * DEG); this.camAz.step(dt); this.camEl.step(dt); }
+    // the camera drifts after the butterfly, so it stays the centre of the picture
+    const span = Math.max(0, 3.3 - w / (this.S || 100) / 2); this.camX.set(clamp(b.pos[0] * 0.6, -span, span)); this.camZ.set(this.compact ? 0.55 + b.pos[2] * 0.5 : 0.78 + b.pos[2] * 0.25); if (this.reduced) { this.camX.x = this.camX.target; this.camZ.x = this.camZ.target; } else { this.camX.step(dt); this.camZ.step(dt); }
+    const { VP, cam, S } = this.camera(w, h); this.lastVP = VP;
+    const sunPresent = this.inside || performance.now() < this.tapSunUntil;
+    const finger = this.pointer && sunPresent ? this.finger(VP, this.pointer.x, this.pointer.y, w, h) : null;
+    this.still = finger && this.speed < 60 ? this.still + dt : 0;
+    const sunPlate = finger ? [finger[0], finger[1] - 0.8, 0] : null;
+    // pointing at a flower
+    let pf = null; if (this.pointer && sunPresent) { let bd = 0.32 * S; for (const f of W.flowers) { const q = this.project(VP, f.surfaceAt(W.t), w, h), d = Math.hypot(q[0] - this.pointer.x, q[1] - this.pointer.y); if (d < bd) { bd = d; pf = f; } } }
+    this.pointHeld = pf && pf === this.pointed ? this.pointHeld + dt : 0; this.pointed = pf;
+    const bs = this.project(VP, b.pos, w, h); this.bodyScreen = bs;
+    const cursorDist = this.pointer && sunPresent ? Math.hypot(this.pointer.x - bs[0], this.pointer.y - bs[1]) / S : 9;
+    const threat = this.threat && performance.now() - this.threat.at < 250 ? this.threat.kind : null; this.threat = null;
+    const shaft = b.pos[0] > -1.7 && b.pos[0] < -0.6 ? 0.45 : 0;   // the twig stands in a patch of light
+    W.step(dt, finger, this.reduced);
+    b.update(dt, { sunPresent, sunPlate, finger, fingerStill: this.still, pointFlower: pf, pointHeld: this.pointHeld, cursorDist, speed: this.speed, threat, shaft }, this.reduced);
+    this.speed *= Math.exp(-dt * 6);
+    const lightAmt = clamp(Math.max(b.sun.x, 0.35), 0, 1);
+    const light = finger ? [finger[0], finger[1] - 1.2, finger[2] + 1.6] : [-1.2, -0.6, 3.4];
+    let sd = v3.norm(v3.sub(light, b.pos)); if (sd[2] < 0.74) { sd = v3.norm([sd[0], sd[1], 0]); sd = v3.norm([sd[0] * 0.67, sd[1] * 0.67, 0.74]); }
+    const { ground, items } = scene(W);
+    this.r.draw({ b, VP, cam, light, sunDir: sd, lightAmt, ground, items, clock: this.clock, fw: Math.max(1, Math.round(w)), fh: Math.max(1, Math.round(h)), spacing: (this.compact ? 2.4 : 2.7) * this.dpr, bloomLod: this.compact ? 2.8 : 3.6 });
+    this.annotate(w, h, VP, S, sunPresent, lightAmt, cam, finger, pf);
+    this.cost.push(performance.now() - t0); if (this.cost.length > 240) this.cost.shift();
+    // it never stops living: full rate while visible; with reduced motion, a still frame every half second
+    if (this.reduced) setTimeout(() => requestAnimationFrame(tt => this.frame(tt)), 500); else requestAnimationFrame(tt => this.frame(tt));
+  }
+
+  annotate(w, h, VP, S, sunPresent, lightAmt, cam, finger, pf) {
+    const o = this.o, ob = this.ob, d = this.dpr, b = this.b, W = this.world, B = b.bodyMatrix(), P = p => this.project(VP, p, w, h);
+    for (const c of [o, ob]) { c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h); c.lineCap = 'round'; c.lineJoin = 'round'; }
+    const ink = a => `rgba(236,235,230,${a})`, coral = a => `rgba(255,106,77,${a})`, mono = (px, wt = 400) => `${wt} ${px}px "Geist Mono", ui-monospace, monospace`;
+    const ck = this.clock;
+    // ---- the forest behind (under the engraving): trunks drawn in fine vertical lines, light falling through the canopy, a few motes
+    if (!this.stripes) { const c = document.createElement('canvas'), px = Math.max(2, Math.round(3 * d)); c.width = px; c.height = 4; const x = c.getContext('2d'); x.fillStyle = '#ecebe6'; x.fillRect(0, 0, Math.max(1, Math.round(d)), 4); this.stripes = ob.createPattern(c, 'repeat'); }
+    for (const [x, yy, r, a] of [[0.7, 4.4, 0.2, 0.09], [1.3, 3.7, 0.26, 0.13], [-1.6, 3.5, 0.22, 0.13], [3.4, 3.3, 0.22, 0.12], [-2.9, 2.6, 0.34, 0.2], [-0.2, 2.9, 0.42, 0.18], [2.4, 2.7, 0.36, 0.19]]) {
+      const lean = 0.06 * Math.sin(x * 3), q = [P([x - r * 1.35, yy, 0]), P([x - r, yy, 0.35]), P([x - r * 0.8 + lean, yy, 4.6]), P([x + r * 0.8 + lean, yy, 4.6]), P([x + r, yy, 0.35]), P([x + r * 1.35, yy, 0])];
+      ob.save(); ob.setTransform(1, 0, 0, 1, 0, 0); ob.scale(d, d); ob.globalAlpha = a; ob.fillStyle = this.stripes; ob.beginPath(); q.forEach((p, i) => i ? ob.lineTo(p[0], p[1]) : ob.moveTo(p[0], p[1])); ob.closePath(); ob.fill();
+      // the shaded side of the trunk
+      const m = [P([x + r * 0.1, yy, 0]), P([x + r * 0.1 + lean, yy, 4.6])]; ob.globalAlpha = 0.55; ob.fillStyle = '#0b0b0c'; ob.beginPath(); ob.moveTo(m[0][0], m[0][1]); ob.lineTo(m[1][0], m[1][1]); ob.lineTo(q[3][0], q[3][1]); ob.lineTo(q[4][0], q[4][1]); ob.lineTo(q[5][0], q[5][1]); ob.closePath(); ob.fill(); ob.restore(); }
+    for (let i = 0; i < 3; i++) { const x0 = -1.7 + i * 1.9 + 0.12 * Math.sin(ck * 0.2 + i * 2), wd = 0.28 + 0.08 * Math.sin(ck * 0.27 + i), sk = 0.9;
+      const a = P([x0 - wd, 1.4, 3.6]), bb = P([x0 + wd, 1.4, 3.6]), c = P([x0 + wd + sk, 0.0, 0]), e = P([x0 - wd + sk * 0.8, 0.0, 0]);
+      const g = ob.createLinearGradient(0, a[1], 0, c[1]); g.addColorStop(0, `rgba(255,190,150,${0.06 + 0.02 * Math.sin(ck * 0.4 + i)})`); g.addColorStop(1, 'rgba(255,170,130,0)');
+      ob.fillStyle = g; ob.beginPath(); ob.moveTo(a[0], a[1]); ob.lineTo(bb[0], bb[1]); ob.lineTo(c[0], c[1]); ob.lineTo(e[0], e[1]); ob.closePath(); ob.fill(); }
+    if (!this.motes) this.motes = Array.from({ length: 40 }, () => [(rand() * 2 - 1) * 3, rand() * 1.4 - 0.4, rand() * 2.2, rand() * 6.28, 0.3 + rand() * 0.7]);
+    for (const [mx, my, mz, ph, s] of this.motes) { const z = (mz + ck * 0.03 * s) % 2.4, q = P([mx + 0.1 * Math.sin(ck * 0.3 * s + ph), my, z]); o.fillStyle = `rgba(255,214,180,${0.08 + 0.2 * s * Math.sin(Math.PI * z / 2.4)})`; o.beginPath(); o.arc(q[0], q[1], 0.6 + s * 0.8, 0, 7); o.fill(); }
+    const Bi = M4.inv(B), toL = p => M4.apply(Bi, p).slice(0, 3), camL = toL(cam);
+    const strokeSeen = (pts, alpha, lw) => { o.strokeStyle = ink(alpha); o.lineWidth = lw; o.beginPath(); let pen = false, last = null;
+      for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], c = pts[i + 1], mid = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2];
+        if (b.occluded(camL, toL(mid))) { pen = false; continue; }
+        const A = P(a), C = P(c); if (!pen) { o.moveTo(A[0], A[1]); pen = true; } o.lineTo(C[0], C[1]); last = C; }
+      o.stroke(); o.lineWidth = 1; return last; };
+    const seg = (a, c, n) => Array.from({ length: n + 1 }, (_, i) => [lerp(a[0], c[0], i / n), lerp(a[1], c[1], i / n), lerp(a[2], c[2], i / n)]);
+    // ---- legs, perched only, standing on whatever it stands on
+    if (!b.flying && b.perch) { const fz = b.pos[2] - LIFT, Fm = M4.mul(M4.T(b.pos[0], b.pos[1], fz), M4.mul(M4.rz(b.yaw.x), M4.Sc(BS)));
+      for (const side of [-1, 1]) for (const [yh, fy] of [[0.06, 0.12], [0.03, 0.02], [0.0, -0.08]]) {
+        const hip = M4.apply(B, [side * 0.012, yh, 0.012]).slice(0, 3), foot = M4.apply(Fm, [side * 0.1, fy, 0]).slice(0, 3);
+        const knee = [lerp(hip[0], foot[0], 0.55), lerp(hip[1], foot[1], 0.5), Math.max(hip[2], fz + 0.03) + 0.015];
+        strokeSeen([...seg(hip, knee, 5), ...seg(knee, foot, 5).slice(1)], 0.3, 0.8); } }
+    // ---- the proboscis: coiled under the head, uncoiling into the flower while it feeds
+    const tg = b.tongue.x; if (tg > 0.03 && !b.flying && b.perch && b.perch.kind === 'flower') { const head = M4.apply(B, [0, 0.14, 0.012]).slice(0, 3), tip = b.perch.ref.surfaceAt(W.t);
+      const ctrl = v3.add(v3.lerp(head, tip, 0.5), [0, 0, 0.05]), n = 16, k = Math.max(2, Math.round(n * tg)), pts = Array.from({ length: k }, (_, i) => bez2(head, ctrl, tip, i / (n - 1)));
+      strokeSeen(pts, 0.65, 0.9); }
+    // ---- antennae
+    const sway = this.reduced ? 0 : Math.sin(b.t * 1.1) * 0.015;
+    for (const side of [-1, 1]) { const sp = 0.08 + b.ant.x * 0.1;
+      const q0 = [side * 0.01, 0.135, 0.046], q1 = [side * (0.025 + sp * 0.35), 0.24, 0.1], q2 = [side * (0.03 + sp + sway * side), 0.34, 0.14 + b.ant.x * 0.04];
+      const pts = Array.from({ length: 13 }, (_, i) => { const s = i / 12, m = 1 - s; return M4.apply(B, [0, 1, 2].map(k => m * m * q0[k] + 2 * m * s * q1[k] + s * s * q2[k])).slice(0, 3); });
+      const tip = strokeSeen(pts, 0.75, 1); if (tip && !b.occluded(camL, q2)) { o.fillStyle = ink(0.9); o.beginPath(); o.arc(tip[0], tip[1], Math.max(1.2, S * 0.005), 0, 7); o.fill(); } }
+    // ---- your fingertip and your light
+    if (finger && lightAmt > 0.05) { const q = P(finger), on = b.perch && b.perch.kind === 'finger';
+      o.strokeStyle = ink(on ? 0.85 : 0.55); o.lineWidth = 1; o.beginPath(); o.arc(q[0], q[1], on ? 9 : 6, 0, 7); o.stroke();
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + ck * 0.3; o.beginPath(); o.moveTo(q[0] + Math.cos(a) * 10, q[1] + Math.sin(a) * 10); o.lineTo(q[0] + Math.cos(a) * 13, q[1] + Math.sin(a) * 13); o.stroke(); }
+      if (this.still > 0.2 && !on && !this.reduced) { const k = clamp(this.still / 1.2, 0, 1); o.strokeStyle = coral(0.7); o.beginPath(); o.arc(q[0], q[1], 17, -Math.PI / 2, -Math.PI / 2 + k * 6.283); o.stroke(); } }
+    if (pf) { const q = P(pf.surfaceAt(W.t)), k = clamp(this.pointHeld / 0.6, 0, 1); o.strokeStyle = coral(0.35 + 0.5 * k); o.setLineDash([2, 4]); o.beginPath(); o.arc(q[0], q[1], 0.42 * pf.r * S + 6, 0, 7); o.stroke(); o.setLineDash([]); }
+    if (this.compact) { o.fillStyle = ink(0.45); o.font = mono(10, 500); o.textAlign = 'right'; o.fillText(b.state, w - 16, h - 14); o.textAlign = 'left'; return; }
+    // ---- labels where you look: the butterfly's anatomy, and the flowers
+    const wpts = ANATOMY.map(a => a.part === 'body' ? M4.apply(B, a.p) : b.wingPoint(a.part, a.u, a.v, 1, B)), pts = wpts.map(P);
+    const seen = wpts.map((q, i) => ANATOMY[i].part === 'body' || !b.occluded(camL, toL(q), false));
+    const near = pts.map((p, i) => [i, this.pointer && sunPresent && !b.flying && seen[i] ? Math.hypot(p[0] - this.pointer.x, p[1] - this.pointer.y) : 1e9]).sort((x, y) => x[1] - y[1]);
+    const show = new Set(near.filter(([, dd]) => dd < 0.32 * S).slice(0, 3).map(([i]) => i));
+    const bs = this.bodyScreen, placed = { l: [], r: [] };
+    pts.map((p, i) => i).sort((x, y) => pts[x][1] - pts[y][1]).forEach(i => { const p = pts[i]; this.labels[i] = lerp(this.labels[i], show.has(i) ? 1 : 0, this.reduced ? 1 : 0.14); const a = this.labels[i]; if (a < 0.01) return;
+      const dir = v3.norm([p[0] - bs[0], p[1] - bs[1], 0]), ex = p[0] + dir[0] * 40, right = dir[0] >= 0; let ey = p[1] + dir[1] * 40;
+      const col = placed[right ? 'r' : 'l']; for (const y of col) if (Math.abs(ey - y) < 34) ey = y + 34; col.push(ey);
+      const lx = ex + (right ? 24 : -24);
+      o.globalAlpha = a; o.strokeStyle = ink(0.55); o.beginPath(); o.moveTo(p[0], p[1]); o.lineTo(ex, ey); o.lineTo(lx, ey); o.stroke();
+      o.fillStyle = ink(0.95); o.beginPath(); o.arc(p[0], p[1], 2.2, 0, 7); o.fill(); o.textAlign = right ? 'left' : 'right';
+      o.font = `italic 400 17px "Instrument Serif", Georgia, serif`; o.fillText(ANATOMY[i].name, lx + (right ? 6 : -6), ey + 5);
+      o.fillStyle = ink(0.45); o.font = mono(9.5); o.fillText(`01.${String(i + 1).padStart(2, '0')}`, lx + (right ? 6 : -6), ey - 12); o.textAlign = 'left'; o.globalAlpha = 1; });
+    if (pf) { const q = P(pf.surfaceAt(W.t)), x = q[0] + 0.42 * pf.r * S + 14; o.fillStyle = ink(0.9); o.font = `italic 400 17px "Instrument Serif", Georgia, serif`; o.fillText(pf.name, x, q[1] - 4);
+      o.fillStyle = ink(0.5); o.font = mono(9.5); o.fillText(`NECTAR ${Math.round(pf.nectar * 100)}%`, x, q[1] + 12); }
+    // ---- caption and readouts
+    o.fillStyle = ink(0.92); o.font = `italic 400 ${clamp(w * 0.03, 20, 28)}px "Instrument Serif", Georgia, serif`; o.fillText('Fig. 01, Lepidoptera lineata', 30, h - 46);
+    o.fillStyle = ink(0.5); o.font = mono(10.5); o.fillText(w >= 480 ? 'MORAD STUDIO · SPECIMEN 01 · CLEARING C-1' : 'MORAD STUDIO · SPECIMEN 01', 30, h - 26);
+    const where = b.flying ? (b.perch && b.perch.name ? `→ ${b.perch.name.toUpperCase()}` : '') : b.perch ? `ON ${b.perch.name.toUpperCase()}` : '';
+    const rows = [[b.state, 0.88, 500], [where + (b.flying ? ` · FLAP ${b.freq.toFixed(1)} Hz` : ` · BODY ${b.temp.toFixed(1)} °C`), 0.55, 400], [`FLOWERS VISITED ${b.visits}`, 0.55, 400]];
+    o.textAlign = 'right';
+    if (w >= 640) rows.forEach(([s, a, wt], i) => { o.fillStyle = ink(a); o.font = mono(i ? 10.5 : 11, wt); o.fillText(s, w - 30, h - 62 + i * 18); });
+    else rows.slice(0, 2).forEach(([s, a, wt], i) => { o.fillStyle = ink(a); o.font = mono(i ? 10.5 : 11, wt); o.fillText(s, w - 30, 42 + i * 18); });
+    o.textAlign = 'left';
+  }
+}
+
+const stage = new Specimen(document.getElementById('stage'));
+const card = document.getElementById('card');
+const slot = new Specimen(document.getElementById('slot'), { compact: true, sunHost: card });
+card.addEventListener('click', e => e.preventDefault());
+window.__specimens = { stage, slot };
+}
+</script>
+</body>
+</html>
