@@ -48,13 +48,13 @@ One senior team with three arms. Labs explorations feed Studio and Robotics; Stu
 
 ## Capabilities and Constraints
 
-- **No fake numbers.** Every stat, count, date or claim on a page must be real and checkable. Placeholder copy is clearly marked in code and visibly styled as "Sample" in dev.
+- **No fake numbers.** Every stat, count, date or claim on a page must be real and checkable. Placeholder copy is marked in code and with a `data-placeholder` attribute, never on the page itself; in development a small badge counts and lists it. No placeholder illustrations and no fake UI: an empty slot stays empty or holds the site's own material.
 - A section stays hidden until it has real content behind it.
 - Client names, logos and screenshots need written permission. NDA work can't be shown, even anonymized, unless the client agrees.
 - Robotics shows concepts clearly labeled as concepts. No specs or performance claims until a prototype has been measured.
 - Performance budget: LCP under 2.0 s on a mid-range phone over 4G; under 200 KB of JS before WebGL. First paint is static HTML and CSS with a still of the hero; WebGL enhances after. No loading screen longer than 1.5 s.
 - Fonts are self-hosted. No Google Fonts CDN at runtime. Each app loads only the fonts it uses.
-- CTA labels are a verb plus an object in 2 to 4 words, never "Learn more" or "Click here". Arm cards: "Enter Labs", "Enter Studio", "Enter Robotics". Nav button: "Contact". Footer CTA: "Get in touch".
+- CTA labels are a verb plus an object in 2 to 4 words, never "Learn more" or "Click here". Arm cards: each card's accessible name begins with its subdomain and "Enter Labs" (or Studio, Robotics); on screen the card shows the arm name and the subdomain with ↗ (founder's revision, 22 Nov 2026). Nav button: "Contact". Footer CTA: "Get in touch".
 - The nav "Contact" pill links to `/contact`. That page is not built yet. (Founder's decision, 22 Nov 2026.)
 - Arrows in links are typed characters: → internal, ↗ external. No emoji anywhere.
 

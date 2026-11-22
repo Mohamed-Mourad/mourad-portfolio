@@ -4,7 +4,7 @@ import "@morad/ui/tokens.css";
 import "@morad/ui/base.css";
 import "./globals.css";
 import { fontVariables } from "./fonts";
-import { PlaceholderBadge } from "./PlaceholderBadge";
+import dynamic from "next/dynamic";
 
 export const metadata: Metadata = {
   title: "Morad",
@@ -17,6 +17,12 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
+// Loaded only in development, so neither its script nor its styles reach a production page.
+const PlaceholderBadge =
+  process.env.NODE_ENV === "development"
+    ? dynamic(() => import("./PlaceholderBadge").then((m) => m.PlaceholderBadge))
+    : null;
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={fontVariables}>
@@ -25,7 +31,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Skip to the three arms
         </a>
         {children}
-        {process.env.NODE_ENV === "development" ? <PlaceholderBadge /> : null}
+        {PlaceholderBadge ? <PlaceholderBadge /> : null}
       </body>
     </html>
   );

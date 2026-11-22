@@ -9,13 +9,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
 /*
-VOICE: a naturalist's specimen plate that is alive; quiet, exact, a little uncanny.
-IDEA: a drafting-table specimen drawing; the butterfly is drawn in the same vertical striation lines as the MORAD wordmark.
-PICTURE: the butterfly itself, large, with live technical annotations; a second instance inside a Studio card.
-COLOUR and TYPE: near-black ground, paper-ink lines, Studio coral only in the eyespots. Instrument Serif italic caption, Geist Mono readouts.
-LAYOUT: one full stage, then the card preview, then the behaviour notes. Stacks on phones.
+VOICE: a naturalist's specimen plate that has come alive; exact, luminous, a little uncanny.
+IDEA: an engraved 3D specimen drawn in the MORAD striation lines, coloured by iridescence the way real wing scales are.
+PICTURE: the butterfly, large, lit by your cursor, with its anatomy annotating itself where you look; a second instance in a Studio card.
+COLOUR and TYPE: near-black plate, paper-ink lines, a wine-to-coral-to-gold iridescent ramp (Studio). Instrument Serif italic labels, Geist Mono readouts.
+LAYOUT: one full stage, then the card preview beside the behaviour notes. Stacks on phones.
 */
-:root{color-scheme:dark;--bg:#0c0c0d;--ink:#ecebe6;--quiet:#8f8e88;--rule:#26262a;--studio:#ff6a4d;
+:root{color-scheme:dark;--bg:#0b0b0c;--ink:#ecebe6;--quiet:#8f8e88;--rule:#232327;--studio:#ff6a4d;
 --serif:"Instrument Serif",Georgia,serif;--sans:"Geist",system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
@@ -24,34 +24,32 @@ header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-con
 header h1{font:400 clamp(30px,4vw,44px)/1.05 var(--serif);margin:0}
 header h1 i{font-style:italic}
 .label{font:500 11.5px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--quiet)}
-.stage{position:relative;height:min(78vh,760px);min-height:440px;border:1px solid var(--rule);background:
- radial-gradient(120% 90% at 50% 40%, #121214 0%, #0c0c0d 70%);touch-action:none;cursor:none;overflow:hidden}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage{position:relative;height:min(80vh,780px);min-height:460px;border:1px solid var(--rule);background:#0b0b0c;touch-action:none;cursor:none;overflow:hidden}
+.stage canvas,.slot canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:28px;align-items:start}
-.card{position:relative;display:grid;grid-template-rows:auto 1fr;border:1px solid var(--rule);background:#111113;text-decoration:none;color:inherit;min-height:300px}
-.card-head{display:flex;justify-content:space-between;align-items:baseline;padding:18px 20px 0}
+.card{position:relative;display:grid;grid-template-rows:auto 1fr;border:1px solid var(--rule);background:#0f0f11;text-decoration:none;color:inherit;min-height:330px}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;padding:18px 20px 0;gap:12px}
 .card-head h2{font:400 40px/1 var(--serif);margin:0}
-.card-head .sub{font:400 12.5px var(--mono);color:var(--quiet)}
+.card-head .sub{font:400 12.5px var(--mono);color:var(--quiet);white-space:nowrap}
 .card-head .sub b{color:var(--ink);font-weight:500}
 .card p{margin:6px 20px 0;color:var(--quiet);font-size:15px}
-.slot{position:relative;min-height:220px;margin-top:6px;cursor:default}
-.slot canvas{position:absolute;inset:0;width:100%;height:100%}
+.slot{position:relative;min-height:240px;margin-top:6px;touch-action:manipulation}
 .notes h3{font:400 28px/1.1 var(--serif);margin:0 0 12px}
 .notes dl{margin:0;display:grid;gap:12px}
 .notes dt{font:500 11.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--quiet)}
 .notes dd{margin:2px 0 0;font-size:15px;line-height:1.5}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--studio);margin-right:8px;vertical-align:1px}
-@media(max-width:820px){.row{grid-template-columns:minmax(0,1fr)}.stage{height:70vh;min-height:380px}}
+@media(max-width:820px){.row{grid-template-columns:minmax(0,1fr)}.stage{height:72vh;min-height:400px}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>Specimen 01 · <i>the butterfly</i></h1>
-    <span class="label">Morad creatures · prototype · Studio</span>
+    <span class="label">Morad creatures · prototype 2 · Studio</span>
   </header>
 
-  <div class="stage" id="stage" aria-label="Interactive butterfly drawn in vertical lines. Move your cursor to act as the sun; tap the butterfly to trigger its warning display." role="img"></div>
+  <div class="stage" id="stage" role="img" aria-label="A three-dimensional butterfly engraved in vertical lines. Your cursor is the sun: it basks in your light, grows wary when you come close, flees a swipe, and flashes its eyespots when tapped."></div>
 
   <div class="row">
     <a class="card" id="card" href="#card">
@@ -64,10 +62,10 @@ header h1 i{font-style:italic}
     <div class="notes">
       <h3>How it behaves</h3>
       <dl>
-        <dt>Your cursor is the sun</dt><dd>With no sun the wings rest closed, opening now and then. When light arrives the butterfly spreads its wings flat to warm up and slowly turns its back to the light, as real dorsal baskers do.</dd>
-        <dt>It can overheat</dt><dd>A simulated body temperature rises while it basks. Past about 35.5 °C it half-closes its wings, and reopens once it has cooled.</dd>
-        <dt>Startle</dt><dd>A fast cursor close by makes it clap its wings shut, then settle.</dd>
-        <dt>Warning display</dt><dd>Tap it and it flicks its wings open, flashing its coral eyespots, like a peacock butterfly warding off a predator.</dd>
+        <dt>Your cursor is the sun</dt><dd>It rests with wings closed. When your light arrives it spreads them to bask, turns its back to the light, and the iridescent scales shift colour and glint as the angle changes.</dd>
+        <dt>Fore and hind wings move apart</dt><dd>The hindwings lag the forewings, the wings bend along their span and twist through each stroke, and you see the camouflaged underside when they close.</dd>
+        <dt>Wary, startled, gone</dt><dd>Come close and it half-closes and watches. Swipe near it and it claps shut; swipe at it and it flies off, circles to investigate you, and returns to its own perch.</dd>
+        <dt>Warning display</dt><dd>Tap it and it flashes its eyespots like a peacock butterfly. Tap again and it leaves. Hover near its anatomy and the plate labels itself.</dd>
       </dl>
     </div>
   </div>
@@ -75,474 +73,584 @@ header h1 i{font-style:italic}
 
 <script type="module">
 {
-// ---------------------------------------------------------------- utils
-const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-const lerp = (a, b, t) => a + (b - a) * t;
-const DEG = Math.PI / 180;
+// ================================================================ math
+const DEG = Math.PI / 180, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
 const wrapAngle = a => Math.atan2(Math.sin(a), Math.cos(a));
-const reduceMotionQuery = matchMedia('(prefers-reduced-motion: reduce)');
-
-// critically-damped-ish spring with retunable stiffness
+const v3 = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+  scale: (a, s) => [a[0] * s, a[1] * s, a[2] * s], len: a => Math.hypot(a[0], a[1], a[2]),
+  norm: a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] };
+const M4 = {
+  mul(a, b) { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[i + 4 * k] * b[k + 4 * j]; o[i + 4 * j] = s; } return o; },
+  persp(fovy, asp, n, f) { const t = 1 / Math.tan(fovy / 2); return new Float32Array([t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]); },
+  lookAt(e, c, up) { const z = v3.norm(v3.sub(e, c)), x = v3.norm(v3.cross(up, z)), y = v3.cross(z, x);
+    return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -v3.dot(x, e), -v3.dot(y, e), -v3.dot(z, e), 1]); },
+  T: (x, y, z) => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]),
+  rz: a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); },
+  rx: a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]); },
+  ry: a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]); },
+  apply(m, p) { const x = p[0], y = p[1], z = p[2]; return [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14], m[3] * x + m[7] * y + m[11] * z + m[15]]; },
+  inv(m) { const a = m, o = new Float32Array(16);
+    const a00 = a[0], a01 = a[1], a02 = a[2], a03 = a[3], a10 = a[4], a11 = a[5], a12 = a[6], a13 = a[7], a20 = a[8], a21 = a[9], a22 = a[10], a23 = a[11], a30 = a[12], a31 = a[13], a32 = a[14], a33 = a[15];
+    const b00 = a00 * a11 - a01 * a10, b01 = a00 * a12 - a02 * a10, b02 = a00 * a13 - a03 * a10, b03 = a01 * a12 - a02 * a11, b04 = a01 * a13 - a03 * a11, b05 = a02 * a13 - a03 * a12,
+      b06 = a20 * a31 - a21 * a30, b07 = a20 * a32 - a22 * a30, b08 = a20 * a33 - a23 * a30, b09 = a21 * a32 - a22 * a31, b10 = a21 * a33 - a23 * a31, b11 = a22 * a33 - a23 * a32;
+    const det = 1 / (b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06);
+    o[0] = (a11 * b11 - a12 * b10 + a13 * b09) * det; o[1] = (a02 * b10 - a01 * b11 - a03 * b09) * det; o[2] = (a31 * b05 - a32 * b04 + a33 * b03) * det; o[3] = (a22 * b04 - a21 * b05 - a23 * b03) * det;
+    o[4] = (a12 * b08 - a10 * b11 - a13 * b07) * det; o[5] = (a00 * b11 - a02 * b08 + a03 * b07) * det; o[6] = (a32 * b02 - a30 * b05 - a33 * b01) * det; o[7] = (a20 * b05 - a22 * b02 + a23 * b01) * det;
+    o[8] = (a10 * b10 - a11 * b08 + a13 * b06) * det; o[9] = (a01 * b08 - a00 * b10 - a03 * b06) * det; o[10] = (a30 * b04 - a31 * b02 + a33 * b00) * det; o[11] = (a21 * b02 - a20 * b04 - a23 * b00) * det;
+    o[12] = (a11 * b07 - a10 * b09 - a12 * b06) * det; o[13] = (a00 * b09 - a01 * b07 + a02 * b06) * det; o[14] = (a31 * b01 - a30 * b03 - a32 * b00) * det; o[15] = (a20 * b03 - a21 * b01 + a22 * b00) * det;
+    return o; }
+};
 class Spring {
   constructor(x = 0, omega = 6, zeta = 0.9) { this.x = x; this.v = 0; this.target = x; this.omega = omega; this.zeta = zeta; }
-  set(target, omega, zeta) { this.target = target; if (omega) this.omega = omega; if (zeta) this.zeta = zeta; }
-  step(dt) {
-    const w = this.omega, z = this.zeta;
-    const a = w * w * (this.target - this.x) - 2 * z * w * this.v;
-    this.v += a * dt; this.x += this.v * dt;
-  }
+  set(t, w, z) { this.target = t; if (w) this.omega = w; if (z) this.zeta = z; }
+  step(dt) { const n = Math.max(1, Math.ceil(dt * this.omega / 0.25)); const h = dt / n;
+    for (let i = 0; i < n; i++) { const a = this.omega * this.omega * (this.target - this.x) - 2 * this.zeta * this.omega * this.v; this.v += a * h; this.x += this.v * h; } }
+  settled(e = 2e-3) { return Math.abs(this.v) < e && Math.abs(this.target - this.x) < e; }
 }
+let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
-// closed Catmull-Rom spline through points -> canvas path
-function splinePath(ctx, pts) {
-  const n = pts.length;
-  ctx.beginPath();
-  ctx.moveTo(pts[0][0], pts[0][1]);
-  for (let i = 0; i < n; i++) {
-    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
-    ctx.bezierCurveTo(
-      p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6,
-      p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6,
-      p2[0], p2[1]);
-  }
-  ctx.closePath();
-}
-
-// a thin pale line just inside the wing margin, like an engraver's contour
-function innerContour(ctx, pts, origin, k, style) {
-  ctx.save(); ctx.translate(origin[0], origin[1]); ctx.scale(k, k); ctx.translate(-origin[0], -origin[1]);
-  splinePath(ctx, pts); ctx.restore();
-  ctx.strokeStyle = style; ctx.lineWidth = 0.012; ctx.stroke();
-}
-
-// ---------------------------------------------------------------- anatomy (right side; u outward, v toward tail; units of half-span)
+// ================================================================ anatomy (right wing; u along the span, v along the body, head at v < 0)
 const FORE = [[0.03,-0.10],[0.20,-0.33],[0.45,-0.52],[0.72,-0.64],[0.90,-0.62],[0.97,-0.50],[0.90,-0.34],[0.78,-0.18],[0.60,-0.06],[0.38,0.00],[0.14,0.02],[0.04,-0.02]];
 const HIND = [[0.04,0.02],[0.22,0.00],[0.48,0.05],[0.66,0.17],[0.70,0.32],[0.62,0.46],[0.54,0.56],[0.50,0.70],[0.47,0.84],[0.42,0.85],[0.41,0.70],[0.36,0.60],[0.22,0.52],[0.10,0.38],[0.04,0.20]];
 const FORE_VEINS = [[0.70,-0.62],[0.88,-0.55],[0.93,-0.42],[0.84,-0.27],[0.66,-0.10],[0.44,-0.01]];
 const HIND_VEINS = [[0.62,0.20],[0.67,0.34],[0.57,0.50],[0.46,0.72],[0.31,0.57],[0.17,0.45]];
 const FORE_SPOTS = [[0.84,-0.55],[0.88,-0.45],[0.83,-0.33],[0.73,-0.21],[0.58,-0.11]];
 const HIND_SPOTS = [[0.60,0.24],[0.61,0.36],[0.42,0.62],[0.30,0.50]];
-const APEX = [0.97,-0.50];
+const WING = { fore: { umax: 1.0, v0: -0.70, v1: 0.08, vc: -0.30 }, hind: { umax: 0.75, v0: -0.04, v1: 0.90, vc: 0.35 } };
+const ANATOMY = [
+  { name: 'apex', part: 'fore', u: 0.93, v: -0.56 }, { name: 'costa', part: 'fore', u: 0.46, v: -0.50 },
+  { name: 'discal cell', part: 'fore', u: 0.30, v: -0.22 }, { name: 'ocellus', part: 'hind', u: 0.47, v: 0.40 },
+  { name: 'tail', part: 'hind', u: 0.46, v: 0.80 }, { name: 'tornus', part: 'hind', u: 0.30, v: 0.56 },
+  { name: 'thorax', part: 'body', p: [0, 0.03, 0.04] }, { name: 'abdomen', part: 'body', p: [0, -0.30, 0.02] },
+];
 
-// ---------------------------------------------------------------- the creature
+function splinePath(ctx, pts) {
+  const n = pts.length; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 0; i < n; i++) { const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    ctx.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]); }
+  ctx.closePath();
+}
+function innerContour(ctx, pts, origin, k, style) {
+  ctx.save(); ctx.translate(origin[0], origin[1]); ctx.scale(k, k); ctx.translate(-origin[0], -origin[1]); splinePath(ctx, pts); ctx.restore();
+  ctx.strokeStyle = style; ctx.lineWidth = 0.012; ctx.stroke();
+}
+
+// Paint one wing's pattern texture. R = upper-side tone, G = scale colour (1.0 marks the eyespot), B = underside tone, A = coverage.
+function paintWing(kind, N = 512) {
+  const W = WING[kind], outline = kind === 'fore' ? FORE : HIND;
+  const mk = () => { const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d');
+    x.setTransform(N / W.umax, 0, 0, N / (W.v1 - W.v0), 0, -W.v0 * N / (W.v1 - W.v0)); return [c, x]; };
+  const [cu, u] = mk(), [cd, d] = mk();
+  const C = (tone, sat = 0) => `rgb(${Math.round(clamp(tone, 0, 1) * 255)},${Math.round(clamp(sat, 0, 1) * 255)},0)`;
+  // ---- upper side
+  splinePath(u, outline); u.save(); u.clip();
+  const base = kind === 'fore' ? [0.04, -0.04] : [0.04, 0.04];
+  const g = u.createRadialGradient(base[0], base[1], 0, base[0], base[1], kind === 'fore' ? 1.0 : 0.85);
+  g.addColorStop(0, C(0.9, 0.30)); g.addColorStop(0.5, C(0.56, 0.82)); g.addColorStop(1, C(0.28, 0.9));
+  u.fillStyle = g; u.fillRect(-0.2, -1, 1.4, 2.2);
+  if (kind === 'fore') { u.fillStyle = C(0.66, 0.55); u.beginPath(); u.moveTo(0.06, -0.06); u.lineTo(0.40, -0.35); u.lineTo(0.47, -0.21); u.lineTo(0.09, -0.02); u.closePath(); u.fill(); }
+  u.lineJoin = 'round'; u.strokeStyle = C(0.05, 0.25); u.lineWidth = kind === 'fore' ? 0.17 : 0.16; splinePath(u, outline); u.stroke();
+  innerContour(u, outline, base, kind === 'fore' ? 0.86 : 0.84, C(0.78, 0.4));
+  if (kind === 'fore') { u.strokeStyle = C(0.96, 0.9); u.lineWidth = 0.05; u.lineCap = 'round'; u.beginPath(); u.moveTo(0.60, -0.55); u.lineTo(0.79, -0.40); u.stroke(); u.lineCap = 'butt'; }
+  u.strokeStyle = C(0.05, 0.15); u.lineWidth = 0.014;
+  for (const [x, y] of (kind === 'fore' ? FORE_VEINS : HIND_VEINS)) { u.beginPath(); u.moveTo(base[0], base[1]); u.quadraticCurveTo(x * 0.5, y * (kind === 'fore' ? 0.62 : 0.45) + (kind === 'fore' ? -0.02 : 0.04), x, y); u.stroke(); }
+  for (const [x, y] of (kind === 'fore' ? FORE_SPOTS : HIND_SPOTS)) { u.fillStyle = C(0.94, 0.1); u.beginPath(); u.arc(x, y, 0.018, 0, 7); u.fill(); }
+  if (kind === 'hind') { const ex = 0.47, ey = 0.40;
+    u.fillStyle = C(0.06, 0.2); u.beginPath(); u.arc(ex, ey, 0.098, 0, 7); u.fill();
+    u.fillStyle = C(0.97, 1); u.beginPath(); u.arc(ex, ey, 0.08, 0, 7); u.fill();
+    u.fillStyle = C(0.34, 1); u.beginPath(); u.arc(ex, ey, 0.052, 0, 7); u.fill();
+    u.fillStyle = C(1, 0); u.beginPath(); u.arc(ex - 0.013, ey - 0.013, 0.016, 0, 7); u.fill(); }
+  u.restore();
+  // ---- underside: cryptic, bark-like
+  splinePath(d, outline); d.save(); d.clip();
+  const gd = d.createRadialGradient(base[0], base[1], 0, base[0], base[1], 1); gd.addColorStop(0, C(0.56)); gd.addColorStop(1, C(0.3));
+  d.fillStyle = gd; d.fillRect(-0.2, -1, 1.4, 2.2);
+  for (let i = 0; i < 90; i++) { d.fillStyle = C(0.16 + rand() * 0.42); d.globalAlpha = 0.55; d.beginPath();
+    d.ellipse(rand() * W.umax, W.v0 + rand() * (W.v1 - W.v0), 0.015 + rand() * 0.05, 0.008 + rand() * 0.025, rand() * 3, 0, 7); d.fill(); }
+  d.globalAlpha = 1; d.strokeStyle = C(0.12); d.lineWidth = 0.13; splinePath(d, outline); d.stroke();
+  d.strokeStyle = C(0.14); d.lineWidth = 0.012;
+  for (const [x, y] of (kind === 'fore' ? FORE_VEINS : HIND_VEINS)) { d.beginPath(); d.moveTo(base[0], base[1]); d.lineTo(x, y); d.stroke(); }
+  if (kind === 'hind') { d.strokeStyle = C(0.6); d.lineWidth = 0.014; d.beginPath(); d.arc(0.47, 0.40, 0.06, 0, 7); d.stroke(); }
+  d.restore();
+  // ---- pack
+  const iu = cu.getContext('2d').getImageData(0, 0, N, N), id = cd.getContext('2d').getImageData(0, 0, N, N);
+  const out = new ImageData(N, N);
+  for (let i = 0; i < N * N * 4; i += 4) { out.data[i] = iu.data[i]; out.data[i + 1] = iu.data[i + 1]; out.data[i + 2] = id.data[i]; out.data[i + 3] = iu.data[i + 3]; }
+  return out;
+}
+
+// ================================================================ the creature
+const REST_Z = 0.07;
 class Butterfly {
-  constructor() {
-    this.phiL = new Spring(10 * DEG, 6, 0.9);
-    this.phiR = new Spring(10 * DEG, 6, 0.9);
-    this.heading = new Spring(0, 2.4, 1);
-    this.antSpread = new Spring(0, 9, 0.7);
-    this.sun = new Spring(0, 4, 1);          // sunlight presence 0..1
-    this.temp = 22;                           // simulated thoracic temperature, °C
-    this.flash = 0;                           // eyespot flash 0..1
-    this.state = 'RESTING';
-    this.t = 0;
-    this.nextPeek = 3 + Math.random() * 3; this.peekUntil = 0;
-    this.alertUntil = 0; this.alertCooldown = 0;
-    this.display = null;                      // {t0}
-    this.cooling = false;
+  constructor(bounds) {
+    this.bounds = bounds;
+    this.pos = [0, 0, REST_Z]; this.vel = [0, 0, 0]; this.perch = [0, 0, REST_Z];
+    this.thF = new Spring(84 * DEG, 6, 0.9); this.thH = new Spring(78 * DEG, 4, 0.85);
+    this.twF = 0; this.twH = 0; this.bendF = 0; this.bendH = 0;
+    this.yaw = new Spring(0, 2.5, 1); this.pitch = new Spring(0, 5, 1); this.roll = new Spring(0, 4, 1);
+    this.ant = new Spring(0, 9, 0.7); this.sun = new Spring(0, 3.5, 1);
+    this.temp = 22; this.flash = 0; this.t = 0; this.mode = 'perched'; this.state = 'RESTING';
+    this.nextPeek = 1.2; this.peekUntil = 0; this.alertUntil = 0; this.alertCD = 0;
+    this.display = null; this.lastDisplayEnd = -9; this.settleUntil = 0; this.stillSince = 0; this.visitCD = 8;
+    this.phase = 0; this.freq = 0; this.prevF = this.thF.x; this.prevH = this.thH.x;
   }
+  get flying() { return this.mode !== 'perched'; }
 
-  startle(now) {
-    if (now < this.alertCooldown || this.display) return;
-    this.alertUntil = now + 0.45; this.alertCooldown = now + 1.6;
-    this.antSpread.v += 6;
-  }
-  warn(now) { this.display = { t0: now }; this.flash = 1; this.antSpread.v += 8; }
+  warn() { if (this.flying) return; if (this.display || this.t - this.lastDisplayEnd < 2.5) { this.takeoff('flee'); return; }
+    this.display = { t0: this.t }; this.flash = 1; this.ant.v += 8; }
+  startle() { if (this.flying || this.t < this.alertCD || this.display) return; this.alertUntil = this.t + 0.45; this.alertCD = this.t + 1.6; this.ant.v += 6; }
 
-  update(dt, input, reduced) {
-    const now = (this.t += dt);
-    this.sun.set(input.sunPresent ? 1 : 0, input.sunPresent ? 3.5 : 2.2, 1);
-    this.sun.step(dt);
-    const sun = clamp(this.sun.x, 0, 1);
-
-    // temperature: heat in while basking with open wings, lose heat to 22 °C ambient
-    const open = (Math.sin(this.phiL.x) + Math.sin(this.phiR.x)) / 2;
-    this.temp += dt * (6 * sun * open - 0.35 * (this.temp - 22));
-    if (this.temp > 35.5) this.cooling = true;
-    if (this.temp < 33.5) this.cooling = false;
-
-    // choose targets
-    let target = 10 * DEG, omega = 5, zeta = 0.9, state = 'RESTING';
-    if (sun > 0.25) {
-      const breath = Math.sin(now * 2 * Math.PI / 3.4) * 0.5 + 0.5;
-      if (this.cooling) { target = (46 - 6 * breath) * DEG; state = 'COOLING'; omega = 3.5; }
-      else { target = (90 - 7 * breath) * DEG; state = this.temp < 31 ? 'WARMING' : 'BASKING'; omega = this.temp < 31 ? 3.2 : 4.5; }
+  takeoff(kind, cursor) {
+    if (this.flying) return;
+    const b = this.bounds, P = this.perch;
+    let away = cursor ? v3.norm([P[0] - cursor[0], P[1] - cursor[1], 0]) : v3.norm([rand() - 0.5, rand() - 0.5, 0]);
+    if (!isFinite(away[0])) away = [1, 0, 0];
+    const rot = (d, a) => [d[0] * Math.cos(a) - d[1] * Math.sin(a), d[0] * Math.sin(a) + d[1] * Math.cos(a), 0];
+    const at = (x, y, z) => [clamp(x, -b.x, b.x), clamp(y, -b.y, b.y), clamp(z, 0.15, b.z)];
+    let wps;
+    if (kind === 'visit' && cursor) {
+      const toP = v3.norm([P[0] - cursor[0], P[1] - cursor[1], 0]), side = rot(toP, Math.PI / 2);
+      wps = [at(cursor[0] + toP[0] * 0.35, cursor[1] + toP[1] * 0.35, b.z * 0.8), at(cursor[0] + side[0] * 0.4, cursor[1] + side[1] * 0.4, b.z * 0.6), at(P[0] - side[0] * 0.3, P[1] - side[1] * 0.3, 0.32)];
     } else {
-      if (now > this.nextPeek) { this.peekUntil = now + 0.9; this.nextPeek = now + 4 + Math.random() * 3; }
-      if (now < this.peekUntil) { target = 32 * DEG; omega = 4; }
+      const r1 = rot(away, 1.9), c = cursor || [P[0] + rot(away, 3.4)[0] * 0.8, P[1] + rot(away, 3.4)[1] * 0.8];
+      const toP = v3.norm([P[0] - c[0], P[1] - c[1], 0]);
+      wps = [at(P[0] + away[0] * 0.9, P[1] + away[1] * 0.9, b.z * 0.75), at(P[0] + r1[0] * 1.1, P[1] + r1[1] * 1.1, b.z), at(c[0] + toP[0] * 0.45, c[1] + toP[1] * 0.45, b.z * 0.8), at(P[0] - away[0] * 0.35, P[1] - away[1] * 0.35, 0.34)];
     }
-    if (now < this.alertUntil) { target = 8 * DEG; omega = 30; zeta = 1; state = 'ALERT'; }
+    this.flight = { wps, i: 0, t0: this.t, kind };
+    this.mode = 'flight'; this.display = null; this.phase = Math.PI / 2; this.freq = 7.5; this.stillSince = 0;
+    this.vel = [0, 0, 1.2];
+  }
 
-    let flick = null;
-    if (this.display) {
-      const dtp = now - this.display.t0;
-      const seq = [90, 52, 90, 52, 90, 90];
-      const i = Math.min(seq.length - 1, Math.floor(dtp / 0.13));
-      flick = seq[i] * DEG; state = 'DISPLAY';
-      if (dtp > 1.4) this.display = null;
-    }
+  update(dt, inp, reduced) {
+    const t = (this.t += dt);
+    this.sun.set(inp.sunPresent ? 1 : 0, 3.2, 1); this.sun.step(dt);
+    const sun = clamp(this.sun.x, 0, 1);
+    const open = Math.max(0, Math.cos(this.thF.x));
+    this.temp += dt * (6 * sun * open + (this.flying ? 2 : 0) - 0.35 * (this.temp - 22));
+    if (this.temp > 35.5) this.cooling = true; if (this.temp < 33.5) this.cooling = false;
     this.flash = Math.max(0, this.flash - dt / 1.3);
 
     if (reduced) {
-      // reduced motion: a still, open specimen; only the flash fades
-      const still = (sun > 0.25 ? 84 : 62) * DEG;
-      this.phiL.x = this.phiR.x = still; this.phiL.v = this.phiR.v = 0;
-      this.heading.x = 0; this.antSpread.x = 0;
-      this.state = flick ? 'DISPLAY' : (sun > 0.25 ? 'BASKING' : 'RESTING');
-      return;
+      this.mode = 'perched'; this.pos = this.perch.slice(); this.vel = [0, 0, 0];
+      this.thF.x = this.thH.x = 26 * DEG; this.thF.v = this.thH.v = 0; this.yaw.x = this.pitch.x = this.roll.x = 0; this.ant.x = 0;
+      this.sun.x = this.sun.target; this.sun.v = 0;
+      this.twF = this.twH = this.bendF = this.bendH = 0; this.state = this.flash > 0 ? 'DISPLAY' : (sun > 0.25 ? 'BASKING' : 'RESTING'); return;
     }
+    if (this.flying) this.updateFlight(dt, inp); else this.updatePerched(dt, inp, sun);
 
-    // asymmetry: the wing on the sunny side opens a touch more
-    let side = 0;
-    if (input.sun && sun > 0.25) side = clamp((input.sun.x - input.body.x) / (input.scale || 1), -1, 1);
-    const tL = flick ?? clamp(target - side * 5 * DEG, 4 * DEG, 92 * DEG);
-    const tR = flick ?? clamp(target + side * 5 * DEG, 4 * DEG, 92 * DEG);
-    const om = flick ? 42 : omega, ze = flick ? 0.55 : zeta;
-    this.phiL.set(tL, om, ze); this.phiR.set(tR, om, ze);
+    // bend: tips lag the root, proportional to angular speed
+    const dF = (this.thF.x - this.prevF) / Math.max(dt, 1e-3), dH = (this.thH.x - this.prevH) / Math.max(dt, 1e-3);
+    this.bendF = lerp(this.bendF, clamp(-0.009 * dF, -0.5, 0.5), 0.6); this.bendH = lerp(this.bendH, clamp(-0.011 * dH, -0.55, 0.55), 0.6);
+    this.prevF = this.thF.x; this.prevH = this.thH.x;
+    this.yaw.step(dt); this.pitch.step(dt); this.roll.step(dt); this.ant.step(dt);
+  }
 
-    // heading: turn its back to the light, within ±34°
-    let h = 0;
-    if (input.sun && sun > 0.25) {
-      const bearing = Math.atan2(input.sun.x - input.body.x, -(input.sun.y - input.body.y));
-      h = clamp(wrapAngle(bearing + Math.PI), -34 * DEG, 34 * DEG);
-    }
-    this.heading.set(h, 2.2, 1);
-    this.antSpread.set(state === 'ALERT' || state === 'DISPLAY' ? 0.35 : 0, 9, 0.7);
+  updatePerched(dt, inp, sun) {
+    const t = this.t; let thT = 84 * DEG, w = 5, z = 0.9, state = 'RESTING';
+    const d = inp.cursorDist ?? 9, spd = inp.speed ?? 0;
+    // threat assessment, in units of the half-span
+    if (inp.threat === 'flee' && t > this.settleUntil) { this.takeoff('flee', inp.sunPlate); return; }
+    if (inp.threat) this.startle();
+    const wary = inp.sunPresent && d < 0.6 && spd < 650;
+    if (inp.sunPresent && spd < 40) { if (!this.stillSince) this.stillSince = t; } else this.stillSince = 0;
+    if (inp.sunPresent && this.stillSince && t - this.stillSince > 4.5 && d > 0.9 && t > this.visitCD) { this.visitCD = t + 14; this.takeoff('visit', inp.sunPlate); return; }
 
-    // sub-steps keep the stiff display springs stable
-    const n = Math.max(1, Math.ceil(dt / (1 / 240)));
-    for (let k = 0; k < n; k++) { this.phiL.step(dt / n); this.phiR.step(dt / n); }
-    this.heading.step(dt); this.antSpread.step(dt);
-    this.phiL.x = clamp(this.phiL.x, 2 * DEG, 95 * DEG); this.phiR.x = clamp(this.phiR.x, 2 * DEG, 95 * DEG);
+    if (sun > 0.25) { const breath = Math.sin(t * 2 * Math.PI / 3.4) * 0.5 + 0.5;
+      if (this.cooling) { thT = (46 - 5 * breath) * DEG; state = 'COOLING'; w = 3.5; }
+      else { thT = (3 + 7 * breath) * DEG; state = this.temp < 31 ? 'WARMING' : 'BASKING'; w = this.temp < 31 ? 3 : 4.2; } }
+    else { if (t > this.nextPeek) { this.peekUntil = t + 0.9; this.nextPeek = Infinity; } if (t < this.peekUntil) { thT = 46 * DEG; w = 4; } }
+    if (wary) { thT = 58 * DEG; state = 'WARY'; w = 6; }
+    if (t < this.settleUntil) { state = 'SETTLING'; }
+    if (t < this.alertUntil) { thT = 88 * DEG; w = 30; z = 1; state = 'ALERT'; }
+    let flick = null;
+    if (this.display) { const k = Math.min(5, Math.floor((t - this.display.t0) / 0.13)); flick = [2, 44, 2, 44, 2, 2][k] * DEG; state = 'DISPLAY';
+      if (t - this.display.t0 > 1.4) { this.display = null; this.lastDisplayEnd = t; } }
+    const tF = flick ?? thT, tH = flick != null ? flick + 4 * DEG : thT - (thT > 60 * DEG ? 7 : 3) * DEG;
+    this.thF.set(tF, flick != null ? 44 : w, flick != null ? 0.55 : z);
+    this.thH.set(tH, flick != null ? 34 : w * 0.66, flick != null ? 0.6 : z);   // hindwings lag
+    this.thF.step(dt); this.thH.step(dt);
+    this.twF = lerp(this.twF, 0, 0.1); this.twH = lerp(this.twH, 0, 0.1);
+    // posture: back to the sun, and a lateral-basking roll when the wings are closed
+    let yawT = 0, rollT = 0;
+    if (inp.sunPlate && sun > 0.25) { const dx = inp.sunPlate[0] - this.pos[0], dy = inp.sunPlate[1] - this.pos[1];
+      yawT = clamp(wrapAngle(Math.atan2(dx, -dy)), -40 * DEG, 40 * DEG);
+      if (this.thF.x > 50 * DEG) rollT = clamp(-dx * 0.25, -0.25, 0.25); }
+    this.yaw.set(this.yaw.x + wrapAngle(yawT - this.yaw.x), 2.3, 1); this.pitch.set(0, 5, 1); this.roll.set(rollT, 3, 1);
+    this.ant.set(wary || state === 'ALERT' || state === 'DISPLAY' ? 0.4 : 0, 9, 0.7);
+    this.pos = this.perch.slice(); this.vel = [0, 0, 0];
     this.state = state;
   }
 
-  // ---- mask: R = tone (line weight), G = accent, B = light on this part
-  drawMask(m, W, H, cx, cy, S) {
-    m.setTransform(1, 0, 0, 1, 0, 0);
-    m.clearRect(0, 0, W, H);
-    const a = this.heading.x;
-    const base = () => { m.setTransform(1, 0, 0, 1, 0, 0); m.translate(cx, cy); m.rotate(a); m.scale(S, S); };
-    const openL = Math.max(0.045, Math.sin(this.phiL.x)), openR = Math.max(0.045, Math.sin(this.phiR.x));
-    const sun = clamp(this.sun.x, 0, 1);
-    const wings = [[-1, openL], [1, openR]];
-
-    const wing = (outline, paint) => {
-      for (const [sgn, open] of wings) {
-        base(); m.scale(sgn * open, 1);
-        const light = (0.48 + 0.52 * open) * (0.78 + 0.22 * sun);
-        const c = (tone, acc = 0) => `rgb(${Math.round(clamp(tone, 0, 1) * 255)},${Math.round(acc * 255)},${Math.round(light * 255)})`;
-        splinePath(m, outline);
-        m.save(); m.clip();
-        paint(c, open);
-        m.restore();
-      }
-    };
-
-    // hindwings first, forewings overlap them
-    wing(HIND, (c) => {
-      const g = m.createRadialGradient(0.04, 0.04, 0, 0.04, 0.04, 0.85);
-      g.addColorStop(0, c(0.82)); g.addColorStop(0.6, c(0.47)); g.addColorStop(1, c(0.24));
-      m.fillStyle = g; m.fillRect(-0.1, -0.1, 1.2, 1.2);
-      m.lineJoin = 'round'; m.strokeStyle = c(0.05); m.lineWidth = 0.16; splinePath(m, HIND); m.stroke();
-      innerContour(m, HIND, [0.04, 0.04], 0.84, c(0.72));
-      m.strokeStyle = c(0.04); m.lineWidth = 0.013;
-      for (const [x, y] of HIND_VEINS) { m.beginPath(); m.moveTo(0.05, 0.05); m.quadraticCurveTo(x * 0.55, y * 0.45 + 0.04, x, y); m.stroke(); }
-      for (const [x, y] of HIND_SPOTS) { m.fillStyle = c(0.9); m.beginPath(); m.arc(x, y, 0.017, 0, 7); m.fill(); }
-      // eyespot
-      const ex = 0.47, ey = 0.40;
-      m.fillStyle = c(0.08); m.beginPath(); m.arc(ex, ey, 0.095, 0, 7); m.fill();
-      m.fillStyle = c(0.96, 1); m.beginPath(); m.arc(ex, ey, 0.078, 0, 7); m.fill();
-      m.fillStyle = c(0.30, 1); m.beginPath(); m.arc(ex, ey, 0.05, 0, 7); m.fill();
-      m.fillStyle = c(1, 0); m.beginPath(); m.arc(ex - 0.012, ey - 0.012, 0.016, 0, 7); m.fill();
-    });
-    wing(FORE, (c) => {
-      const g = m.createRadialGradient(0.04, -0.04, 0, 0.04, -0.04, 1);
-      g.addColorStop(0, c(0.88)); g.addColorStop(0.55, c(0.52)); g.addColorStop(1, c(0.26));
-      m.fillStyle = g; m.fillRect(-0.1, -0.8, 1.2, 1);
-      // discal cell
-      m.fillStyle = c(0.64); m.beginPath(); m.moveTo(0.06, -0.06); m.lineTo(0.40, -0.35); m.lineTo(0.47, -0.21); m.lineTo(0.09, -0.02); m.closePath(); m.fill();
-      m.lineJoin = 'round'; m.strokeStyle = c(0.05); m.lineWidth = 0.17; splinePath(m, FORE); m.stroke();
-      innerContour(m, FORE, [0.04, -0.04], 0.86, c(0.72));
-      // apical bar with a hint of accent
-      m.strokeStyle = c(0.95, 0.55); m.lineWidth = 0.05; m.lineCap = 'round';
-      m.beginPath(); m.moveTo(0.60, -0.55); m.lineTo(0.79, -0.40); m.stroke();
-      m.strokeStyle = c(0.04); m.lineWidth = 0.013; m.lineCap = 'butt';
-      for (const [x, y] of FORE_VEINS) { m.beginPath(); m.moveTo(0.04, -0.04); m.quadraticCurveTo(x * 0.5, y * 0.62 - 0.02, x, y); m.stroke(); }
-      for (const [x, y] of FORE_SPOTS) { m.fillStyle = c(0.92); m.beginPath(); m.arc(x, y, 0.018, 0, 7); m.fill(); }
-    });
-
-    // body
-    base();
-    const b = (tone) => `rgb(${Math.round(tone * 255)},0,255)`;
-    m.fillStyle = b(0.62); m.beginPath(); m.ellipse(0, 0.25, 0.034, 0.22, 0, 0, 7); m.fill();
-    m.save(); m.beginPath(); m.ellipse(0, 0.25, 0.034, 0.22, 0, 0, 7); m.clip();
-    m.strokeStyle = b(0.18); m.lineWidth = 0.013;
-    for (let y = 0.09; y < 0.46; y += 0.046) { m.beginPath(); m.moveTo(-0.05, y); m.lineTo(0.05, y); m.stroke(); }
-    m.restore();
-    m.fillStyle = b(0.8); m.beginPath(); m.ellipse(0, -0.035, 0.052, 0.115, 0, 0, 7); m.fill();
-    m.fillStyle = b(0.92); m.beginPath(); m.arc(0, -0.17, 0.038, 0, 7); m.fill();
+  updateFlight(dt, inp) {
+    const t = this.t, f = this.flight, b = this.bounds;
+    const landing = f.i >= f.wps.length || t - f.t0 > 7.5;
+    const target = landing ? this.perch : f.wps[f.i];
+    const dx = v3.sub(target, this.pos), dist = v3.len(dx);
+    const speed = landing ? clamp(dist * 2.4, 0.22, 1.5) : 1.6;
+    const des = v3.scale(v3.norm(dx), speed);
+    const k = Math.min(1, dt * (landing ? 4.5 : 3.2));
+    this.vel = v3.add(this.vel, v3.scale(v3.sub(des, this.vel), k));
+    // erratic, butterfly-like jinks
+    const j = landing ? Math.min(1, dist * 2) : 1;
+    this.vel[0] += (Math.sin(t * 5.1) + 0.6 * Math.sin(t * 8.3 + 1)) * 1.4 * dt * j;
+    this.vel[1] += (Math.cos(t * 4.3) + 0.5 * Math.sin(t * 7.7 + 2)) * 1.4 * dt * j;
+    this.pos = v3.add(this.pos, v3.scale(this.vel, dt));
+    this.pos[0] = clamp(this.pos[0], -b.x * 1.1, b.x * 1.1); this.pos[1] = clamp(this.pos[1], -b.y * 1.1, b.y * 1.1); this.pos[2] = clamp(this.pos[2], REST_Z, b.z * 1.1);
+    if (!landing && dist < 0.18) f.i++;
+    // flapping: forewing leads, hindwing lags by ~30°, wings twist at stroke reversal
+    const near = landing ? clamp(dist / 0.35, 0, 1) : 1;
+    this.freq = lerp(this.freq, landing ? lerp(3.5, 7.5, near) : 7.5, 0.05);
+    this.phase += 2 * Math.PI * this.freq * dt;
+    const mid = lerp(24, 30, near) * DEG, amp = lerp(18, 55, near) * DEG;
+    this.thF.x = mid + amp * Math.sin(this.phase); this.thH.x = mid - 2 * DEG + amp * 0.92 * Math.sin(this.phase - 0.55);
+    this.thF.v = this.thH.v = 0; this.thF.target = this.thF.x; this.thH.target = this.thH.x;
+    this.twF = 0.32 * Math.cos(this.phase); this.twH = 0.26 * Math.cos(this.phase - 0.55);
+    const sp = Math.hypot(this.vel[0], this.vel[1]);
+    if (sp > 0.05) { const yt = Math.atan2(-this.vel[0], this.vel[1]); const prev = this.yaw.target;
+      this.yaw.set(this.yaw.x + wrapAngle(yt - this.yaw.x), 7, 1);
+      this.roll.set(clamp(-wrapAngle(this.yaw.target - prev) / Math.max(dt, 1e-3) * 0.08, -0.55, 0.55), 6, 1); }
+    this.pitch.set(clamp(0.18 + this.vel[2] * 0.35, -0.2, 0.55), 6, 1);
+    this.ant.set(0.15, 9, 0.7);
+    this.state = landing ? 'LANDING' : (f.kind === 'visit' ? 'INVESTIGATING' : 'FLIGHT');
+    if (landing && dist < 0.05) { // touchdown: wings snap shut, then settle
+      this.mode = 'perched'; this.pos = this.perch.slice(); this.vel = [0, 0, 0]; this.flight = null;
+      this.thF.set(84 * DEG, 8, 0.8); this.thH.set(78 * DEG, 6, 0.8); this.settleUntil = t + 0.9; this.state = 'SETTLING'; this.visitCD = Math.max(this.visitCD, t + 10);
+    }
   }
 
-  // screen position of a local point
-  toScreen(u, v, sgn, open, cx, cy, S) {
-    const a = this.heading.x, x = u * sgn * open, y = v;
-    return [cx + S * (Math.cos(a) * x - Math.sin(a) * y), cy + S * (Math.sin(a) * x + Math.cos(a) * y)];
+  // the body's world matrix, including the flap bob
+  bodyMatrix() {
+    const bob = this.flying ? 0.03 * Math.sin(this.phase + Math.PI / 2) : 0;
+    return M4.mul(M4.T(this.pos[0], this.pos[1], this.pos[2] + bob), M4.mul(M4.rz(this.yaw.x), M4.mul(M4.rx(this.pitch.x), M4.ry(this.roll.x))));
+  }
+  // JS mirror of the wing vertex shader, for annotations
+  wingPoint(kind, u, v, side, B) {
+    const th = (kind === 'fore' ? this.thF.x : this.thH.x) + (kind === 'fore' ? this.bendF : this.bendH) * u * u;
+    const tw = kind === 'fore' ? this.twF : this.twH, vc = WING[kind].vc;
+    const p = [side * (0.03 + u * Math.cos(th)), -v, 0.025 + u * Math.sin(th) + tw * (v - vc) * u];
+    return M4.apply(B, p);
   }
 }
 
-// ---------------------------------------------------------------- striation renderer (WebGL2, with a 2D fallback)
-class LineRenderer {
+// ================================================================ renderer
+const VS_WING = `#version 300 es
+in vec2 aUV; uniform mat4 uVP, uBody; uniform float uSide, uTheta, uBend, uTwist, uVc, uUmax, uShadow; uniform vec2 uVR; uniform vec3 uLight, uSunDir;
+out vec2 vTex; out vec3 vWP; out vec3 vN;
+void main(){ float u=aUV.x, v=aUV.y; float th=uTheta+uBend*u*u; float c=cos(th), s=sin(th);
+  vec3 p=vec3(uSide*(0.03+u*c), -v, 0.025+u*s+uTwist*(v-uVc)*u);
+  vec4 wp=uBody*vec4(p,1.); vec3 w=wp.xyz;
+  vN=normalize(mat3(uBody)*vec3(-uSide*s,0.,c));
+  if(uShadow>0.5){ w=w-uSunDir*(w.z/uSunDir.z); w.z=0.; }
+  vWP=w; vTex=vec2(u/uUmax,(v-uVR.x)/(uVR.y-uVR.x)); gl_Position=uVP*vec4(w,1.); }`;
+const FS_WING = `#version 300 es
+precision highp float; in vec2 vTex; in vec3 vWP; in vec3 vN; out vec4 o;
+uniform sampler2D uPat; uniform vec3 uCam, uLight; uniform float uLightAmt, uFlash, uShadow, uShadowA;
+void main(){ vec4 t=texture(uPat,vTex); if(t.a<0.5) discard;
+  if(uShadow>0.5){ o=vec4(0.,0.,0.,uShadowA); return; }
+  vec3 V=normalize(uCam-vWP), N=normalize(vN); bool up=dot(N,V)>0.; N=up?N:-N;
+  vec3 L=normalize(uLight-vWP); float lam=max(dot(N,L),0.), ndv=max(dot(N,V),0.);
+  // scales: each tiny scale tilts a little, so highlights break into glints
+  vec2 cell=floor(vTex*vec2(70.,90.)); float h=fract(sin(dot(cell,vec2(12.9898,78.233)))*43758.5453);
+  vec3 Nj=normalize(N+vec3((h-0.5)*0.22,(fract(h*7.13)-0.5)*0.22,0.));
+  float spec=pow(max(dot(Nj,normalize(L+V)),0.),110.)*uLightAmt*0.28;
+  float sheen=pow(max(dot(N,normalize(L+V)),0.),6.)*uLightAmt;
+  float base=up?t.r:t.b, sat=up?clamp(t.g*1.15,0.,0.96):0.06; bool eye=up&&t.g>0.97;
+  float tone=base*mix(0.55,1.08,mix(0.55,lam,uLightAmt))+(spec+sheen*0.22)*(up?1.:0.3);
+  float ramp=clamp(0.08+0.42*base+(1.-ndv)*0.42+sheen*0.28+spec*0.45,0.,1.);
+  if(eye){ tone=mix(tone,1.,uFlash*0.85); ramp=mix(0.55,0.92,base)+uFlash*0.1; sat=1.; }
+  o=vec4(clamp(tone,0.,1.),clamp(ramp,0.,1.),sat,1.); }`;
+const VS_BODY = `#version 300 es
+in vec3 aPos; uniform mat4 uVP, uBody; uniform vec3 uScale, uOff, uLight, uSunDir; uniform float uShadow;
+out vec3 vWP, vN, vL;
+void main(){ vec3 p=aPos*uScale+uOff; vec3 w=(uBody*vec4(p,1.)).xyz; vN=normalize(mat3(uBody)*(aPos/uScale)); vL=p;
+  if(uShadow>0.5){ w=w-uSunDir*(w.z/uSunDir.z); w.z=0.; }
+  vWP=w; gl_Position=uVP*vec4(w,1.); }`;
+const FS_BODY = `#version 300 es
+precision highp float; in vec3 vWP, vN, vL; out vec4 o;
+uniform vec3 uCam, uLight; uniform float uTone, uStripe, uLightAmt, uShadow, uShadowA;
+void main(){ if(uShadow>0.5){ o=vec4(0.,0.,0.,uShadowA); return; }
+  vec3 N=normalize(vN), V=normalize(uCam-vWP), L=normalize(uLight-vWP);
+  float lam=max(dot(N,L),0.), spec=pow(max(dot(N,normalize(L+V)),0.),24.)*uLightAmt, rim=pow(1.-max(dot(N,V),0.),2.);
+  float tone=uTone*mix(0.35,1.,mix(0.5,lam,uLightAmt))+spec*0.5+rim*0.25;
+  if(uStripe>0.5 && fract(vL.y*22.)<0.24) tone*=0.3;
+  o=vec4(clamp(tone,0.,1.),0.25+rim*0.3,0.18,1.); }`;
+const VS_QUAD = `#version 300 es
+in vec2 p; out vec2 uv; void main(){ uv=p*0.5+0.5; gl_Position=vec4(p,0.,1.); }`;
+const FS_PLATE = `#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform float uAspect, uPlate;
+void main(){ vec2 q=(uv-vec2(0.5,0.47))*vec2(uAspect,1.); float r=length(q);
+  o=vec4(uPlate*(1.-smoothstep(0.1,0.75,r)),0.,0.,1.); }`;
+const FS_LINES = `#version 300 es
+precision highp float; in vec2 uv; out vec4 o;
+uniform sampler2D uMask; uniform float uSpacing; uniform vec3 uInk; uniform vec3 uRamp[5];
+vec3 ramp(float x){ x=clamp(x,0.,1.)*4.; int i=int(min(floor(x),3.)); return mix(uRamp[i],uRamp[i+1],smoothstep(0.,1.,x-float(i))); }
+uniform float uBloom, uBloomLod;
+void main(){ vec4 m=texture(uMask,uv);
+  vec4 bl=textureLod(uMask,uv,uBloomLod); vec3 bloom=mix(uInk,ramp(bl.g),bl.b)*pow(bl.r,2.)*bl.a*uBloom;
+  if(m.a<0.004){ o=vec4(bloom,max(bloom.r,max(bloom.g,bloom.b))); return; }
+  float t=pow(clamp(m.r,0.,1.),0.9);
+  float d=abs(fract(gl_FragCoord.x/uSpacing)-0.5)*uSpacing;
+  float line=clamp(mix(0.14,0.44*uSpacing,t)-d+0.5,0.,1.)*mix(0.35,1.,t);
+  float glow=exp(-pow(d/(0.55*uSpacing),2.))*t*t*0.25;
+  vec3 col=mix(uInk,ramp(m.g),m.b)*mix(0.95,1.2,t);
+  float i=(line+glow)*m.a; vec3 c=col*i+bloom; o=vec4(min(c,vec3(1.)),min(1.,max(i,max(bloom.r,max(bloom.g,bloom.b))))); }`;
+
+const STUDIO_RAMP = ['#5a1650', '#c2265a', '#ff5a47', '#ff9a52', '#ffe0b0'].map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255));
+
+class Renderer {
   constructor(canvas) {
-    this.canvas = canvas;
     const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, alpha: true, antialias: false });
-    this.gl = gl;
-    if (!gl) { this.ctx = canvas.getContext('2d'); return; }
-    const vs = `#version 300 es
-      in vec2 p; out vec2 uv; void main(){ uv = p*0.5+0.5; gl_Position = vec4(p,0.,1.); }`;
-    const fs = `#version 300 es
-      precision highp float;
-      in vec2 uv; out vec4 o;
-      uniform sampler2D mask; uniform float spacing; uniform vec3 ink; uniform vec3 accent; uniform float accentAmt;
-      void main(){
-        vec4 m = texture(mask, uv);
-        if (m.a < 0.004) { o = vec4(0.); return; }
-        float tone = m.r, acc = m.g, light = m.b;
-        float t = pow(clamp(tone * mix(0.42, 1.0, light), 0., 1.), 1.15);
-        float d = abs(fract(gl_FragCoord.x / spacing) - 0.5) * spacing;
-        float hw = mix(0.18, 0.46 * spacing, t);
-        float i = clamp(hw - d + 0.5, 0., 1.) * m.a * mix(0.55, 1.0, t);
-        vec3 col = mix(ink, accent, clamp(acc * accentAmt, 0., 1.));
-        o = vec4(col * i, i);
-      }`;
-    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
-    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
-    this.pr = pr; gl.useProgram(pr);
-    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    this.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.tex);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    this.u = n => gl.getUniformLocation(pr, n);
+    this.gl = gl; this.canvas = canvas; if (!gl) return;
+    const prog = (vs, fs) => { const mk = (ty, src) => { const s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+      const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+      const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const info = gl.getActiveUniform(p, i); u[info.name.replace('[0]', '')] = gl.getUniformLocation(p, info.name); }
+      return { p, u }; };
+    this.pWing = prog(VS_WING, FS_WING); this.pBody = prog(VS_BODY, FS_BODY); this.pPlate = prog(VS_QUAD, FS_PLATE); this.pLines = prog(VS_QUAD, FS_LINES);
+    // wing grid
+    const N = 30, uv = [], idx = [];
+    for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) uv.push(i / N, j / N);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i; idx.push(a, a + 1, a + N + 2, a, a + N + 2, a + N + 1); }
+    this.wingVAO = {}; for (const kind of ['fore', 'hind']) { const W = WING[kind];
+      const data = new Float32Array(uv.length); for (let k = 0; k < uv.length; k += 2) { data[k] = uv[k] * W.umax; data[k + 1] = W.v0 + uv[k + 1] * (W.v1 - W.v0); }
+      this.wingVAO[kind] = this.vao(this.pWing.p, 'aUV', data, 2, new Uint16Array(idx)); }
+    this.wingCount = idx.length;
+    // unit sphere
+    const sp = [], si = [], SL = 18, ST = 12;
+    for (let a = 0; a <= ST; a++) { const th = a / ST * Math.PI; for (let b = 0; b <= SL; b++) { const ph = b / SL * 2 * Math.PI; sp.push(Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)); } }
+    for (let a = 0; a < ST; a++) for (let b = 0; b < SL; b++) { const i0 = a * (SL + 1) + b; si.push(i0, i0 + SL + 1, i0 + 1, i0 + 1, i0 + SL + 1, i0 + SL + 2); }
+    this.sphere = this.vao(this.pBody.p, 'aPos', new Float32Array(sp), 3, new Uint16Array(si)); this.sphereCount = si.length;
+    this.quad = this.vao(this.pPlate.p, 'p', new Float32Array([-1, -1, 3, -1, -1, 3]), 2, null);
+    this.quadLines = this.vao(this.pLines.p, 'p', new Float32Array([-1, -1, 3, -1, -1, 3]), 2, null);
+    // pattern textures
+    this.tex = {}; for (const kind of ['fore', 'hind']) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, paintWing(kind)); gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); this.tex[kind] = t; }
+    this.fbo = null;
   }
-  render(mask, spacing, accentAmt) {
-    const gl = this.gl;
-    if (!gl) { // fallback: lines through the mask, tone becomes opacity
-      const c = this.ctx, W = this.canvas.width, H = this.canvas.height;
-      c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H); c.drawImage(mask, 0, 0);
-      c.globalCompositeOperation = 'source-in'; c.fillStyle = '#ecebe6';
-      for (let x = 0; x < W; x += spacing) c.fillRect(x + spacing * 0.3, 0, spacing * 0.4, H);
-      return;
+  vao(p, name, data, size, idx) { const gl = this.gl, v = gl.createVertexArray(); gl.bindVertexArray(v);
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    const l = gl.getAttribLocation(p, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0);
+    if (idx) { const e = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW); }
+    gl.bindVertexArray(null); return v; }
+  ensureFBO(w, h) { const gl = this.gl; if (this.fbo && this.fw === w && this.fh === h) return; this.fw = w; this.fh = h;
+    if (this.fbo) { gl.deleteFramebuffer(this.fbo); gl.deleteTexture(this.ftex); gl.deleteRenderbuffer(this.fdepth); }
+    this.ftex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.ftex);
+    const lv = Math.floor(Math.log2(Math.max(w, h))) + 1; gl.texStorage2D(gl.TEXTURE_2D, lv, gl.RGBA8, w, h);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    this.fdepth = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, this.fdepth); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h);
+    this.fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.ftex, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, this.fdepth);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
+
+  draw(scene) {
+    const gl = this.gl, { b, VP, cam, light, sunDir, lightAmt, fw, fh, spacing, plate, aspect } = scene;
+    this.ensureFBO(fw, fh);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.viewport(0, 0, fw, fh);
+    gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+    // plate: a faint field of the same lines
+    gl.useProgram(this.pPlate.p); gl.uniform1f(this.pPlate.u.uAspect, aspect); gl.uniform1f(this.pPlate.u.uPlate, plate);
+    gl.bindVertexArray(this.quad); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const B = b.bodyMatrix(); const altitude = b.pos[2] - REST_Z;
+    const shadowA = (0.25 + 0.4 * lightAmt) * clamp(1 - altitude * 0.9, 0.2, 1);
+    // shadows darken the plate, then the creature draws over them with depth
+    for (const pass of ['shadow', 'lit']) {
+      const sh = pass === 'shadow';
+      if (sh) { gl.enable(gl.BLEND); gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); }
+      else { gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); }
+      // wings
+      const W = this.pWing; gl.useProgram(W.p);
+      gl.uniformMatrix4fv(W.u.uVP, false, VP); gl.uniformMatrix4fv(W.u.uBody, false, B);
+      gl.uniform3fv(W.u.uLight, light); gl.uniform3fv(W.u.uSunDir, sunDir); gl.uniform3fv(W.u.uCam, cam); gl.uniform1f(W.u.uLightAmt, lightAmt);
+      gl.uniform1f(W.u.uFlash, b.flash); gl.uniform1f(W.u.uShadow, sh ? 1 : 0); gl.uniform1f(W.u.uShadowA, shadowA);
+      gl.activeTexture(gl.TEXTURE0); gl.uniform1i(W.u.uPat, 0);
+      for (const kind of ['hind', 'fore']) { const Wg = WING[kind]; gl.bindTexture(gl.TEXTURE_2D, this.tex[kind]); gl.bindVertexArray(this.wingVAO[kind]);
+        gl.uniform1f(W.u.uTheta, kind === 'fore' ? b.thF.x : b.thH.x); gl.uniform1f(W.u.uBend, kind === 'fore' ? b.bendF : b.bendH);
+        gl.uniform1f(W.u.uTwist, kind === 'fore' ? b.twF : b.twH); gl.uniform1f(W.u.uVc, Wg.vc); gl.uniform1f(W.u.uUmax, Wg.umax); gl.uniform2f(W.u.uVR, Wg.v0, Wg.v1);
+        for (const side of [-1, 1]) { gl.uniform1f(W.u.uSide, side); gl.drawElements(gl.TRIANGLES, this.wingCount, gl.UNSIGNED_SHORT, 0); } }
+      // body: head, thorax, abdomen
+      const P = this.pBody; gl.useProgram(P.p); gl.bindVertexArray(this.sphere);
+      gl.uniformMatrix4fv(P.u.uVP, false, VP); gl.uniformMatrix4fv(P.u.uBody, false, B);
+      gl.uniform3fv(P.u.uLight, light); gl.uniform3fv(P.u.uSunDir, sunDir); gl.uniform3fv(P.u.uCam, cam); gl.uniform1f(P.u.uLightAmt, lightAmt);
+      gl.uniform1f(P.u.uShadow, sh ? 1 : 0); gl.uniform1f(P.u.uShadowA, shadowA);
+      for (const [sc, off, tone, stripe] of [[[0.034, 0.22, 0.034], [0, -0.25, 0.012], 0.66, 1], [[0.052, 0.115, 0.05], [0, 0.035, 0.025], 0.8, 0], [[0.038, 0.038, 0.038], [0, 0.17, 0.035], 0.9, 0]]) {
+        gl.uniform3fv(P.u.uScale, sc); gl.uniform3fv(P.u.uOff, off); gl.uniform1f(P.u.uTone, tone); gl.uniform1f(P.u.uStripe, stripe);
+        gl.drawElements(gl.TRIANGLES, this.sphereCount, gl.UNSIGNED_SHORT, 0); }
     }
-    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
-    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.bindTexture(gl.TEXTURE_2D, this.tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mask);
-    gl.uniform1f(this.u('spacing'), spacing);
-    gl.uniform3f(this.u('ink'), 0.925, 0.922, 0.902);
-    gl.uniform3f(this.u('accent'), 1.0, 0.416, 0.302);
-    gl.uniform1f(this.u('accentAmt'), accentAmt);
+    // final: engrave the buffer into vertical lines
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    const L = this.pLines; gl.useProgram(L.p); gl.bindVertexArray(this.quadLines);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.ftex); gl.generateMipmap(gl.TEXTURE_2D); gl.uniform1i(L.u.uMask, 0);
+    gl.uniform1f(L.u.uBloom, scene.bloom ?? 0.32); gl.uniform1f(L.u.uBloomLod, scene.bloomLod ?? 3.6);
+    gl.uniform1f(L.u.uSpacing, spacing); gl.uniform3f(L.u.uInk, 0.925, 0.922, 0.902);
+    gl.uniform3fv(L.u.uRamp, new Float32Array(STUDIO_RAMP.flat()));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 }
 
-// ---------------------------------------------------------------- a specimen = creature + canvases + input + annotations
+// ================================================================ a specimen: creature + camera + input + annotations
+const reduceQ = matchMedia('(prefers-reduced-motion: reduce)');
 class Specimen {
-  constructor(el, { compact = false, scale = 0.42, sunHost = el } = {}) {
-    this.el = el; this.compact = compact; this.scaleK = scale;
-    this.gl = document.createElement('canvas'); this.ov = document.createElement('canvas');
-    el.append(this.gl, this.ov);
-    this.mask = document.createElement('canvas');
-    this.m = this.mask.getContext('2d', { willReadFrequently: false });
+  constructor(el, { compact = false, sunHost = el } = {}) {
+    this.el = el; this.compact = compact;
+    this.cv = document.createElement('canvas'); this.ov = document.createElement('canvas'); el.append(this.cv, this.ov);
     this.o = this.ov.getContext('2d');
-    this.renderer = new LineRenderer(this.gl);
-    this.b = new Butterfly();
-    this.pointer = null; this.speed = 0; this.inside = false; this.tapSunUntil = 0;
-    this.visible = true; this.running = false; this.last = 0; this.cost = [];
-    this.reduced = reduceMotionQuery.matches;
-    reduceMotionQuery.addEventListener('change', e => { this.reduced = e.matches; this.kick(); });
-
-    const host = sunHost;
+    this.r = new Renderer(this.cv);
+    this.b = new Butterfly(compact ? { x: 1.0, y: 0.32, z: 0.5 } : { x: 1.45, y: 0.55, z: 0.75 });
+    this.camAz = new Spring(0, 3, 1); this.camEl = new Spring(0, 3, 1);
+    this.pointer = null; this.speed = 0; this.inside = false; this.tapSunUntil = 0; this.labels = ANATOMY.map(() => 0);
+    this.reduced = reduceQ.matches; reduceQ.addEventListener('change', e => { this.reduced = e.matches; this.kick(); });
+    this.visible = true; this.running = false; this.cost = [];
     const pos = e => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }; };
-    host.addEventListener('pointermove', e => {
-      const p = pos(e);
-      if (this.pointer) { const dt = Math.max(1, p.t - this.pointer.t) / 1000; const v = Math.hypot(p.x - this.pointer.x, p.y - this.pointer.y) / dt; this.speed = lerp(this.speed, v, 0.35); }
-      this.pointer = p; this.inside = e.pointerType === 'mouse' || this.inside; this.kick();
-    });
-    host.addEventListener('pointerenter', e => { this.inside = true; this.pointer = pos(e); this.kick(); });
-    host.addEventListener('pointerleave', () => { this.inside = false; this.kick(); });
-    el.addEventListener('pointerdown', e => {
-      const p = pos(e); this.pointer = p;
+    sunHost.addEventListener('pointermove', e => { const p = pos(e);
+      if (this.pointer) { const q = this.pointer, dt = Math.max(4, p.t - q.t) / 1000, v = Math.hypot(p.x - q.x, p.y - q.y) / dt;
+        this.speed = lerp(this.speed, v, 0.5);
+        // threat: how close did this stroke pass to the body, and how fast?
+        const bs = this.bodyScreen; if (bs && this.S) { const dx = p.x - q.x, dy = p.y - q.y, L2 = dx * dx + dy * dy || 1;
+          const k = clamp(((bs[0] - q.x) * dx + (bs[1] - q.y) * dy) / L2, 0, 1), dmin = Math.hypot(q.x + dx * k - bs[0], q.y + dy * k - bs[1]) / this.S;
+          if (dmin < 0.8 && v > 650) this.threat = { kind: 'flee', at: p.t };
+          else if (dmin < 1.4 && v > 450 && !this.threat) this.threat = { kind: 'startle', at: p.t }; } }
+      this.pointer = p; if (e.pointerType === 'mouse') this.inside = true; this.kick(); });
+    sunHost.addEventListener('pointerenter', e => { this.inside = true; this.pointer = pos(e); this.kick(); });
+    sunHost.addEventListener('pointerleave', () => { this.inside = false; this.kick(); });
+    el.addEventListener('pointerdown', e => { const p = pos(e); this.pointer = p;
       if (e.pointerType !== 'mouse') { this.inside = true; this.tapSunUntil = performance.now() + 3500; }
-      const { cx, cy, S } = this.geom();
-      if (Math.hypot(p.x - cx, p.y - (cy + 0.1 * S)) < 0.9 * S) { this.b.warn(this.b.t); if (compact) e.preventDefault(); }
-      this.kick();
-    });
-
+      if (this.bodyScreen && Math.hypot(p.x - this.bodyScreen[0], p.y - this.bodyScreen[1]) < 0.62 * this.S) { this.b.warn(); if (compact) e.preventDefault(); }
+      this.kick(); });
     new ResizeObserver(() => { this.resize(); this.kick(); }).observe(el);
-    new IntersectionObserver(([en]) => { this.visible = en.isIntersecting; this.kick(); }, { threshold: 0 }).observe(el);
+    new IntersectionObserver(([en]) => { this.visible = en.isIntersecting; this.kick(); }).observe(el);
     document.addEventListener('visibilitychange', () => this.kick());
     this.resize();
+    if (!this.r.gl) { this.fallback(); return; }
     this.kick();
   }
+  fallback() { const o = this.o, w = this.el.clientWidth, h = this.el.clientHeight; o.fillStyle = '#8f8e88'; o.font = '12px "Geist Mono", monospace'; o.fillText('This specimen needs WebGL2.', 20, h - 20); }
+  resize() { this.dpr = Math.min(2, devicePixelRatio || 1); const w = this.el.clientWidth, h = this.el.clientHeight;
+    this.cv.width = this.ov.width = Math.max(1, Math.round(w * this.dpr)); this.cv.height = this.ov.height = Math.max(1, Math.round(h * this.dpr)); }
+  kick() { clearTimeout(this.sleepT); if (this.running || !this.visible || document.hidden || !this.r.gl) return; this.running = true; this.last = performance.now() - 16; requestAnimationFrame(t => this.frame(t)); }
 
-  geom() {
-    const w = this.el.clientWidth, h = this.el.clientHeight;
-    const S = Math.min(w * 0.44, h * this.scaleK);
-    return { w, h, cx: w / 2, cy: h * (this.compact ? 0.42 : 0.45), S };
+  camera(w, h) {
+    const S = this.compact ? Math.min(w * 0.36, h * 0.42) : Math.min(w * 0.33, h * 0.36); this.S = S;
+    const D = 4.2, f = S * D, fovy = 2 * Math.atan(h / 2 / f);
+    const az = this.camAz.x, el = (this.compact ? 60 : 56) * DEG + this.camEl.x;
+    const eye = [D * Math.cos(el) * Math.sin(az), -D * Math.cos(el) * Math.cos(az), D * Math.sin(el)];
+    const ctr = [0, this.compact ? -0.08 : -0.16, 0];
+    const V = M4.lookAt(v3.add(eye, ctr), ctr, [0, 0, 1]); const Pm = M4.persp(fovy, w / h, 0.1, 50);
+    return { VP: M4.mul(Pm, V), cam: v3.add(eye, ctr), S };
   }
+  project(VP, p, w, h) { const c = M4.apply(VP, p); return [(c[0] / c[3] * 0.5 + 0.5) * w, (1 - (c[1] / c[3] * 0.5 + 0.5)) * h, c[3]]; }
+  toPlate(VP, x, y, w, h) { const inv = M4.inv(VP); const nx = x / w * 2 - 1, ny = 1 - y / h * 2;
+    const a = M4.apply(inv, [nx, ny, -1]), b = M4.apply(inv, [nx, ny, 1]); const p0 = [a[0] / a[3], a[1] / a[3], a[2] / a[3]], p1 = [b[0] / b[3], b[1] / b[3], b[2] / b[3]];
+    const t = p0[2] / (p0[2] - p1[2]); return [lerp(p0[0], p1[0], t), lerp(p0[1], p1[1], t), 0]; }
 
-  resize() {
-    this.dpr = Math.min(2, devicePixelRatio || 1);
-    const w = Math.max(1, Math.round(this.el.clientWidth * this.dpr)), h = Math.max(1, Math.round(this.el.clientHeight * this.dpr));
-    for (const c of [this.gl, this.ov]) { c.width = w; c.height = h; }
-    // the mask only carries tone, so CSS-pixel resolution is enough (4x less work on retina)
-    this.mask.width = Math.max(1, this.el.clientWidth); this.mask.height = Math.max(1, this.el.clientHeight);
-  }
-
-  kick() {
-    clearTimeout(this.sleepTimer);
-    if (this.running || !this.visible || document.hidden) return;
-    this.running = true; this.last = performance.now();
-    requestAnimationFrame(t => this.frame(t));
-  }
-
-  frame(t) {
+  frame(now) {
     if (!this.visible || document.hidden) { this.running = false; return; }
-    const t0 = performance.now();
-    const dt = clamp((t - this.last) / 1000, 0, 1 / 20); this.last = t;
-    const { w, h, cx, cy, S } = this.geom();
+    const t0 = performance.now(), dt = clamp((now - this.last) / 1000, 0, 1 / 20); this.last = now;
+    const w = this.el.clientWidth, h = this.el.clientHeight, b = this.b;
+    // camera parallax follows the pointer a little
+    const px = this.pointer && this.inside ? clamp(this.pointer.x / w * 2 - 1, -1, 1) : 0, py = this.pointer && this.inside ? clamp(this.pointer.y / h * 2 - 1, -1, 1) : 0;
+    if (!this.reduced) { this.camAz.set(px * 7 * DEG); this.camEl.set(-py * 4 * DEG); this.camAz.step(dt); this.camEl.step(dt); }
+    const { VP, cam, S } = this.camera(w, h);
     const sunPresent = this.inside || performance.now() < this.tapSunUntil;
-    const b = this.b;
-    // startle on fast nearby motion
-    if (this.pointer && this.inside && this.speed > 1700 && Math.hypot(this.pointer.x - cx, this.pointer.y - cy) < 1.15 * S) b.startle(b.t);
+    const sunPlate = this.pointer && sunPresent ? this.toPlate(VP, this.pointer.x, this.pointer.y, w, h) : null;
+    const bs = this.project(VP, b.pos, w, h); this.bodyScreen = bs;
+    const cursorDist = this.pointer && sunPresent ? Math.hypot(this.pointer.x - bs[0], this.pointer.y - bs[1]) / S : 9; this.dbg = { cursorDist, speed: this.speed };
+    const threat = this.threat && performance.now() - this.threat.at < 250 ? this.threat.kind : null; this.threat = null;
+    b.update(dt, { sunPresent, sunPlate, cursorDist, speed: this.speed, threat }, this.reduced);
     this.speed *= Math.exp(-dt * 6);
-    b.update(dt, { sunPresent, sun: this.pointer, body: { x: cx, y: cy }, scale: S }, this.reduced);
-
-    const d = this.dpr;
-    b.drawMask(this.m, this.mask.width, this.mask.height, cx, cy, S);
-    const spacing = (this.compact ? 2.5 : 3) * d;
-    this.renderer.render(this.mask, spacing, 0.5 + 0.5 * b.flash);
-    this.annotate(w, h, cx, cy, S, sunPresent);
-    this.cost.push(performance.now() - t0); if (this.cost.length > 120) this.cost.shift();
-
-    // keep running while anything moves; otherwise sleep until the next input
+    const lightAmt = clamp(b.sun.x, 0, 1);
+    const light = sunPlate ? [sunPlate[0], sunPlate[1], 2.2] : [-0.9, 1.4, 2.6];
+    let sd = v3.norm(v3.sub(light, b.pos)); if (sd[2] < 0.55) { sd = v3.norm([sd[0], sd[1], 0]); sd = v3.norm([sd[0] * 0.84, sd[1] * 0.84, 0.55]); }
+    this.r.draw({ b, VP, cam, light, sunDir: sd, lightAmt, fw: Math.max(1, Math.round(w)), fh: Math.max(1, Math.round(h)), spacing: (this.compact ? 2.5 : 3) * this.dpr, plate: this.compact ? 0.028 : 0.06, bloomLod: this.compact ? 2.8 : 3.6, aspect: w / h });
+    this.annotate(w, h, VP, S, sunPresent, lightAmt);
+    this.cost.push(performance.now() - t0); if (this.cost.length > 240) this.cost.shift();
     if (!this.settled(sunPresent)) { requestAnimationFrame(tt => this.frame(tt)); return; }
     this.running = false;
-    // fully at rest: zero CPU until input, or until the next idle wing-peek
-    if (!this.reduced) this.sleepTimer = setTimeout(() => { b.nextPeek = b.t; this.kick(); }, 4000 + Math.random() * 3000);
+    if (!this.reduced) this.sleepT = setTimeout(() => { if (!b.flying && b.sun.x < 0.05) b.peekUntil = b.t + 0.9; this.kick(); }, 4000 + rand() * 4000);
   }
-
-  settled(sunPresent) {
-    const b = this.b, e = 2e-3;
+  settled(sunPresent) { const b = this.b;
     if (this.reduced) return b.flash <= 0 && !b.display;
-    if (sunPresent || b.sun.x > e || b.flash > 0 || b.display || b.t < b.peekUntil || b.t < b.alertUntil) return false;
-    return [b.phiL, b.phiR, b.heading, b.antSpread].every(s => Math.abs(s.v) < e && Math.abs(s.target - s.x) < e);
-  }
+    if (sunPresent || b.flying || b.sun.x > 2e-3 || b.flash > 0 || b.display || b.t < b.peekUntil || b.t < b.alertUntil || b.t < b.settleUntil) return false;
+    return [b.thF, b.thH, b.yaw, b.pitch, b.roll, b.ant, this.camAz, this.camEl].every(s => s.settled()) && this.labels.every(a => a < 0.01); }
 
-  annotate(w, h, cx, cy, S, sunPresent) {
-    const o = this.o, d = this.dpr, b = this.b;
+  annotate(w, h, VP, S, sunPresent, lightAmt) {
+    const o = this.o, d = this.dpr, b = this.b, B = b.bodyMatrix(), P = p => this.project(VP, p, w, h);
     o.setTransform(d, 0, 0, d, 0, 0); o.clearRect(0, 0, w, h);
-    const ink = a => `rgba(236,235,230,${a})`;
-    const mono = (px, wgt = 400) => `${wgt} ${px}px "Geist Mono", ui-monospace, monospace`;
+    const ink = a => `rgba(236,235,230,${a})`, mono = (px, wt = 400) => `${wt} ${px}px "Geist Mono", ui-monospace, monospace`;
     o.lineWidth = 1;
-
-    // antennae (solid hairlines; the striation field cannot hold horizontal detail)
-    const sway = this.reduced ? 0 : Math.sin(b.t * 1.7) * 0.03;
-    for (const sgn of [-1, 1]) {
-      const spread = 0.13 + b.antSpread.x * 0.12;
-      const [bx, by] = b.toScreen(0.02, -0.19, sgn, 1, cx, cy, S);
-      const [mx, my] = b.toScreen(0.05 + spread * 0.4, -0.31, sgn, 1, cx, cy, S);
-      const [tx, ty] = b.toScreen(0.04 + spread + sway * sgn, -0.44 + b.antSpread.x * 0.04, sgn, 1, cx, cy, S);
-      o.strokeStyle = ink(0.75); o.beginPath(); o.moveTo(bx, by); o.quadraticCurveTo(mx, my, tx, ty); o.stroke();
-      o.fillStyle = ink(0.9); o.beginPath(); o.arc(tx, ty, Math.max(1.6, S * 0.008), 0, 7); o.fill();
-    }
-
-    // the sun: a drawn light source, not a crosshair
-    if (this.pointer && sunPresent && b.sun.x > 0.05) {
-      const p = this.pointer, k = clamp(b.sun.x, 0, 1);
-      o.save(); o.globalAlpha = k;
-      o.strokeStyle = ink(0.22); o.setLineDash([2, 4]); o.beginPath(); o.moveTo(cx, cy); o.lineTo(p.x, p.y); o.stroke(); o.setLineDash([]);
-      o.strokeStyle = ink(0.85); o.beginPath(); o.arc(p.x, p.y, 5, 0, 7); o.stroke();
+    // legs, when perched
+    const legA = clamp(1 - (b.pos[2] - REST_Z) * 12, 0, 1);
+    if (legA > 0.02) { o.strokeStyle = ink(0.42 * legA);
+      for (const side of [-1, 1]) for (const [yh, fy] of [[0.07, 0.15], [0.03, 0.02], [-0.01, -0.12]]) {
+        const hip = M4.apply(B, [side * 0.03, yh, -0.01]);
+        const fl = M4.apply(M4.mul(M4.T(b.pos[0], b.pos[1], 0), M4.rz(b.yaw.x)), [side * 0.15, fy, 0]);
+        const knee = [(hip[0] + fl[0]) / 2 + (fl[0] - hip[0]) * 0.1, (hip[1] + fl[1]) / 2, Math.max(hip[2], 0.05) + 0.04];
+        const a = P(hip), k = P(knee), f = P(fl); o.beginPath(); o.moveTo(a[0], a[1]); o.lineTo(k[0], k[1]); o.lineTo(f[0], f[1]); o.stroke(); } }
+    // antennae
+    const sway = this.reduced ? 0 : Math.sin(b.t * 1.7) * 0.02;
+    for (const side of [-1, 1]) { const sp = 0.12 + b.ant.x * 0.13;
+      const p0 = P(M4.apply(B, [side * 0.02, 0.19, 0.05])), p1 = P(M4.apply(B, [side * (0.05 + sp * 0.4), 0.31, 0.12])), p2 = P(M4.apply(B, [side * (0.04 + sp + sway * side), 0.44, 0.17 + b.ant.x * 0.05]));
+      o.strokeStyle = ink(0.78); o.beginPath(); o.moveTo(p0[0], p0[1]); o.quadraticCurveTo(p1[0], p1[1], p2[0], p2[1]); o.stroke();
+      o.fillStyle = ink(0.92); o.beginPath(); o.arc(p2[0], p2[1], Math.max(1.6, S * 0.008), 0, 7); o.fill(); }
+    // altitude: a drafting drop-line from the body to its shadow
+    const alt = b.pos[2] - REST_Z;
+    if (alt > 0.03) { const top = P(b.pos), foot = P([b.pos[0], b.pos[1], 0]);
+      o.strokeStyle = ink(0.32); o.setLineDash([2, 4]); o.beginPath(); o.moveTo(top[0], top[1]); o.lineTo(foot[0], foot[1]); o.stroke(); o.setLineDash([]);
+      o.beginPath(); o.moveTo(foot[0] - 5, foot[1]); o.lineTo(foot[0] + 5, foot[1]); o.stroke();
+      if (!this.compact) { o.fillStyle = ink(0.6); o.font = mono(10.5); o.fillText(`ALT ${alt.toFixed(2)}`, foot[0] + 9, foot[1] + 4); } }
+    // the sun
+    if (this.pointer && sunPresent && lightAmt > 0.05) { const p = this.pointer; o.save(); o.globalAlpha = lightAmt;
+      const bs = this.bodyScreen; o.strokeStyle = ink(0.18); o.setLineDash([2, 5]); o.beginPath(); o.moveTo(bs[0], bs[1]); o.lineTo(p.x, p.y); o.stroke(); o.setLineDash([]);
+      o.strokeStyle = ink(0.9); o.beginPath(); o.arc(p.x, p.y, 5, 0, 7); o.stroke();
       for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + b.t * 0.3; o.beginPath(); o.moveTo(p.x + Math.cos(a) * 8, p.y + Math.sin(a) * 8); o.lineTo(p.x + Math.cos(a) * 12, p.y + Math.sin(a) * 12); o.stroke(); }
-      if (!this.compact) {
-        const bearing = (Math.atan2(p.x - cx, -(p.y - cy)) / DEG + 360) % 360;
-        const flip = p.x + 110 > w;
-        o.fillStyle = ink(0.6); o.font = mono(10.5); o.textAlign = flip ? 'right' : 'left';
-        o.fillText(`LIGHT ${bearing.toFixed(0).padStart(3, '0')}°`, p.x + (flip ? -16 : 16), p.y - 10); o.textAlign = 'left';
-      }
-      o.restore();
-    }
-
-    if (this.compact) {
-      o.fillStyle = ink(0.5); o.font = mono(10, 500); o.textAlign = 'right';
-      o.fillText(b.state, w - 16, h - 14); o.textAlign = 'left';
-      return;
-    }
+      o.restore(); }
+    if (this.compact) { o.fillStyle = ink(0.45); o.font = mono(10, 500); o.textAlign = 'right'; o.fillText(b.state, w - 16, h - 14); o.textAlign = 'left'; return; }
 
     // crop marks
-    o.strokeStyle = ink(0.28); const m = 18, L = 14;
-    for (const [x, y, sx, sy] of [[m, m, 1, 1], [w - m, m, -1, 1], [m, h - m, 1, -1], [w - m, h - m, -1, -1]]) {
-      o.beginPath(); o.moveTo(x, y + sy * L); o.lineTo(x, y); o.lineTo(x + sx * L, y); o.stroke();
-    }
+    o.strokeStyle = ink(0.26); const m = 18, L = 14;
+    for (const [x, y, sx, sy] of [[m, m, 1, 1], [w - m, m, -1, 1], [m, h - m, 1, -1], [w - m, h - m, -1, -1]]) { o.beginPath(); o.moveTo(x, y + sy * L); o.lineTo(x, y); o.lineTo(x + sx * L, y); o.stroke(); }
 
-    // dimension line: live projected span
-    const openL = Math.max(0.045, Math.sin(b.phiL.x)), openR = Math.max(0.045, Math.sin(b.phiR.x));
-    const tipL = b.toScreen(APEX[0], APEX[1], -1, openL, cx, cy, S), tipR = b.toScreen(APEX[0], APEX[1], 1, openR, cx, cy, S);
-    const x1 = Math.min(tipL[0], tipR[0]), x2 = Math.max(tipL[0], tipR[0]);
-    const dy = cy + S * 1.0;
-    o.strokeStyle = ink(0.35);
-    o.beginPath(); o.moveTo(x1, dy); o.lineTo(x2, dy); o.stroke();
-    for (const x of [x1, x2]) { o.beginPath(); o.moveTo(x, dy - 5); o.lineTo(x, dy + 5); o.stroke(); o.setLineDash([2, 3]); o.beginPath(); o.moveTo(x, dy - 8); o.lineTo(x, Math.min(tipL[1], tipR[1]) + 10); o.stroke(); o.setLineDash([]); }
-    const span = (x2 - x1) / (2 * 0.97 * S) * 100;
-    o.fillStyle = ink(0.7); o.font = mono(10.5); o.textAlign = 'center';
-    o.fillText(`SPAN ${clamp(span, 0, 100).toFixed(0)}%`, (x1 + x2) / 2, dy + 18); o.textAlign = 'left';
+    // anatomy annotates itself where you look (perched, pointer near)
+    const pts = ANATOMY.map(a => a.part === 'body' ? P(M4.apply(B, a.p)) : P(b.wingPoint(a.part, a.u, a.v, 1, B)));
+    const near = pts.map((p, i) => [i, this.pointer && sunPresent && !b.flying ? Math.hypot(p[0] - this.pointer.x, p[1] - this.pointer.y) : 1e9]).sort((x, y) => x[1] - y[1]);
+    const show = new Set(near.filter(([, dd]) => dd < 0.38 * S).slice(0, 3).map(([i]) => i));
+    const bs = this.bodyScreen, placed = { l: [], r: [] };
+    const order = pts.map((p, i) => i).sort((x, y) => pts[x][1] - pts[y][1]);
+    order.forEach(i => { const p = pts[i]; this.labels[i] = lerp(this.labels[i], show.has(i) ? 1 : 0, this.reduced ? 1 : 0.14); const a = this.labels[i]; if (a < 0.01) return;
+      const dir = v3.norm([p[0] - bs[0], p[1] - bs[1], 0]), ex = p[0] + dir[0] * 46, right = dir[0] >= 0; let ey = p[1] + dir[1] * 46;
+      const col = placed[right ? 'r' : 'l']; for (const y of col) if (Math.abs(ey - y) < 34) ey = y + 34; col.push(ey);
+      const lx = ex + (right ? 28 : -28);
+      o.globalAlpha = a; o.strokeStyle = ink(0.55); o.beginPath(); o.moveTo(p[0], p[1]); o.lineTo(ex, ey); o.lineTo(lx, ey); o.stroke();
+      o.fillStyle = ink(0.95); o.beginPath(); o.arc(p[0], p[1], 2.2, 0, 7); o.fill();
+      o.textAlign = right ? 'left' : 'right';
+      o.font = `italic 400 17px "Instrument Serif", Georgia, serif`; o.fillText(ANATOMY[i].name, lx + (right ? 6 : -6), ey + 5);
+      o.fillStyle = ink(0.45); o.font = mono(9.5); o.fillText(`01.${String(i + 1).padStart(2, '0')}`, lx + (right ? 6 : -6), ey - 12);
+      o.textAlign = 'left'; o.globalAlpha = 1; });
 
-    // wing-angle callout on the right forewing
-    const [ax, ay] = b.toScreen(0.55, -0.42, 1, openR, cx, cy, S);
-    const lx = Math.min(w - 90, ax + S * 0.35), ly = Math.max(70, ay - S * 0.28);
-    o.strokeStyle = ink(0.35); o.beginPath(); o.moveTo(ax, ay); o.lineTo(lx, ly); o.lineTo(lx + 40, ly); o.stroke();
-    o.fillStyle = ink(0.9); o.beginPath(); o.arc(ax, ay, 2, 0, 7); o.fill();
-    o.fillStyle = ink(0.7); o.font = mono(10.5);
-    o.fillText(`φ ${(b.phiR.x / DEG).toFixed(0)}°`, lx + 4, ly - 6);
-
-    // caption and live readout
-    o.fillStyle = ink(0.92); o.font = `italic 400 ${clamp(w * 0.03, 20, 28)}px "Instrument Serif", Georgia, serif`;
-    o.fillText('Fig. 01, Lepidoptera lineata', 30, h - 46);
-    o.fillStyle = ink(0.5); o.font = mono(10.5);
-    o.fillText(w >= 480 ? 'MORAD STUDIO · SPECIMEN 01 · DRAWN IN LINES' : 'MORAD STUDIO · SPECIMEN 01', 30, h - 26);
+    // caption and live readouts
+    o.fillStyle = ink(0.92); o.font = `italic 400 ${clamp(w * 0.03, 20, 28)}px "Instrument Serif", Georgia, serif`; o.fillText('Fig. 01, Lepidoptera lineata', 30, h - 46);
+    o.fillStyle = ink(0.5); o.font = mono(10.5); o.fillText(w >= 480 ? 'MORAD STUDIO · SPECIMEN 01 · ENGRAVED IN LINES' : 'MORAD STUDIO · SPECIMEN 01', 30, h - 26);
+    const open = a => Math.round(90 - a / DEG);
+    const rows = [[b.state, 0.88, 500], [`FORE ${open(b.thF.x)}° · HIND ${open(b.thH.x)}°`, 0.55, 400], [b.flying ? `FLAP ${b.freq.toFixed(1)} Hz` : `BODY ${b.temp.toFixed(1)} °C · SIM`, 0.55, 400]];
     o.textAlign = 'right';
-    if (w >= 640) {
-      o.fillStyle = ink(0.85); o.font = mono(11, 500); o.fillText(b.state, w - 30, h - 62);
-      o.fillStyle = ink(0.55); o.font = mono(10.5);
-      o.fillText(`BODY ${b.temp.toFixed(1)} °C · SIMULATED`, w - 30, h - 44);
-      o.fillText(`WINGS L ${(b.phiL.x / DEG).toFixed(0)}° · R ${(b.phiR.x / DEG).toFixed(0)}°`, w - 30, h - 26);
-    } else {
-      // narrow stage: readouts move to the top so they never meet the caption
-      o.fillStyle = ink(0.85); o.font = mono(11, 500); o.fillText(b.state, w - 30, 42);
-      o.fillStyle = ink(0.55); o.font = mono(10.5); o.fillText(`BODY ${b.temp.toFixed(1)} °C · SIM`, w - 30, 60);
-    }
+    if (w >= 640) rows.forEach(([s, a, wt], i) => { o.fillStyle = ink(a); o.font = mono(i ? 10.5 : 11, wt); o.fillText(s, w - 30, h - 62 + i * 18); });
+    else rows.slice(0, 2).forEach(([s, a, wt], i) => { o.fillStyle = ink(a); o.font = mono(i ? 10.5 : 11, wt); o.fillText(s, w - 30, 42 + i * 18); });
     o.textAlign = 'left';
   }
 }
 
 const stage = new Specimen(document.getElementById('stage'));
 const card = document.getElementById('card');
-const slot = new Specimen(document.getElementById('slot'), { compact: true, scale: 0.40, sunHost: card });
+const slot = new Specimen(document.getElementById('slot'), { compact: true, sunHost: card });
 card.addEventListener('click', e => e.preventDefault());
 window.__specimens = { stage, slot };
-
-// test hooks: ?sun=x,y (fractions) keeps a fixed sun; ?display=1 triggers the warning display
-const q = new URLSearchParams(location.search);
-if (q.get('sun')) {
-  const [fx, fy] = q.get('sun').split(',').map(Number);
-  for (const s of [stage, slot]) { s.inside = true; s.pointer = { x: s.el.clientWidth * fx, y: s.el.clientHeight * fy, t: performance.now() }; s.kick(); }
-}
-if (q.get('display')) setTimeout(() => { stage.b.warn(stage.b.t); stage.kick(); }, Number(q.get('display')) * 1000);
 }
 </script>
 </body>

@@ -129,7 +129,7 @@ function Wall({ signals, pathD, viewBox, onReady, onFail }: Omit<HeroSceneProps,
     builtWidth: 0,
     frames: 0,
     ready: false,
-    placed: false,
+    drawing: false,
     samples: [] as number[],
     monitorStart: 0,
     monitorDone: false,
@@ -158,7 +158,9 @@ function Wall({ signals, pathD, viewBox, onReady, onFail }: Omit<HeroSceneProps,
     const s = local.current;
     const u = material.current?.uniforms as typeof uniforms | undefined;
     if (!u || s.failed) return;
-    const dt = Math.min(delta, 0.1);
+    // The loop draws on demand, so the first frame after a rest carries the whole rest as its
+    // delta. Treat it as one ordinary frame, or the fades would jump most of the way at once.
+    const dt = s.drawing ? Math.min(delta, 0.1) : 1 / 60;
     const dpr = state.viewport.dpr;
 
     // Rebuild the mask when the wordmark changes size, once the size has stopped changing.
@@ -200,10 +202,9 @@ function Wall({ signals, pathD, viewBox, onReady, onFail }: Omit<HeroSceneProps,
     // The one interaction: near the pointer, the bars of light brighten and thicken.
     // The position is smoothed, and the effect fades in and out with the pointer's presence.
     const present = signals.hasPointer && signals.pointerActive ? 1 : 0;
-    if (!s.placed && signals.hasPointer) {
-      u.uPointer.value.set(signals.pointerX, signals.pointerY);
-      s.placed = true;
-    }
+    // While the effect is absent the position is not smoothed: it fades in where the pointer
+    // is now, not sweeping across the name from where it last was.
+    if (u.uPresence.value < 0.003) u.uPointer.value.set(signals.pointerX, signals.pointerY);
     const follow = 1 - Math.exp(-6 * dt);
     const fade = 1 - Math.exp(-dt / 0.1);
     u.uPointer.value.x += (signals.pointerX - u.uPointer.value.x) * follow;
@@ -216,7 +217,8 @@ function Wall({ signals, pathD, viewBox, onReady, onFail }: Omit<HeroSceneProps,
     const fading = Math.abs(present - u.uPresence.value) > 0.003;
     const visible = u.uPresence.value > 0.003;
     const pending = s.builtFor !== signals.layoutVersion;
-    if ((visible && travelling) || fading || pending || !s.monitorDone) state.invalidate();
+    s.drawing = (visible && travelling) || fading || pending || !s.monitorDone;
+    if (s.drawing) state.invalidate();
 
     s.frames += 1;
     if (!s.ready && s.frames >= 3 && u.uMask.value) {

@@ -14,12 +14,16 @@
 }
 
 .count {
-  display: block;
+  cursor: pointer;
   white-space: nowrap;
+  list-style: none;
+}
+
+.count::-webkit-details-marker {
+  display: none;
 }
 
 .list {
-  display: none;
   margin-top: 6px;
   padding-top: 6px;
   border-top: 1px solid var(--rule);
@@ -30,7 +34,12 @@
   margin-top: 4px;
 }
 
-.badge:hover .list,
-.badge:focus-visible .list {
-  display: block;
+/* Hovering shows the list without a click. Opening it (click, tap, Enter) keeps it shown. */
+@media (hover: hover) and (pointer: fine) {
+  .badge:not([open]):hover::after {
+    content: "Click to list them";
+    display: block;
+    margin-top: 4px;
+    color: var(--ink-quiet);
+  }
 }

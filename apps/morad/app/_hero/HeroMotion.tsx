@@ -12,8 +12,11 @@ CustomEase.create("out", "0.23,1,0.32,1");
 CustomEase.create("inOut", "0.77,0,0.175,1");
 
 const ARM_IDS: readonly ArmId[] = ["labs", "studio", "robotics"];
-/** How much of an arm's color the light in the name takes while that arm is awake. */
-const TINT = 0.25;
+/**
+ * How much of an arm's color the light in the name takes while that arm is awake.
+ * Yellow is far lighter than the other two, so it needs less to color the light.
+ */
+const TINT: Record<ArmId, number> = { labs: 0.25, studio: 0.25, robotics: 0.16 };
 
 const isArm = (value: string | undefined): value is ArmId => ARM_IDS.includes(value as ArmId);
 
@@ -68,17 +71,18 @@ export function HeroMotion({ signals }: { signals: HeroSignals }) {
       const lightTo = contextSafe((arm: ArmId | null, instant = false) => {
         if (arm === current) return;
         current = arm;
-        const duration = instant ? 0 : 0.4;
+        // In over 400 ms, out over 240 ms: like everything else here, leaving is quicker.
+        const duration = instant ? 0 : arm ? 0.4 : 0.24;
         const tween = { ease: "out", overwrite: "auto" as const, onUpdate: wake };
         if (arm) {
           const [tintR, tintG, tintB] = accents[arm];
           // From rest, take the color at once so the light never passes through a muddy mix.
           gsap.to(signals, { tintR, tintG, tintB, ...tween, duration: signals.tintAmt < 0.02 ? 0 : duration });
         }
-        gsap.to(signals, { tintAmt: arm ? TINT : 0, duration, ...tween });
+        gsap.to(signals, { tintAmt: arm ? TINT[arm] : 0, duration, ...tween });
         wake();
       });
-      // Resolved from the list item, which stays put while its card lifts and straightens.
+      // Resolved from the list item, so the gap between the link and its grid border counts too.
       const armOf = (target: EventTarget | null): ArmId | null => {
         const item = target instanceof Element ? target.closest("li") : null;
         const id = item?.querySelector<HTMLElement>("a[data-arm]")?.dataset.arm;
@@ -146,16 +150,17 @@ export function HeroMotion({ signals }: { signals: HeroSignals }) {
         if (gsap.isTweening(curtain)) return;
         const right = window.innerWidth - shell.right;
         const bottom = window.innerHeight - shell.bottom;
-        curtain.style.backgroundColor = `var(--${arm})`;
+        // A quarter of the arm's color over the wall: the arm's light, not a flood of it.
+        curtain.style.backgroundColor = `color-mix(in srgb, var(--${arm}) 22%, var(--bg-0))`;
         gsap.fromTo(
           curtain,
           { autoAlpha: 1, clipPath: `inset(${shell.top}px ${right}px ${bottom}px ${shell.left}px)` },
           { clipPath: "inset(0px 0px 0px 0px)", duration: 0.48, ease: "inOut" },
         );
         gsap.to(faders, { opacity: 0, duration: 0.2, ease: "out" });
-        gsap.to(signals, { tintAmt: 1, duration: 0.4, ease: "out", overwrite: "auto", onUpdate: wake });
+        gsap.to(signals, { tintAmt: TINT[arm], duration: 0.4, ease: "out", overwrite: "auto", onUpdate: wake });
         // If the navigation never commits, give the page back.
-        reset = window.setTimeout(() => clear(true), 4000);
+        reset = window.setTimeout(() => clear(true), 1200);
       });
       const onPageShow = (event: PageTransitionEvent) => {
         if (event.persisted) clear(false);

@@ -5,8 +5,8 @@ import styles from "./PlaceholderBadge.module.css";
 
 /**
  * Development only. A small fixed badge that counts the elements marked `data-placeholder`
- * and lists them on hover or focus. It replaces outlines drawn on the page itself, which
- * made every screenshot look broken. Rendered by the layout only when NODE_ENV is development.
+ * and lists them when opened. It replaces outlines drawn on the page itself, which made
+ * every screenshot look broken. The layout only loads this module when NODE_ENV is development.
  */
 export function PlaceholderBadge() {
   const [items, setItems] = useState<string[]>([]);
@@ -18,7 +18,7 @@ export function PlaceholderBadge() {
         const text = (el.textContent ?? "").trim().replace(/\s+/g, " ");
         return `${label}: ${text.length > 60 ? `${text.slice(0, 57)}…` : text}`;
       });
-      setItems(found);
+      setItems((current) => (current.join("\n") === found.join("\n") ? current : found));
     };
     read();
     const observer = new MutationObserver(read);
@@ -28,16 +28,17 @@ export function PlaceholderBadge() {
 
   if (items.length === 0) return null;
 
+  // A details element: it opens on hover, on click, on tap and from the keyboard.
   return (
-    <aside className={styles.badge} aria-label="Placeholder copy on this page" tabIndex={0}>
-      <span className={styles.count}>
+    <details className={styles.badge}>
+      <summary className={styles.count}>
         Placeholder copy · {items.length} {items.length === 1 ? "item" : "items"}
-      </span>
+      </summary>
       <ul className={styles.list}>
         {items.map((item) => (
           <li key={item}>{item}</li>
         ))}
       </ul>
-    </aside>
+    </details>
   );
 }

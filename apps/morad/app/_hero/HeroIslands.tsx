@@ -80,7 +80,7 @@ export function HeroIslands() {
     resize.observe(hero);
     void document.fonts.ready.then(scheduleMeasure);
 
-    // The pointer is kept in page space, so the lamp stays under a still mouse while scrolling.
+    // The pointer is kept in page space, so the light stays under a still mouse while scrolling.
     const place = () => {
       signals.pointerX = origin.current.clientX + window.scrollX - origin.current.left;
       signals.pointerY = origin.current.clientY + window.scrollY - origin.current.top;

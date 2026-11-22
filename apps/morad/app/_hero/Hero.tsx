@@ -80,7 +80,7 @@ export function Hero() {
           </div>
         </div>
 
-        <ul id="arms" className={styles.cards} data-fade tabIndex={-1}>
+        <ul id="arms" className={styles.cards} role="list" aria-label="The three arms" data-fade tabIndex={-1}>
           {ARMS.map((arm, index) => (
             <ArmCard key={arm.id} arm={arm} index={index} />
           ))}

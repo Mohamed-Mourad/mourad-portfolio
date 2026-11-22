@@ -9,7 +9,8 @@ import styles from "./Hero.module.css";
   Spec: docs/design/morad-com/04-hero-revision.md, section B.
 
   One canvas per card and one shared animation loop. The loop runs only while a grid is
-  visible or fading; with nothing hovered it does not run at all.
+  changing: with nothing hovered it does not run at all, and a grid whose pointer has been
+  still for a few seconds comes to rest too.
 */
 
 const CELL = 5;
@@ -31,8 +32,11 @@ const SHARE = [0.34, 0.3, 0.22, 0.1, 0.04];
 const ALPHA: Record<string, readonly number[]> = {
   labs: [0.07, 0.16, 0.3, 0.48, 0.72],
   studio: [0.05, 0.11, 0.2, 0.33, 0.52],
-  robotics: [0.035, 0.075, 0.14, 0.23, 0.36],
+  robotics: [0.06, 0.11, 0.17, 0.25, 0.36],
 };
+/** Levels drawn in the arm's dim color (when it has one) rather than its accent. */
+const DIM_BELOW = 3;
+const NO_ALPHA: readonly number[] = [0, 0, 0, 0, 0];
 
 const CHANGE_MIN = 600;
 const CHANGE_SPAN = 800;
@@ -45,6 +49,10 @@ const PULSE_HOLD = 120;
 const PULSE_RELEASE = 160;
 /** How fast the noise field drifts along the perimeter, in CSS px per ms. */
 const DRIFT = 0.04;
+/** With the pointer still (or focus held) this long, the shimmer comes to rest (WCAG 2.2.2). */
+const REST_AFTER = 5000;
+/** The highest level a resting touch grid shows. */
+const HELD_CAP = 1;
 
 type Cell = { x: number; y: number; s: number; row: number; alpha: number; level: number; next: number; every: number };
 
@@ -54,13 +62,17 @@ type Grid = {
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
   color: string;
+  /** A warmer color for the low levels, for an accent that loses its hue at low opacity. */
+  dimColor: string;
   alphas: readonly number[];
   cells: Cell[];
+  width: number;
+  height: number;
   perimeter: number;
   dpr: number;
   /** Whether the grid should be showing. */
   on: boolean;
-  /** Overall visibility, 0 to 1. Eases toward `on`. */
+  /** Leave progress, 1 to 0. It is 1 whenever the grid is on. */
   vis: number;
   /** When the current ripple began, or 0 for none. */
   rippleAt: number;
@@ -68,12 +80,17 @@ type Grid = {
   rippleFrom: number;
   /** When the last press began, or 0. */
   pulseAt: number;
-  /** Touch: after the first ripple the grid holds still at levels 0 and 1. */
+  /** Touch: the grid's resting state is a faint grid that holds still. */
+  restsLit: boolean;
+  /** True while the grid is in that resting state. */
   held: boolean;
   /** Highest level this grid may show right now. */
   cap: number;
   hovered: boolean;
   focused: boolean;
+  /** When the pointer last moved over the card, or focus arrived. */
+  activeAt: number;
+  inView: boolean;
   /** True while any cell is still easing toward its level. */
   unsettled: boolean;
 };
@@ -117,27 +134,48 @@ function levelAt(cell: Cell, now: number) {
   return level;
 }
 
+const restAlpha = (grid: Grid, cell: Cell) => grid.alphas[Math.min(cell.level, grid.cap)] ?? 0;
+
+/** Gives every cell a fresh level for this moment, with its change times spread out. */
+function relevel(grid: Grid, now: number) {
+  for (const cell of grid.cells) {
+    cell.level = levelAt(cell, now);
+    cell.next = now + hash2(cell.x + 0.5, cell.y + 0.5) * cell.every;
+  }
+}
+
+type Box = { left: number; top: number; width: number; height: number };
+
+/** The card's box in page coordinates. Fractional: three columns rarely divide evenly. */
+function boxOf(item: HTMLElement): Box {
+  const rect = item.getBoundingClientRect();
+  return { left: rect.left + window.scrollX, top: rect.top + window.scrollY, width: rect.width, height: rect.height };
+}
+
 /** Lays the ring out on a whole-cell lattice centered on the card: no half cells, clean corners. */
-function layout(grid: Grid) {
-  const width = grid.item.offsetWidth;
-  const height = grid.item.offsetHeight;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+function layout(grid: Grid, box: Box) {
+  const { width, height } = box;
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
   const nx = Math.ceil((width + 2 * (INSET + BAND) + GAP) / PITCH);
   const ny = Math.ceil((height + 2 * (INSET + BAND) + GAP) / PITCH);
   const totalW = nx * PITCH - GAP;
   const totalH = ny * PITCH - GAP;
 
+  grid.width = width;
+  grid.height = height;
   grid.dpr = dpr;
   grid.canvas.width = Math.round(totalW * dpr);
   grid.canvas.height = Math.round(totalH * dpr);
-  grid.canvas.style.width = `${totalW}px`;
-  grid.canvas.style.height = `${totalH}px`;
-  grid.canvas.style.left = `${-(totalW - width) / 2}px`;
-  grid.canvas.style.top = `${-(totalH - height) / 2}px`;
+  // The canvas is exactly its backing store, and starts on a whole device pixel of the page,
+  // even when the card itself sits at a fraction. Otherwise the cells are resampled and soft.
+  const snap = (value: number) => Math.round(value * dpr) / dpr;
+  grid.canvas.style.width = `${grid.canvas.width / dpr}px`;
+  grid.canvas.style.height = `${grid.canvas.height / dpr}px`;
+  grid.canvas.style.left = `${snap(box.left - (totalW - width) / 2) - box.left}px`;
+  grid.canvas.style.top = `${snap(box.top - (totalH - height) / 2) - box.top}px`;
   grid.perimeter = 2 * (totalW + totalH);
 
   const cells: Cell[] = [];
-  const now = performance.now();
   for (let j = 0; j < ny; j++) {
     for (let i = 0; i < nx; i++) {
       const depth = Math.min(i, j, nx - 1 - i, ny - 1 - j);
@@ -152,14 +190,11 @@ function layout(grid: Grid) {
       else if (j >= ny - ROWS) s = totalW + totalH + (totalW - cx);
       else if (i >= nx - ROWS) s = totalW + cy;
       else s = 2 * totalW + totalH + (totalH - cy);
-      const seed = hash2(i + 0.37, j + 0.61);
-      const cell: Cell = { x, y, s, row: depth, alpha: 0, level: 0, next: 0, every: CHANGE_MIN + seed * CHANGE_SPAN };
-      cell.level = levelAt(cell, now);
-      cell.next = now + seed * cell.every;
-      cells.push(cell);
+      cells.push({ x, y, s, row: depth, alpha: 0, level: 0, next: 0, every: CHANGE_MIN + hash2(i + 0.37, j + 0.61) * CHANGE_SPAN });
     }
   }
   grid.cells = cells;
+  relevel(grid, performance.now());
 }
 
 /** The point on the perimeter nearest to a pointer position, as a distance along it. */
@@ -178,13 +213,21 @@ function perimeterAt(grid: Grid, clientX: number, clientY: number) {
   return 2 * box.width + box.height + (box.height - y);
 }
 
+function clear(grid: Grid) {
+  grid.ctx.clearRect(0, 0, grid.canvas.width, grid.canvas.height);
+}
+
+/** Draws one frame. With `animate` false it paints the resting state and changes nothing. */
 function draw(grid: Grid, now: number, dt: number, animate: boolean) {
   const { ctx, dpr, alphas } = grid;
-  ctx.clearRect(0, 0, grid.canvas.width, grid.canvas.height);
+  clear(grid);
   if (grid.vis <= 0.002) return;
-  ctx.fillStyle = grid.color;
+  let fill = grid.color;
+  ctx.fillStyle = fill;
   const size = Math.round(CELL * dpr);
   const blend = animate ? 1 - Math.exp(-dt / CROSSFADE_TAU) : 1;
+  // The shimmer rests when the grid is held, or when nothing has moved for a while.
+  const resting = grid.held || now - grid.activeAt > REST_AFTER;
 
   // Press: one level up across the grid, held briefly, then released.
   let pulse = 0;
@@ -201,9 +244,10 @@ function draw(grid: Grid, now: number, dt: number, animate: boolean) {
   let unsettled = false;
 
   for (const cell of grid.cells) {
-    if (animate && !grid.held && now >= cell.next) {
-      cell.level = Math.min(levelAt(cell, now), grid.cap);
-      cell.next = now + cell.every;
+    if (animate && !resting && now >= cell.next) {
+      cell.level = levelAt(cell, now);
+      // Keep the cell's own rhythm even after a long gap, so cells never all change together.
+      cell.next += cell.every * Math.ceil((now - cell.next + 1) / cell.every);
     }
     const level = Math.min(cell.level, grid.cap);
     let target = alphas[level] ?? 0;
@@ -218,17 +262,23 @@ function draw(grid: Grid, now: number, dt: number, animate: boolean) {
       else if (local < 1) target = up * local;
       else if (local < 2) target = target + (up - target) * (2 - local);
     }
-    if (pulse > 0) target += (Math.max(up, target * 1.5) - target) * pulse;
+    if (pulse > 0) target = Math.min(1, target + (Math.max(up, target * 1.5) - target) * pulse);
 
     cell.alpha += (target - cell.alpha) * (rippling ? Math.min(1, blend * 3) : blend);
     if (Math.abs(target - cell.alpha) > 0.004) unsettled = true;
-    const alpha = cell.alpha * vis;
+    const alpha = Math.min(1, cell.alpha * vis);
     if (alpha < 0.004) continue;
+    const wanted = grid.dimColor && level < DIM_BELOW ? grid.dimColor : grid.color;
+    if (wanted !== fill) {
+      fill = wanted;
+      ctx.fillStyle = fill;
+    }
     ctx.globalAlpha = alpha;
     ctx.fillRect(Math.round(cell.x * dpr), Math.round(cell.y * dpr), size, size);
   }
   ctx.globalAlpha = 1;
   grid.unsettled = unsettled;
+  // The ripple is over once the last cell has risen and its wavefront has settled.
   if (rippling && now - grid.rippleAt > RIPPLE_TRAVEL + 2 * RIPPLE_RISE) grid.rippleAt = 0;
 }
 
@@ -244,7 +294,8 @@ export function GridBorders() {
     let last = 0;
 
     const loop = (now: number) => {
-      const dt = Math.min(now - last, 50);
+      // The first frame after waking has no real interval: its timestamp can precede `last`.
+      const dt = Math.min(Math.max(now - last, 0), 50);
       last = now;
       let busy = false;
       // A review script can ask for the loop's cost by creating window.__gridStats first.
@@ -255,10 +306,12 @@ export function GridBorders() {
         if (grid.on) grid.vis = 1;
         else if (grid.vis > 0) grid.vis = Math.max(0, grid.vis - dt / LEAVE);
         else continue;
+        // Nothing is drawn for a card that is off screen. It is repainted when it returns.
+        if (!grid.inView) continue;
         draw(grid, now, dt, true);
+        const transient = grid.rippleAt > 0 || grid.pulseAt > 0 || grid.unsettled;
         if (!grid.on) busy = busy || grid.vis > 0;
-        // A held (touch) grid stops once its ripple and any press have played out.
-        else if (grid.held) busy = busy || grid.rippleAt > 0 || grid.pulseAt > 0 || grid.unsettled;
+        else if (grid.held || now - grid.activeAt > REST_AFTER) busy = busy || transient;
         else busy = true;
       }
       if (stats) {
@@ -275,19 +328,22 @@ export function GridBorders() {
       frame = requestAnimationFrame(loop);
     };
 
-    const paintStatic = (grid: Grid) => {
+    /** Paints the resting grid with no animation: reduced motion, and held touch grids. */
+    const paintResting = (grid: Grid) => {
       grid.vis = 1;
-      for (const cell of grid.cells) cell.alpha = grid.alphas[Math.min(cell.level, grid.cap)] ?? 0;
+      for (const cell of grid.cells) cell.alpha = restAlpha(grid, cell);
       draw(grid, performance.now(), 0, false);
     };
 
-    for (const item of items) {
+    // Read every card's box first, then write: one layout pass, not one per card.
+    const boxes = items.map(boxOf);
+
+    items.forEach((item, index) => {
       const link = item.querySelector<HTMLAnchorElement>("a[data-arm]");
       const arm = link?.dataset.arm;
-      if (!link || !arm) continue;
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
-      if (!ctx) continue;
+      if (!link || !arm || !ctx) return;
       canvas.className = styles.grid ?? "";
       canvas.setAttribute("aria-hidden", "true");
       item.append(canvas);
@@ -297,9 +353,12 @@ export function GridBorders() {
         link,
         canvas,
         ctx,
-        color: root.getPropertyValue(`--${arm}`).trim() || "#ecebe6",
-        alphas: ALPHA[arm] ?? ALPHA.studio ?? [0, 0, 0, 0, 0],
+        color: root.getPropertyValue(`--${arm}`).trim() || root.getPropertyValue("--ink").trim(),
+        dimColor: root.getPropertyValue(`--${arm}-dim`).trim(),
+        alphas: ALPHA[arm] ?? NO_ALPHA,
         cells: [],
+        width: 0,
+        height: 0,
         perimeter: 1,
         dpr: 1,
         on: false,
@@ -307,46 +366,86 @@ export function GridBorders() {
         rippleAt: 0,
         rippleFrom: 0,
         pulseAt: 0,
+        restsLit: false,
         held: false,
         cap: 4,
         hovered: false,
         focused: false,
+        activeAt: 0,
+        inView: true,
         unsettled: false,
       };
       grids.push(grid);
 
+      /** Puts a touch grid into its resting state: faint, still, levels 0 and 1 only. */
+      const hold = (animate: boolean) => {
+        grid.on = true;
+        grid.held = true;
+        grid.cap = HELD_CAP;
+        if (animate) wake();
+        else paintResting(grid);
+      };
+
+      /** Sets the grid up for the current motion preference. Also runs when that changes. */
       const setMode = () => {
+        cancelAnimationFrame(frame);
+        frame = 0;
         const still = reduce.matches;
         canvas.dataset.mode = still ? "static" : "live";
+        canvas.style.opacity = "";
         grid.on = false;
         grid.vis = 0;
         grid.held = false;
         grid.cap = 4;
-        layout(grid);
-        if (still) paintStatic(grid);
-        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        grid.hovered = false;
+        grid.focused = false;
+        grid.rippleAt = 0;
+        grid.pulseAt = 0;
+        layout(grid, grid.width ? boxOf(item) : (boxes[index] ?? boxOf(item)));
+        if (!still) clear(grid);
+        else if (grid.restsLit) {
+          // Reduced motion on touch: the held grid, without the ripple that leads to it.
+          grid.cap = HELD_CAP;
+          paintResting(grid);
+          canvas.style.opacity = "1";
+        } else paintResting(grid);
+        if (grids.some((other) => other.on || other.vis > 0)) wake();
       };
       setMode();
 
       const show = (from: number, ripple: boolean) => {
         if (reduce.matches) return;
+        const now = performance.now();
         const wasOff = !grid.on && grid.vis === 0;
+        if (wasOff) {
+          relevel(grid, now);
+          for (const cell of grid.cells) cell.alpha = 0;
+        } else if (!grid.on) {
+          // Coming back in the middle of a leave: carry on from what is on screen now.
+          const shown = grid.vis * grid.vis;
+          for (const cell of grid.cells) cell.alpha *= shown;
+        }
         grid.on = true;
+        grid.vis = 1;
         grid.held = false;
         grid.cap = 4;
-        if (wasOff) {
-          for (const cell of grid.cells) cell.alpha = 0;
-          if (ripple) {
-            grid.rippleAt = performance.now();
-            grid.rippleFrom = from;
-          }
-        }
+        grid.activeAt = now;
+        grid.rippleAt = ripple && wasOff ? now : 0;
+        grid.rippleFrom = from;
         wake();
       };
-      const hide = () => {
+      /** Leaves the awake state. A keyboard exit is instant; a pointer exit fades. */
+      const hide = (instant: boolean) => {
         if (reduce.matches || grid.hovered || grid.focused) return;
+        if (grid.restsLit) {
+          hold(!instant);
+          return;
+        }
         grid.on = false;
-        wake();
+        if (instant) {
+          grid.vis = 0;
+          clear(grid);
+        } else wake();
       };
 
       const onEnter = (event: PointerEvent) => {
@@ -354,24 +453,31 @@ export function GridBorders() {
         grid.hovered = true;
         show(perimeterAt(grid, event.clientX, event.clientY), true);
       };
+      const onMove = (event: PointerEvent) => {
+        if (event.pointerType !== "mouse" || !grid.on) return;
+        const rested = performance.now() - grid.activeAt > REST_AFTER;
+        grid.activeAt = performance.now();
+        if (rested) wake();
+      };
       const onLeave = (event: PointerEvent) => {
         if (event.pointerType !== "mouse") return;
         grid.hovered = false;
-        hide();
+        hide(false);
       };
-      // Keyboard focus shows the grid at once: keyboard actions are not animated.
+      // Keyboard focus shows the grid at once, already in its idle state: no ripple, no morph.
       const onFocus = () => {
         if (!link.matches(":focus-visible")) return;
         grid.focused = true;
         if (reduce.matches) return;
-        const wasOff = !grid.on && grid.vis === 0;
+        const wasAwake = grid.on && !grid.held;
         show(0, false);
-        if (wasOff) for (const cell of grid.cells) cell.alpha = grid.alphas[cell.level] ?? 0;
-        grid.vis = 1;
+        if (!wasAwake) for (const cell of grid.cells) cell.alpha = restAlpha(grid, cell);
       };
+      // And leaves at once: two lit grids while tabbing from card to card would be an animation.
       const onBlur = () => {
+        if (!grid.focused) return;
         grid.focused = false;
-        hide();
+        hide(true);
       };
       const onDown = () => {
         if (reduce.matches || grid.vis === 0) return;
@@ -379,73 +485,80 @@ export function GridBorders() {
         wake();
       };
       item.addEventListener("pointerenter", onEnter);
+      item.addEventListener("pointermove", onMove, { passive: true });
       item.addEventListener("pointerleave", onLeave);
       link.addEventListener("focus", onFocus);
       link.addEventListener("blur", onBlur);
       item.addEventListener("pointerdown", onDown);
 
-      // Touch: one ripple when the card first comes into view, then a faint grid that holds still.
-      let seen: IntersectionObserver | null = null;
-      if (!hover.matches) {
-        seen = new IntersectionObserver(
-          ([entry]) => {
-            if (!entry?.isIntersecting || reduce.matches) return;
-            seen?.disconnect();
-            grid.cap = 1;
-            for (const cell of grid.cells) {
-              cell.level = Math.min(cell.level, 1);
-              cell.alpha = 0;
-            }
-            grid.on = true;
+      // Off screen, a grid is neither drawn nor allowed to keep the loop alive.
+      let rippled = false;
+      const seen = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry) return;
+          grid.inView = entry.isIntersecting;
+          if (!entry.isIntersecting) return;
+          // Touch: one ripple when the card first comes into view, then a faint grid that holds still.
+          if (grid.restsLit && !rippled && entry.intersectionRatio >= 0.6 && !reduce.matches) {
+            rippled = true;
+            relevel(grid, performance.now());
+            for (const cell of grid.cells) cell.alpha = 0;
             grid.vis = 1;
-            grid.held = true;
             grid.rippleAt = performance.now();
             grid.rippleFrom = 0;
-            wake();
-          },
-          { threshold: 0.6 },
-        );
-        seen.observe(item);
-      }
+            hold(true);
+          } else if (grid.on || grid.vis > 0) {
+            if (grid.held) paintResting(grid);
+            else wake();
+          }
+        },
+        { threshold: [0, 0.6] },
+      );
+      grid.restsLit = !hover.matches;
+      if (grid.restsLit && reduce.matches) setMode();
+      seen.observe(item);
 
       const resize = new ResizeObserver(() => {
+        const box = boxOf(item);
+        if (Math.abs(box.width - grid.width) < 0.01 && Math.abs(box.height - grid.height) < 0.01) return;
         const showing = grid.on;
-        const held = grid.held;
-        layout(grid);
-        if (reduce.matches) paintStatic(grid);
-        else if (held) {
-          for (const cell of grid.cells) {
-            cell.level = Math.min(cell.level, 1);
-            cell.alpha = grid.alphas[cell.level] ?? 0;
-          }
-          draw(grid, performance.now(), 0, false);
-        } else if (showing) wake();
+        layout(grid, box);
+        if (reduce.matches || grid.held) paintResting(grid);
+        else if (showing) {
+          // Keep the ring lit through the change: never blink to black and fade back.
+          for (const cell of grid.cells) cell.alpha = restAlpha(grid, cell);
+          wake();
+        } else clear(grid);
       });
       resize.observe(item);
       reduce.addEventListener("change", setMode);
 
+      // Restored from the back-forward cache: the pointer may no longer be where it was.
+      const onPageShow = (event: PageTransitionEvent) => {
+        if (!event.persisted) return;
+        grid.hovered = false;
+        grid.focused = link.matches(":focus-visible");
+        hide(true);
+      };
+      window.addEventListener("pageshow", onPageShow);
+
       cleanups.push(() => {
         item.removeEventListener("pointerenter", onEnter);
+        item.removeEventListener("pointermove", onMove);
         item.removeEventListener("pointerleave", onLeave);
         link.removeEventListener("focus", onFocus);
         link.removeEventListener("blur", onBlur);
         item.removeEventListener("pointerdown", onDown);
+        window.removeEventListener("pageshow", onPageShow);
         reduce.removeEventListener("change", setMode);
-        seen?.disconnect();
+        seen.disconnect();
         resize.disconnect();
         canvas.remove();
       });
-    }
-
-    // Nothing is drawn while the tab is hidden.
-    const onVisibility = () => {
-      if (document.visibilityState === "visible" && grids.some((grid) => grid.on && !grid.held)) wake();
-    };
-    document.addEventListener("visibilitychange", onVisibility);
+    });
 
     return () => {
       cancelAnimationFrame(frame);
-      document.removeEventListener("visibilitychange", onVisibility);
       for (const cleanup of cleanups) cleanup();
     };
   }, []);

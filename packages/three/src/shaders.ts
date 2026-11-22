@@ -81,7 +81,7 @@ void main() {
 
   // The light recedes as the hero scrolls away, but comes back to full while an arm holds it:
   // an arm's color at half strength reads as dirt, not as color.
-  float strength = mix(uStrength, 1.0, clamp(uTintAmt / 0.25, 0.0, 1.0));
+  float strength = mix(uStrength, 1.0, clamp(uTintAmt / 0.16, 0.0, 1.0));
   vec3 lightCol = mix(PAPER, uTint, uTintAmt);
   vec3 c = BG + lightCol * (letter + shaft) * strength;
 

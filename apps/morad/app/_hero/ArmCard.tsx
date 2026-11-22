@@ -11,7 +11,7 @@ const DELAYS = ["380ms", "440ms", "480ms"];
  */
 export function ArmCard({ arm, index }: { arm: Arm; index: number }) {
   return (
-    <li className={styles.item} style={{ "--delay": DELAYS[index] } as CSSProperties}>
+    <li className={styles.item} style={{ "--delay": DELAYS[index], "--i": index } as CSSProperties}>
       <a
         className={styles.card}
         href={arm.href}
@@ -28,8 +28,9 @@ export function ArmCard({ arm, index }: { arm: Arm; index: number }) {
           </span>
         </span>
         <span className={styles.name}>
-          <span className={styles.srOnly}>Enter </span>
+          <span className={styles.srOnly}>, Enter </span>
           <span translate="no">{arm.name}</span>
+          <span className={styles.srOnly}>, </span>
         </span>
         {/* PLACEHOLDER: one line on what the arm does. Built only from CLAUDE.md and PRODUCT.md. */}
         <span className={styles.about} data-placeholder={`${arm.name} card line`}>

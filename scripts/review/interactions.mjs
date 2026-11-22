@@ -97,11 +97,11 @@ const curtain = await page.evaluate(() => {
   const el = document.querySelector("[data-curtain]");
   return { visible: getComputedStyle(el).visibility, clip: getComputedStyle(el).clipPath };
 });
-await page.waitForTimeout(4200);
+await page.waitForTimeout(1500);
 const restored = await page.evaluate(() => getComputedStyle(document.querySelector("[data-curtain]")).visibility);
 
 console.log(`hover changes while resting on a card's edges: ${after - before} (6 expected: in and out, three times)`);
-console.log(`curtain after click: ${curtain.visible}, ${curtain.clip}; after the 4 s reset: ${restored}`);
+console.log(`curtain after click: ${curtain.visible}, ${curtain.clip}; after the 1.2 s reset: ${restored}`);
 console.log(`errors: ${errors.length}${errors.length ? "\n" + errors.slice(0, 5).join("\n") : ""}`);
 
 await context.close();

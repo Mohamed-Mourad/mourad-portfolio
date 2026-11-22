@@ -26,6 +26,8 @@
   --labs: #2f6bff;
   --studio: #ff6a4d;
   --robotics: #ffd21f;
+  /* Yellow turns olive at low opacity on a dark ground. Faint Robotics light uses this amber. */
+  --robotics-dim: #ffb41f;
 
   /* The color of the light. Tinted toward an arm accent while its card is hovered. */
   --lamp: var(--paper);
