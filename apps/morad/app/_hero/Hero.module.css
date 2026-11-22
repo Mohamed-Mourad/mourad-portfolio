@@ -6,17 +6,41 @@
 .hero {
   --gutter: var(--space-64);
   --peek: 184px;
-  /* The bars of light: a bright line every 3.5px. Shared by the letters and the shafts. */
-  --bars: repeating-linear-gradient(
-    90deg,
-    var(--lamp) 0 1.5px,
-    color-mix(in srgb, var(--lamp) 34%, transparent) 1.5px 3.5px
-  );
+  /* One bright line per period. Whole pixels at 1x, finer on dense screens, so it never beats. */
+  --bar-line: 2px;
+  --bar-period: 4px;
   position: relative;
   isolation: isolate;
   overflow-x: clip;
   padding-bottom: var(--space-64);
-  transition: --lamp var(--dur-slow) var(--ease-out);
+}
+
+@media (min-resolution: 2dppx) {
+  .hero {
+    --bar-line: 1.5px;
+    --bar-period: 3.5px;
+  }
+}
+
+/*
+  The bars of light, shared by the letters and the shafts.
+  The lamp color eases here, on the two layers that paint it, not on the hero root:
+  an inherited property animating on the root would restyle the whole subtree every frame.
+*/
+.glyphs,
+.shafts {
+  --bars: repeating-linear-gradient(
+    90deg,
+    var(--lamp) 0 var(--bar-line),
+    color-mix(in srgb, var(--lamp) 34%, transparent) var(--bar-line) var(--bar-period)
+  );
+  transition:
+    --lamp var(--dur-slow) var(--ease-out),
+    opacity var(--dur-slow) var(--ease-out);
+}
+
+.cards::before {
+  transition: opacity var(--dur-slow) var(--ease-out);
 }
 
 /* ---------- The light, behind everything ---------- */
@@ -43,7 +67,10 @@
 .hero[data-live] :is(.glyphs, .shafts),
 .hero[data-live] .cards::before {
   opacity: 0;
-  transition: opacity var(--dur-slow) var(--ease-out);
+  visibility: hidden;
+  transition:
+    opacity var(--dur-slow) var(--ease-out),
+    visibility 0s linear var(--dur-slow);
 }
 
 /* ---------- Layout ---------- */
@@ -82,8 +109,7 @@
   inset: 0;
   opacity: 0.86;
   background:
-    linear-gradient(180deg, rgb(12 12 13 / 0.4), rgb(12 12 13 / 0) 88%),
-    repeating-linear-gradient(90deg, rgb(12 12 13 / 0) 0 10.5px, rgb(12 12 13 / 0.22) 10.5px 14px, rgb(12 12 13 / 0) 14px 24.5px, rgb(12 12 13 / 0.12) 24.5px 31.5px),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg-0) 18%, transparent), transparent 88%),
     var(--bars);
   -webkit-mask: var(--wm) 0 0 / 100% 100% no-repeat;
   mask: var(--wm) 0 0 / 100% 100% no-repeat;
@@ -91,10 +117,11 @@
 }
 
 /*
-  The falling light. The wordmark mask is stretched far taller than this box, so what shows
-  is one horizontal slice through the feet of the letters, drawn out into columns.
+  The falling light: columns under the stems of the letters. --stems is a gradient generated
+  from the wordmark's outline, so the columns sit exactly under the strokes.
 */
 .shafts {
+  --ignite-from: 0.03;
   position: absolute;
   z-index: -1;
   left: 0;
@@ -103,13 +130,8 @@
   height: 62svh;
   opacity: 0.13;
   background: var(--bars);
-  -webkit-mask-image: var(--wm), linear-gradient(180deg, #000, rgb(0 0 0 / 0.5) 35%, transparent);
-  mask-image: var(--wm), linear-gradient(180deg, #000, rgb(0 0 0 / 0.5) 35%, transparent);
-  -webkit-mask-size: 100% 6000%, 100% 100%;
-  mask-size: 100% 6000%, 100% 100%;
-  /* 80% down the letters: below the x-height, where the stems are still upright. */
-  -webkit-mask-position: 0 80%, 0 0;
-  mask-position: 0 80%, 0 0;
+  -webkit-mask-image: var(--stems), linear-gradient(180deg, #000, rgb(0 0 0 / 0.5) 35%, transparent);
+  mask-image: var(--stems), linear-gradient(180deg, #000, rgb(0 0 0 / 0.5) 35%, transparent);
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-composite: source-in;
@@ -146,6 +168,9 @@
   min-height: 44px;
   padding-inline: 6px;
   border-radius: 6px;
+  /* The links sit close together: the ring hugs the link so it never covers its neighbors. */
+  outline-offset: 0;
+  box-shadow: none;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.32em;
@@ -177,6 +202,20 @@
 .clock time {
   min-width: 5ch;
   color: var(--ink);
+}
+
+/* Without JavaScript there is no time to show, so the clock is not shown at all. */
+.clock:has(time:empty) {
+  visibility: hidden;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .clockDot {
@@ -222,6 +261,8 @@
   --from-y: 6px;
   max-width: 30ch;
   padding-bottom: 0.5em;
+  /* Set against the right edge of the measure, in line with the Contact pill above it. */
+  text-align: end;
   color: var(--ink-soft);
   font: 400 0.8125rem/1.6 var(--mono);
   text-wrap: balance;
@@ -245,11 +286,11 @@
   inset: -170px 0 auto;
   height: 420px;
   background:
-    radial-gradient(34% 50% at 16.5% 45%, rgb(47 107 255 / 0.1), transparent 70%),
-    radial-gradient(34% 50% at 50% 45%, rgb(255 106 77 / 0.1), transparent 70%),
-    radial-gradient(34% 50% at 83.5% 45%, rgb(255 210 31 / 0.1), transparent 70%);
-  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 1.5px, rgb(0 0 0 / 0.6) 1.5px 3.5px);
-  mask-image: repeating-linear-gradient(90deg, #000 0 1.5px, rgb(0 0 0 / 0.6) 1.5px 3.5px);
+    radial-gradient(34% 50% at 16.5% 45%, color-mix(in srgb, var(--labs) 10%, transparent), transparent 70%),
+    radial-gradient(34% 50% at 50% 45%, color-mix(in srgb, var(--studio) 10%, transparent), transparent 70%),
+    radial-gradient(34% 50% at 83.5% 45%, color-mix(in srgb, var(--robotics) 10%, transparent), transparent 70%);
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 var(--bar-line), rgb(0 0 0 / 0.6) var(--bar-line) var(--bar-period));
+  mask-image: repeating-linear-gradient(90deg, #000 0 var(--bar-line), rgb(0 0 0 / 0.6) var(--bar-line) var(--bar-period));
   pointer-events: none;
 }
 
@@ -261,10 +302,14 @@
 }
 
 .card {
+  --tilt: 0deg;
   position: relative;
   display: block;
   border-radius: 20px;
+  rotate: var(--tilt);
   transform-origin: 0 0;
+  /* Room for the focus ring when the browser scrolls a focused card into view. */
+  scroll-margin-block: var(--space-24);
   transition:
     translate var(--dur-exit) var(--ease-out),
     rotate var(--dur-exit) var(--ease-out);
@@ -272,7 +317,7 @@
 
 /* The one asymmetric move on the page. */
 .item:nth-child(3) .card {
-  rotate: 5deg;
+  --tilt: 5deg;
 }
 
 .head {
@@ -280,7 +325,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-12);
-  height: 20px;
+  min-height: 1.25rem;
   margin-bottom: var(--space-12);
   padding-inline: 10px;
 }
@@ -305,14 +350,14 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font: 500 0.875rem/20px var(--sans);
+  font: 500 0.875rem/1.25rem var(--sans);
   white-space: nowrap;
 }
 
 .swap {
   display: inline-grid;
   justify-items: end;
-  height: 20px;
+  height: 1.25rem;
   overflow: clip;
 }
 
@@ -325,7 +370,7 @@
 }
 
 .host {
-  font: 400 0.8125rem/20px var(--mono);
+  font: 400 0.8125rem/1.25rem var(--mono);
   translate: 0 100%;
   opacity: 0;
 }
@@ -342,7 +387,7 @@
   border-radius: 20px;
   background: var(--bg-1);
   /* The top edge of each card catches the falling light. */
-  box-shadow: inset 0 1px 0 rgb(244 244 241 / 0.1);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--paper) 10%, transparent);
   overflow: clip;
   transition: scale var(--dur-press) var(--ease-out);
 }
@@ -388,19 +433,26 @@
   stroke-width: 1.4;
 }
 
-.strokeOn,
-.strokeOff {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: rotate var(--dur-base) var(--ease-out);
-}
-
+/* Only the strokes of the letter lean: a dozen lines, not the whole field. */
 .strokeOn {
   stroke: var(--ink);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: rotate var(--dur-exit) var(--ease-out);
 }
 
 .strokeOff {
   stroke: #47474e;
+}
+
+/* The Robotics wireframe is quiet at rest, so one arm does not outweigh the other two. */
+.wire {
+  stroke: color-mix(in srgb, var(--robotics) 45%, var(--bg-2));
+  transition: stroke var(--dur-exit) ease;
+}
+
+.card:is(:focus-visible, :active) .wire {
+  stroke: var(--robotics);
 }
 
 /* The arm's own site takes over the screen. Driven by HeroMotion. */
@@ -424,11 +476,15 @@
 }
 
 /* Keyboard focus shows the hover end state at once. Keyboard actions are never animated. */
-.card:focus-visible,
-.item:nth-child(3) .card:focus-visible {
+.card:focus-visible {
   outline-offset: 10px;
   box-shadow: 0 0 0 10px var(--black);
   rotate: 0deg;
+  transition: none;
+}
+
+/* The light follows keyboard focus at once too. */
+.hero:has(:focus-visible) :is(.glyphs, .shafts) {
   transition: none;
 }
 
@@ -437,54 +493,91 @@
   transition: none;
 }
 
-.hero:has([data-arm="labs"]:focus-visible) {
+/* Focus and press both give the light the arm's color. Press is what touch gets. */
+.hero:has([data-arm="labs"]:is(:focus-visible, :active)) {
   --lamp: color-mix(in srgb, var(--paper) 65%, var(--labs));
 }
 
-.hero:has([data-arm="studio"]:focus-visible) {
+.hero:has([data-arm="studio"]:is(:focus-visible, :active)) {
   --lamp: color-mix(in srgb, var(--paper) 65%, var(--studio));
 }
 
-.hero:has([data-arm="robotics"]:focus-visible) {
+.hero:has([data-arm="robotics"]:is(:focus-visible, :active)) {
   --lamp: color-mix(in srgb, var(--paper) 65%, var(--robotics));
 }
 
+.nav a:active {
+  text-decoration-color: currentcolor;
+}
+
+/* Windows high contrast: a masked background would vanish, so the name is drawn solid. */
+@media (forced-colors: active) {
+  .glyphs {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+
+/*
+  Hover is read from the list item, which never moves, and the card keeps a hit area in its
+  resting pose. Without both, a card that lifts and straightens slides out from under the
+  pointer and flickers.
+*/
 @media (hover: hover) and (pointer: fine) {
   .nav a:hover {
     text-decoration-color: currentcolor;
     transition-duration: var(--dur-fast);
   }
 
-  .card:hover,
-  .item:nth-child(3) .card:hover {
+  .wordmark:hover .glyphs {
+    opacity: 1;
+    transition-duration: var(--dur-fast);
+  }
+
+  .item:hover .card {
     translate: 0 -16px;
     rotate: 0deg;
     transition-duration: var(--dur-base);
   }
 
-  .card:hover .fill {
+  .item:hover .card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    translate: 0 16px;
+    rotate: var(--tilt);
+    transform-origin: 0 0;
+  }
+
+  .item:hover .fill {
     translate: 0 0;
     transition-duration: var(--dur-base);
   }
 
-  .card:hover .arrow {
+  .item:hover .arrow {
     translate: 2px -2px;
     transition-duration: var(--dur-fast);
   }
 
-  .card:hover :is(.strokeOn, .strokeOff) {
+  .item:hover .strokeOn {
     rotate: 14deg;
+    transition-duration: var(--dur-base);
   }
 
-  .hero:has([data-arm="labs"]:hover) {
+  .item:hover .wire {
+    stroke: var(--robotics);
+    transition-duration: var(--dur-fast);
+  }
+
+  .hero:has(.item:hover [data-arm="labs"]) {
     --lamp: color-mix(in srgb, var(--paper) 65%, var(--labs));
   }
 
-  .hero:has([data-arm="studio"]:hover) {
+  .hero:has(.item:hover [data-arm="studio"]) {
     --lamp: color-mix(in srgb, var(--paper) 65%, var(--studio));
   }
 
-  .hero:has([data-arm="robotics"]:hover) {
+  .hero:has(.item:hover [data-arm="robotics"]) {
     --lamp: color-mix(in srgb, var(--paper) 65%, var(--robotics));
   }
 }
@@ -504,13 +597,13 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .card:hover .enter {
+    .item:hover .enter {
       translate: 0 -100%;
       opacity: 0;
       transition-duration: var(--dur-base);
     }
 
-    .card:hover .host {
+    .item:hover .host {
       translate: 0 0;
       opacity: 1;
       transition-duration: var(--dur-base);
@@ -524,11 +617,21 @@
   }
 }
 
+/* Too narrow for the name and the action side by side: stack them. */
+@container (max-width: 223.98px) {
+  .head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+}
+
 /* ---------- Keyframes ---------- */
 
+/* Each layer comes up from about a quarter of its own resting brightness. */
 @keyframes ignite {
   from {
-    opacity: 0.22;
+    opacity: var(--ignite-from, 0.22);
   }
 }
 
@@ -582,6 +685,12 @@
 
   .subline {
     padding-bottom: 0;
+    text-align: start;
+  }
+
+  /* Below the desktop layout the gap under the name is tall: more light falls through it. */
+  .shafts {
+    opacity: 0.2;
   }
 
   .cards {
@@ -593,7 +702,7 @@
   }
 
   .item:nth-child(3) .card {
-    rotate: 4deg;
+    --tilt: 4deg;
   }
 }
 
@@ -649,7 +758,25 @@
   }
 
   .item:nth-child(3) .card {
-    rotate: none;
+    --tilt: 0deg;
+  }
+
+  /* Rows do not lift: they sit 8px apart. */
+  .item:hover .card {
+    translate: none;
+  }
+
+  .item:hover .card::after {
+    content: none;
+  }
+
+  .card:focus-visible {
+    outline-offset: 4px;
+    box-shadow: 0 0 0 4px var(--black);
+  }
+
+  .card:active .shell {
+    scale: 0.97;
   }
 
   .shell {
@@ -667,7 +794,6 @@
     left: 4px;
     bottom: 4px;
     padding: 0 4px;
-    font-size: 0.625rem;
     letter-spacing: 0.04em;
   }
 
@@ -684,7 +810,6 @@
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-4);
-    height: auto;
     margin: 0;
     padding: 0;
   }
@@ -714,48 +839,62 @@
     animation: none;
   }
 
+  .glyphs,
+  .shafts {
+    transition-duration: var(--dur-fast);
+  }
+
+  /* Nothing moves. The card keeps whatever tilt it rests at, in every state. */
   .card,
-  .card:hover,
-  .item:nth-child(3) .card:hover {
+  .item:hover .card,
+  .card:focus-visible {
     translate: none;
+    rotate: var(--tilt);
     transition: none;
   }
 
-  .item:nth-child(3) .card:hover,
-  .item:nth-child(3) .card:focus-visible {
-    rotate: 5deg;
+  .item:hover .card::after {
+    content: none;
   }
 
   .fill,
-  .card:hover .fill,
-  .card:active .fill {
+  .item:hover .fill,
+  .card:active .fill,
+  .card:focus-visible .fill {
     translate: none;
     opacity: 0;
     transition: opacity var(--dur-fast) ease;
   }
 
-  .card:hover .fill,
+  .item:hover .fill,
   .card:active .fill,
   .card:focus-visible .fill {
     opacity: 1;
   }
 
+  .card:focus-visible .fill {
+    transition: none;
+  }
+
   .enter,
   .host,
-  .card:hover .enter,
-  .card:hover .host,
-  .card:focus-visible .enter,
-  .card:focus-visible .host {
+  .item:hover .enter,
+  .item:hover .host {
     translate: none;
     transition: opacity var(--dur-fast) ease;
   }
 
-  .arrow,
-  .card:hover .arrow {
+  .card:focus-visible .enter,
+  .card:focus-visible .host {
     translate: none;
   }
 
-  .card:hover :is(.strokeOn, .strokeOff) {
+  .arrow,
+  .item:hover .arrow {
+    translate: none;
+  }
+
+  .item:hover .strokeOn {
     rotate: none;
   }
 

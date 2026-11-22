@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import type { HeroSignals } from "@morad/three/signals";
+import { readAccents, touch, type HeroSignals } from "@morad/three/signals";
 import type { ArmId } from "./arms";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, CustomEase);
@@ -14,17 +14,13 @@ CustomEase.create("out", "0.23,1,0.32,1");
 CustomEase.create("inOut", "0.77,0,0.175,1");
 
 type GelKey = "gel0" | "gel1" | "gel2";
-const ARM: Record<ArmId, { gel: GelKey; rgb: [number, number, number]; css: string }> = {
-  labs: { gel: "gel0", rgb: [0.184, 0.42, 1], css: "var(--labs)" },
-  studio: { gel: "gel1", rgb: [1, 0.416, 0.302], css: "var(--studio)" },
-  robotics: { gel: "gel2", rgb: [1, 0.824, 0.122], css: "var(--robotics)" },
-};
-const ARM_IDS = Object.keys(ARM) as ArmId[];
+const GEL: Record<ArmId, GelKey> = { labs: "gel0", studio: "gel1", robotics: "gel2" };
+const ARM_IDS = Object.keys(GEL) as ArmId[];
 
-const isArm = (value: string | undefined): value is ArmId => value !== undefined && value in ARM;
+const isArm = (value: string | undefined): value is ArmId => value !== undefined && value in GEL;
 
 /**
- * GSAP-driven motion for the live hero: smooth scroll, the scrubbed exit, the light taking an
+ * GSAP-driven motion for the hero: smooth scroll, the scrubbed exit, the light taking an
  * arm's color, and the handoff to an arm site. Only mounted when motion is allowed.
  * Spec: docs/design/morad-com/02-motion-spec.md.
  */
@@ -35,6 +31,10 @@ export function HeroMotion({ signals }: { signals: HeroSignals }) {
     const mm = gsap.matchMedia();
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const wake = () => touch(signals);
+      // The arm colors come from the CSS tokens, so there is one place to change them.
+      const accents = readAccents();
+
       // One requestAnimationFrame loop for the page: Lenis runs on GSAP's ticker.
       const lenis = new Lenis({ autoRaf: false });
       lenis.on("scroll", ScrollTrigger.update);
@@ -42,65 +42,87 @@ export function HeroMotion({ signals }: { signals: HeroSignals }) {
       gsap.ticker.add(raf);
       gsap.ticker.lagSmoothing(0);
 
-      // Hero exit: the statement falls behind the cards and the light recedes.
-      // Only where the page actually scrolls; on phones the whole hero fits one screen.
-      if (ScrollTrigger.maxScroll(window) > 8) {
-        const exit = gsap.timeline({
+      // Hero exit: the statement clears the way for the cards and the light recedes.
+      // Built only once the page can actually scroll; on phones the hero fits one screen.
+      let exit: gsap.core.Timeline | null = null;
+      const ensureExit = contextSafe(() => {
+        if (exit || ScrollTrigger.maxScroll(window) <= 8) return;
+        exit = gsap.timeline({
           defaults: { ease: "none" },
-          scrollTrigger: { trigger: hero, start: "top top", end: "max", scrub: true },
+          scrollTrigger: { trigger: hero, start: "top top", end: "max", scrub: true, onUpdate: wake },
         });
-        // The statement stays fully legible: it only falls behind the cards a little.
+        // The statement stays fully legible: it is still on screen when the scroll ends.
         exit.to(hero.querySelector("[data-statement]"), { y: -28 }, 0);
         exit.to(signals, { strength: 0.55 }, 0);
-      }
+      });
+      ensureExit();
+      ScrollTrigger.addEventListener("refresh", ensureExit);
 
       // The light in the name takes the color of the arm being pointed at.
+      // Keyboard focus changes it at once: keyboard actions are never animated.
       let current: ArmId | null = null;
-      const lightTo = contextSafe((arm: ArmId | null) => {
+      const lightTo = contextSafe((arm: ArmId | null, instant = false) => {
         if (arm === current) return;
         current = arm;
+        const duration = instant ? 0 : 0.4;
+        const tween = { ease: "out", overwrite: "auto" as const, onUpdate: wake };
         if (arm) {
-          const [tintR, tintG, tintB] = ARM[arm].rgb;
+          const [tintR, tintG, tintB] = accents[arm];
           // From rest, take the color at once so the light never passes through a muddy mix.
-          gsap.to(signals, {
-            tintR,
-            tintG,
-            tintB,
-            duration: signals.tintAmt < 0.02 ? 0 : 0.4,
-            ease: "out",
-            overwrite: "auto",
-          });
+          gsap.to(signals, { tintR, tintG, tintB, ...tween, duration: signals.tintAmt < 0.02 ? 0 : duration });
         }
-        gsap.to(signals, { tintAmt: arm ? 0.35 : 0, duration: 0.4, ease: "out", overwrite: "auto" });
+        gsap.to(signals, { tintAmt: arm ? 0.35 : 0, duration, ...tween });
         for (const id of ARM_IDS) {
-          gsap.to(signals, { [ARM[id].gel]: id === arm ? 1 : 0, duration: 0.4, ease: "out", overwrite: "auto" });
+          gsap.to(signals, { [GEL[id]]: id === arm ? 1 : 0, duration, ...tween });
         }
+        wake();
       });
+      // Resolved from the list item, which stays put while its card lifts and straightens.
       const armOf = (target: EventTarget | null): ArmId | null => {
-        const id = target instanceof Element ? target.closest<HTMLElement>("a[data-arm]")?.dataset.arm : undefined;
+        const item = target instanceof Element ? target.closest("li") : null;
+        const id = item?.querySelector<HTMLElement>("a[data-arm]")?.dataset.arm;
         return isArm(id) ? id : null;
       };
       const onOver = (event: PointerEvent) => {
         if (event.pointerType === "mouse") lightTo(armOf(event.target));
       };
       const onLeave = () => lightTo(null);
-      const onFocusIn = (event: FocusEvent) => {
-        const arm = armOf(event.target);
-        if (arm && event.target instanceof Element && event.target.matches(":focus-visible")) lightTo(arm);
+      // Touch has no hover: the light answers the press instead.
+      const onDown = (event: PointerEvent) => {
+        if (event.pointerType !== "mouse") lightTo(armOf(event.target));
       };
+      const onUp = (event: PointerEvent) => {
+        if (event.pointerType !== "mouse") lightTo(null);
+      };
+      const onFocusIn = (event: FocusEvent) => {
+        const visible = event.target instanceof Element && event.target.matches(":focus-visible");
+        lightTo(visible ? armOf(event.target) : null, true);
+      };
+      const onFocusOut = () => lightTo(null, true);
       hero.addEventListener("pointerover", onOver);
       hero.addEventListener("pointerleave", onLeave);
+      hero.addEventListener("pointerdown", onDown);
+      hero.addEventListener("pointerup", onUp);
+      hero.addEventListener("pointercancel", onUp);
       hero.addEventListener("focusin", onFocusIn);
-      hero.addEventListener("focusout", onLeave);
+      hero.addEventListener("focusout", onFocusOut);
 
       // Handoff to an arm site. The link's own navigation is never delayed or intercepted:
-      // the card's color grows to fill the screen while the browser loads the next page.
+      // the card's color opens out from the card to fill the screen while the next page loads.
       const curtain = hero.querySelector<HTMLElement>("[data-curtain]");
+      const faders = hero.querySelectorAll("[data-fade]");
       let reset = 0;
-      const clear = contextSafe(() => {
+      const clear = contextSafe((fade: boolean) => {
         window.clearTimeout(reset);
-        if (curtain) gsap.set(curtain, { autoAlpha: 0 });
-        gsap.set(hero.querySelectorAll("[data-fade]"), { clearProps: "opacity" });
+        if (curtain) {
+          gsap.killTweensOf(curtain);
+          if (fade) gsap.to(curtain, { autoAlpha: 0, duration: 0.2, ease: "out" });
+          else gsap.set(curtain, { autoAlpha: 0 });
+        }
+        gsap.killTweensOf(faders);
+        gsap.set(faders, { clearProps: "opacity" });
+        current = "labs";
+        lightTo(null, true);
       });
       const onClick = contextSafe((event: MouseEvent) => {
         const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[data-arm]") : null;
@@ -110,43 +132,47 @@ export function HeroMotion({ signals }: { signals: HeroSignals }) {
         // Keyboard activation (detail 0) and modified clicks get no curtain.
         if (event.defaultPrevented || event.button !== 0 || event.detail === 0) return;
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        curtain.style.backgroundColor = ARM[arm].css;
+        if (gsap.isTweening(curtain)) return;
+        const right = window.innerWidth - shell.right;
+        const bottom = window.innerHeight - shell.bottom;
+        curtain.style.backgroundColor = `var(--${arm})`;
         gsap.fromTo(
           curtain,
-          {
-            autoAlpha: 1,
-            x: shell.left,
-            y: shell.top,
-            scaleX: shell.width / window.innerWidth,
-            scaleY: shell.height / window.innerHeight,
-          },
-          { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: 0.48, ease: "inOut" },
+          { autoAlpha: 1, clipPath: `inset(${shell.top}px ${right}px ${bottom}px ${shell.left}px round 20px)` },
+          { clipPath: "inset(0px 0px 0px 0px round 0px)", duration: 0.48, ease: "inOut" },
         );
-        gsap.to(hero.querySelectorAll("[data-fade]"), { opacity: 0, duration: 0.2, ease: "out" });
+        gsap.to(faders, { opacity: 0, duration: 0.2, ease: "out" });
+        gsap.to(signals, { tintAmt: 1, duration: 0.4, ease: "out", overwrite: "auto", onUpdate: wake });
         // If the navigation never commits, give the page back.
-        reset = window.setTimeout(clear, 4000);
+        reset = window.setTimeout(() => clear(true), 4000);
       });
       const onPageShow = (event: PageTransitionEvent) => {
-        if (event.persisted) clear();
+        if (event.persisted) clear(false);
       };
       hero.addEventListener("click", onClick);
       window.addEventListener("pageshow", onPageShow);
 
       return () => {
         window.clearTimeout(reset);
+        ScrollTrigger.removeEventListener("refresh", ensureExit);
         hero.removeEventListener("pointerover", onOver);
         hero.removeEventListener("pointerleave", onLeave);
+        hero.removeEventListener("pointerdown", onDown);
+        hero.removeEventListener("pointerup", onUp);
+        hero.removeEventListener("pointercancel", onUp);
         hero.removeEventListener("focusin", onFocusIn);
-        hero.removeEventListener("focusout", onLeave);
+        hero.removeEventListener("focusout", onFocusOut);
         hero.removeEventListener("click", onClick);
         window.removeEventListener("pageshow", onPageShow);
         gsap.ticker.remove(raf);
+        gsap.ticker.lagSmoothing(500, 33);
         lenis.destroy();
         signals.strength = 1;
         signals.tintAmt = 0;
         signals.gel0 = 0;
         signals.gel1 = 0;
         signals.gel2 = 0;
+        wake();
       };
     });
 

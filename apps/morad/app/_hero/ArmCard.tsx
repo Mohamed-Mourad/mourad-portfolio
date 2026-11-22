@@ -27,19 +27,23 @@ export function ArmCard({ arm, index }: { arm: Arm; index: number }) {
       >
         <span className={styles.head}>
           <span className={styles.name}>
-            <span className={styles.cardDot} />
-            {arm.name}
+            <span className={styles.cardDot} aria-hidden="true" />
+            <span translate="no">{arm.name}</span>
           </span>
           <span className={styles.action}>
             <span className={styles.swap}>
               <span className={styles.enter}>Enter {arm.name}</span>
-              <span className={styles.host}>{arm.host}</span>
+              <span className={styles.host} translate="no">
+                {arm.host}
+              </span>
             </span>
-            <span className={styles.arrow}>↗</span>
+            <span className={styles.arrow} aria-hidden="true">
+              ↗
+            </span>
           </span>
         </span>
         <span className={styles.shell} data-shell>
-          <span className={styles.fill} />
+          <span className={styles.fill} aria-hidden="true" />
           {/* PLACEHOLDER: no real visual exists for this arm yet (PRODUCT.md, Evidence on Hand) */}
           <span className={styles.panel}>
             {visual.node}

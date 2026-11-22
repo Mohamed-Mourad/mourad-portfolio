@@ -2,42 +2,48 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createHeroSignals } from "@morad/three/signals";
+import { createHeroSignals, touch } from "@morad/three/signals";
 import styles from "./Hero.module.css";
 
 const SceneMount = dynamic(() => import("./SceneMount").then((m) => m.SceneMount), { ssr: false });
 const HeroMotion = dynamic(() => import("./HeroMotion").then((m) => m.HeroMotion), { ssr: false });
 
-/** The scripted entrance ends at 1180 ms. The live scene never starts before it has. */
+/** The scripted entrance ends at 1180 ms. Nothing here starts before it has. */
 const EARLIEST_LIVE_MS = 1200;
 
-type Tier = 0 | 1 | 2;
-
-function pickTier(): Tier {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
+/**
+ * Whether this device gets the live WebGL scene. Phones and tablets do not: the still is
+ * sharper than a texture on a dense screen, and the download and battery are not worth a shimmer.
+ */
+function wantsScene(): boolean {
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return false;
   const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
-  if (nav.connection?.saveData) return 0;
-  if (typeof nav.deviceMemory === "number" && nav.deviceMemory <= 2) return 0;
+  if (nav.connection?.saveData) return false;
+  if (typeof nav.deviceMemory === "number" && nav.deviceMemory <= 2) return false;
   try {
     const probe = document.createElement("canvas");
-    if (!(probe.getContext("webgl2") ?? probe.getContext("webgl"))) return 0;
+    const context = probe.getContext("webgl2") ?? probe.getContext("webgl");
+    if (!context) return false;
+    // Give the probe's context back straight away; browsers cap how many a page may hold.
+    context.getExtension("WEBGL_lose_context")?.loseContext();
   } catch {
-    return 0;
+    return false;
   }
-  return window.matchMedia("(hover: hover) and (pointer: fine)").matches ? 2 : 1;
+  return true;
 }
 
 /**
  * Everything on the hero that needs the browser: it measures the layout for the scene,
  * tracks the pointer, and loads the WebGL and motion chunks after the page is idle.
- * With reduced motion, Save-Data, low memory or no WebGL it loads nothing: the still is the hero.
+ * With reduced motion it loads nothing: the still is the hero. On touch devices, with
+ * Save-Data, low memory or no WebGL, it loads the motion but not the scene.
  */
 export function HeroIslands() {
   const [signals] = useState(createHeroSignals);
-  const [tier, setTier] = useState<Tier>(0);
-  const [mounted, setMounted] = useState(false);
+  const [scene, setScene] = useState(false);
+  const [motion, setMotion] = useState(false);
   const [running, setRunning] = useState(true);
-  const origin = useRef({ left: 0, top: 0 });
+  const origin = useRef({ left: 0, top: 0, clientX: 0, clientY: 0 });
 
   useEffect(() => {
     const hero = document.getElementById("hero");
@@ -48,7 +54,8 @@ export function HeroIslands() {
       const box = hero.getBoundingClientRect();
       const mark = hero.querySelector("[data-wordmark]")?.getBoundingClientRect();
       const cards = Array.from(hero.querySelectorAll("[data-shell]"), (el) => el.getBoundingClientRect());
-      origin.current = { left: box.left + window.scrollX, top: box.top + window.scrollY };
+      origin.current.left = box.left + window.scrollX;
+      origin.current.top = box.top + window.scrollY;
       if (mark) {
         signals.rectX = mark.left - box.left;
         signals.rectY = mark.top - box.top;
@@ -57,15 +64,16 @@ export function HeroIslands() {
       }
       const [a, b, c] = cards;
       if (a && b && c) {
-        signals.cardsY = a.top - box.top;
         // Gels only where the cards sit side by side. Stacked (phones), they are moved off screen.
-        const row = Math.abs(a.top - c.top) < 4;
+        const row = Math.abs(a.top - b.top) < 40;
+        signals.cardsY = a.top - box.top;
         signals.gelX0 = row ? a.left - box.left + a.width / 2 : -1e5;
         signals.gelX1 = row ? b.left - box.left + b.width / 2 : -1e5;
         signals.gelX2 = row ? c.left - box.left + c.width / 2 : -1e5;
         signals.gelW = Math.max(a.width, 160);
       }
       signals.layoutVersion += 1;
+      touch(signals);
     };
 
     let frame = 0;
@@ -77,13 +85,24 @@ export function HeroIslands() {
     resize.observe(hero);
     void document.fonts.ready.then(scheduleMeasure);
 
+    // The pointer is kept in page space, so the lamp stays under a still mouse while scrolling.
+    const place = () => {
+      signals.pointerX = origin.current.clientX + window.scrollX - origin.current.left;
+      signals.pointerY = origin.current.clientY + window.scrollY - origin.current.top;
+      touch(signals);
+    };
     const onPointer = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
-      signals.pointerX = event.clientX + window.scrollX - origin.current.left;
-      signals.pointerY = event.clientY + window.scrollY - origin.current.top;
+      origin.current.clientX = event.clientX;
+      origin.current.clientY = event.clientY;
       signals.hasPointer = true;
+      place();
+    };
+    const onScroll = () => {
+      if (signals.hasPointer) place();
     };
     window.addEventListener("pointermove", onPointer, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
 
     // Nothing runs while it cannot be seen.
     let onScreen = true;
@@ -100,21 +119,24 @@ export function HeroIslands() {
     let timer = 0;
     const start = () => {
       window.clearTimeout(timer);
-      const picked = pickTier();
-      setTier(picked);
-      if (picked === 0) {
+      if (reduce.matches) {
         hero.removeAttribute("data-live");
-        setMounted(false);
+        setMotion(false);
+        setScene(false);
         return;
       }
-      const wait = Math.max(0, EARLIEST_LIVE_MS - performance.now());
-      timer = window.setTimeout(() => {
-        if ("requestIdleCallback" in window) {
-          idle = window.requestIdleCallback(() => setMounted(true), { timeout: 1500 });
-        } else {
-          setMounted(true);
-        }
-      }, wait);
+      const picked = wantsScene();
+      const go = () => {
+        setMotion(true);
+        setScene(picked);
+      };
+      timer = window.setTimeout(
+        () => {
+          if ("requestIdleCallback" in window) idle = window.requestIdleCallback(go, { timeout: 1500 });
+          else go();
+        },
+        Math.max(0, EARLIEST_LIVE_MS - performance.now()),
+      );
     };
     start();
     reduce.addEventListener("change", start);
@@ -126,6 +148,7 @@ export function HeroIslands() {
       resize.disconnect();
       seen.disconnect();
       window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", sync);
       window.removeEventListener("pageshow", sync);
       reduce.removeEventListener("change", start);
@@ -140,17 +163,17 @@ export function HeroIslands() {
   const onFail = useCallback(() => {
     document.getElementById("hero")?.removeAttribute("data-live");
     // Let the canvas fade out before it is removed. The still is underneath.
-    window.setTimeout(() => setMounted(false), 450);
+    window.setTimeout(() => setScene(false), 450);
   }, []);
-
-  if (tier === 0 || !mounted) return null;
 
   return (
     <>
-      <div className={styles.live}>
-        <SceneMount signals={signals} tier={tier} running={running} onReady={onReady} onFail={onFail} />
-      </div>
-      <HeroMotion signals={signals} />
+      {scene ? (
+        <div className={styles.live}>
+          <SceneMount signals={signals} follow running={running} onReady={onReady} onFail={onFail} />
+        </div>
+      ) : null}
+      {motion ? <HeroMotion signals={signals} /> : null}
     </>
   );
 }

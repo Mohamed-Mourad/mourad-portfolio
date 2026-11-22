@@ -16,7 +16,7 @@ html {
   text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  scrollbar-color: #3a3a40 var(--bg-0);
+  scrollbar-color: var(--scrollbar) var(--bg-0);
   caret-color: var(--paper);
   -webkit-tap-highlight-color: transparent;
 }
@@ -45,6 +45,31 @@ ol {
 a {
   color: inherit;
   text-decoration: none;
+  touch-action: manipulation;
+}
+
+/* Skip link: off screen until it takes keyboard focus. */
+.skip {
+  position: absolute;
+  left: var(--space-16);
+  top: var(--space-16);
+  z-index: 20;
+  padding: var(--space-8) var(--space-16);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--black);
+  font: 500 0.875rem/1.5 var(--sans);
+  translate: 0 -200%;
+}
+
+.skip:focus-visible {
+  translate: 0 0;
+}
+
+/* A skip target takes focus without showing a ring: it is a place, not a control. */
+[tabindex="-1"]:focus {
+  outline: none;
+  box-shadow: none;
 }
 
 ::selection {

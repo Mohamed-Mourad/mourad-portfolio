@@ -40,10 +40,13 @@ export function CairoClock() {
   }, []);
 
   return (
-    <p className={styles.clock} aria-label="Local time in Cairo">
+    <p className={styles.clock}>
       <span key={pulse} className={pulse > 0 ? `${styles.clockDot} ${styles.clockPulse}` : styles.clockDot} aria-hidden="true" />
-      <span>Cairo</span>
-      <time id="cairo-time" suppressHydrationWarning>
+      <span>
+        <span className={styles.srOnly}>Local time in </span>
+        <span translate="no">Cairo</span>
+      </span>
+      <time id="cairo-time" dateTime={time || undefined} suppressHydrationWarning>
         {time}
       </time>
     </p>

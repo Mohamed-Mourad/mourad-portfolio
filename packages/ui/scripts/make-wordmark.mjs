@@ -16,6 +16,44 @@ const round = (d) => d.replace(/-?\d+\.\d+/g, (n) => String(Math.round(Number(n)
 let x = 0;
 let d = "";
 let first = "";
+const segments = [];
+// Flatten a glyph outline into line segments, for the stem profile below.
+const flatten = (commands) => {
+  let px = 0;
+  let py = 0;
+  let sx = 0;
+  let sy = 0;
+  const line = (nx, ny) => {
+    segments.push([px, py, nx, ny]);
+    px = nx;
+    py = ny;
+  };
+  for (const { command, args } of commands) {
+    if (command === "moveTo") {
+      [px, py] = args;
+      [sx, sy] = args;
+    } else if (command === "lineTo") {
+      line(args[0], args[1]);
+    } else if (command === "quadraticCurveTo") {
+      const [cx, cy, ex, ey] = args;
+      const [ox, oy] = [px, py];
+      for (let t = 1; t <= 8; t++) {
+        const u = t / 8;
+        line((1 - u) ** 2 * ox + 2 * (1 - u) * u * cx + u * u * ex, (1 - u) ** 2 * oy + 2 * (1 - u) * u * cy + u * u * ey);
+      }
+    } else if (command === "bezierCurveTo") {
+      const [c1x, c1y, c2x, c2y, ex, ey] = args;
+      const [ox, oy] = [px, py];
+      for (let t = 1; t <= 8; t++) {
+        const u = t / 8;
+        const v = 1 - u;
+        line(v ** 3 * ox + 3 * v * v * u * c1x + 3 * v * u * u * c2x + u ** 3 * ex, v ** 3 * oy + 3 * v * v * u * c1y + 3 * v * u * u * c2y + u ** 3 * ey);
+      }
+    } else if (command === "closePath") {
+      line(sx, sy);
+    }
+  }
+};
 const box = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
 run.glyphs.forEach((glyph, i) => {
   const pos = run.positions[i];
@@ -25,6 +63,7 @@ run.glyphs.forEach((glyph, i) => {
   box.minY = Math.min(box.minY, b.minY);
   box.maxX = Math.max(box.maxX, b.maxX);
   box.maxY = Math.max(box.maxY, b.maxY);
+  flatten(path.commands);
   const svg = round(path.toSVG());
   if (i === 0) first = svg;
   d += svg;
@@ -48,7 +87,35 @@ export const WORDMARK_MASK = \`url("data:image/svg+xml,\${encodeURIComponent(
   \`<svg xmlns='http://www.w3.org/2000/svg' viewBox='\${WORDMARK_VIEWBOX.join(" ")}' preserveAspectRatio='none'><path transform='scale(1,-1)' d='\${WORDMARK_D}'/></svg>\`,
 )}")\`;
 `;
-writeFileSync(here("../src/wordmark-path.ts"), out);
+// Where the letters' stems are, as a CSS gradient: one horizontal cut through the outlines,
+// low in the x-height, where the strokes are upright. The falling light uses it as a mask.
+const cutY = 150;
+const hits = [];
+for (const [x1, y1, x2, y2] of segments) {
+  if ((y1 <= cutY && y2 > cutY) || (y2 <= cutY && y1 > cutY)) {
+    hits.push({ x: x1 + ((cutY - y1) / (y2 - y1)) * (x2 - x1), dir: y2 > y1 ? 1 : -1 });
+  }
+}
+hits.sort((a, b) => a.x - b.x);
+const stops = ["transparent 0%"];
+let winding = 0;
+for (const hit of hits) {
+  const was = winding !== 0;
+  winding += hit.dir;
+  const is = winding !== 0;
+  const pct = (((hit.x - vb[0]) / vb[2]) * 100).toFixed(2);
+  if (!was && is) stops.push(`transparent ${pct}%`, `#000 ${pct}%`);
+  if (was && !is) stops.push(`#000 ${pct}%`, `transparent ${pct}%`);
+}
+stops.push("transparent 100%");
+const stems = `linear-gradient(90deg, ${stops.join(", ")})`;
+
+writeFileSync(
+  here("../src/wordmark-path.ts"),
+  out + `/** Where the stems of the letters are, as a CSS gradient across the wordmark's width. */
+export const WORDMARK_STEMS = ${JSON.stringify(stems)};
+`,
+);
 
 const mb = font.layout(TEXT[0]).glyphs[0].path.bbox;
 const pad = 110;

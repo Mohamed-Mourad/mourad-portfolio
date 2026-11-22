@@ -24,8 +24,8 @@ async function shot(name, width, height, options = {}) {
     deviceScaleFactor: 1,
     reducedMotion: options.reducedMotion ?? "no-preference",
     javaScriptEnabled: options.js ?? true,
-    hasTouch: width < 700,
-    isMobile: width < 700,
+    hasTouch: width < 700 || height < 500,
+    isMobile: width < 700 || height < 500,
   });
   const page = await context.newPage();
   await page.goto(base, { waitUntil: "load" });
@@ -44,6 +44,9 @@ for (const [w, h] of SIZES) {
   await shot(`hero-${w}`, w, h);
   await shot(`hero-${w}-full`, w, h, { fullPage: true });
 }
+await shot("hero-1366x768", 1366, 768);
+await shot("hero-1280x720", 1280, 720);
+await shot("hero-844x390-landscape", 844, 390);
 await shot("hero-1440-reduced-motion", 1440, 900, { reducedMotion: "reduce" });
 await shot("hero-1440-no-js", 1440, 900, { js: false, wait: 1800 });
 await shot("hero-390-no-js", 390, 844, { js: false, wait: 1800 });

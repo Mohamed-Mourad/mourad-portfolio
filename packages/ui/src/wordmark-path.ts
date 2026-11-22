@@ -12,3 +12,5 @@ export const WORDMARK_BASELINE = 0.9880;
 export const WORDMARK_MASK = `url("data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns='http://www.w3.org/2000/svg' viewBox='${WORDMARK_VIEWBOX.join(" ")}' preserveAspectRatio='none'><path transform='scale(1,-1)' d='${WORDMARK_D}'/></svg>`,
 )}")`;
+/** Where the stems of the letters are, as a CSS gradient across the wordmark's width. */
+export const WORDMARK_STEMS = "linear-gradient(90deg, transparent 0%, transparent 3.38%, #000 3.38%, #000 4.79%, transparent 4.79%, transparent 11.57%, #000 11.57%, #000 15.76%, transparent 15.76%, transparent 22.43%, #000 22.43%, #000 25.64%, transparent 25.64%, transparent 30.81%, #000 30.81%, #000 33.93%, transparent 33.93%, transparent 42.80%, #000 42.80%, #000 45.93%, transparent 45.93%, transparent 51.05%, #000 51.05%, #000 54.14%, transparent 54.14%, transparent 63.10%, #000 63.10%, #000 65.98%, transparent 65.98%, transparent 72.38%, #000 72.38%, #000 75.55%, transparent 75.55%, transparent 81.15%, #000 81.15%, #000 84.54%, transparent 84.54%, transparent 93.18%, #000 93.18%, #000 96.32%, transparent 96.32%, transparent 100%)";

@@ -19,7 +19,12 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={fontVariables} data-env={process.env.NODE_ENV}>
-      <body>{children}</body>
+      <body>
+        <a className="skip" href="#arms">
+          Skip to the three arms
+        </a>
+        {children}
+      </body>
     </html>
   );
 }

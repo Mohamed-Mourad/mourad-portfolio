@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { Pill } from "@morad/ui/Pill";
-import { WORDMARK_MASK } from "@morad/ui/wordmark";
+import { WORDMARK_MASK, WORDMARK_STEMS } from "@morad/ui/wordmark";
 import { ARMS } from "./arms";
 import { ArmCard } from "./ArmCard";
 import { CairoClock, CLOCK_BOOT } from "./CairoClock";
@@ -24,7 +24,7 @@ export function Hero() {
     <section
       id="hero"
       className={styles.hero}
-      style={{ "--wm": WORDMARK_MASK } as CSSProperties}
+      style={{ "--wm": WORDMARK_MASK, "--stems": WORDMARK_STEMS } as CSSProperties}
       aria-labelledby="hero-headline"
     >
       <div className={styles.stage} aria-hidden="true">
@@ -44,7 +44,9 @@ export function Hero() {
               <nav className={styles.nav} aria-label="Primary">
                 {NAV.map((item, index) => (
                   <span key={item.label} className={styles.navItem}>
-                    <a href={item.href}>{item.label}</a>
+                    <a href={item.href} translate="no">
+                      {item.label}
+                    </a>
                     {index < NAV.length - 1 ? (
                       <span className={styles.comma} aria-hidden="true">
                         ,
@@ -78,7 +80,7 @@ export function Hero() {
           </div>
         </div>
 
-        <ul className={styles.cards}>
+        <ul id="arms" className={styles.cards} data-fade tabIndex={-1}>
           {ARMS.map((arm, index) => (
             <ArmCard key={arm.id} arm={arm} index={index} />
           ))}

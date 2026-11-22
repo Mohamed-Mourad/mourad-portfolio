@@ -11,7 +11,7 @@ export function RoboticsVisual() {
       <path d="M62 44H138V104H62Z" fill="#303034" />
       <path d="M0 150 62 104H138L200 150Z" fill="#19191b" />
       {/* the finished interior, as a wireframe */}
-      <g fill="none" stroke="var(--robotics)" strokeWidth="0.9">
+      <g className={styles.wire} fill="none" strokeWidth="0.9">
         <path d="M62 44H138V104H62Z" />
         <path d="M0 0 62 44M200 0 138 44M0 150 62 104M200 150 138 104" />
         <path d="M31 22H169M100 0V44M15.5 11H184.5M46.5 33H153.5M50 0 81 44M150 0 119 44" />
