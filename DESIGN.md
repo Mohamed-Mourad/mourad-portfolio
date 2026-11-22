@@ -148,8 +148,8 @@ Motion is brightness first. Almost nothing changes position.
 - **Hover is read from the thing that does not move.** Card hover is matched on the list item, which holds the link and its border canvas. Hover styles exist only inside `@media (hover: hover) and (pointer: fine)`.
 - **Keyboard focus is never animated.** On `:focus-visible` a card's outline, its light and its grid border appear at once, in their settled state, and leave at once. While keyboard focus is among the cards, no card's light eases. Activating a card from the keyboard navigates with no curtain.
 - **Zero animation frames at rest.** There is no smooth-scroll library and no scroll-trigger library. The WebGL scene draws on demand and stops when the pointer stops. The grid loop runs only while a grid is changing. Both stop while their subject is off screen, and the scene also stops in a hidden tab.
-- **Scroll.** Where the page can scroll, a passive scroll handler maps two values at most once per frame, linearly: the statement rises up to 28 px, and the live scene's light falls from 1 to 0.55. The statement never fades. Nothing is pinned.
-- **Handoff.** A click or tap on a card never delays the link. The curtain, which is the wall with bars of light in that arm's color, opens from the card's own box to the full viewport (480 ms, `--ease-in-out`) while the masthead, statement and cards fade out in 200 ms. If the navigation has not committed after 1.2 s, the curtain fades out in 200 ms and the page is given back.
+- **Scroll.** Where the page can scroll, a passive scroll handler maps two values at most once per frame, linearly: the statement rises up to 28 px, and the live scene's light falls from 1 to 0.88 (it recedes only slightly, so the name is still the brightest thing with the cards in full view). The statement never fades. Nothing is pinned.
+- **Handoff.** A click or tap on a card never delays the link. The curtain, which is the bare wall with the name's columns of light on it in that arm's color, opens from the card's own box to the full viewport (480 ms, `--ease-in-out`) while the masthead, statement and cards fade out in 200 ms. If the navigation has not committed after 1.2 s, the curtain fades out in 200 ms and the page is given back.
 - **Reduced motion is a designed still.** With `prefers-reduced-motion: reduce` the hero is fully lit from the first frame; the headline, subline and cards fade together from 0.6 over 300 ms with no movement; the arrow does not nudge; a card's light changes in 160 ms; the grid border is one fixed grid that fades in and out in 160 ms on hover and appears at once on focus; the clock dot does not pulse; the pill does not scale; and neither the WebGL scene nor the scroll and handoff script is loaded.
 
 ### What is provisional
@@ -246,7 +246,7 @@ Everything is left-aligned to one edge except the right-hand group of the dateli
 | Condition | What changes |
 | --- | --- |
 | 1280 px and up | Gutter 64 px. Peek 184 px. Cards three across, 48 px gap, 24 px padding, name 3.5rem, slot 132 px. Headline on one line with the subline at its right. |
-| Below 1280 px | Gutter 40 px. Peek 168 px. Card gap 40 px. Card name 2.75rem. |
+| Below 1280 px | Gutter 40 px. Peek 196 px, so the fold falls under the subdomain row. Card gap 40 px. Card name 2.75rem. |
 | Below 1024 px | Gutter 32 px. Peek 328 px. Headline switches to its smaller clamp and breaks into its two sentences; the subline moves under it, left-aligned, 16 px below; statement padding 32 px. The cards stack, one per row at full width, 40 px apart: three columns would be too narrow to hold a subdomain on one line. Card name 2.5rem, slot 88 px. Each card now spans the whole name, so its light shows all of the name's columns and is quieter (0.14 at rest, 0.3 awake). The shafts are brighter (0.2) because the gap under the name is taller. |
 | Below 700 px | Gutter 24 px. Peek 316 px. Top padding 16 px. The dateline becomes two rows: the sentence nav, then the clock at the left and the Contact pill at the right in a row at least 44 px tall that wraps at large text sizes. Statement padding 24 px, and 24 px between the statement and the cards. Cards 48 px apart, 16 px padding, name 2.25rem, line 0.875rem, slot 64 px. The hero ends 48 px below the cards. |
 | Below 480 px | The bars become a 1 px line every 3 px at every pixel density, so the small name's thin strokes hold at least three bars and the period is a whole number of device pixels at 2x and 3x. |
@@ -265,7 +265,7 @@ There are no drop shadows. Depth comes from light: the wall is dark, the letters
 One material, used for the letters, the shafts, the light in each card and the handoff curtain.
 
 - **Geometry.** Vertical bars. One bright line per period: a 2 px line every 4 px at 1x, a 1.5 px line every 3.5 px on dense screens, and a 1 px line every 3 px on any screen narrower than 480 px. In the shader the period (3.5 CSS px) is snapped to a whole number of device pixels, never fewer than 2, because a fractional period beats into moiré.
-- **Level between bars.** In the letters and the shafts, half the brightness of the line (50% of the lamp color), never black. In a card's light the gaps are clear, so the card's ground shows between the lines. On the curtain, 34% of the arm's accent on the lines and 12% between.
+- **Level between bars.** In the letters and the shafts, half the brightness of the line (50% of the lamp color), never black. In a card's light the gaps are clear, so the card's ground shows between the lines. On the curtain the lines are 62% of the arm's accent over the wall and the gaps are the bare wall; the bars are masked to the name's stems, so it is columns of colored light, never a field of color.
 - **In the letters.** The bars are masked by the wordmark outline, with a slight darkening at the top of the letters (18% Wall Black fading out by 88% of the height) so the name is brightest toward its foot.
 - **Falling from the letters.** The shafts are the same bars, masked to columns that sit exactly under the letters' stems (a gradient generated from the outline, each column feathered by 0.55% of the wordmark's width) and fading down the page over 62svh. Resting opacity 0.13, or 0.2 below 1024 px.
 - **Through each card.** See "The card's light" under Components.
@@ -361,7 +361,7 @@ A border of small square cells around a card, in the arm's color, that wakes whe
 - **Cost.** One shared animation loop for the three grids, running only while a grid is changing. A grid that is off screen is not drawn. The script loads for everyone, including reduced motion; with motion allowed it waits for the entrance to end and the page to be idle.
 
 ### Handoff curtain
-A fixed layer over the page, hidden until a card is clicked or tapped: the wall with the bars of light in the arm's color. It opens from the card's box to the viewport. It is not played for keyboard activation, modified clicks or reduced motion.
+A fixed layer over the page, hidden until a card is clicked or tapped: the bare wall, and on it the name's columns of light (the same stems, the same bars) in the arm's color. It opens from the card's box to the viewport. It is not played for keyboard activation, modified clicks or reduced motion.
 
 ### Skip link
 "Skip to the three arms" is the first tab stop: a Lamp Paper pill with Wall Black text, 16 px from the top-left corner, off screen until it has keyboard focus. Its target, the card list, takes focus without showing a ring, because it is a place and not a control.

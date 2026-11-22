@@ -28,7 +28,7 @@ export function PlaceholderBadge() {
 
   if (items.length === 0) return null;
 
-  // A details element: it opens on hover, on click, on tap and from the keyboard.
+  // A details element: it opens on click, on tap and from the keyboard.
   return (
     <details className={styles.badge}>
       <summary className={styles.count}>

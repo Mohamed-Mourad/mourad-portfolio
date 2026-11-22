@@ -396,7 +396,7 @@
       },
       {
         "name": "scroll-exit",
-        "value": "statement -28px, live light 1 to 0.55",
+        "value": "statement -28px, live light 1 to 0.88",
         "purpose": "Two values mapped linearly from the scroll position in a passive handler, at most once per frame."
       },
       {

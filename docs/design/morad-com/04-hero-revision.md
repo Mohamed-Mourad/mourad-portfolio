@@ -68,7 +68,7 @@ The card leads with its name. A small labeled row above a heading (an eyebrow) i
 | State | What changes |
 | --- | --- |
 | Rest | As drawn. No color except the dot |
-| Hover (fine pointer) | The grid border (section B). The card's light rises from 0.22 to 0.4 and takes 30% of the arm's accent, over 240 ms `--ease-out`, 200 ms out. The ↗ nudges `translate(2px, −2px)`, 160 ms in, 200 ms out. The name's light does not change: it stays paper-white. Nothing lifts, nothing fills |
+| Hover (fine pointer) | The grid border (section B). The card's light rises from 0.22 to 0.4 (0.14 to 0.3 when stacked) and takes 30% of the arm's accent, over 240 ms `--ease-out`, 200 ms out. The ↗ nudges `translate(2px, −2px)`, 160 ms in, 200 ms out. The name's light does not change: it stays paper-white. Nothing lifts, nothing fills |
 | Focus-visible | The same grid, shown at once, plus a 2 px solid accent outline at the card's edge. The card's light changes instantly |
 | Pressed | The grid pulses one level up for 120 ms. In CSS, with no script needed: a 1 px inset line in the accent and a brighter light in the card. No scale |
 | Leaving (after click) | The handoff curtain from `02-motion-spec.md`, opening from the card's square edge. It is not a field of color: it is the bare wall with the name's columns of light on it (the same stems and bars), in the arm's color at 62%. If the navigation does not commit it clears after 1.2 s |
@@ -89,7 +89,7 @@ Two rows of small square cells trace the card's perimeter, just outside its edge
 | Distance from the card edge | At least 2 px and under 6 px. The canvas is snapped to whole device pixels of the page, so the cells stay crisp when a card sits at a fractional position. The pitch is never stretched: the ring is laid out on a whole-cell lattice centered on the card, so the corners are always whole 2 × 2 blocks and there are no half cells. The leftover of the division goes into the distance from the edge |
 | Extent | 12 px of cells, so the border needs about 17 px of clear space around each card |
 
-A 405 × 330 px card has a ring of 63 × 53 cells: 448 cells.
+A 405 × 328 px card has a ring of 63 × 52 cells: 444 cells.
 
 ### Levels
 
@@ -124,7 +124,7 @@ The three ramps are chosen for roughly equal brightness, not equal opacity: blue
 - No DOM nodes per cell. One `fillRect` per lit cell, with `globalAlpha`.
 - One shared `requestAnimationFrame` loop for all three grids. It runs only while a grid is visible or fading, and stops otherwise. Idle CPU is zero when nothing is hovered.
 - Budget: under 1 ms of script per frame for all grids together. Measured on the production build with one card hovered: 0.18 to 0.21 ms per frame on average, 0.8 ms worst. At rest: 0 animation frames requested and 0.0 ms of script over 5 s.
-- Loaded after idle in its own small chunk. Without JavaScript the cards are plain links with a CSS hover (the slot brightens, the arrow nudges) and the standard focus ring.
+- Loaded after idle in its own small chunk. Without JavaScript the cards are plain links with a CSS hover (the card's light brightens and warms, the arrow nudges), a CSS press state, and the 2 px accent focus outline.
 
 ---
 

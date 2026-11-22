@@ -523,11 +523,6 @@
   opacity: calc(var(--light-awake, 0.4) + 0.06);
 }
 
-/* The light follows keyboard focus at once too. */
-.hero:not([data-live]):has(:focus-visible) :is(.glyphs, .shafts) {
-  transition: opacity var(--dur-slow) var(--ease-out);
-}
-
 .nav a:active {
   text-decoration-color: currentcolor;
 }
@@ -616,9 +611,8 @@
 }
 
 /*
-  Below the desktop layout the doors stack: each is a full-width row with its text at the
-  left and its creature slot at the right. Three columns would be too narrow to hold a
-  subdomain on one line.
+  Below the desktop layout the doors stack: each is a full-width row, its creature slot
+  under its text. Three columns would be too narrow to hold a subdomain on one line.
 */
 @media (max-width: 1023.98px) {
   .hero {
