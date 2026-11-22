@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morad creature: spider</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a naturalist's specimen plate drawn on a construction sheet; precise, patient, quietly alive.
+IDEA: an orb-weaver that finishes the interior of a structural bay, engraved in the MORAD striation lines, its silk drawn like setting-out lines.
+PICTURE: a concrete bay (two columns, a beam, a slab) with grid bubbles and dimensions; a web strung across it; the spider at the hub.
+COLOUR and TYPE: near-black sheet, paper-ink lines, Robotics yellow for the spider's banding, joints and excited silk. Instrument Serif italic labels, Geist Mono readouts.
+LAYOUT: one full stage, then the Robotics card beside the behaviour notes. Stacks on phones.
+*/
+:root{color-scheme:dark;--bg:#0b0b0c;--ink:#ecebe6;--quiet:#8f8e88;--rule:#232327;--robotics:#ffd21f;
+--serif:"Instrument Serif",Georgia,serif;--sans:"Geist",system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;margin-bottom:18px}
+header h1{font:400 clamp(30px,4vw,44px)/1.05 var(--serif);margin:0}
+header h1 i{font-style:italic}
+.label{font:500 11.5px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--quiet)}
+.stage{position:relative;height:min(80vh,780px);min-height:460px;border:1px solid var(--rule);background:#0b0b0c;touch-action:none;cursor:none;overflow:hidden}
+.stage canvas,.slot canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:28px;align-items:start}
+.card{position:relative;display:grid;grid-template-rows:auto 1fr;border:1px solid var(--rule);background:#0f0f11;text-decoration:none;color:inherit;min-height:330px}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;padding:18px 20px 0;gap:12px}
+.card-head h2{font:400 40px/1 var(--serif);margin:0}
+.card-head .sub{font:400 12.5px var(--mono);color:var(--quiet);white-space:nowrap}
+.card-head .sub b{color:var(--ink);font-weight:500}
+.card p{margin:6px 20px 0;color:var(--quiet);font-size:15px}
+.slot{position:relative;min-height:240px;margin-top:6px;touch-action:manipulation}
+.notes h3{font:400 28px/1.1 var(--serif);margin:0 0 12px}
+.notes dl{margin:0;display:grid;gap:12px}
+.notes dt{font:500 11.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--quiet)}
+.notes dd{margin:2px 0 0;font-size:15px;line-height:1.5}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--robotics);margin-right:8px;vertical-align:1px}
+@media(max-width:820px){.row{grid-template-columns:minmax(0,1fr)}.stage{height:72vh;min-height:400px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Specimen 02 · <i>the spider</i></h1>
+    <span class="label">Morad creatures · prototype 1 · Robotics</span>
+  </header>
+
+  <div class="stage" id="stage" role="img" aria-label="An orb-weaving spider at the hub of its web, strung across a concrete structural bay drawn like a construction sheet. Brush the silk and it feels the vibration; break threads and it walks out to re-spin them; tap it and it shakes its web."></div>
+
+  <div class="row">
+    <a class="card" id="card" href="#card">
+      <div>
+        <div class="card-head"><h2>Robotics</h2><span class="sub"><span class="dot"></span><b>robotics</b>.morad.com ↗</span></div>
+        <p>Construction robotics for interior finishing, once the frame is up.</p>
+      </div>
+      <div class="slot" id="slot" data-creature-slot="robotics"></div>
+    </a>
+    <div class="notes">
+      <h3>How it behaves</h3>
+      <dl>
+        <dt>Your cursor is a touch on the silk</dt><dd>Brush across the web and the threads ring, glowing yellow where they move. The spider feels it from the hub, turns toward you and lifts its front legs to listen.</dd>
+        <dt>Linger and it comes to look</dt><dd>Keep plucking and it walks out along the nearest radius, taps the spot, and walks back to the hub.</dd>
+        <dt>Break it and it rebuilds</dt><dd>A fast swipe snaps threads. After a pause it walks out and re-spins each one. Destroy most of it and it takes the rest down and builds the whole capture spiral again.</dd>
+        <dt>Warning display</dt><dd>Tap the spider and it shakes the web, as garden spiders do. Tap again and it drops on a dragline, hangs, and climbs back.</dd>
+      </dl>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+{
+// ================================================================ math
+const DEG = Math.PI / 180, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
+const wrapAngle = a => Math.atan2(Math.sin(a), Math.cos(a)), smooth = x => x * x * (3 - 2 * x);
+const v3 = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+  scale: (a, s) => [a[0] * s, a[1] * s, a[2] * s], len: a => Math.hypot(a[0], a[1], a[2]), lerp: (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)],
+  norm: a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] };
+const M4 = {
+  mul(a, b) { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[i + 4 * k] * b[k + 4 * j]; o[i + 4 * j] = s; } return o; },
+  persp(fovy, asp, n, f) { const t = 1 / Math.tan(fovy / 2); return new Float32Array([t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]); },
+  lookAt(e, c, up) { const z = v3.norm(v3.sub(e, c)), x = v3.norm(v3.cross(up, z)), y = v3.cross(z, x);
+    return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -v3.dot(x, e), -v3.dot(y, e), -v3.dot(z, e), 1]); },
+  T: (x, y, z) => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]),
+  apply(m, p) { const x = p[0], y = p[1], z = p[2]; return [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]]; },
+};
+class Spring {
+  constructor(x = 0, omega = 6, zeta = 0.9) { this.x = x; this.v = 0; this.target = x; this.omega = omega; this.zeta = zeta; }
+  set(t, w, z) { this.target = t; if (w) this.omega = w; if (z) this.zeta = z; }
+  step(dt) { const n = Math.max(1, Math.ceil(dt * this.omega / 0.25)); const h = dt / n;
+    for (let i = 0; i < n; i++) { const a = this.omega * this.omega * (this.target - this.x) - 2 * this.zeta * this.omega * this.v; this.v += a * h; this.x += this.v * h; } }
+  snap() { this.x = this.target; this.v = 0; }
+  settled(e = 2e-3) { return Math.abs(this.v) < e && Math.abs(this.target - this.x) < e; }
+}
+const prng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const rand = prng(97);
+const TS = +new URLSearchParams(location.search).get('ts') || 1; // test-only time scale
+const now = () => performance.now() / 1000 * TS;
+
+// ================================================================ the bay and the web (1 unit = 1.5 m on the drawing)
+// world: x right, y away from the viewer, z up. The web hangs in the plane y = 0.
+const BAY = { col: 1.35, colHalf: 0.07, underside: 1.9, beamTop: 2.04 };
+const BREAKABLE = new Set(['spiral', 'stab']); // radii and hub are strong frame silk; the sticky capture spiral is what tears
+function buildWeb(seed) {
+  const r = prng(seed), nodes = [], segs = [];
+  const node = (x, z, fixed = false) => (nodes.push({ x, z, fixed }), nodes.length - 1);
+  const seg = (a, b, type) => (segs.push({ a, b, type, built: 1, from: a, fade: 0, snap: 0 }), segs.length - 1);
+  const H = [0.06, 1.04];
+  const FR = [[-1.0, 1.66], [0.05, 1.76], [1.0, 1.64], [1.12, 0.72], [0.5, 0.16], [-0.6, 0.2], [-1.1, 0.9]];
+  const ANCH = [[[-1.28, 1.72], [-0.85, 1.9]], [[-0.2, 1.9], [0.32, 1.9]], [[0.85, 1.9], [1.28, 1.6]], [[1.28, 0.9], [1.28, 0.55]], [[0.62, 0], [0.3, 0]], [[-0.5, 0]], [[-1.28, 1.05], [-1.28, 0.7]]];
+  const f = FR.map(([x, z]) => node(x, z));
+  const anchors = [];
+  FR.forEach((_, i) => ANCH[i].forEach(([x, z]) => { const a = node(x, z, true); anchors.push(a); seg(a, f[i], 'moor'); }));
+  const hub = node(H[0], H[1]);
+  const N = 30, radii = [], onEdge = FR.map(() => []);
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * 2 * Math.PI + (r() - 0.5) * 0.08, d = [Math.cos(a), Math.sin(a)];
+    let best = Infinity, edge = -1, par = 0;
+    for (let j = 0; j < FR.length; j++) { const p = FR[j], q = FR[(j + 1) % FR.length], e = [q[0] - p[0], q[1] - p[1]];
+      const den = d[0] * e[1] - d[1] * e[0]; if (Math.abs(den) < 1e-9) continue;
+      const w = [p[0] - H[0], p[1] - H[1]], t = (w[0] * e[1] - w[1] * e[0]) / den, u = (w[0] * d[1] - w[1] * d[0]) / den;
+      if (t > 0 && u >= 0 && u <= 1 && t < best) { best = t; edge = j; par = u; } }
+    const end = node(H[0] + d[0] * best, H[1] + d[1] * best); onEdge[edge].push([par, end]);
+    radii.push({ a, d, L: best, end, nodes: [] });
+  }
+  FR.forEach((_, j) => { const chain = [f[j], ...onEdge[j].sort((x, y) => x[0] - y[0]).map(e => e[1]), f[(j + 1) % FR.length]];
+    for (let k = 0; k < chain.length - 1; k++) seg(chain[k], chain[k + 1], 'frame'); });
+  // hub mesh
+  const ring = [0.03, 0.055, 0.08].map(rr => radii.map(R => { const n = node(H[0] + R.d[0] * rr, H[1] + R.d[1] * rr); R.nodes.push([rr, n]); return n; }));
+  const rings = ring.map(rn => rn.map((n, i) => seg(n, rn[(i + 1) % N], 'hub')));
+  // capture spiral: one continuous thread from the outside in
+  const spiral = [];
+  for (let s = 0; ; s++) { const fr = 0.93 - s * 0.072 / N; if (fr < 0.26) break; const R = radii[s % N], rr = fr * R.L;
+    const n = node(H[0] + R.d[0] * rr, H[1] + R.d[1] * rr); R.nodes.push([rr, n]); spiral.push(n); }
+  const spiralSegs = []; for (let s = 0; s < spiral.length - 1; s++) spiralSegs.push(seg(spiral[s], spiral[s + 1], 'spiral'));
+  radii.forEach(R => { R.nodes.sort((x, y) => x[0] - y[0]); const chain = [hub, ...R.nodes.map(e => e[1]), R.end];
+    R.segs = []; for (let k = 0; k < chain.length - 1; k++) R.segs.push(seg(chain[k], chain[k + 1], 'radius')); });
+  // stabilimentum: the garden spider's zigzag band, between the radii either side of straight down (long) and up (short)
+  const stabGroups = [];
+  for (const [ang, levels] of [[-Math.PI / 2, 7], [Math.PI / 2, 4]]) {
+    const order = radii.map((R, i) => [Math.abs(wrapAngle(R.a - ang)), i]).sort((x, y) => x[0] - y[0]);
+    const pick = R => R.nodes.filter(e => e[0] >= 0.079).slice(0, levels).map(e => e[1]);
+    const A = pick(radii[order[0][1]]), B = pick(radii[order[1][1]]), zz = [];
+    for (let k = 0; k < Math.min(A.length, B.length); k++) zz.push(A[k], B[k]);
+    const g = []; for (let k = 0; k < zz.length - 1; k++) g.push(seg(zz[k], zz[k + 1], 'stab')); stabGroups.push(g);
+  }
+  return { nodes, segs, radii, rings, hub, H, anchors, spiral, spiralSegs, stabGroups };
+}
+
+class WebSim {
+  constructor(web) { this.w = web; const n = web.nodes.length;
+    this.d = new Float32Array(n * 3); this.v = new Float32Array(n * 3); this.proj = new Float32Array(n * 2);
+    this.drive = null; this.lastBreak = -99; this.energy = 0; }
+  pos(i) { const nd = this.w.nodes[i], j = i * 3; return [nd.x + this.d[j], this.d[j + 1], nd.z + this.d[j + 2]]; }
+  rest(i) { const nd = this.w.nodes[i]; return [nd.x, nd.z]; }
+  step(dt) {
+    const { nodes, segs } = this.w, d = this.d, v = this.v, K = 520, K0 = 10, C = 3.2;
+    const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n;
+    for (let s = 0; s < n; s++) {
+      for (const sg of segs) { if (sg.built < 1 || sg.fade > 0) continue; const a = sg.a * 3, b = sg.b * 3;
+        for (let c = 0; c < 3; c++) { const f = K * (d[b + c] - d[a + c]) * h; v[a + c] += f; v[b + c] -= f; } }
+      for (let i = 0; i < nodes.length; i++) { const j = i * 3; if (nodes[i].fixed) { v[j] = v[j + 1] = v[j + 2] = 0; continue; }
+        for (let c = 0; c < 3; c++) { v[j + c] -= (K0 * d[j + c] + C * v[j + c]) * h; d[j + c] += v[j + c] * h; } }
+      if (this.drive) { const j = this.w.hub * 3; d[j + 1] = this.drive; v[j + 1] = 0; }
+    }
+    let e = 0; for (let i = 0; i < d.length; i++) { const x = Math.abs(d[i]) + Math.abs(v[i]) * 0.05; if (x > e) e = x; } this.energy = e;
+  }
+  kick(i, vec) { if (this.w.nodes[i].fixed) return; const j = i * 3; this.v[j] += vec[0]; this.v[j + 1] += vec[1]; this.v[j + 2] += vec[2]; }
+  // a stroke across the silk: nodes near it ring; returns the strongest touch
+  pluck(q, p, speed) {
+    const mag0 = Math.min(1, speed / 1400) * 1.5; if (mag0 < 0.03) return null;
+    const R = 16, sx = p.x - q.x, sy = p.y - q.y, L2 = sx * sx + sy * sy || 1, L = Math.sqrt(L2), dir = [sx / L, 0, -sy / L];
+    let best = null, tot = 0; const pr = this.proj;
+    for (let i = 0; i < this.w.nodes.length; i++) { if (this.w.nodes[i].fixed) continue;
+      const px = pr[2 * i], py = pr[2 * i + 1], k = clamp(((px - q.x) * sx + (py - q.y) * sy) / L2, 0, 1), dist = Math.hypot(q.x + sx * k - px, q.y + sy * k - py);
+      if (dist >= R) continue; const m = mag0 * (1 - dist / R);
+      this.kick(i, [dir[0] * m, m * 0.7, dir[2] * m]); tot += m; if (!best || m > best.m) best = { i, m }; }
+    return best && { node: best.i, mag: tot };
+  }
+  // a fast stroke snaps the threads it crosses
+  cut(q, p) {
+    const pr = this.proj, cross = (ax, ay, bx, by, cx, cy) => (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+    let n = 0;
+    for (const sg of this.w.segs) { if (!BREAKABLE.has(sg.type) || sg.built < 1 || sg.fade > 0) continue;
+      const ax = pr[2 * sg.a], ay = pr[2 * sg.a + 1], bx = pr[2 * sg.b], by = pr[2 * sg.b + 1];
+      if (cross(q.x, q.y, p.x, p.y, ax, ay) * cross(q.x, q.y, p.x, p.y, bx, by) < 0 && cross(ax, ay, bx, by, q.x, q.y) * cross(ax, ay, bx, by, p.x, p.y) < 0) {
+        sg.built = 0; sg.snap = 1; n++; this.kick(sg.a, [0, 1.2, 0]); this.kick(sg.b, [0, -1.2, 0]); if (n > 16) break; } }
+    if (n) this.lastBreak = now();
+    return n;
+  }
+  integrity() { let a = 0, t = 0; for (const s of this.w.segs) if (BREAKABLE.has(s.type)) { t++; if (s.built >= 1 && s.fade === 0) a++; } return a / t; }
+  silk() { let L = 0; for (const s of this.w.segs) if (s.built > 0) { const A = this.w.nodes[s.a], B = this.w.nodes[s.b]; L += Math.hypot(A.x - B.x, A.z - B.z) * s.built * (1 - s.fade); } return L * 1.5; }
+}
+
+// ================================================================ the spider
+// legs: walking angle from forward, walking reach, resting angle, resting reach, femur, tibia
+const SC = 1.9, LK = 1.45; // drawn larger than life so it can carry the plate; long legs, as an orb-weaver's are
+const LEGDEF = [[38, 0.27, 16, 0.30, 0.17, 0.22], [72, 0.24, 30, 0.27, 0.15, 0.20], [112, 0.18, 146, 0.19, 0.12, 0.15], [148, 0.25, 162, 0.28, 0.15, 0.20]];
+const BODY = [ // [scale, offset, tone, sat, ramp, pattern]
+  [[0.037, 0.045, 0.02], [0, 0.026, 0.004], 0.62, 0.22, 0.72, 0],
+  [[0.05, 0.072, 0.036], [0, -0.082, 0.012], 0.6, 0.9, 0.5, 1],
+  [[0.011, 0.014, 0.009], [0, -0.158, 0.004], 0.5, 0.4, 0.4, 0]];
+class Spider {
+  constructor(web, sim) {
+    this.web = web; this.sim = sim; const H = web.H;
+    this.pos = [H[0], H[1]]; this.speed = 0; this.t = 0; this.state = 'RESTING';
+    this.head = new Spring(-Math.PI / 2, 5, 1); this.pose = new Spring(1, 3, 1); this.tuck = new Spring(0, 4, 1);
+    this.lift = new Spring(0, 7, 0.85); this.yOff = new Spring(0, 6, 0.8); this.drop = new Spring(0, 2.4, 0.55);
+    this.task = null; this.interest = 0; this.alertUntil = 0; this.alertDir = -Math.PI / 2; this.liftUntil = 0;
+    this.flex = null; this.lastFlexEnd = -9; this.dropS = null; this.onWeb = true; this.probe = false; this.gaitT = 0;
+    this.legs = []; for (const side of [-1, 1]) for (let k = 0; k < 4; k++) this.legs.push({ side, k, group: (k + (side > 0 ? 1 : 0)) % 2, foot: null, cur: null, step: null });
+    const ax = this.axes(), c = this.plane(); for (const L of this.legs) { L.foot = this.footTarget(L, ax, c); L.cur = L.foot; }
+  }
+  get busy() { return !!(this.task || this.flex || this.dropS); }
+  axes() { const h = this.head.x, f = [Math.cos(h), 0, Math.sin(h)]; return { f, r: [f[2], 0, -f[0]], dz: [0, -1, 0] }; }
+  plane() { return [this.pos[0], 0, this.pos[1]]; }
+  carry() { if (this.task || this.dropS) return [0, 0, 0]; const j = this.web.hub * 3, d = this.sim.d; return [d[j], d[j + 1], d[j + 2]]; }
+  center() { const c = this.carry(), flexY = this.flex ? this.flex.y : 0;
+    return [this.pos[0] + c[0], (-0.035 + this.tuck.x * 0.012) * SC + this.yOff.x + flexY + c[1], this.pos[1] + this.drop.x + c[2]]; }
+  matrix() { const { f, r, dz } = this.axes(), c = this.center(), s = SC; return new Float32Array([r[0] * s, r[1] * s, r[2] * s, 0, f[0] * s, f[1] * s, f[2] * s, 0, dz[0] * s, dz[1] * s, dz[2] * s, 0, c[0], c[1], c[2], 1]); }
+  footTarget(L, ax, c) { const D = LEGDEF[L.k], a = lerp(D[0], D[2], this.pose.x) * DEG, rr = lerp(D[1], D[3], this.pose.x) * (1 - 0.32 * this.tuck.x) * SC * LK;
+    const lx = L.side * rr * Math.sin(a), ly = rr * Math.cos(a) + this.speed * 0.12;
+    return [c[0] + ax.r[0] * lx + ax.f[0] * ly, 0, c[2] + ax.r[2] * lx + ax.f[2] * ly]; }
+  hipLocal(L) { const a = LEGDEF[L.k][0] * DEG; return [L.side * 0.03 * Math.sin(a), 0.026 + 0.032 * Math.cos(a), 0]; }
+
+  // ---- input from the web and the pointer
+  sense(src, mag) {
+    if (this.busy || mag < 0.05) return;
+    const dx = src[0] - this.pos[0], dz = src[1] - this.pos[1], dist = Math.hypot(dx, dz);
+    this.interest += mag;
+    if (dist > 0.1) { this.alertDir = Math.atan2(dz, dx); this.alertUntil = this.t + 2.4; this.liftUntil = this.t + 0.8; }
+    if (this.interest > 5 && dist > 0.3) this.investigate(src);
+  }
+  tap() {
+    if (this.task || this.dropS) return;
+    if (this.flex || this.t - this.lastFlexEnd < 2.5) { this.flex = null; this.startDrop(); return; }
+    this.flex = { t0: this.t, y: 0 };
+  }
+  startDrop() { this.dropS = { phase: 'fall', t0: this.t }; this.onWeb = false; this.drop.set(-0.62, 2.2, 0.5); }
+
+  // ---- plans
+  walk(a, b, speed, state, lay = null) { return { kind: 'walk', a, b, speed, state, lay }; }
+  investigate(src) {
+    const W = this.web, ang = Math.atan2(src[1] - W.H[1], src[0] - W.H[0]);
+    const R = W.radii.reduce((best, R) => Math.abs(wrapAngle(R.a - ang)) < Math.abs(wrapAngle(best.a - ang)) ? R : best, W.radii[0]);
+    const d = clamp(Math.hypot(src[0] - W.H[0], src[1] - W.H[1]), 0.15, R.L * 0.9), P = [W.H[0] + R.d[0] * d, W.H[1] + R.d[1] * d];
+    this.interest = 0;
+    this.task = { i: 0, steps: [this.walk(W.H, P, 0.42, 'INVESTIGATING'), { kind: 'wait', dur: 1.6, state: 'PROBING', probe: true, dir: R.a }, this.walk(P, W.H, 0.36, 'RETURNING')] };
+  }
+  layRepair(si, steps) { const s = this.web.segs[si], A = this.sim.rest(s.a), B = this.sim.rest(s.b), H = this.web.H;
+    steps.push(this.walk(H, A, 0.5, 'REPAIRING'), this.walk(A, B, 0.34, 'REPAIRING', [si, s.a]), this.walk(B, H, 0.5, 'REPAIRING')); }
+  planRepair() {
+    const W = this.web, S = this.sim, steps = [];
+    if (Math.hypot(this.pos[0] - W.H[0], this.pos[1] - W.H[1]) > 1e-3) steps.push(this.walk(this.pos.slice(), W.H, 0.6, 'RETURNING'));
+    const broken = W.segs.map((s, i) => [s, i]).filter(([s]) => BREAKABLE.has(s.type) && s.built < 1);
+    const ang = ([s]) => { const n = W.nodes[s.a]; return Math.atan2(n.z - W.H[1], n.x - W.H[0]); };
+    if (broken.length > 12) {
+      const down = W.segs.map((s, i) => [s, i]).filter(([s]) => (s.type === 'spiral' || s.type === 'stab') && s.built >= 1).map(([, i]) => i);
+      steps.push({ kind: 'dissolve', dur: 1.4, state: 'TAKING DOWN', list: down });
+      const run = (list, state) => { const br = list.map((si, k) => [si, k]).filter(([si]) => W.segs[si].built < 1); if (!br.length) return;
+        const last = br[br.length - 1][1], s0 = W.segs[list[0]]; steps.push(this.walk(W.H, S.rest(s0.a), 0.6, state));
+        for (let k = 0; k <= last; k++) { const si = list[k], s = W.segs[si], lay = s.built < 1; steps.push(this.walk(S.rest(s.a), S.rest(s.b), lay ? 0.45 : 0.6, state, lay ? [si, s.a] : null)); }
+        steps.push(this.walk(S.rest(W.segs[list[last]].b), W.H, 0.6, state)); };
+      W.rings.forEach(r => run(r, 'REBUILDING')); W.radii.slice().sort((a, b) => a.a - b.a).forEach(R => run(R.segs, 'REBUILDING'));
+      steps.push(this.walk(W.H, S.rest(W.spiral[0]), 0.5, 'REBUILDING'));
+      W.spiralSegs.forEach(si => { const s = W.segs[si]; steps.push(this.walk(S.rest(s.a), S.rest(s.b), 1.7, 'REBUILDING', [si, s.a])); });
+      steps.push(this.walk(S.rest(W.spiral[W.spiral.length - 1]), W.H, 0.5, 'REBUILDING'));
+      for (const g of W.stabGroups) { const s0 = W.segs[g[0]]; steps.push(this.walk(W.H, S.rest(s0.a), 0.5, 'REBUILDING'));
+        g.forEach(si => { const s = W.segs[si]; steps.push(this.walk(S.rest(s.a), S.rest(s.b), 0.5, 'REBUILDING', [si, s.a])); });
+        steps.push(this.walk(S.rest(W.segs[g[g.length - 1]].b), W.H, 0.5, 'REBUILDING')); }
+      this.rebuild = { total: W.spiralSegs.length };
+    } else broken.sort((x, y) => ang(x) - ang(y)).forEach(([, i]) => this.layRepair(i, steps));
+    this.task = { i: 0, steps, repair: true };
+  }
+  ambient() { if (this.busy) return; const R = this.web.radii[Math.floor(rand() * this.web.radii.length)];
+    this.liftUntil = this.t + 0.7; this.sim.kick(R.end, [0, 0.9, 0]); }
+
+  // ---- per frame
+  update(dt, inp, reduced) {
+    const t = (this.t += dt);
+    this.interest = Math.max(0, this.interest - dt * 0.8);
+    let headT = -Math.PI / 2, poseT = 1, tuckT = 0, liftT = t < this.liftUntil ? 1 : 0;
+    this.speed = 0; this.probe = false;
+    if (this.task && this.task.repair && !this.rebuild && now() - this.sim.lastBreak > 1.5 && this.web.segs.filter(s => BREAKABLE.has(s.type) && s.built < 1).length > 12) this.task = null;
+    if (this.task) {
+      const T = this.task, s = T.steps[T.i];
+      if (!s) { this.task = null; this.rebuild = null; this.pos = this.web.H.slice(); }
+      else {
+        this.state = s.state;
+        if (s.kind === 'walk') { let budget = dt * (reduced ? 50 : 1), w = s;
+          while (w && w.kind === 'walk') {   // carry movement across short segments within one frame
+            const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1e-6, need = (L - (w.s || 0)) / w.speed, use = Math.min(budget, need);
+            w.s = (w.s || 0) + use * w.speed; budget -= use; const k = Math.min(1, w.s / L);
+            this.pos = [lerp(w.a[0], w.b[0], k), lerp(w.a[1], w.b[1], k)]; this.speed = reduced ? 0 : w.speed; this.state = w.state;
+            if (L > 1e-3) headT = Math.atan2(w.b[1] - w.a[1], w.b[0] - w.a[0]); else headT = this.head.target;
+            if (w.lay) { const sg = this.web.segs[w.lay[0]]; sg.from = w.lay[1]; sg.built = Math.max(sg.built, k); sg.snap = 0; }
+            if (k < 1) break; T.i++; w = T.steps[T.i]; if (budget <= 1e-6) break; }
+          poseT = 0;
+        } else if (s.kind === 'wait') { s.t = (s.t || 0) + dt; headT = s.dir; poseT = 0.3; liftT = 1; this.probe = true; if (s.t >= s.dur) T.i++; }
+        else if (s.kind === 'dissolve') { s.t = (s.t || 0) + dt; const k = Math.min(1, s.t / s.dur);
+          for (const i of s.list) this.web.segs[i].fade = k;
+          if (k >= 1) { for (const i of s.list) { const sg = this.web.segs[i]; sg.built = 0; sg.fade = 0; } T.i++; } }
+      }
+    }
+    if (this.flex) { const k = t - this.flex.t0; this.state = 'WEB-FLEXING';
+      if (k > 1.9 || reduced) { this.flex = null; this.lastFlexEnd = t; this.sim.drive = null; }
+      else { this.flex.y = 0.03 * Math.sin(2 * Math.PI * 2.2 * k) * Math.sin(Math.PI * k / 1.9); this.sim.drive = this.flex.y * 0.9; } }
+    if (this.dropS) { const D = this.dropS;
+      if (D.phase === 'fall') { this.state = 'ON DRAGLINE'; tuckT = 1; if (t - D.t0 > 4) { D.phase = 'climb'; D.zt = this.drop.x; } }
+      else { this.state = 'CLIMBING'; tuckT = 1; D.zt = Math.min(0, D.zt + 0.22 * dt); this.drop.set(D.zt, 6, 1);
+        if (this.drop.x > -0.004 && D.zt >= 0) { this.dropS = null; this.drop.set(0, 6, 1); this.drop.snap(); this.onWeb = true;
+          const ax = this.axes(), c = this.plane(); for (const L of this.legs) { L.foot = this.footTarget(L, ax, c); L.step = null; } } }
+      const hang = clamp(-this.drop.x / 0.62, 0, 1); this.pos[0] = this.web.H[0] + 0.03 * Math.sin(t * 1.4) * hang; }
+    if (!this.busy) {
+      const broken = this.web.segs.some(s => BREAKABLE.has(s.type) && s.built < 1);
+      if (broken && now() - this.sim.lastBreak > 2.2 && !reduced) { this.planRepair(); }
+      else {
+        if (reduced && broken) { for (const s of this.web.segs) if (BREAKABLE.has(s.type)) { s.built = 1; s.snap = 0; } }
+        const alert = t < this.alertUntil; this.state = inp.wary ? 'WARY' : alert ? 'ALERT' : 'RESTING';
+        if (alert) { headT = this.alertDir; poseT = 0.45; } if (inp.wary) { tuckT = 1; poseT = 1; headT = this.head.target; }
+      }
+    }
+    // springs
+    this.head.set(this.head.x + wrapAngle(headT - this.head.x), this.task ? 7 : 4, 1);
+    this.pose.set(poseT); this.tuck.set(tuckT); this.lift.set(liftT);
+    for (const s of [this.head, this.pose, this.tuck, this.lift, this.yOff, this.drop]) reduced ? s.snap() : s.step(dt);
+    // gait: two alternating groups of four legs; a foot steps when it falls too far behind where it wants to be
+    const ax = this.axes(), c = this.plane(), B = this.matrix(), walking = this.speed > 0.02;
+    for (const L of this.legs) {
+      const def = LEGDEF[L.k], a = def[2] * DEG;
+      if (!this.onWeb) { const tuckL = [L.side * 0.2 * Math.sin(a), 0.2 * Math.cos(a) * 0.7, 0.08]; const D = M4.apply(B, tuckL);
+        L.foot = reduced ? D : v3.lerp(L.foot, D, 1 - Math.exp(-dt * 8)); L.cur = L.foot; L.step = null; continue; }
+      const D = this.footTarget(L, ax, c);
+      if (reduced) { L.foot = D; L.cur = D; L.step = null; continue; }
+      if (L.step) { L.step.p += dt / L.step.dur; const e = smooth(Math.min(1, L.step.p));
+        L.cur = v3.lerp(L.step.from, D, e); L.cur[1] -= 0.045 * SC * Math.sin(Math.PI * e);
+        if (L.step.p >= 1) { L.foot = D; L.cur = D; L.step = null; } }
+      else { const err = Math.hypot(L.foot[0] - D[0], L.foot[2] - D[2]), thr = (walking ? 0.085 : 0.02) * SC;
+        if (err > thr && !this.legs.some(o => o.step && o.group !== L.group)) L.step = { from: L.foot, p: 0, dur: walking ? clamp(0.09 / this.speed, 0.16, 0.3) : 0.32 };
+        L.cur = L.foot; }
+    }
+  }
+  settled() { return !this.busy && this.legs.every(L => !L.step) && [this.head, this.pose, this.tuck, this.lift, this.yOff, this.drop].every(s => s.settled()) && this.t > this.alertUntil; }
+  // leg joints in world space: hip, knee, foot
+  legJoints(L, B) {
+    const H = M4.apply(B, this.hipLocal(L)), def = LEGDEF[L.k], l1 = def[4] * SC * LK, l2 = def[5] * SC * LK;
+    let F = L.cur, c = this.carry(); F = [F[0] + c[0] * 0.6, F[1] + c[1] * 0.6, F[2] + c[2] * 0.6];
+    if (L.k === 0 && this.lift.x > 0.01) { const tap = this.probe ? 0.55 + 0.45 * Math.sin(this.t * 9 + (L.side > 0 ? 0 : 1.6)) : 1;
+      F = v3.lerp(F, M4.apply(B, [L.side * 0.1, 0.34, 0.16]), clamp(this.lift.x * tap, 0, 1)); }
+    let u = v3.sub(F, H), d = v3.len(u); u = v3.scale(u, 1 / (d || 1));
+    if (d > l1 + l2 - 1e-3) { d = l1 + l2 - 1e-3; F = v3.add(H, v3.scale(u, d)); }
+    const bend = [0, -1, 0], n = v3.norm(v3.sub(bend, v3.scale(u, v3.dot(bend, u)))), a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), hh = Math.sqrt(Math.max(0, l1 * l1 - a * a));
+    return [H, v3.add(H, v3.add(v3.scale(u, a), v3.scale(n, hh))), F];
+  }
+}
+
+// ================================================================ renderer: engraved solids
+const VS_SOLID = `#version 300 es
+in vec3 aPos; in vec3 aNor; uniform mat4 uVP, uModel; uniform vec3 uScale, uOff; out vec3 vWP, vN, vL;
+void main(){ vec3 p=aPos*uScale+uOff; vec4 w=uModel*vec4(p,1.); vWP=w.xyz; vN=normalize(mat3(uModel)*(aNor/uScale)); vL=aPos; gl_Position=uVP*w; }`;
+const FS_SOLID = `#version 300 es
+precision highp float; in vec3 vWP, vN, vL; out vec4 o;
+uniform vec3 uCam, uLight; uniform float uTone, uSat, uRamp, uPattern;
+void main(){ vec3 N=normalize(vN), V=normalize(uCam-vWP), L=normalize(uLight);
+  float lam=max(dot(N,L),0.), ndv=max(dot(N,V),0.), spec=pow(max(dot(N,normalize(L+V)),0.),22.);
+  float tone=uTone*(0.4+0.6*lam)+spec*0.14*uTone, ramp=uRamp+(1.-ndv)*0.12, sat=uSat;
+  if(uPattern>0.5){ // garden-spider abdomen, stylised: chevron bands, pale shoulders
+    float ch=vL.y*1.1+abs(vL.x)*0.75; float band=step(0.52,fract(ch*2.1+0.35));
+    band=max(band,smoothstep(0.55,0.75,vL.y)*step(0.45,abs(vL.x)));
+    tone=mix(0.26,0.98,band)*(0.5+0.5*lam)+spec*0.3; ramp=mix(0.18,0.62,band)+(1.-ndv)*0.14+spec*0.2; sat=mix(0.5,1.,band); }
+  o=vec4(clamp(tone,0.,1.),clamp(ramp,0.,1.),sat,1.); }`;
+const VS_QUAD = `#version 300 es
+in vec2 p; out vec2 uv; void main(){ uv=p*0.5+0.5; gl_Position=vec4(p,0.,1.); }`;
+const FS_LINES = `#version 300 es
+precision highp float; in vec2 uv; out vec4 o;
+uniform sampler2D uMask; uniform float uSpacing, uBloom, uBloomLod; uniform vec3 uInk; uniform vec3 uRamp[5];
+vec3 ramp(float x){ x=clamp(x,0.,1.)*4.; int i=int(min(floor(x),3.)); return mix(uRamp[i],uRamp[i+1],smoothstep(0.,1.,x-float(i))); }
+void main(){ vec4 m=texture(uMask,uv);
+  vec4 bl=textureLod(uMask,uv,uBloomLod); vec3 bloom=mix(uInk,ramp(bl.g),bl.b)*pow(bl.r,2.)*bl.a*uBloom*bl.b;
+  if(m.a<0.004){ o=vec4(bloom,max(bloom.r,max(bloom.g,bloom.b))); return; }
+  float t=pow(clamp(m.r,0.,1.),0.9);
+  float d=abs(fract(gl_FragCoord.x/uSpacing)-0.5)*uSpacing;
+  float line=clamp(mix(0.14,0.44*uSpacing,t)-d+0.5,0.,1.)*mix(0.35,1.,t);
+  float glow=exp(-pow(d/(0.55*uSpacing),2.))*t*t*0.25;
+  vec3 col=mix(uInk,ramp(m.g),m.b)*mix(0.95,1.2,t);
+  float i=(line+glow)*m.a; vec3 c=col*i+bloom; o=vec4(min(c,vec3(1.)),min(1.,max(i,max(bloom.r,max(bloom.g,bloom.b))))); }`;
+const RAMP = ['#2a2108', '#6e5410', '#ffd21f', '#ffe66e', '#fff6d2'].map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255));
+
+class Renderer {
+  constructor(canvas) {
+    const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, alpha: true, antialias: false });
+    this.gl = gl; this.canvas = canvas; if (!gl) return;
+    const prog = (vs, fs) => { const mk = (ty, src) => { const s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+      const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+      const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const info = gl.getActiveUniform(p, i); u[info.name.replace('[0]', '')] = gl.getUniformLocation(p, info.name); }
+      return { p, u }; };
+    this.pS = prog(VS_SOLID, FS_SOLID); this.pL = prog(VS_QUAD, FS_LINES);
+    // unit cube with face normals, unit sphere
+    const cp = [], cn = [], ci = [];
+    for (const [ax, s] of [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]]) { const b = cp.length / 3, u = (ax + 1) % 3, v = (ax + 2) % 3;
+      for (const [a, c] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const p = [0, 0, 0]; p[ax] = s; p[u] = a; p[v] = c; cp.push(...p); const n = [0, 0, 0]; n[ax] = s; cn.push(...n); }
+      ci.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+    this.cube = this.mesh(cp, cn, ci);
+    const sp = [], si = [], SL = 20, ST = 14;
+    for (let a = 0; a <= ST; a++) { const th = a / ST * Math.PI; for (let b = 0; b <= SL; b++) { const ph = b / SL * 2 * Math.PI; sp.push(Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)); } }
+    for (let a = 0; a < ST; a++) for (let b = 0; b < SL; b++) { const i0 = a * (SL + 1) + b; si.push(i0, i0 + SL + 1, i0 + 1, i0 + 1, i0 + SL + 1, i0 + SL + 2); }
+    this.sphere = this.mesh(sp, sp, si);
+    this.quad = gl.createVertexArray(); gl.bindVertexArray(this.quad); const qb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qb);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const ql = gl.getAttribLocation(this.pL.p, 'p'); gl.enableVertexAttribArray(ql); gl.vertexAttribPointer(ql, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
+  }
+  mesh(p, n, idx) { const gl = this.gl, v = gl.createVertexArray(); gl.bindVertexArray(v);
+    for (const [name, data] of [['aPos', p], ['aNor', n]]) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+      const l = gl.getAttribLocation(this.pS.p, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 3, gl.FLOAT, false, 0, 0); }
+    const e = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+    gl.bindVertexArray(null); return { v, count: idx.length }; }
+  ensureFBO(w, h) { const gl = this.gl; if (this.fbo && this.fw === w && this.fh === h) return; this.fw = w; this.fh = h;
+    if (this.fbo) { gl.deleteFramebuffer(this.fbo); gl.deleteTexture(this.ftex); gl.deleteRenderbuffer(this.fdepth); }
+    this.ftex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.ftex);
+    gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(w, h))) + 1, gl.RGBA8, w, h);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    this.fdepth = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, this.fdepth); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h);
+    this.fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.ftex, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, this.fdepth);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
+  draw({ VP, cam, items, fw, fh, spacing, bloomLod }) {
+    const gl = this.gl; this.ensureFBO(fw, fh);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.viewport(0, 0, fw, fh);
+    gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+    const S = this.pS; gl.useProgram(S.p);
+    gl.uniformMatrix4fv(S.u.uVP, false, VP); gl.uniform3fv(S.u.uCam, cam); gl.uniform3f(S.u.uLight, -0.45, -0.75, 0.6);
+    for (const it of items) { const m = it.mesh === 'cube' ? this.cube : this.sphere; gl.bindVertexArray(m.v);
+      gl.uniformMatrix4fv(S.u.uModel, false, it.model); gl.uniform3fv(S.u.uScale, it.scale); gl.uniform3fv(S.u.uOff, it.off || [0, 0, 0]);
+      gl.uniform1f(S.u.uTone, it.tone); gl.uniform1f(S.u.uSat, it.sat || 0); gl.uniform1f(S.u.uRamp, it.ramp || 0); gl.uniform1f(S.u.uPattern, it.pattern || 0);
+      gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0); }
+    gl.disable(gl.CULL_FACE);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    gl.disable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    const L = this.pL; gl.useProgram(L.p); gl.bindVertexArray(this.quad);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.ftex); gl.generateMipmap(gl.TEXTURE_2D); gl.uniform1i(L.u.uMask, 0);
+    gl.uniform1f(L.u.uSpacing, spacing); gl.uniform1f(L.u.uBloom, 0.3); gl.uniform1f(L.u.uBloomLod, bloomLod);
+    gl.uniform3f(L.u.uInk, 0.925, 0.922, 0.902); gl.uniform3fv(L.u.uRamp, new Float32Array(RAMP.flat()));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+}
+const STRUCTURE = [
+  { mesh: 'cube', model: M4.T(0, 0.05, -0.06), scale: [1.75, 0.95, 0.06], tone: 0.24 },
+  { mesh: 'cube', model: M4.T(-BAY.col, 0, 1.02), scale: [BAY.colHalf, 0.07, 1.02], tone: 0.4 },
+  { mesh: 'cube', model: M4.T(BAY.col, 0, 1.02), scale: [BAY.colHalf, 0.07, 1.02], tone: 0.4 },
+  { mesh: 'cube', model: M4.T(0, 0, 1.97), scale: [1.42, 0.075, 0.07], tone: 0.34 }];
+
+// ================================================================ a specimen: web + spider + camera + input + drawing
+const reduceQ = matchMedia('(prefers-reduced-motion: reduce)');
+const NAMES = { hub: 'hub', stab: 'stabilimentum', spiral: 'capture spiral', radius: 'radius', frame: 'frame thread', moor: 'mooring', anchor: 'anchor',
+  ceph: 'cephalothorax', abd: 'abdomen', spin: 'spinnerets', leg: 'leg I' };
+const KEYS = Object.keys(NAMES);
+class Specimen {
+  constructor(el, { compact = false, host = el, seed = 11 } = {}) {
+    this.el = el; this.compact = compact;
+    this.cv = document.createElement('canvas'); this.ov = document.createElement('canvas'); el.append(this.cv, this.ov); this.o = this.ov.getContext('2d');
+    this.r = new Renderer(this.cv);
+    this.web = buildWeb(seed); this.sim = new WebSim(this.web); this.sp = new Spider(this.web, this.sim);
+    this.camAz = new Spring(0, 2.5, 1); this.camEl = new Spring(0, 2.5, 1);
+    this.pointer = null; this.speed = 0; this.inside = false; this.events = []; this.labels = Object.fromEntries(KEYS.map(k => [k, 0])); this.near = false;
+    this.reduced = reduceQ.matches; reduceQ.addEventListener('change', e => { this.reduced = e.matches; this.kick(); });
+    this.visible = true; this.running = false; this.cost = []; this.S = 100;
+    const pos = e => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }; };
+    host.addEventListener('pointermove', e => { const p = pos(e);
+      if (this.pointer && this.inside && !this.reduced) { const q = this.pointer, dt = Math.max(4, p.t - q.t) / 1000, v = Math.hypot(p.x - q.x, p.y - q.y) / dt;
+        this.speed = lerp(this.speed, v, 0.5);
+        if (v > 1800 && this.sim.cut(q, p)) this.events.push({ node: null, mag: 3 });
+        const hit = this.sim.pluck(q, p, v); if (hit) this.events.push(hit); }
+      this.pointer = p; this.inside = true; this.kick(); });
+    host.addEventListener('pointerenter', e => { this.inside = true; this.pointer = pos(e); this.kick(); });
+    host.addEventListener('pointerleave', () => { this.inside = false; this.kick(); });
+    el.addEventListener('pointerdown', e => { const p = pos(e); this.pointer = p; this.inside = true;
+      if (this.bodyScreen && Math.hypot(p.x - this.bodyScreen[0], p.y - this.bodyScreen[1]) < 0.26 * this.S) { this.sp.tap(); if (compact) e.preventDefault(); }
+      else if (!this.reduced) { const hit = this.sim.pluck({ x: p.x - 6, y: p.y - 6, t: 0 }, p, 900); if (hit) this.events.push(hit); }
+      this.kick(); });
+    new ResizeObserver(() => { this.resize(); this.kick(); }).observe(el);
+    new IntersectionObserver(([en]) => { this.visible = en.isIntersecting; this.kick(); }).observe(el);
+    document.addEventListener('visibilitychange', () => this.kick());
+    this.resize();
+    if (!this.r.gl) { this.o.fillStyle = '#8f8e88'; this.o.font = '12px "Geist Mono", monospace'; this.o.fillText('This specimen needs WebGL2.', 20, 30); return; }
+    this.kick();
+  }
+  resize() { this.dpr = Math.min(2, devicePixelRatio || 1); const w = this.el.clientWidth, h = this.el.clientHeight;
+    this.cv.width = this.ov.width = Math.max(1, Math.round(w * this.dpr)); this.cv.height = this.ov.height = Math.max(1, Math.round(h * this.dpr)); }
+  kick() { clearTimeout(this.sleepT); if (this.running || !this.visible || document.hidden || !this.r.gl) return; this.running = true; this.last = performance.now() - 16; requestAnimationFrame(t => this.frame(t)); }
+
+  camera(w, h) {
+    const S = this.compact ? Math.min(w / 2.9, h / 2.35) : w < 600 ? Math.min(w / 2.75, h / 2.6) : Math.min(w / 3.4, h / 3.0); this.S = S;
+    const D = 6, fovy = 2 * Math.atan(h / 2 / (S * D)), az = -10 * DEG + this.camAz.x, el = 6 * DEG + this.camEl.x;
+    const ctr = [0.04, 0, this.compact ? 1.0 : 1.04], eye = v3.add(ctr, [D * Math.cos(el) * Math.sin(az), -D * Math.cos(el) * Math.cos(az), D * Math.sin(el)]);
+    return { VP: M4.mul(M4.persp(fovy, w / h, 0.1, 60), M4.lookAt(eye, ctr, [0, 0, 1])), cam: eye, S };
+  }
+  project(VP, p, w, h) { const x = VP[0] * p[0] + VP[4] * p[1] + VP[8] * p[2] + VP[12], y = VP[1] * p[0] + VP[5] * p[1] + VP[9] * p[2] + VP[13], ww = VP[3] * p[0] + VP[7] * p[1] + VP[11] * p[2] + VP[15];
+    return [(x / ww * 0.5 + 0.5) * w, (1 - (y / ww * 0.5 + 0.5)) * h]; }
+
+  frame(t) {
+    if (!this.visible || document.hidden) { this.running = false; return; }
+    const t0 = performance.now(), dt = clamp((t - this.last) / 1000, 0.001, 1 / 20) * TS; this.last = t;
+    const w = this.el.clientWidth, h = this.el.clientHeight, sp = this.sp, sim = this.sim;
+    const px = this.pointer && this.inside ? clamp(this.pointer.x / w * 2 - 1, -1, 1) : 0, py = this.pointer && this.inside ? clamp(this.pointer.y / h * 2 - 1, -1, 1) : 0;
+    this.camAz.set(px * 8 * DEG); this.camEl.set(-py * 3 * DEG); if (this.reduced) { this.camAz.snap(); this.camEl.snap(); } else { this.camAz.step(dt); this.camEl.step(dt); }
+    const { VP, cam, S } = this.camera(w, h);
+    for (const ev of this.events) sp.sense(ev.node != null ? sim.rest(ev.node) : this.web.H, ev.mag); this.events.length = 0;
+    const bs = this.bodyScreen;
+    const wary = !!(this.pointer && this.inside && bs && Math.hypot(this.pointer.x - bs[0], this.pointer.y - bs[1]) < 0.34 * S && this.speed < 500);
+    sp.update(dt, { wary }, this.reduced);
+    if (!this.reduced) sim.step(dt);
+    this.speed *= Math.exp(-dt * 6);
+    for (const s of this.web.segs) if (s.snap > 0) s.snap = Math.max(0, s.snap - dt / 0.4);
+    // project the web
+    const pr = sim.proj; for (let i = 0; i < this.web.nodes.length; i++) { const p = this.project(VP, sim.pos(i), w, h); pr[2 * i] = p[0]; pr[2 * i + 1] = p[1]; }
+    const B = sp.matrix(); this.bodyScreen = this.project(VP, M4.apply(B, [0, -0.03, 0]), w, h);
+    const items = STRUCTURE.concat(BODY.map(([scale, off, tone, sat, ramp, pattern]) => ({ mesh: 'sphere', model: B, scale, off, tone, sat, ramp, pattern })));
+    this.r.draw({ VP, cam, items, fw: Math.max(1, Math.round(w)), fh: Math.max(1, Math.round(h)), spacing: (this.compact ? 2.5 : 3) * this.dpr, bloomLod: this.compact ? 2.6 : 3.4 });
+    this.annotate(w, h, VP, S, B);
+    this.cost.push(performance.now() - t0); if (this.cost.length > 240) this.cost.shift();
+    if (!this.settled()) { requestAnimationFrame(tt => this.frame(tt)); return; }
+    this.running = false;
+    if (!this.reduced) this.sleepT = setTimeout(() => { this.sp.ambient(); this.kick(); }, 5000 + rand() * 4000);
+  }
+  settled() {
+    if (this.reduced) return !this.sp.busy && KEYS.every(k => this.labels[k] < 0.01 || this.labels[k] > 0.99);
+    if (this.web.segs.some(s => s.snap > 0 || s.fade > 0)) return false;
+    return this.sp.settled() && this.sim.energy < 1.5e-4 && this.camAz.settled() && this.camEl.settled() && KEYS.every(k => this.labels[k] < 0.01) && !(this.inside && this.near);
+  }
+
+  annotate(w, h, VP, S, B) {
+    const o = this.o, d = this.dpr, sp = this.sp, sim = this.sim, web = this.web, P = p => this.project(VP, p, w, h), pr = sim.proj;
+    o.setTransform(d, 0, 0, d, 0, 0); o.clearRect(0, 0, w, h);
+    const ink = a => `rgba(236,235,230,${a})`, yel = a => `rgba(255,210,31,${a})`, mono = (px, wt = 400) => `${wt} ${px}px "Geist Mono", ui-monospace, monospace`;
+    const k = clamp(S / 270, 0.55, 1.4);
+    o.lineCap = 'round'; o.lineJoin = 'round';
+
+    // ---- drafting: grid lines, bubbles, dimensions, levels, floor setting-out
+    if (!this.compact) {
+      o.lineWidth = 1; o.strokeStyle = ink(0.07);
+      o.beginPath(); for (let x = -1.6; x <= 1.61; x += 0.4) { const a = P([x, -0.85, 0]), b = P([x, 0.95, 0]); o.moveTo(a[0], a[1]); o.lineTo(b[0], b[1]); }
+      for (let y = -0.8; y <= 0.81; y += 0.4) { const a = P([-1.75, y, 0]), b = P([1.75, y, 0]); o.moveTo(a[0], a[1]); o.lineTo(b[0], b[1]); } o.stroke();
+      o.strokeStyle = ink(0.2); o.setLineDash([10, 3, 2, 3]);
+      o.beginPath(); for (const x of [-BAY.col, BAY.col]) { const a = P([x, 0, -0.2]), b = P([x, 0, 2.24]); o.moveTo(a[0], a[1]); o.lineTo(b[0], b[1]); } o.stroke(); o.setLineDash([]);
+      o.font = mono(11, 500); o.textAlign = 'center'; o.fillStyle = ink(0.6);
+      for (const [x, L] of [[-BAY.col, 'A'], [BAY.col, 'B']]) { const c = P([x, 0, 2.24]); o.strokeStyle = ink(0.4); o.beginPath(); o.arc(c[0], c[1] - 11, 11, 0, 7); o.stroke(); o.fillText(L, c[0], c[1] - 7); }
+      // horizontal dimension between the grid lines
+      const da = P([-BAY.col, 0, 2.17]), db = P([BAY.col, 0, 2.17]); o.strokeStyle = ink(0.3); o.beginPath(); o.moveTo(da[0], da[1]); o.lineTo(db[0], db[1]);
+      for (const q of [da, db]) { o.moveTo(q[0] - 4, q[1] + 4); o.lineTo(q[0] + 4, q[1] - 4); } o.stroke();
+      o.fillStyle = ink(0.5); o.font = mono(10.5); o.fillText('4 050', (da[0] + db[0]) / 2, (da[1] + db[1]) / 2 - 5);
+      // vertical dimension, floor to underside of beam
+      const va = P([-1.62, 0, 0]), vb = P([-1.62, 0, BAY.underside]); o.beginPath(); o.moveTo(va[0], va[1]); o.lineTo(vb[0], vb[1]);
+      for (const q of [va, vb]) { o.moveTo(q[0] - 4, q[1] + 4); o.lineTo(q[0] + 4, q[1] - 4); } o.stroke();
+      o.save(); o.translate(va[0] - 6, (va[1] + vb[1]) / 2); o.rotate(-Math.PI / 2); o.fillText('2 850', 0, 0); o.restore();
+      // levels
+      o.textAlign = 'left';
+      for (const [z, txt] of [[0, '±0.000 FFL'], [BAY.underside, '+2.850 U/S BEAM']]) { const q = P([1.52, 0, z]); o.strokeStyle = ink(0.35);
+        o.beginPath(); o.moveTo(q[0], q[1]); o.lineTo(q[0] - 5, q[1] - 7); o.lineTo(q[0] + 5, q[1] - 7); o.closePath(); o.stroke();
+        o.fillStyle = ink(0.45); o.fillText(txt, q[0] + 9, q[1] - 1); }
+    }
+
+    // ---- silk
+    const G = 0.7 + this.camAz.x * 3, buckets = { moor: [], frame: [], radius: [], hub: [], spiral: [], glint: [], stab: [], fading: [], laying: [] }, hot = [[], [], []];
+    let fadeA = 1;
+    for (const s of web.segs) {
+      if (s.built <= 0 && s.snap <= 0) continue;
+      let ax = pr[2 * s.a], ay = pr[2 * s.a + 1], bx = pr[2 * s.b], by = pr[2 * s.b + 1];
+      if (s.built <= 0) { const q = s.snap * 0.5; buckets[s.type === 'stab' ? 'stab' : 'radius'].push([ax, ay, lerp(ax, bx, q), lerp(ay, by, q)], [bx, by, lerp(bx, ax, q), lerp(by, ay, q)]); continue; }
+      if (s.built < 1) { if (s.from === s.b) { [ax, ay, bx, by] = [bx, by, ax, ay]; } bx = lerp(ax, bx, s.built); by = lerp(ay, by, s.built); buckets.laying.push([ax, ay, bx, by]); continue; }
+      if (s.fade > 0) { fadeA = 1 - s.fade; buckets.fading.push([ax, ay, bx, by]); continue; }
+      let key = s.type; if (key === 'spiral' && Math.abs(Math.sin(Math.atan2(by - ay, bx - ax) - G)) < 0.16) key = 'glint';
+      buckets[key].push([ax, ay, bx, by]);
+      const ea = s.a * 3, eb = s.b * 3, V = sim.v, e = Math.abs(V[ea]) + Math.abs(V[ea + 1]) + Math.abs(V[ea + 2]) + Math.abs(V[eb]) + Math.abs(V[eb + 1]) + Math.abs(V[eb + 2]);
+      if (e > 0.1) hot[e > 0.6 ? 2 : e > 0.25 ? 1 : 0].push([ax, ay, bx, by]);
+    }
+    const stroke = (list, style, lw) => { if (!list.length) return; o.strokeStyle = style; o.lineWidth = lw; o.beginPath(); for (const [a, b, c, e] of list) { o.moveTo(a, b); o.lineTo(c, e); } o.stroke(); };
+    stroke(buckets.moor, ink(0.42), 0.9 * k); stroke(buckets.frame, ink(0.6), 1.05 * k); stroke(buckets.radius, ink(0.44), 0.8 * k); stroke(buckets.hub, ink(0.5), 0.7 * k);
+    stroke(buckets.spiral, ink(0.3), 0.7 * k); stroke(buckets.glint, ink(0.72), 0.8 * k); stroke(buckets.fading, ink(0.35 * fadeA), 0.7 * k);
+    stroke(buckets.stab, 'rgba(255,240,196,0.72)', 1.7 * k); stroke(buckets.laying, yel(0.85), 0.9 * k);
+    hot.forEach((l, i) => stroke(l, yel([0.28, 0.5, 0.8][i]), (0.9 + i * 0.25) * k));
+
+    // ---- the spider: clear silk behind its body, then dragline, legs, palps
+    const ell = (c, a, b) => { const C = P(M4.apply(B, c)), A = P(M4.apply(B, v3.add(c, [0, a, 0]))), Bq = P(M4.apply(B, v3.add(c, [b, 0, 0])));
+      o.beginPath(); o.ellipse(C[0], C[1], Math.hypot(A[0] - C[0], A[1] - C[1]) * 1.05, Math.hypot(Bq[0] - C[0], Bq[1] - C[1]) * 1.05, Math.atan2(A[1] - C[1], A[0] - C[0]), 0, 7); o.fill(); };
+    o.save(); o.globalCompositeOperation = 'destination-out'; o.fillStyle = '#000';
+    ell([0, 0.026, 0], 0.045, 0.037); ell([0, -0.082, 0], 0.072, 0.05); o.restore();
+    if (sp.dropS || sp.drop.x < -0.005) { const a = P(sim.pos(web.hub)), b = P(M4.apply(B, [0, -0.158, 0])); o.strokeStyle = ink(0.7); o.lineWidth = 0.8; o.beginPath(); o.moveTo(a[0], a[1]); o.lineTo(b[0], b[1]); o.stroke(); }
+    if (this.reduced || sp.onWeb || true) {
+      const legs = sp.legs.map(L => sp.legJoints(L, B).map(P));
+      for (const [H, K, F] of legs) {
+        o.strokeStyle = ink(0.88); o.lineWidth = 2.3 * k; o.beginPath(); o.moveTo(H[0], H[1]); o.lineTo(K[0], K[1]); o.stroke();
+        const m = [lerp(K[0], F[0], 0.22), lerp(K[1], F[1], 0.22)];
+        o.strokeStyle = yel(0.92); o.lineWidth = 1.8 * k; o.beginPath(); o.moveTo(K[0], K[1]); o.lineTo(m[0], m[1]); o.stroke();
+        o.strokeStyle = ink(0.82); o.lineWidth = 1.35 * k; o.beginPath(); o.moveTo(m[0], m[1]); o.lineTo(F[0], F[1]); o.stroke();
+        o.fillStyle = yel(0.95); o.beginPath(); o.arc(K[0], K[1], 2.1 * k, 0, 7); o.fill();
+        o.fillStyle = ink(0.8); o.beginPath(); o.arc(F[0], F[1], 1 * k, 0, 7); o.fill(); }
+      o.strokeStyle = ink(0.7); o.lineWidth = 1 * k;
+      for (const s of [-1, 1]) { const a = P(M4.apply(B, [s * 0.016, 0.07, 0.01])), b = P(M4.apply(B, [s * 0.03, 0.1, 0.03])), c = P(M4.apply(B, [s * 0.024, 0.122, 0.02]));
+        o.beginPath(); o.moveTo(a[0], a[1]); o.lineTo(b[0], b[1]); o.lineTo(c[0], c[1]); o.stroke(); }
+    }
+
+    // ---- pointer: a probe, yellow when it is on the silk
+    let nearSeg = Infinity;
+    if (this.pointer && this.inside) { const p = this.pointer;
+      for (let i = 0; i < web.nodes.length; i += 1) { const dd = Math.hypot(pr[2 * i] - p.x, pr[2 * i + 1] - p.y); if (dd < nearSeg) nearSeg = dd; }
+      this.near = nearSeg < 0.6 * S;
+      if (!this.compact || true) { const on = nearSeg < 10; o.strokeStyle = on ? yel(0.95) : ink(0.85); o.lineWidth = 1;
+        o.beginPath(); o.arc(p.x, p.y, 4.5, 0, 7); o.stroke(); o.beginPath();
+        for (const [ux, uy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { o.moveTo(p.x + ux * 7, p.y + uy * 7); o.lineTo(p.x + ux * 11, p.y + uy * 11); } o.stroke(); } }
+    else this.near = false;
+
+    if (this.compact) { o.fillStyle = ink(0.45); o.font = mono(10, 500); o.textAlign = 'right'; o.fillText(this.stateText(), w - 16, h - 14); o.textAlign = 'left'; return; }
+
+    // ---- labels where you look
+    const cands = [];
+    if (this.pointer && this.inside && !sp.busy) { const p = this.pointer, near = (q) => Math.hypot(q[0] - p.x, q[1] - p.y);
+      const add = (key, world) => { const q = P(world); cands.push([key, q, near(q)]); };
+      add('hub', sim.pos(web.hub)); const sg = web.segs[web.stabGroups[0][5]]; add('stab', v3.lerp(sim.pos(sg.a), sim.pos(sg.b), 0.5));
+      add('ceph', M4.apply(B, [0, 0.03, 0.02])); add('abd', M4.apply(B, [0, -0.1, 0.05])); add('spin', M4.apply(B, [0, -0.165, 0.01])); add('leg', sp.legJoints(sp.legs[4], B)[2]);
+      let an = null; for (const i of web.anchors) { const q = [pr[2 * i], pr[2 * i + 1]], dd = near(q); if (!an || dd < an[2]) an = ['anchor', q, dd]; } cands.push(an);
+      for (const type of ['radius', 'spiral', 'frame', 'moor']) { let best = null;
+        for (const s of web.segs) { if (s.type !== type || s.built < 1) continue; const q = [(pr[2 * s.a] + pr[2 * s.b]) / 2, (pr[2 * s.a + 1] + pr[2 * s.b + 1]) / 2], dd = near(q); if (!best || dd < best[2]) best = [type, q, dd]; }
+        if (best) cands.push(best); } }
+    cands.sort((a, b) => a[2] - b[2]); const show = new Map(cands.filter(c => c[2] < 0.3 * S).slice(0, 3).map(c => [c[0], c[1]]));
+    const hubS = [pr[2 * web.hub], pr[2 * web.hub + 1]], placed = { l: [], r: [] };
+    KEYS.forEach((key, idx) => { if (show.has(key)) this.lastLabelPos = { ...(this.lastLabelPos || {}), [key]: show.get(key) };
+      this.labels[key] = this.reduced ? (show.has(key) ? 1 : 0) : lerp(this.labels[key], show.has(key) ? 1 : 0, 0.14); const a = this.labels[key]; if (a < 0.01) return;
+      const p = show.get(key) || (this.lastLabelPos || {})[key]; if (!p) return;
+      let dx = p[0] - hubS[0], dy = p[1] - hubS[1]; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l; if (l < 4) { dx = 0.7; dy = -0.7; }
+      const right = dx >= 0, ex = p[0] + dx * 40; let ey = p[1] + dy * 40; const col = placed[right ? 'r' : 'l']; for (const y of col) if (Math.abs(ey - y) < 34) ey = y + 34; col.push(ey);
+      const lx = ex + (right ? 26 : -26);
+      o.globalAlpha = a; o.strokeStyle = ink(0.55); o.lineWidth = 1; o.beginPath(); o.moveTo(p[0], p[1]); o.lineTo(ex, ey); o.lineTo(lx, ey); o.stroke();
+      o.fillStyle = ink(0.95); o.beginPath(); o.arc(p[0], p[1], 2.2, 0, 7); o.fill(); o.textAlign = right ? 'left' : 'right';
+      o.font = `italic 400 17px "Instrument Serif", Georgia, serif`; o.fillText(NAMES[key], lx + (right ? 6 : -6), ey + 5);
+      o.fillStyle = ink(0.45); o.font = mono(9.5); o.fillText(`02.${String(idx + 1).padStart(2, '0')}`, lx + (right ? 6 : -6), ey - 12);
+      o.textAlign = 'left'; o.globalAlpha = 1; });
+
+    // ---- caption and readouts
+    o.fillStyle = ink(0.92); o.font = `italic 400 ${clamp(w * 0.03, 20, 28)}px "Instrument Serif", Georgia, serif`; o.fillText('Fig. 02, Argiope fabricatrix', 30, h - 46);
+    o.fillStyle = ink(0.5); o.font = mono(10.5); o.fillText(w >= 480 ? 'MORAD ROBOTICS · SPECIMEN 02 · BAY A–B' : 'MORAD ROBOTICS · SPECIMEN 02', 30, h - 26);
+    const rows = [[this.stateText(), 0.88, 500], [`WEB ${Math.round(sim.integrity() * 100)}% · ${web.radii.length} RADII`, 0.55, 400], [`SILK ${sim.silk().toFixed(1)} m · SIM`, 0.55, 400]];
+    o.textAlign = 'right';
+    if (w >= 640) rows.forEach(([s, a, wt], i) => { o.fillStyle = ink(a); o.font = mono(i ? 10.5 : 11, wt); o.fillText(s, w - 30, h - 62 + i * 18); });
+    else rows.slice(0, 2).forEach(([s, a, wt], i) => { o.fillStyle = ink(a); o.font = mono(i ? 10.5 : 11, wt); o.fillText(s, w - 30, 42 + i * 18); });
+    o.textAlign = 'left';
+  }
+  stateText() { const sp = this.sp; if (sp.rebuild && sp.state === 'REBUILDING') { const W = this.web, n = W.spiralSegs.filter(i => W.segs[i].built >= 1).length; return `REBUILDING ${Math.round(n / sp.rebuild.total * 100)}%`; } return sp.state; }
+}
+
+const stage = new Specimen(document.getElementById('stage'), { seed: 11 });
+const card = document.getElementById('card');
+const slot = new Specimen(document.getElementById('slot'), { compact: true, host: card, seed: 23 });
+card.addEventListener('click', e => e.preventDefault());
+window.__specimens = { stage, slot };
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-22T01:05:39.225Z",
+  "generatedAt": "2026-11-22T02:48:23.000Z",
   "title": "Design System: Morad",
   "extensions": {
     "colorMeta": {
@@ -16,7 +16,7 @@
           "oklch(62.0% 0.004 106)",
           "oklch(74.0% 0.003 106)",
           "oklch(85.0% 0.002 106)",
-          "oklch(95.0% 0.001 0)"
+          "oklch(95.0% 0.001 106)"
         ]
       },
       "labs": {
@@ -64,19 +64,34 @@
           "oklch(95.0% 0.040 93)"
         ]
       },
+      "robotics-dim": {
+        "role": "secondary",
+        "displayName": "Robotics Amber",
+        "canonical": "#ffb41f",
+        "tonalRamp": [
+          "oklch(15.0% 0.090 78)",
+          "oklch(26.0% 0.130 78)",
+          "oklch(38.0% 0.158 78)",
+          "oklch(50.0% 0.167 78)",
+          "oklch(62.0% 0.158 78)",
+          "oklch(74.0% 0.130 78)",
+          "oklch(85.0% 0.090 78)",
+          "oklch(95.0% 0.039 78)"
+        ]
+      },
       "bg-0": {
         "role": "neutral",
         "displayName": "Wall Black",
         "canonical": "#0c0c0d",
         "tonalRamp": [
-          "oklch(15.0% 0.001 0)",
-          "oklch(26.0% 0.002 0)",
-          "oklch(38.0% 0.002 0)",
+          "oklch(15.0% 0.001 286)",
+          "oklch(26.0% 0.002 286)",
+          "oklch(38.0% 0.002 286)",
           "oklch(50.0% 0.002 286)",
-          "oklch(62.0% 0.002 0)",
-          "oklch(74.0% 0.002 0)",
-          "oklch(85.0% 0.001 0)",
-          "oklch(95.0% 0.000 0)"
+          "oklch(62.0% 0.002 286)",
+          "oklch(74.0% 0.002 286)",
+          "oklch(85.0% 0.001 286)",
+          "oklch(95.0% 0.001 286)"
         ]
       },
       "black": {
@@ -84,14 +99,14 @@
         "displayName": "Wall Black (text on paper, focus band)",
         "canonical": "#0c0c0d",
         "tonalRamp": [
-          "oklch(15.0% 0.001 0)",
-          "oklch(26.0% 0.002 0)",
-          "oklch(38.0% 0.002 0)",
+          "oklch(15.0% 0.001 286)",
+          "oklch(26.0% 0.002 286)",
+          "oklch(38.0% 0.002 286)",
           "oklch(50.0% 0.002 286)",
-          "oklch(62.0% 0.002 0)",
-          "oklch(74.0% 0.002 0)",
-          "oklch(85.0% 0.001 0)",
-          "oklch(95.0% 0.000 0)"
+          "oklch(62.0% 0.002 286)",
+          "oklch(74.0% 0.002 286)",
+          "oklch(85.0% 0.001 286)",
+          "oklch(95.0% 0.001 286)"
         ]
       },
       "bg-1": {
@@ -121,7 +136,7 @@
           "oklch(62.0% 0.004 286)",
           "oklch(74.0% 0.003 286)",
           "oklch(85.0% 0.002 286)",
-          "oklch(95.0% 0.001 0)"
+          "oklch(95.0% 0.001 286)"
         ]
       },
       "rule": {
@@ -136,7 +151,7 @@
           "oklch(62.0% 0.007 286)",
           "oklch(74.0% 0.006 286)",
           "oklch(85.0% 0.004 286)",
-          "oklch(95.0% 0.002 0)"
+          "oklch(95.0% 0.002 286)"
         ]
       },
       "border-control": {
@@ -146,12 +161,12 @@
         "tonalRamp": [
           "oklch(15.0% 0.004 97)",
           "oklch(26.0% 0.006 97)",
-          "oklch(38.0% 0.007 97)",
+          "oklch(38.0% 0.008 97)",
           "oklch(50.0% 0.008 97)",
-          "oklch(62.0% 0.007 97)",
+          "oklch(62.0% 0.008 97)",
           "oklch(74.0% 0.006 97)",
           "oklch(85.0% 0.004 97)",
-          "oklch(95.0% 0.002 0)"
+          "oklch(95.0% 0.002 97)"
         ]
       },
       "scrollbar": {
@@ -159,14 +174,14 @@
         "displayName": "Scrollbar Grey",
         "canonical": "#3a3a40",
         "tonalRamp": [
-          "oklch(15.0% 0.005 286)",
+          "oklch(15.0% 0.006 286)",
           "oklch(26.0% 0.008 286)",
           "oklch(38.0% 0.010 286)",
           "oklch(50.0% 0.010 286)",
           "oklch(62.0% 0.010 286)",
           "oklch(74.0% 0.008 286)",
-          "oklch(85.0% 0.005 286)",
-          "oklch(95.0% 0.002 286)"
+          "oklch(85.0% 0.006 286)",
+          "oklch(95.0% 0.003 286)"
         ]
       },
       "ink": {
@@ -175,13 +190,13 @@
         "canonical": "#ecebe6",
         "tonalRamp": [
           "oklch(15.0% 0.004 97)",
-          "oklch(26.0% 0.005 97)",
-          "oklch(38.0% 0.006 97)",
+          "oklch(26.0% 0.006 97)",
+          "oklch(38.0% 0.007 97)",
           "oklch(50.0% 0.007 97)",
-          "oklch(62.0% 0.006 97)",
-          "oklch(74.0% 0.005 97)",
+          "oklch(62.0% 0.007 97)",
+          "oklch(74.0% 0.006 97)",
           "oklch(85.0% 0.004 97)",
-          "oklch(95.0% 0.002 0)"
+          "oklch(95.0% 0.002 97)"
         ]
       },
       "ink-soft": {
@@ -190,13 +205,13 @@
         "canonical": "#b9b8b2",
         "tonalRamp": [
           "oklch(15.0% 0.004 99)",
-          "oklch(26.0% 0.007 99)",
+          "oklch(26.0% 0.006 99)",
           "oklch(38.0% 0.008 99)",
           "oklch(50.0% 0.008 99)",
           "oklch(62.0% 0.008 99)",
-          "oklch(74.0% 0.007 99)",
+          "oklch(74.0% 0.006 99)",
           "oklch(85.0% 0.004 99)",
-          "oklch(95.0% 0.002 0)"
+          "oklch(95.0% 0.002 99)"
         ]
       },
       "ink-quiet": {
@@ -206,9 +221,9 @@
         "tonalRamp": [
           "oklch(15.0% 0.005 99)",
           "oklch(26.0% 0.007 99)",
-          "oklch(38.0% 0.008 99)",
+          "oklch(38.0% 0.009 99)",
           "oklch(50.0% 0.009 99)",
-          "oklch(62.0% 0.008 99)",
+          "oklch(62.0% 0.009 99)",
           "oklch(74.0% 0.007 99)",
           "oklch(85.0% 0.005 99)",
           "oklch(95.0% 0.002 99)"
@@ -220,49 +235,49 @@
         "displayName": "Headline",
         "purpose": "The statement under the masthead. Instrument Serif 400 with one italic word. Below 1024px: clamp(2.5rem, 11.2vw, 4.5rem); short landscape: clamp(2rem, 5vw, 2.75rem). The wordmark uses the same face as outlines, not as text."
       },
+      "card-name": {
+        "displayName": "Card name",
+        "purpose": "An arm's name, the first thing in its card. 3.5rem at 1280px and up, 2.75rem below 1280px, 2.5rem below 1024px, 2.25rem below 700px."
+      },
+      "card-line": {
+        "displayName": "Card line",
+        "purpose": "The one line on what an arm does. Soft Ink, at most 34ch, balanced. 0.875rem below 700px. Placeholder copy."
+      },
       "nav": {
         "displayName": "Nav",
         "purpose": "The sentence nav: Labs, Studio, Robotics, About. Sentence case."
       },
       "action": {
         "displayName": "Action",
-        "purpose": "The Contact pill, each card's Enter action, and the skip link."
-      },
-      "label": {
-        "displayName": "Label",
-        "purpose": "An arm's name on its card. Uppercase, tracked."
+        "purpose": "The Contact pill (line-height 1), the skip link (line-height 1.5) and the arrow on each card (line-height 1.25rem)."
       },
       "data": {
         "displayName": "Data",
-        "purpose": "The Cairo clock (tabular figures), the subline (line-height 1.6, max 30ch) and the subdomain shown on card hover."
-      },
-      "tag": {
-        "displayName": "Tag",
-        "purpose": "The Sample and Concept placeholder tags. Uppercase, tracked."
+        "purpose": "The Cairo clock (tabular figures), the subline (line-height 1.6, max 30ch) and each card's subdomain (line-height 1.25rem)."
       }
     },
     "shadows": [
       {
         "name": "caught-edge",
         "value": "inset 0 1px 0 color-mix(in srgb, var(--paper) 10%, transparent)",
-        "purpose": "The top edge of each card shell catches the falling light. The only decorative shadow."
+        "purpose": "The top edge of each arm card catches the falling light. The only decorative shadow."
+      },
+      {
+        "name": "press-line",
+        "value": "inset 0 1px 0 color-mix(in srgb, var(--paper) 10%, transparent), inset 0 0 0 1px var(--accent)",
+        "purpose": "A 1px line in the arm's color just inside a card while it is pressed, added to the caught edge. CSS only."
       },
       {
         "name": "focus-band",
         "value": "0 0 0 4px var(--black)",
-        "purpose": "The dark inner band of the double focus ring, under a 2px ink outline offset 4px."
-      },
-      {
-        "name": "focus-band-card",
-        "value": "0 0 0 10px var(--black)",
-        "purpose": "The focus band around an arm card, under a 2px ink outline offset 10px (4px as a phone row)."
+        "purpose": "The dark inner band of the default double focus ring, under a 2px ink outline offset 4px. Nav links and arm cards do not use it."
       }
     ],
     "motion": [
       {
         "name": "ease-out",
         "value": "cubic-bezier(0.23, 1, 0.32, 1)",
-        "purpose": "Anything entering, lifting or answering the visitor. The default."
+        "purpose": "Anything entering or answering the visitor. The default."
       },
       {
         "name": "ease-in-out",
@@ -277,27 +292,27 @@
       {
         "name": "dur-press",
         "value": "120ms",
-        "purpose": "Press feedback: pill and card shell scale."
+        "purpose": "Press feedback: the Contact pill's scale."
       },
       {
         "name": "dur-fast",
         "value": "160ms",
-        "purpose": "Hover color in, underline in, arrow nudge, and reduced-motion color and opacity changes."
+        "purpose": "Underline in, pill fill in, arrow nudge in, the fixed grid's fade under reduced motion, and reduced-motion light changes."
       },
       {
         "name": "dur-exit",
         "value": "200ms",
-        "purpose": "Leaving a hover state. Exits are faster than entrances."
+        "purpose": "Leaving a hover state: underline, pill, arrow, a card's light. Exits are faster than entrances."
       },
       {
         "name": "dur-base",
         "value": "240ms",
-        "purpose": "Entering card hover: lift, accent fill, subdomain swap, stroke lean."
+        "purpose": "A card's light rising on hover."
       },
       {
         "name": "dur-slow",
         "value": "400ms",
-        "purpose": "The light taking an arm's color, and the still's shafts and gels stepping back when the live scene is up."
+        "purpose": "The still's shafts stepping back when the live scene is up, and the canvas fading out on failure."
       },
       {
         "name": "dur-entrance",
@@ -310,19 +325,94 @@
         "purpose": "The light in the letters and the shafts coming up on load. Once per visit."
       },
       {
-        "name": "settle-after",
-        "value": "5000ms",
-        "purpose": "Live scene only: with no pointer, hover, press or scroll activity for this long, the shimmer eases to rest over 1.2s and drawing stops; activity brings it back over 0.8s."
-      },
-      {
         "name": "live-earliest",
         "value": "1200ms",
-        "purpose": "The WebGL scene is never requested before this, after the scripted entrance has ended."
+        "purpose": "The WebGL scene, the scroll and handoff script and the grid borders are never requested before this, after the scripted entrance has ended at 1180ms."
+      },
+      {
+        "name": "pointer-reach",
+        "value": "150px",
+        "purpose": "Live scene: sigma of the Gaussian radius around the pointer in which the name's bars answer."
+      },
+      {
+        "name": "pointer-brighten",
+        "value": "+30%",
+        "purpose": "Live scene: how much the bars in the name brighten at the pointer's center."
+      },
+      {
+        "name": "pointer-thicken",
+        "value": "43% to 55% of the period",
+        "purpose": "Live scene: how much the lit part of each bar grows at the pointer's center."
+      },
+      {
+        "name": "pointer-follow",
+        "value": "1 - exp(-6 * dt)",
+        "purpose": "Live scene: per-frame smoothing of the pointer position, X and Y."
+      },
+      {
+        "name": "pointer-presence",
+        "value": "100ms time constant",
+        "purpose": "Live scene: the effect fades in and out, about 300ms to complete, as the pointer arrives or leaves the window."
+      },
+      {
+        "name": "grid-ripple-travel",
+        "value": "300ms",
+        "purpose": "Grid border: time for the ripple to reach the far side of the perimeter."
+      },
+      {
+        "name": "grid-ripple-rise",
+        "value": "140ms",
+        "purpose": "Grid border: a cell's rise, and again the time its brighter wavefront takes to settle. All lit by 440ms, settled by 580ms."
+      },
+      {
+        "name": "grid-change-interval",
+        "value": "600ms to 1400ms",
+        "purpose": "Grid border: each cell takes a new level on its own fixed interval."
+      },
+      {
+        "name": "grid-crossfade",
+        "value": "85ms time constant",
+        "purpose": "Grid border: a cell reaches a new level in about 250ms."
+      },
+      {
+        "name": "grid-drift",
+        "value": "40px per second",
+        "purpose": "Grid border: how fast the noise field travels along the perimeter."
+      },
+      {
+        "name": "grid-rest-after",
+        "value": "5000ms",
+        "purpose": "Grid border: with no pointer movement over the card, or with focus held, the shimmer holds still and the loop stops."
+      },
+      {
+        "name": "grid-leave",
+        "value": "200ms",
+        "purpose": "Grid border: fade out when the pointer leaves, quick at first and slow at the end. Instant from the keyboard."
+      },
+      {
+        "name": "grid-press-pulse",
+        "value": "120ms hold, 160ms release",
+        "purpose": "Grid border: one level up across the grid on press."
+      },
+      {
+        "name": "scroll-exit",
+        "value": "statement -28px, live light 1 to 0.55",
+        "purpose": "Two values mapped linearly from the scroll position in a passive handler, at most once per frame."
       },
       {
         "name": "handoff-curtain",
         "value": "480ms",
-        "purpose": "The accent curtain opening from a clicked card's shell to the viewport, on ease-in-out. Mouse clicks only."
+        "purpose": "The curtain opening from a clicked card's box to the viewport, on ease-in-out, while the page content fades in 200ms. Not for keyboard activation."
+      },
+      {
+        "name": "handoff-reset",
+        "value": "1200ms",
+        "purpose": "If the navigation has not committed, the curtain fades out in 200ms and the page is given back."
+      },
+      {
+        "name": "reduced-settle",
+        "value": "300ms",
+        "purpose": "Reduced motion: headline, subline and cards fade together from 0.6 opacity, with no movement."
       }
     ],
     "breakpoints": [
@@ -331,7 +421,7 @@
         "value": "1279.98px"
       },
       {
-        "name": "below-1024",
+        "name": "below-1024 (cards stack)",
         "value": "1023.98px"
       },
       {
@@ -339,8 +429,8 @@
         "value": "699.98px"
       },
       {
-        "name": "below-375",
-        "value": "374.98px"
+        "name": "below-480 (finer bars)",
+        "value": "479.98px"
       },
       {
         "name": "short-landscape",
@@ -351,12 +441,8 @@
         "value": "(min-resolution: 2dppx)"
       },
       {
-        "name": "card-swap-min (container)",
-        "value": "290px"
-      },
-      {
-        "name": "card-stack-max (container)",
-        "value": "247.98px"
+        "name": "hover-capable",
+        "value": "(hover: hover) and (pointer: fine)"
       }
     ]
   },
@@ -364,9 +450,9 @@
     {
       "name": "Bars of light",
       "kind": "custom",
-      "description": "The one material: vertical bars in the lamp color, a 2px line every 4px with the gap at half brightness. Used in the letters (masked by the wordmark outline) and in the shafts.",
+      "description": "The one material: vertical bars in the lamp color, a 2px line every 4px with the gap at half brightness (1.5px every 3.5px on dense screens, 1px every 3px below 480px wide). Used in the letters (masked by the wordmark outline) and in the shafts.",
       "html": "<div class=\"ds-bars\" role=\"img\" aria-label=\"Bars of light\"></div>",
-      "css": ".ds-bars { width: 320px; height: 120px; border-radius: 4px; background: linear-gradient(180deg, color-mix(in srgb, var(--bg-0) 18%, transparent), transparent 88%), repeating-linear-gradient(90deg, var(--paper) 0 2px, color-mix(in srgb, var(--paper) 50%, transparent) 2px 4px), var(--bg-0); } @media (min-resolution: 2dppx) { .ds-bars { background: linear-gradient(180deg, color-mix(in srgb, var(--bg-0) 18%, transparent), transparent 88%), repeating-linear-gradient(90deg, var(--paper) 0 1.5px, color-mix(in srgb, var(--paper) 50%, transparent) 1.5px 3.5px), var(--bg-0); } }"
+      "css": ".ds-bars { --ds-line: 2px; --ds-period: 4px; width: 320px; max-width: 100%; height: 120px; background: linear-gradient(180deg, color-mix(in srgb, var(--bg-0) 18%, transparent), transparent 88%), repeating-linear-gradient(90deg, var(--paper) 0 var(--ds-line), color-mix(in srgb, var(--paper) 50%, transparent) var(--ds-line) var(--ds-period)), var(--bg-0); } @media (min-resolution: 2dppx) { .ds-bars { --ds-line: 1.5px; --ds-period: 3.5px; } } @media (max-width: 479.98px) { .ds-bars { --ds-line: 1px; --ds-period: 3px; } }"
     },
     {
       "name": "Contact pill",
@@ -374,15 +460,15 @@
       "refersTo": "pill",
       "description": "The one secondary action: a ghost pill, 36px tall with a 44px hit area, that fills paper on hover and press.",
       "html": "<a class=\"ds-pill\" href=\"#\"><span>Contact</span></a>",
-      "css": ".ds-pill { position: relative; display: inline-flex; align-items: center; height: 36px; padding-inline: var(--space-16); border: 1px solid var(--border-control); border-radius: 999px; color: var(--ink); font: 500 0.875rem/1 var(--sans); white-space: nowrap; text-decoration: none; transition: background-color var(--dur-exit) ease, border-color var(--dur-exit) ease, color var(--dur-exit) ease, scale var(--dur-press) var(--ease-out); } .ds-pill::after { content: ''; position: absolute; inset: -4px 0; } @media (hover: hover) and (pointer: fine) { .ds-pill:hover { background-color: var(--paper); border-color: var(--paper); color: var(--black); transition-duration: var(--dur-fast), var(--dur-fast), var(--dur-fast), var(--dur-press); } } .ds-pill:active { background-color: var(--paper); border-color: var(--paper); color: var(--black); scale: 0.97; } .ds-pill:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; box-shadow: 0 0 0 4px var(--black); } @media (prefers-reduced-motion: reduce) { .ds-pill:active { scale: 1; } }"
+      "css": ".ds-pill { position: relative; display: inline-flex; align-items: center; min-height: 2.25rem; padding-inline: var(--space-16); border: 1px solid var(--border-control); border-radius: 999px; color: var(--ink); font: 500 0.875rem/1 var(--sans); white-space: nowrap; text-decoration: none; transition: background-color var(--dur-exit) ease, border-color var(--dur-exit) ease, color var(--dur-exit) ease, scale var(--dur-press) var(--ease-out); } .ds-pill::after { content: ''; position: absolute; inset: -4px 0; } @media (hover: hover) and (pointer: fine) { .ds-pill:hover { background-color: var(--paper); border-color: var(--paper); color: var(--black); transition-duration: var(--dur-fast), var(--dur-fast), var(--dur-fast), var(--dur-press); } } .ds-pill:active { background-color: var(--paper); border-color: var(--paper); color: var(--black); scale: 0.97; } .ds-pill:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; box-shadow: 0 0 0 4px var(--black); } @media (prefers-reduced-motion: reduce) { .ds-pill:active { scale: 1; } }"
     },
     {
       "name": "Sentence nav",
       "kind": "nav",
       "refersTo": "nav-link",
-      "description": "The primary navigation written as a sentence, with quiet commas and a 1px underline on hover.",
-      "html": "<nav class=\"ds-nav\" aria-label=\"Primary\"><a href=\"#\">Labs</a><span aria-hidden=\"true\">,</span><a href=\"#\">Studio</a><span aria-hidden=\"true\">,</span><a href=\"#\">Robotics</a><span aria-hidden=\"true\">,</span><a href=\"#\">About</a></nav>",
-      "css": ".ds-nav { display: flex; flex-wrap: wrap; align-items: center; font: 400 1rem/1.5 var(--sans); color: var(--ink); } .ds-nav a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 6px 1px; border-radius: 6px; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.32em; text-decoration-color: transparent; transition: text-decoration-color var(--dur-exit) ease; } .ds-nav span { margin-inline: 0 3px; color: var(--ink-quiet); } .ds-nav a:active { text-decoration-color: currentcolor; } @media (hover: hover) and (pointer: fine) { .ds-nav a:hover { text-decoration-color: currentcolor; transition-duration: var(--dur-fast); } } .ds-nav a:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }"
+      "description": "The primary navigation written as a sentence, with quiet commas tucked against their words and a 1px underline on hover. Focus is a single ring, and the focused link's comma steps out of its way.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Primary\"><span class=\"ds-nav-item\"><a href=\"#\">Labs</a><span class=\"ds-nav-comma\" aria-hidden=\"true\">,</span></span><span class=\"ds-nav-item\"><a href=\"#\">Studio</a><span class=\"ds-nav-comma\" aria-hidden=\"true\">,</span></span><span class=\"ds-nav-item\"><a href=\"#\">Robotics</a><span class=\"ds-nav-comma\" aria-hidden=\"true\">,</span></span><span class=\"ds-nav-item\"><a href=\"#\">About</a></span></nav>",
+      "css": ".ds-nav { display: flex; flex-wrap: wrap; align-items: center; margin-inline-start: -5px; font: 400 1rem/1.5 var(--sans); color: var(--ink); } .ds-nav-item { display: inline-flex; align-items: center; } .ds-nav a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 5px 4px; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.32em; text-decoration-color: transparent; transition: text-decoration-color var(--dur-exit) ease; } .ds-nav-comma { margin-inline: -4px 0; color: var(--ink-quiet); } .ds-nav a:active { text-decoration-color: currentcolor; } @media (hover: hover) and (pointer: fine) { .ds-nav a:hover { text-decoration-color: currentcolor; transition-duration: var(--dur-fast); } } .ds-nav a:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; box-shadow: none; } .ds-nav-item:has(a:focus-visible) .ds-nav-comma { opacity: 0; }"
     },
     {
       "name": "Cairo clock",
@@ -395,18 +481,17 @@
     {
       "name": "Arm card",
       "kind": "card",
-      "refersTo": "card-shell",
-      "description": "One link per arm. Label row on the wall, a shell whose bezel fills with the arm's accent on hover, focus or press, and a panel that never changes. Shown for Labs; set --accent to var(--studio) or var(--robotics) for the others.",
-      "html": "<a class=\"ds-arm\" href=\"#\" style=\"--accent: var(--labs)\"><span class=\"ds-arm-head\"><span class=\"ds-arm-name\"><span class=\"ds-arm-dot\" aria-hidden=\"true\"></span>Labs</span><span class=\"ds-arm-action\">Enter Labs <span class=\"ds-arm-arrow\" aria-hidden=\"true\">↗</span></span></span><span class=\"ds-arm-shell\"><span class=\"ds-arm-fill\" aria-hidden=\"true\"></span><span class=\"ds-arm-panel\"><span class=\"ds-arm-tag\">Sample</span></span></span></a>",
-      "css": ".ds-arm { display: block; width: 320px; border-radius: 20px; color: var(--ink); text-decoration: none; transition: translate var(--dur-exit) var(--ease-out); } .ds-arm-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); min-height: 1.25rem; margin-bottom: var(--space-12); padding-inline: 10px; } .ds-arm-name { display: inline-flex; align-items: center; gap: var(--space-8); font: 500 0.75rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; } .ds-arm-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); } .ds-arm-action { display: inline-flex; align-items: center; gap: 6px; font: 500 0.875rem/1.25rem var(--sans); white-space: nowrap; } .ds-arm-arrow { transition: translate var(--dur-exit) var(--ease-out); } .ds-arm-shell { position: relative; display: block; aspect-ratio: 4 / 3; padding: 10px; border-radius: 20px; background: var(--bg-1); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--paper) 10%, transparent); overflow: clip; transition: scale var(--dur-press) var(--ease-out); } .ds-arm-fill { position: absolute; inset: 0; background: var(--accent); translate: 0 101%; transition: translate var(--dur-exit) var(--ease-out); } .ds-arm-panel { position: relative; display: block; height: 100%; border-radius: 12px; background: var(--bg-2); overflow: clip; } .ds-arm-tag { position: absolute; left: 12px; top: 10px; padding: 1px 6px; border-radius: 4px; background: var(--bg-2); color: var(--ink-quiet); font: 500 0.6875rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; } .ds-arm:active .ds-arm-shell { scale: 0.985; } .ds-arm:active .ds-arm-fill { translate: 0 0; } .ds-arm:focus-visible { outline: 2px solid var(--ink); outline-offset: 10px; box-shadow: 0 0 0 10px var(--black); transition: none; } .ds-arm:focus-visible .ds-arm-fill { translate: 0 0; transition: none; } @media (hover: hover) and (pointer: fine) { .ds-arm:hover { translate: 0 -16px; transition-duration: var(--dur-base); } .ds-arm:hover .ds-arm-fill { translate: 0 0; transition-duration: var(--dur-base); } .ds-arm:hover .ds-arm-arrow { translate: 2px -2px; transition-duration: var(--dur-fast); } } @media (prefers-reduced-motion: reduce) { .ds-arm, .ds-arm:hover { translate: none; transition: none; } .ds-arm-fill, .ds-arm:hover .ds-arm-fill, .ds-arm:active .ds-arm-fill, .ds-arm:focus-visible .ds-arm-fill { translate: none; opacity: 0; transition: opacity var(--dur-fast) ease; } .ds-arm:hover .ds-arm-fill, .ds-arm:active .ds-arm-fill, .ds-arm:focus-visible .ds-arm-fill { opacity: 1; } .ds-arm:hover .ds-arm-arrow { translate: none; } .ds-arm:active .ds-arm-shell { scale: 1; } }"
+      "refersTo": "arm-card",
+      "description": "A type-led door, one link per arm: name, one line (placeholder copy), the subdomain row, and an empty creature slot, with the card's light running through it and 28px past its foot. Hover, focus and press here show the CSS states; in the build they also wake the canvas grid border. In the build the light is masked by the wordmark's letter-stem gradient (--stems); where that is not available, as here, the bars run the full width. Shown for Labs; set --accent to var(--studio) or var(--robotics) for the others.",
+      "html": "<a class=\"ds-door\" href=\"#\" style=\"--accent: var(--labs)\"><span class=\"ds-door-name\">Labs</span><span class=\"ds-door-line\">Open-source work, design and product explorations, hardware experiments.</span><span class=\"ds-door-meta\"><span class=\"ds-door-dot\" aria-hidden=\"true\"></span><span class=\"ds-door-host\">labs.morad.com</span><span class=\"ds-door-arrow\" aria-hidden=\"true\">↗</span></span><span class=\"ds-door-slot\" aria-hidden=\"true\"></span></a>",
+      "css": ".ds-door { position: relative; isolation: isolate; display: grid; width: 405px; max-width: 100%; margin-bottom: 28px; padding: var(--space-24); background: var(--bg-1); color: var(--ink); text-decoration: none; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--paper) 10%, transparent); } .ds-door::before { --ds-light: var(--paper); content: ''; position: absolute; z-index: -1; inset: 0 0 -28px; opacity: 0.22; background: repeating-linear-gradient(90deg, var(--ds-light) 0 2px, transparent 2px 4px); -webkit-mask-image: var(--stems, linear-gradient(#000, #000)), linear-gradient(180deg, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.16) 42%, #000 calc(100% - 28px), transparent); mask-image: var(--stems, linear-gradient(#000, #000)), linear-gradient(180deg, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.16) 42%, #000 calc(100% - 28px), transparent); -webkit-mask-composite: source-in; mask-composite: intersect; pointer-events: none; transition: opacity var(--dur-exit) var(--ease-out); } .ds-door-name { font: 400 3.5rem/1 var(--serif); letter-spacing: -0.02em; } .ds-door-line { max-width: 34ch; margin-top: var(--space-12); color: var(--ink-soft); font: 400 0.9375rem/1.45 var(--sans); text-wrap: balance; } .ds-door-meta { display: flex; align-items: flex-start; gap: var(--space-8); min-height: 1.25rem; margin-top: var(--space-16); } .ds-door-dot { flex: none; width: 6px; height: 6px; margin-top: calc((1.25rem - 6px) / 2); border-radius: 50%; background: var(--accent); } .ds-door-host { min-width: 0; overflow-wrap: anywhere; font: 400 0.8125rem/1.25rem var(--mono); } .ds-door-arrow { flex: none; font: 500 0.875rem/1.25rem var(--sans); transition: translate var(--dur-exit) var(--ease-out); } .ds-door-slot { height: 132px; } @media (hover: hover) and (pointer: fine) { .ds-door:hover::before { --ds-light: color-mix(in srgb, var(--paper) 70%, var(--accent)); opacity: 0.4; transition-duration: var(--dur-base); } .ds-door:hover .ds-door-arrow { translate: 2px -2px; transition-duration: var(--dur-fast); } } .ds-door:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--paper) 10%, transparent); } .ds-door:focus-visible::before { --ds-light: color-mix(in srgb, var(--paper) 70%, var(--accent)); opacity: 0.4; transition: none; } .ds-door:active { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--paper) 10%, transparent), inset 0 0 0 1px var(--accent); } .ds-door:active::before { --ds-light: color-mix(in srgb, var(--paper) 70%, var(--accent)); opacity: 0.46; } @media (prefers-reduced-motion: reduce) { .ds-door::before, .ds-door:hover::before { transition-duration: var(--dur-fast); } .ds-door-arrow, .ds-door:hover .ds-door-arrow { translate: none; } }"
     },
     {
-      "name": "Placeholder tag",
-      "kind": "chip",
-      "refersTo": "placeholder-tag",
-      "description": "Marks a visual that is not real. Reads Sample, or Concept on the Robotics card. Shown in every environment.",
-      "html": "<span class=\"ds-tag\">Sample</span>",
-      "css": ".ds-tag { display: inline-block; padding: 1px 6px; border-radius: 4px; background: var(--bg-2); color: var(--ink-quiet); font: 500 0.6875rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }"
+      "name": "Grid border (geometry sample)",
+      "kind": "custom",
+      "description": "Geometry only: two rows of 5px square cells with a 2px gap, 4px outside the card's edge, all drawn at one level (Studio level 2, opacity 0.20). The built border is a canvas with five levels per arm, a ripple in, a slow shimmer that rests after 5s, a 200ms leave and a press pulse; none of that is shown here.",
+      "html": "<div class=\"ds-grid\" role=\"img\" aria-label=\"Grid border, geometry sample\"><div class=\"ds-grid-card\"></div></div>",
+      "css": ".ds-grid { position: relative; width: 327px; max-width: 100%; height: 257px; background: var(--bg-0); } .ds-grid::before { content: ''; position: absolute; inset: 0; opacity: 0.2; background: var(--studio); -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px), repeating-linear-gradient(180deg, #000 0 5px, transparent 5px 7px); mask-image: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px), repeating-linear-gradient(180deg, #000 0 5px, transparent 5px 7px); -webkit-mask-composite: source-in; mask-composite: intersect; } .ds-grid-card { position: absolute; inset: 16px; background: var(--bg-1); box-shadow: 0 0 0 4px var(--bg-0), inset 0 1px 0 color-mix(in srgb, var(--paper) 10%, transparent); }"
     },
     {
       "name": "Skip link",
@@ -415,38 +500,57 @@
       "description": "The first tab stop: a paper pill that is off screen until it has keyboard focus. Shown here in its focused position.",
       "html": "<a class=\"ds-skip\" href=\"#\">Skip to the three arms</a>",
       "css": ".ds-skip { display: inline-block; padding: var(--space-8) var(--space-16); border-radius: 999px; background: var(--paper); color: var(--black); font: 500 0.875rem/1.5 var(--sans); text-decoration: none; } .ds-skip:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; box-shadow: 0 0 0 4px var(--black); }"
+    },
+    {
+      "name": "Placeholder badge (development only)",
+      "kind": "chip",
+      "refersTo": "placeholder-badge",
+      "description": "Counts and lists the elements marked data-placeholder. Loaded only in development builds, never on a production page. Shown here in place; in the build it is fixed near the bottom-left corner. Placeholder copy is never outlined or tagged on the page itself.",
+      "html": "<details class=\"ds-badge\"><summary>Placeholder copy · 5 items</summary><ul><li>Headline: One team. Three ways to build.</li><li>Subline: Labs, Studio, Robotics. One senior team in Cairo.</li><li>Labs card line: Open-source work, design and product explorations, hardwa…</li><li>Studio card line: Client work: products, AI systems and internal systems.</li><li>Robotics card line: Construction robotics for interior finishing, after the b…</li></ul></details>",
+      "css": ".ds-badge { display: inline-block; max-width: 420px; padding: 6px 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg-2); color: var(--ink-soft); font: 400 0.75rem/1.5 var(--mono); } .ds-badge summary { cursor: pointer; white-space: nowrap; list-style: none; } .ds-badge summary::-webkit-details-marker { display: none; } .ds-badge ul { margin: 6px 0 0; padding: 6px 0 0; list-style: none; border-top: 1px solid var(--rule); color: var(--ink); } .ds-badge li + li { margin-top: 4px; } .ds-badge summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; box-shadow: 0 0 0 4px var(--black); }"
     }
   ],
   "narrative": {
     "northStar": "The Name Is the Window",
-    "overview": "The page is a near-black wall. The name \"Morad\" is cut through it at the scale of a newspaper masthead, as wide as the content column, and the only light on the page is what comes through its five letters: fine vertical bars of paper-white light inside the letters, and columns of the same light falling straight down from their stems onto everything below. Under the name sits one dateline row (a sentence of links, the live time in Cairo, a Contact pill) closed by a single hairline, then one statement, then three cards standing in the falling light, one per arm.\n\nThe system is dark only (`color-scheme: dark`, no theme toggle) and deliberately sparse: one material, one hairline, one tilted card, three families of type. Color is almost absent at rest. Each arm's accent appears as a 6 px dot and as a faint gel where the light reaches its card, and becomes strong only for the one card being pointed at, focused or pressed, at which moment the light in the name takes that arm's color too.\n\nThe page is finished at first paint. The server-rendered HTML and CSS draw the complete lit hero, a still made of gradients and a mask, with no image request and no script. On desktop pointers a WebGL layer later draws the same picture in the same place and adds a slow shimmer and a lamp that follows the pointer. Everything else keeps the still.",
+    "overview": "The page is a near-black wall. The name \"Morad\" is cut through it at the scale of a newspaper masthead, as wide as the content column, and the only light on the page is what comes through its five letters: fine vertical bars of paper-white light inside the letters, and columns of the same light falling straight down from their stems onto everything below. Under the name sits one dateline row (a sentence of links, the live time in Cairo, a Contact pill) closed by a single hairline, then one statement, then three doors standing in the falling light, one per arm.\n\nThe system is dark only (`color-scheme: dark`, no theme toggle) and deliberately sparse: one material, one hairline, three families of type. The doors are made of type: an arm's name, one line on what it does, and where the link goes, with empty room at the foot where the light that falls from the name passes through the card and a little way beyond it. Color is almost absent. At rest the page carries three 6 px dots of color and nothing else. An arm's color wakes only while that arm is pointed at, focused or pressed, as a border of small grid cells around its card and a warmer light inside it. The light in the name is paper-white at every moment.\n\nThe page is finished at first paint. The server-rendered HTML and CSS draw the complete lit hero, a still made of gradients and a mask, with no image request and no script. On desktop pointers a WebGL layer later draws the same picture in the same place and adds one thing: near the pointer, the bars of light in the name brighten and thicken. Everything else keeps the still. When nothing is being pointed at, nothing on the page is animating.",
     "keyCharacteristics": [
-      "One light source, one material: vertical bars of light, in the letters and falling from them.",
+      "One light source, one material: vertical bars of paper-white light, in the letters, falling from them, and passing through each card.",
       "A masthead, not a centered hero: name, dateline, statement, three ways in, all on one left edge.",
-      "Accents are rationed: dots and gels at rest, one arm strong at a time.",
-      "Serif for the name and the statement, mono for facts and labels, sans for the sentence nav and actions.",
-      "Light changes; objects barely move.",
-      "Complete without JavaScript, without WebGL, and with reduced motion."
+      "Doors, not screens: the cards are type, and they show nothing they do not have.",
+      "Color has one job: three dots at rest, one arm awake at a time.",
+      "Serif for the name, the statement and the arm names; mono for facts; sans for the sentence nav, the card lines and actions.",
+      "Light changes; objects do not move. Nothing lifts, tilts, fills or scales except the Contact pill under a press.",
+      "Complete without JavaScript, without WebGL, and with reduced motion. Idle when nothing moves."
     ],
     "rules": [
       {
-        "name": "The Dots and Gels Rule",
-        "body": "At rest an accent is only a 6 px dot before an arm's name and a faint gel where the falling light reaches that arm's card (10% accent in the still, behind the bar mask). Nothing else on the resting page is colored, including the Robotics wireframe, which is neutral grey until its card is active.",
+        "name": "The Three Dots Rule",
+        "body": "At rest, on a device with a hovering pointer, the only color on the page is three 6 px dots, one before each arm's subdomain. On touch there is no hover, so after a card has first come into view its grid border stays as a faint, still frame at its two lowest levels; that is the only other color a resting page may carry.",
         "section": "colors"
       },
       {
-        "name": "The One Arm at a Time Rule",
-        "body": "An accent becomes strong only for the card under the pointer, under keyboard focus, or being pressed: that card's shell fills with its accent and the light in the name is mixed 35% toward it. The other two arms stay at rest and are never dimmed.",
+        "name": "The Color Wakes With an Arm Rule",
+        "body": "An arm's color appears only while that arm is under the pointer, under keyboard focus or being pressed, and only in two places: the grid border around its card, and its card's own light, which rises from 0.22 to 0.4 opacity and takes 30% of the accent (0.14 to 0.3 when the cards are stacked). The other two arms stay at rest and are never dimmed.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paper Light Rule",
+        "body": "The light in the name and on the wall is Lamp Paper at every moment. It never takes an arm's color, in the still or in the live scene. There are no gels and no tint.",
         "section": "colors"
       },
       {
         "name": "The No Text on Accent Rule",
-        "body": "No text is set on an accent ground, and no accent is used as a text color. The accent fill lives in the shell's bezel, under a Panel Black panel that never changes; the card's name and action sit outside the shell on Wall Black.",
+        "body": "No text is set on an accent ground, and no accent is used as a text color. Text is Warm Paper Ink or Soft Ink on Wall Black or Shell Black in every state.",
+        "section": "colors"
+      },
+      {
+        "name": "The Equal Brightness Rule",
+        "body": "The three accents are matched by brightness, not by opacity. The grid border gives each arm its own opacity ramp: blue, the darkest, runs highest; yellow, the lightest, runs lowest and hands its faint levels to Robotics Amber.",
         "section": "colors"
       },
       {
         "name": "The Field Cap Rule",
-        "body": "Light that falls behind text is limited so the text stays readable. In the shader the falling light is clamped to 0.17 of Lamp Paper over Wall Black; in the still the shafts are a layer at 0.13 opacity (0.2 below 1024 px). No text is ever placed over the lit letters themselves.",
+        "body": "Light that falls behind text is limited so the text stays readable. In the shader the falling light is clamped to 0.17 of Lamp Paper over Wall Black; in the still the shafts are a layer at 0.13 opacity (0.2 below 1024 px). Inside a card the light is held to 16% of its strength through the upper 42% of the card, where the text sits. No text is ever placed over the lit letters themselves.",
         "section": "colors"
       },
       {
@@ -461,49 +565,82 @@
       },
       {
         "name": "The Mono Is for Facts Rule",
-        "body": "Uppercase tracked mono appears only as a card's arm name and as a placeholder tag. Sentence-case mono carries the clock, the subline and the subdomains. Mono is never used for the nav or for a call to action.",
+        "body": "Mono carries the clock, the subline and the subdomains, in sentence case or lower case as written. There is no uppercase tracked label anywhere. Mono is never used for the nav, an arm's name or a call to action.",
+        "section": "typography"
+      },
+      {
+        "name": "The Name Leads Rule",
+        "body": "A card begins with its arm's name. No small labeled row sits above it; the subdomain row is the last line of text, so the card reads in its natural order: what it is, what it does, where it goes.",
         "section": "typography"
       },
       {
         "name": "The Measure Follows the Name Rule",
-        "body": "The content column is `min(1312px, 50svh * 2.9372)` wide plus two gutters, where 2.9372 is the wordmark's aspect ratio. On a short screen the name is capped at half the viewport height, and the whole column narrows with it, so the dateline, the statement and the cards always end on the name's right edge. The column is never wider than 1312 px and is centered.",
+        "body": "The content column is `min(1312px, 50svh * 2.9372)` wide plus two gutters, where 2.9372 is the wordmark's aspect ratio. On a short screen the name is capped at half the viewport height, and the whole column narrows with it, so the dateline, the statement and the cards always end on the name's right edge. The column is never wider than 1312 px and is centered. The one exception is a short landscape screen, where the name is capped at 36svh and the column keeps its width.",
+        "section": "layout"
+      },
+      {
+        "name": "The Border Lives in the Gap Rule",
+        "body": "A card's grid border is drawn outside the card, so the space around every card is kept clear for it: about 17 px on each side. Column gaps are 48 px and 40 px, stacked rows are 40 px and 48 px apart, and the phone gutter is 24 px so a border clears the screen edge.",
         "section": "layout"
       },
       {
         "name": "The Light Is the Depth Rule",
-        "body": "Surfaces are flat. Nothing floats on a drop shadow or a blur. A surface is separated from the wall by a step of tone (Wall, Shell, Panel) and by the light that reaches it.",
+        "body": "Surfaces are flat. Nothing floats on a drop shadow or a blur. A card is separated from the wall by one step of tone (Wall Black to Shell Black), by its caught edge, and by the light that passes through it.",
         "section": "elevation"
       },
       {
         "name": "The Striations Never Smooth Rule",
-        "body": "Light is always drawn as bars. There is no smooth glow, mesh gradient or soft bloom anywhere in the system; even the gels are seen through the bar mask.",
+        "body": "Light is always drawn as bars. There is no smooth glow, mesh gradient or soft bloom anywhere in the system; even the handoff curtain is bars.",
         "section": "elevation"
+      },
+      {
+        "name": "The Light Passes Through Rule",
+        "body": "Light is never boxed. A card's light is the columns that actually fall from the name across that card: it runs through the whole card and carries on 28 px past its foot before fading, like light under a door. It never stops on an edge and never fills a rectangle of its own.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Doors Show Nothing They Do Not Have Rule",
+        "body": "A card contains only what is true today: the arm's name, one line on what it does, and where the link goes. There is no device frame, no drawn stand-in, no \"Sample\" or \"Concept\" tag and no image. Room kept for something that does not exist yet stays empty.",
+        "section": "components"
       }
     ],
     "dos": [
-      "Do draw light as vertical bars: a 2 px line every 4 px at 1x and a 1.5 px line every 3.5 px on dense screens, with the gap at half brightness.",
+      "Do draw light as vertical bars: a 2 px line every 4 px at 1x, a 1.5 px line every 3.5 px on dense screens, and a 1 px line every 3 px below 480 px wide.",
       "Do keep the content column at `min(1312px, 50svh * 2.9372)` so every block ends on the name's right edge, and update 2.9372 if the wordmark outline is regenerated.",
+      "Do lead a card with its arm's name, then one line, then the subdomain row, and leave the creature slot empty until a creature exists.",
+      "Do let a card's light run through the whole card and 28 px past its foot, masked by the letter stems that actually cross it.",
+      "Do keep about 17 px of clear wall around every card for its grid border.",
+      "Do give each arm its own opacity ramp in the grid border, and draw the faint Robotics levels in `--robotics-dim`.",
       "Do start every entrance from a visible, readable state. Only the subline may start from 0 opacity.",
       "Do read hover from an element that does not move, and keep hover styles inside `@media (hover: hover) and (pointer: fine)`.",
-      "Do show the focused state at once: `transition: none` on `:focus-visible`, and no curtain on keyboard activation.",
-      "Do give every motion a reduced-motion form that is a finished still: no translation, rotation or scale, color and opacity changes at 160 ms.",
+      "Do show the focused state at once: outline, light and grid with no transition, and no curtain on keyboard activation.",
+      "Do give every motion a reduced-motion form that is a finished still: no translation or scale, color and opacity changes at 160 ms, one fixed grid.",
       "Do build the first paint from HTML and CSS only, and let WebGL take over from it in one frame on desktop pointers.",
+      "Do stop every loop when nothing is changing: draw on demand, rest the grid after 5 s, and draw nothing off screen.",
       "Do keep every target at least 44 px tall, extending the hit area invisibly when the control is smaller.",
-      "Do mark anything that is not real with `data-placeholder` in code or a visible \"Sample\" or \"Concept\" tag on the page.",
-      "Do use the three curves and seven durations in `tokens.css`; exits use 200 ms, entrances 240 ms."
+      "Do mark anything that is not real with `data-placeholder` and a short label, and track it with the development-only badge.",
+      "Do use the three curves and seven durations in `tokens.css`; exits use 200 ms."
     ],
     "donts": [
       "Don't set text on an accent ground or use an accent as a text color.",
-      "Don't show more than one arm's accent at strength at a time, and don't dim the other two cards.",
-      "Don't color anything at rest beyond the three dots and the three gels.",
+      "Don't color anything at rest beyond the three 6 px dots (and, on touch, the faint held grid).",
+      "Don't tint the light in the name or on the wall. It is paper-white at every moment.",
+      "Don't wake more than one arm at a time, and don't dim the other two cards.",
+      "Don't put a frame, bezel, drawn stand-in, tag or image in a card, and don't fill the creature slot with a substitute.",
+      "Don't lift, tilt, fill or scale a card, or swap its text, on hover, focus or press.",
+      "Don't put a small labeled row above a card's name.",
+      "Don't box the light: no rectangle of striations, and no bars that stop on a card's edge.",
+      "Don't add a second pointer response to the name: no shimmer, lamp, lean or color.",
       "Don't add a fourth easing curve, and don't use `ease-in`.",
-      "Don't animate the focus ring or anything else in response to the keyboard.",
+      "Don't animate anything in response to the keyboard.",
       "Don't draw light as a smooth glow, a mesh gradient or a blur; and don't add drop shadows.",
       "Don't place text over the lit letters, and don't let the falling light behind text exceed the cap.",
       "Don't load the WebGL scene on touch devices, with Save-Data, or with reduced motion.",
-      "Don't let anything move on its own for more than a few seconds: the light settles after 5 s without activity and stops while off screen or in a background tab.",
+      "Don't add a library that runs a loop every frame. The page requests zero animation frames at rest.",
+      "Don't let anything move on its own for more than 5 s.",
       "Don't delay or intercept a card's navigation for the sake of an animation.",
-      "Don't add a second hairline, a second tilted element, or a second typeface per role.",
+      "Don't outline or tag placeholder copy on the page.",
+      "Don't add a second hairline or a second typeface per role.",
       "Don't put an invented number, date, client or claim on the page. The only number in this hero is the real time in Cairo."
     ]
   }
