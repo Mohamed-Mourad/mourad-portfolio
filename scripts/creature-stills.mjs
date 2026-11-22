@@ -24,6 +24,7 @@ mkdirSync(OUT, { recursive: true });
 const server = spawn(`pnpm --filter @morad/creatures exec vite --config dev/vite.config.ts --port ${PORT}`, {
   shell: true,
   stdio: "ignore",
+  env: { ...process.env, NO_HMR: "1" },
 });
 const base = `http://localhost:${PORT}/`;
 for (let i = 0; i < 120; i++) {

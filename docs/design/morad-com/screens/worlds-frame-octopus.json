@@ -1,0 +1,30 @@
+[
+  {
+    "name": "octopus",
+    "w": 272,
+    "frames": 9610,
+    "maxOver": 0,
+    "nearShare": 15.99
+  },
+  {
+    "name": "octopus",
+    "w": 405,
+    "frames": 9610,
+    "maxOver": 0,
+    "nearShare": 5.98
+  },
+  {
+    "name": "octopus",
+    "w": 607,
+    "frames": 9610,
+    "maxOver": 0,
+    "nearShare": 0.09
+  },
+  {
+    "name": "octopus",
+    "w": 959,
+    "frames": 9610,
+    "maxOver": 0,
+    "nearShare": 0
+  }
+]

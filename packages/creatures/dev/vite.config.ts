@@ -10,7 +10,9 @@ const mono = slash(realpathSync(path.join(repo, "apps/morad/node_modules/geist/d
 
 export default defineConfig({
   root: import.meta.dirname,
-  server: { port: 4320, strictPort: true, fs: { allow: [repo] } },
+  // NO_HMR=1 (the review scripts): no hot reload or file watching, so an edit elsewhere in the
+  // repo never reloads a page in the middle of a capture.
+  server: { port: 4320, strictPort: true, fs: { allow: [repo] }, ...(process.env.NO_HMR ? { hmr: false, watch: null } : {}) },
   publicDir: false,
   define: { __REPO__: JSON.stringify(repo) },
   plugins: [

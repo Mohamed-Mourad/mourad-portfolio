@@ -52,7 +52,7 @@ const FOLLOW = {
 const PANS = [{}, { px: -140 }, { px: 140 }, { py: -48 }, { py: 48 }, { px: -140, py: 48 }, { px: 140, py: 48 }];
 const ARM = { butterfly: "studio", spider: "robotics", octopus: "labs" };
 
-const server = spawn(`pnpm --filter @morad/creatures exec vite --config dev/vite.config.ts --port ${PORT}`, { shell: true, stdio: "ignore" });
+const server = spawn(`pnpm --filter @morad/creatures exec vite --config dev/vite.config.ts --port ${PORT}`, { shell: true, stdio: "ignore", env: { ...process.env, NO_HMR: "1" } });
 const base = `http://localhost:${PORT}/`;
 for (let i = 0; i < 120; i++) {
   if (await fetch(base).then((r) => r.ok).catch(() => false)) break;

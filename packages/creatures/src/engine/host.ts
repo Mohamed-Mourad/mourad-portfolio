@@ -212,6 +212,8 @@ export class Specimen {
       return false;
     }
     this.resize();
+    // The still is the centre pose (06, after founder review): be in it before anything can draw.
+    if (this.mode === "card") creature.centre(this.input(0));
     const glCanvas = creature.glCanvas;
     if (glCanvas) {
       const lost = (event: Event) => {

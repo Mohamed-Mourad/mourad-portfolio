@@ -9,6 +9,10 @@ export type CrabState = "WANDER" | "THREAT" | "FLEE" | "HIDDEN";
 /** One part to draw: the renderer's item, before it is given its mesh name. */
 export type Part = { mesh: "sphere"; model: Mat4; scale: number[]; tone: number; pattern: number; shape?: number };
 
+export type CrabPose = { p: Vec2; yaw: number; claws: number; sink: number; gait: number };
+/** The crab's rest pose in the centre pose: hidden, sunk, claws in, side-on. */
+const REST = { yaw: 1.9, claws: 0.08, sink: 0.7 };
+
 export class Crab {
   p: Vec2 = [0.7, 0.05];
   yaw = new Spring(1.9, 4, 1);
@@ -21,21 +25,48 @@ export class Crab {
   sink = new Spring(0, 3, 1);
   v: Vec2 = [0, 0];
   alarmT = -9;
+  /** Stop (06, after founder review): it goes to its hiding place and stays there, claws still. */
+  held = false;
 
   constructor(private rand: () => number) {}
 
   z() { return ground(this.p[0], this.p[1]) + 0.032 - this.sink.x * 0.05; }
 
   // the nearest hiding place: the foot of a rock on the side away from the danger
-  hideSpot(from: readonly number[]): Vec2 | null {
+  hideSpot(from: readonly number[], at: readonly number[] = this.p): Vec2 | null {
     let best: Vec2 | null = null, bd = 9;
     for (const k of [0, 1, 4, 10, 11]) {
       const [c, s] = ROCKS[k]!, away = v3.norm([c[0] - from[0]!, c[1] - from[1]!, 0]), p: Vec2 = [c[0] + away[0] * (s[0] + 0.06), c[1] + away[1] * (s[1] + 0.06)];
-      const d = Math.hypot(p[0] - this.p[0], p[1] - this.p[1]) + (Math.hypot(p[0] - from[0]!, p[1] - from[1]!) < 0.5 ? 2 : 0);
+      const d = Math.hypot(p[0] - at[0]!, p[1] - at[1]!) + (Math.hypot(p[0] - from[0]!, p[1] - from[1]!) < 0.5 ? 2 : 0);
       if (d < bd && p[1] < 1.2) { bd = d; best = p; }
     }
     return best;
   }
+  /** Stop: to `spot` (its hiding place) and stay there. */
+  hide(spot: Vec2) {
+    this.held = true; this.state = "FLEE"; this.goal = [spot[0], spot[1]];
+  }
+  /** Stop cleared: it comes out again on its own time. */
+  release(t: number) {
+    if (!this.held) return;
+    this.held = false;
+    if (this.state === "HIDDEN") this.until = t + 1.5; else { this.state = "WANDER"; this.goal = null; }
+  }
+  /** The rest pose (the centre pose's crab): hidden at `spot`, sunk, claws in. */
+  rest(spot: Vec2) {
+    this.held = true; this.state = "HIDDEN"; this.goal = [spot[0], spot[1]]; this.p = [spot[0], spot[1]]; this.v = [0, 0]; this.gait = 0;
+    this.yaw.target = this.yaw.x = REST.yaw; this.claws.target = this.claws.x = REST.claws; this.sink.target = this.sink.x = REST.sink;
+    this.yaw.v = this.claws.v = this.sink.v = 0;
+  }
+  /** Eases the pose toward the rest pose at `spot` by k (0..1); 1 is exact. */
+  blendRest(spot: Vec2, k: number, from: CrabPose) {
+    const ty = REST.yaw + 2 * Math.PI * Math.round((from.yaw - REST.yaw) / (2 * Math.PI)), tg = 2 * Math.PI * Math.round(from.gait / (2 * Math.PI));
+    this.p = [from.p[0] + (spot[0] - from.p[0]) * k, from.p[1] + (spot[1] - from.p[1]) * k];
+    this.yaw.x = from.yaw + (ty - from.yaw) * k; this.claws.x = from.claws + (REST.claws - from.claws) * k; this.sink.x = from.sink + (REST.sink - from.sink) * k; this.gait = from.gait + (tg - from.gait) * k;
+    this.yaw.v = this.claws.v = this.sink.v = 0; this.v = [0, 0];
+    if (k >= 1) this.rest(spot);
+  }
+  pose(): CrabPose { return { p: [this.p[0], this.p[1]], yaw: this.yaw.x, claws: this.claws.x, sink: this.sink.x, gait: this.gait }; }
   flee(from: readonly number[], t: number) {
     if (this.state === "FLEE" || this.state === "HIDDEN") return;
     this.state = "FLEE"; this.goal = this.hideSpot(from); this.alarmT = t;
@@ -45,7 +76,7 @@ export class Crab {
     const rand = this.rand, t = (this.t += dt);
     // the light: it squares up to it and lifts its claws
     const ld = lamp ? Math.hypot(lamp[0]! - this.p[0], lamp[1]! - this.p[1], (lamp[2]! - this.z()) * 0.6) : 9;
-    if (this.state === "WANDER" || this.state === "THREAT") { if (ld < 0.42) this.state = "THREAT"; else if (this.state === "THREAT") { this.state = "WANDER"; this.goal = null; } }
+    if (!this.held && (this.state === "WANDER" || this.state === "THREAT")) { if (ld < 0.42) this.state = "THREAT"; else if (this.state === "THREAT") { this.state = "WANDER"; this.goal = null; } }
     let speed = 0, face = this.yaw.x;
     if (this.state === "WANDER") {
       const g0 = this.goal;
@@ -64,12 +95,12 @@ export class Crab {
       face = Math.atan2(lamp[1]! - this.p[1], lamp[0]! - this.p[0]); this.goal = [this.p[0] - Math.cos(face) * 0.2, this.p[1] - Math.sin(face) * 0.2]; speed = 0.05;
     } else if (this.state === "FLEE") {
       speed = 0.78; this.sink.set(0);
-      if (!this.goal || Math.hypot(this.goal[0] - this.p[0], this.goal[1] - this.p[1]) < 0.05) { this.state = "HIDDEN"; this.until = t + 5 + rand() * 3; }
+      if (!this.goal || Math.hypot(this.goal[0] - this.p[0], this.goal[1] - this.p[1]) < (this.held ? 1e-4 : 0.05)) { this.state = "HIDDEN"; this.until = t + 5 + (this.held ? 0 : rand() * 3); }
     } else if (this.state === "HIDDEN") {
       this.sink.set(0.7);
-      if (t > this.until && (!oc || Math.hypot(oc.p[0]! - this.p[0], oc.p[1]! - this.p[1]) > 0.7)) { this.state = "WANDER"; this.goal = null; }
+      if (!this.held && t > this.until && (!oc || Math.hypot(oc.p[0]! - this.p[0], oc.p[1]! - this.p[1]) > 0.7)) { this.state = "WANDER"; this.goal = null; }
     }
-    this.claws.set(this.state === "THREAT" ? 1 : this.state === "FLEE" ? 0.5 : 0.08 + 0.08 * Math.sin(t * 1.3));
+    this.claws.set(this.held && this.state === "HIDDEN" ? REST.claws : this.state === "THREAT" ? 1 : this.state === "FLEE" ? 0.5 : 0.08 + 0.08 * Math.sin(t * 1.3));
     // crabs walk sideways: the body turns so its side faces the way it goes
     if (this.goal && speed > 0) {
       const dx = this.goal[0] - this.p[0], dy = this.goal[1] - this.p[1], L = Math.hypot(dx, dy);

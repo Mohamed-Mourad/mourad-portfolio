@@ -33,7 +33,7 @@ precision highp float; out vec4 o; void main(){ o=vec4(1.); }`;
 const FS_SOLID = `#version 300 es
 precision highp float; precision highp sampler2DShadow;
 in vec3 vWP, vN, vL; in vec2 vUV; layout(location=0) out vec4 o; layout(location=1) out vec4 oFlag;
-uniform vec3 uCam, uLight, uKey, uGaze; uniform float uTone, uSat, uRamp, uPattern, uTime, uNoise, uBlink, uPupil, uFlag; uniform vec4 uSkin, uLamp, uCamo; uniform vec2 uFog, uHeight; uniform vec4 uWater;
+uniform vec3 uCam, uLight, uKey, uGaze; uniform float uTone, uSat, uRamp, uPattern, uTime, uNoise, uBlink, uPupil, uFlag; uniform vec4 uSkin, uLamp, uCamo; uniform vec2 uFog, uHeight; uniform vec4 uWater, uClear;
 uniform mat4 uLVP; uniform sampler2DShadow uShadow;
 float h3(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
 float vn(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
@@ -73,6 +73,8 @@ void main(){ if(uPattern>12.5){ o=water(); oFlag=vec4(0.); return; }   // the wa
     float b=0.58-(m-0.5)*(0.3+0.4*uSkin.x)-net*(0.1+0.16*uSkin.x)-chrom*(0.06+0.12*uSkin.x)+pap*0.12-cloud*0.38;
     b=mix(b,b*0.42,uSkin.y); b=mix(b,0.95,uSkin.z);
     tone=b*lam*(uTone/0.62)+spec*0.5*(uTone/0.62)+rim*0.5+cst*0.16; ramp=0.38+0.32*m+0.12*blot+(1.-ndv)*0.2+spec*0.15+rim*0.25-uSkin.y*0.2+uSkin.z*0.25;
+    // card: the animal is the clearest thing in the band (founder review): a cool fill and a stronger rim lift its skin off the dark rocks
+    if(uClear.w>0.5) tone+=uClear.x*(0.07+0.5*rim+0.1*max(N.z,0.))*(1.-uCamo.x);
     sat=clamp(0.26+blot*(0.3+0.5*uSkin.x)+net*0.3+chrom*0.5*uSkin.x+cloud*0.6+uSkin.y*0.45+rim*0.3,0.,1.)*(1.-uSkin.z*0.8);
     if(sk>0.){ tone=mix(tone,mix(0.74,0.24,inner)*lam+spec*0.5,sk); ramp=mix(ramp,0.8,sk); sat=mix(sat,0.12,sk); }
     // camouflage: the colour and texture of its cover, a shade lighter and a little bluer so it can still be found
@@ -99,7 +101,9 @@ void main(){ if(uPattern>12.5){ o=water(); oFlag=vec4(0.); return; }   // the wa
   if(uPattern>11.5){ float rings=0.5+0.5*sin(vL.x*140.+vn(vL*6.)*2.), crust=smoothstep(0.55,0.8,vn(vL*14.))*smoothstep(0.05,-0.12,vL.z), band=smoothstep(0.012,0.,abs(vL.x-0.66))+smoothstep(0.012,0.,abs(vL.x-0.12));   // an old glazed jar: throwing rings, a worn band, crust where it meets the sand
     float gl=pow(max(dot(N,normalize(Lk+V)),0.),70.)*sh*1.2+specL*1.6;
     tone=uTone*lam*(0.86+0.14*rings)*(1.-0.35*crust)*(1.-0.3*band)+gl*0.9+rim*0.3; ramp=0.42+0.12*rings+band*0.25; sat=0.1+band*0.25+dl*0.2;
-    if(backF) { tone=0.035+0.05*dl; ramp=0.1; sat=0.; } }   // inside the mouth: dark
+    if(backF) { tone=0.035+0.05*dl; ramp=0.1; sat=0.; }   // inside the mouth: dark
+    // card: a little of the light from above catches the glaze, so the body reads round and the rim and lip read (founder review)
+    else if(uClear.w>0.5){ float gz=pow(max(dot(N,normalize(vec3(0.,0.,1.)+V)),0.),22.); tone+=uClear.z*(0.14*max(N.z,0.)+0.6*gz)*(1.-0.35*crust); ramp+=uClear.z*0.4*gz; } }
   // card: the water's light falls off with height above the seabed, so the world behind the text is dark (06 section 1)
   if(uPattern>6.5&&uPattern<8.5) tone*=1.-0.85*smoothstep(uHeight.x,uHeight.y,vWP.z);
   // the deep: far things fade into the dark water
@@ -121,7 +125,7 @@ type Mesh = { v: WebGLVertexArrayObject; count: number; bufs: Partial<Record<"aP
 export type Item = { mesh: MeshName; model?: Mat4; scale?: readonly number[]; tone: number; pattern?: number; cast?: boolean; noise?: number; shape?: number; sqz?: number; sat?: number; ramp?: number; flag?: number };
 export type DrawArgs = {
   VP: Mat4; cam: Vec3; items: Item[]; fw: number; fh: number; light: Vec3; key: Vec3; LVP: Mat4; skin: number[]; gaze: Vec3;
-  time: number; blink: number; pupil: number; lamp: number[]; fog: number[]; height: number[]; water: number[]; camo: number[]; jarOn: number;
+  time: number; blink: number; pupil: number; lamp: number[]; fog: number[]; height: number[]; water: number[]; clear: number[]; camo: number[]; jarOn: number;
   lines: Omit<LinesParams, "ink" | "ramp"> & { bg: readonly number[] };
 };
 
@@ -271,7 +275,7 @@ export class Renderer {
       gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
     }
   }
-  draw({ VP, cam, items, fw, fh, light, key, LVP, skin, gaze, time, blink, pupil, lamp, fog, height, water, camo, jarOn, lines }: DrawArgs) {
+  draw({ VP, cam, items, fw, fh, light, key, LVP, skin, gaze, time, blink, pupil, lamp, fog, height, water, clear, camo, jarOn, lines }: DrawArgs) {
     const gl = this.gl;
     this.mask.ensure(fw, fh);
     for (const pr of [this.pS, this.pD]) { gl.useProgram(pr.p); gl.uniform3f(pr.u.uJO ?? null, JAR.o[0], JAR.o[1], JAR.zc); gl.uniform3f(pr.u.uJA ?? null, JAR.ax[0], JAR.ax[1], 0); gl.uniform1f(pr.u.uJOn ?? null, jarOn); }
@@ -293,7 +297,7 @@ export class Renderer {
     gl.useProgram(S.p);
     gl.uniformMatrix4fv(u.uVP ?? null, false, VP); gl.uniform3fv(u.uCam ?? null, cam); gl.uniform3fv(u.uLight ?? null, light); gl.uniform3fv(u.uKey ?? null, key); gl.uniformMatrix4fv(u.uLVP ?? null, false, LVP);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.sdepth); gl.uniform1i(u.uShadow ?? null, 1); gl.activeTexture(gl.TEXTURE0); gl.uniform1f(u.uBlink ?? null, blink); gl.uniform1f(u.uPupil ?? null, pupil);
-    gl.uniform4fv(u.uSkin ?? null, skin); gl.uniform3fv(u.uGaze ?? null, gaze); gl.uniform1f(u.uTime ?? null, time); gl.uniform4fv(u.uLamp ?? null, lamp); gl.uniform2fv(u.uFog ?? null, fog); gl.uniform2fv(u.uHeight ?? null, height); gl.uniform4fv(u.uWater ?? null, water); gl.uniform4fv(u.uCamo ?? null, camo);
+    gl.uniform4fv(u.uSkin ?? null, skin); gl.uniform3fv(u.uGaze ?? null, gaze); gl.uniform1f(u.uTime ?? null, time); gl.uniform4fv(u.uLamp ?? null, lamp); gl.uniform2fv(u.uFog ?? null, fog); gl.uniform2fv(u.uHeight ?? null, height); gl.uniform4fv(u.uWater ?? null, water); gl.uniform4fv(u.uClear ?? null, clear); gl.uniform4fv(u.uCamo ?? null, camo);
     for (const it of items) {
       const m = this.meshes[it.mesh]; gl.bindVertexArray(m.v);
       gl.uniformMatrix4fv(u.uModel ?? null, false, it.model || I4); gl.uniform3fv(u.uScale ?? null, it.scale || ONE);

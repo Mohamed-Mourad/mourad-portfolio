@@ -48,7 +48,7 @@ export type Pose = { kind: PoseKind; stiff: number; wave: number; tv?: Vec3 | nu
 type RockHide = { kind: "rock"; k: number; spot: Vec3; side: Vec3; face: number; out: Vec3; cost: number };
 type Hide = { kind: "jar"; cost?: number } | RockHide;
 type DenPhase = "go" | "enter" | "hide" | "peek" | "exit";
-type Den = { phase: DenPhase; t0: number; fast: boolean; hide: Hide; from?: Vec3; peek?: number };
+type Den = { phase: DenPhase; t0: number; fast: boolean; hide: Hide; from?: Vec3; peek?: number; toCentre?: boolean };
 type RoamKind = "rock" | "sand" | "jar" | "cruise" | "collect" | "garden" | "home" | "crab";
 type Roam = { kind: RoamKind; rock?: number; goal?: Vec2; z?: number; look?: Vec3; probe?: () => Vec3; dig?: boolean; swim?: boolean; dur?: number; phase: "go" | "probe"; t0: number };
 type Hunt = { phase: "stalk" | "pounce" | "grope"; t0: number; from?: Vec3; to?: Vec2; spooked?: boolean; slow?: boolean; nextT?: number };
@@ -68,7 +68,34 @@ export type OInput = {
   leave?: boolean;
   /** Touch sleep: stay in the jar once home. */
   hold?: boolean;
+  /** Stop (06, after founder review): crawl to the centre of the sand and rest there. */
+  stop?: boolean;
+  /**
+   * Card: where the body can be framed (06, after founder review: it never leaves its card). For a
+   * place's depth and height, the world x range and the nearest y its body may take.
+   */
+  box?: (y: number, z: number) => { x0: number; x1: number; y0: number; y1: number };
+  /** Card: keeps an arm point where the frame can show it (sideways about the body, and above the card's foot). */
+  wall?: (p: Vec3, r: number) => void;
 };
+
+/** The centre pose (stopped, and the still): where it rests, facing the viewer, arms relaxed on the sand. */
+export const CENTRE: Vec2 = [0, 0.1];
+const CENTRE_YAW = -Math.PI / 2;
+/** Stop: the last approach eases into the centre pose over this long (s). */
+const SETTLE = 0.5;
+/** Stop: travel speed caps, crawling and swimming (units/s), and how firmly it closes in. */
+const STOP_CRAWL = 0.4, STOP_SWIM = 0.8, STOP_GAIN = 1.8;
+/** Body springs at rest: the centre pose's colour and life (no breath or ripple: the frame is still). */
+type RestSprings = { sq: number; dark: number; pale: number; mottle: number; cloud: number; breath: number; live: number; camo: number; pupil: number };
+export type BodyPose = { p: Vec3; yaw: number; m: Vec3; arms: Vec3[][]; s: RestSprings; gaze: Vec3; blink: number; contract: number };
+const REST_SPRINGS: RestSprings = { sq: 1, dark: 0, pale: 0, mottle: 0.45, cloud: 0, breath: 0, live: 0, camo: 0, pupil: 0.18 };
+/** Card frame: goals stay this far (units) inside where the frame can show the body, so it turns back before the edge. */
+const TURN = 0.15;
+/** Card frame: how fast the body is eased back inside the frame's reach (units/s). */
+const BOX_SPEED = 0.8;
+/** The centre pose keeps its arms within this box about CENTRE (units), so it fits the narrowest card (272 px). */
+const REST_REACH = { x: 0.5, yFront: 0.45 };
 
 export class Octopus {
   p: Vec3 = [INSIDE[0], INSIDE[1], INSIDE[2]];
@@ -124,6 +151,15 @@ export class Octopus {
   pose: Pose = { kind: "tuck", stiff: 0.9, wave: 0.2 };
   private jetAcc = 0;
   private armTop = Infinity;
+  private wall: OInput["wall"] = undefined;
+  private box: OInput["box"] = undefined;
+  /** Stop: on its way to the centre. */
+  stopping = false;
+  /** In the centre pose and holding it (stopped, or the still before play). */
+  resting = false;
+  private settle: { t: number; from: BodyPose; crab: import("./crab").CrabPose | null } | null = null;
+  private stopT = 0;
+  private restCache: BodyPose | null = null;
 
   constructor(private rand: () => number) {
     this.goal = this.p.slice();
@@ -195,6 +231,7 @@ export class Octopus {
         const an = base + sd, d: Vec2 = [Math.cos(an), Math.sin(an)], er = 1 / Math.hypot(d[0] / sz[0], d[1] / sz[1]), sp: Vec2 = [c[0] + d[0] * (er + 0.23), c[1] + d[1] * (er + 0.23)];
         if (sp[0] < BOUND.x0 || sp[0] > BOUND.x1 || sp[1] < BOUND.y0 || sp[1] > BOUND.y1) continue;
         const z = ground(sp[0], sp[1]) + SIT_Z * 0.72, q: Vec3 = [sp[0], sp[1], z], q0 = q.slice();
+        if (this.box) { const b = this.box(sp[1], z); if (sp[0] < b.x0 || sp[0] > b.x1 || sp[1] < b.y0) continue; }
         pushRocks(q, 0.2);
         if (v3.len(v3.sub(q, q0)) > 0.05) continue;
         const J = jarLocal(q);
@@ -243,6 +280,94 @@ export class Octopus {
     if (D && D.hide.kind === "jar" && (D.phase === "go" || D.phase === "enter" || D.phase === "hide")) return;
     this.dropHeld(); this.endProbe(); this.endSteps(); this.endHug(); this.release(this.touchArm); this.touchArm = null; this.hunt = null; this.roam = null;
     this.den = { phase: "go", t0: this.t, fast: false, hide: { kind: "jar" } };
+  }
+  // ---------------------------------------------------------------- the centre pose and the stop (06, after founder review)
+  /** Where the crab hides in the centre pose (set by the creature). */
+  crabSpot: Vec2 = [0.7, 0.05];
+  poseOf(): BodyPose {
+    return {
+      p: [this.p[0], this.p[1], this.p[2]], yaw: this.yaw.x, m: [this.m[0], this.m[1], this.m[2]], arms: this.arms.map((a) => a.pts.map((q) => [q[0], q[1], q[2]] as Vec3)),
+      s: { sq: this.sq.x, dark: this.dark.x, pale: this.pale.x, mottle: this.mottle.x, cloud: this.cloud.x, breath: this.breath.x, live: this.live.x, camo: this.camo.x, pupil: this.pupil.x },
+      gaze: [this.gaze[0], this.gaze[1], this.gaze[2]], blink: this.blink, contract: this.contract,
+    };
+  }
+  private springs() { return { sq: this.sq, dark: this.dark, pale: this.pale, mottle: this.mottle, cloud: this.cloud, breath: this.breath, live: this.live, camo: this.camo, pupil: this.pupil }; }
+  /** Sets the body to `a` blended toward `b` by k (k = 1: exactly b, springs at rest there). */
+  private applyPose(a: BodyPose, b: BodyPose, k: number) {
+    const L = (x: number, y: number) => x + (y - x) * k;
+    this.p = [L(a.p[0], b.p[0]), L(a.p[1], b.p[1]), L(a.p[2], b.p[2])];
+    const ty = b.yaw + 2 * Math.PI * Math.round((a.yaw - b.yaw) / (2 * Math.PI));
+    this.yaw.x = this.yaw.target = k >= 1 ? b.yaw : L(a.yaw, ty); this.yaw.v = 0;
+    this.m = k >= 1 ? [b.m[0], b.m[1], b.m[2]] : v3.norm(v3.lerp(a.m, b.m, k));
+    const S = this.springs();
+    for (const key of Object.keys(S) as (keyof RestSprings)[]) { const s = S[key]; s.x = s.target = L(a.s[key], b.s[key]); s.v = 0; }
+    this.gaze = k >= 1 ? [b.gaze[0], b.gaze[1], b.gaze[2]] : v3.norm(v3.lerp(a.gaze, b.gaze, k));
+    this.blink = L(a.blink, b.blink); this.contract = L(a.contract, b.contract); this.v = [0, 0, 0];
+    this.arms.forEach((arm, i) => {
+      const A = a.arms[i]!, Bp = b.arms[i]!, P: Vec3[] = Bp.map((q, j) => { const r = A[j] ?? q; return [L(r[0], q[0]), L(r[1], q[1]), L(r[2], q[2])]; });
+      arm.P = P; arm.Q = P.map((q) => [q[0], q[1], q[2]]); arm.pts = P; arm.ji = null; arm.js = null; arm.hPrev = 0; arm.mode = "rest"; arm.target = null;
+    });
+  }
+  /** The centre pose, computed once: perched at CENTRE facing the viewer, the arms let fall on the sand from the perch pose. Deterministic. */
+  restPose(): BodyPose {
+    if (this.restCache) return this.restCache;
+    const save = this.poseOf(), t = this.t, keep = this.arms.map((a) => ({ P: a.P, Q: a.Q, pts: a.pts, ji: a.ji, js: a.js, hPrev: a.hPrev, mode: a.mode, target: a.target }));
+    const S = this.springs();
+    this.t = 0;
+    this.p = [CENTRE[0], CENTRE[1], ground(CENTRE[0], CENTRE[1]) + SIT_Z]; this.yaw.x = CENTRE_YAW;
+    const f0 = this.facing();
+    this.m = v3.norm(v3.add(UP, v3.scale(f0, -0.3)));
+    for (const key of Object.keys(S) as (keyof RestSprings)[]) S[key].x = REST_SPRINGS[key];
+    const pose: Pose = { kind: "perch", stiff: 1.05, wave: 0.3 };
+    for (const a of this.arms) { a.P = null; a.Q = null; a.ji = null; a.js = null; a.hPrev = 0; a.mode = "rest"; a.target = null; }
+    // the arms are gathered in a little (the narrowest card must hold the whole pose); no frame from the live camera reaches in here
+    const wall = this.wall, top = this.armTop;
+    this.armTop = Infinity;
+    this.wall = (p) => { p[0] = clamp(p[0], CENTRE[0] - REST_REACH.x, CENTRE[0] + REST_REACH.x); if (p[1] < CENTRE[1] - REST_REACH.yFront) p[1] = CENTRE[1] - REST_REACH.yFront; };
+    for (let k = 0; k < 40; k++) { for (const a of this.arms) this.simulate(a, 1 / 60, this.frameB(), pose, true); this.separate(); }
+    const rest = this.poseOf();
+    rest.gaze = v3.norm([f0[0], f0[1] - 0.5, -0.12]); rest.blink = 0; rest.contract = 0;
+    this.restCache = rest;
+    // put everything back
+    this.wall = wall; this.armTop = top;
+    this.t = t;
+    this.applyPose(save, save, 1);
+    this.arms.forEach((a, i) => Object.assign(a, keep[i]));
+    return rest;
+  }
+  /** Card frame: the body eases back inside where the frame can follow it (never a jump: at most BOX_SPEED). */
+  private inBox(dt: number) {
+    const b = this.box!(this.p[1], this.p[2]), k = BOX_SPEED * dt;
+    if (b.x0 < b.x1) this.p[0] = clamp(clamp(this.p[0], b.x0, b.x1), this.p[0] - k, this.p[0] + k);
+    if (this.p[1] < b.y0) this.p[1] = Math.min(b.y0, this.p[1] + k);
+    else if (this.p[1] > b.y1 && b.y1 > b.y0) this.p[1] = Math.max(b.y1, this.p[1] - k);
+  }
+  /** Snaps to the centre pose (the still; a stop under reduced motion). The crab hides; nothing is under way. */
+  centre(crab: Crab) {
+    this.dropHeld(); this.endProbe(); this.endSteps(); this.endHug(); this.release(this.touchArm); this.touchArm = null;
+    this.den = null; this.hunt = null; this.roam = null; this.fetch = null; this.interest = 0; this.curT = 0; this.flashT = -9; this.threatAt = null;
+    this.grains = []; this.inks = []; this.sparks = []; this.jetAcc = 0; this.pulsePh = 0; this.blinkT = -9; this.nextBlink = this.t + 3;
+    const rest = this.restPose();
+    this.applyPose(rest, rest, 1);
+    this.goal = this.p.slice(); this.pose = { kind: "perch", stiff: 1.05, wave: 0.3 }; this.state = "RESTING"; this.perched = true;
+    this.settle = null; this.resting = true; this.stopping = true;
+    crab.rest(this.crabSpot);
+  }
+  /** Stop pressed: drop what it is doing and head for the centre. Out of the jar or cover first. */
+  private beginStop(crab: Crab | null) {
+    this.stopping = true; this.stopT = 0; this.settle = null;
+    this.dropHeld(); this.endProbe(); this.endSteps(); this.release(this.touchArm); this.touchArm = null; this.hunt = null; this.roam = null; this.interest = 0; this.curT = 0; this.flashT = -9;
+    const D = this.den;
+    if (D && D.hide.kind === "jar" && D.phase === "hide") { D.phase = "peek"; D.t0 = this.t; D.peek = 1.2; }
+    else if (D && D.hide.kind === "jar" && (D.phase === "peek" || D.phase === "exit")) { if (D.phase === "peek") D.peek = Math.min(D.peek ?? 1.2, 1.2); }
+    else if (D) { this.endHug(); this.den = null; this.goal = this.p.slice(); }
+    crab?.hide(this.crabSpot);
+  }
+  /** Play: roaming resumes from wherever it is (the centre pose, or on its way there). */
+  private endStop(crab: Crab | null) {
+    this.stopping = false; this.resting = false; this.settle = null;
+    for (const s of Object.values(this.springs())) s.v = 0;
+    crab?.release(this.t);
   }
   /** Home in the jar and done moving in: touch sleep may stop the loop. */
   get home() {
@@ -318,6 +443,22 @@ export class Octopus {
     const t = (this.t += dt), R = reduced, lamp = inp.lamp ?? null, rand = this.rand;
     const zMax = inp.zMax ?? Infinity;
     this.armTop = inp.armTop ?? Infinity;
+    this.wall = inp.wall; this.box = inp.box;
+    // ---- stop: to the centre of the sand, ease into the centre pose, hold it
+    if (inp.stop && !this.stopping) this.beginStop(crab);
+    else if (!inp.stop && this.stopping) this.endStop(crab);
+    if (this.stopping) {
+      this.stopT += dt;
+      if (this.resting) { this.state = "RESTING"; return; }
+      if (this.settle) {
+        const S = this.settle, k = smooth(clamp((S.t += dt) / SETTLE, 0, 1));
+        this.applyPose(S.from, this.restPose(), k);
+        if (crab && S.crab) crab.blendRest(this.crabSpot, k, S.crab);
+        this.state = "RESTING";
+        if (k >= 1) { this.resting = true; this.settle = null; this.goal = this.p.slice(); this.pose = { kind: "perch", stiff: 1.05, wave: 0.3 }; }
+        return;
+      }
+    }
     // ---- events
     if (inp.tapBody && !(this.den && this.den.phase === "enter")) { if (t - this.flashT < 2.5) { this.flashT = -9; if (!R) this.startRetreat(); } else this.flashT = t; }
     if (lamp) this.threatAt = [lamp[0], lamp[1], lamp[2]];
@@ -352,7 +493,7 @@ export class Octopus {
       if (this.roam && this.roam.kind === "cruise") this.roam = null;
     }
     const hunting = this.hunt && this.hunt.phase !== "stalk";
-    let curious = !R && !!lamp && this.interest > 0.45 && !this.den && !this.fetch && !hunting;
+    let curious = !R && !!lamp && this.interest > 0.45 && !this.den && !this.fetch && !hunting && !this.stopping;
     if (curious) { this.curT += dt; if (this.curT > 11 && !this.touchArm) { this.boredUntil = t + 5; this.interest = 0; curious = false; } }
     else this.curT = Math.max(0, this.curT - dt * 2);
     if (lamp && ld < 1.6) look = lamp;
@@ -397,9 +538,11 @@ export class Octopus {
         const k = smooth(clamp((t - Q.t0) / 1.2, 0, 1)), np = v3.lerp(INSIDE, PEEK, k);
         this.v = v3.scale(v3.sub(np, this.p), 1 / Math.max(dt, 1e-3)); this.p = np; face = JAR_FACE + 0.22 * Math.sin((t - Q.t0) * 0.9) * k; state = "PEEKING"; mottle = 0.8; dark = 0.15;
         pose = { kind: "tuck", stiff: 0.9, wave: 0.35 }; look = look || v3.add(PEEK, [Math.cos(face) * 1.5, Math.sin(face) * 1.5 - 0.3, -0.25]);
-        if (t - Q.t0 > (Q.peek ?? 0) + (lamp && ld < 1.2 ? 2 : 0) || R) { Q.phase = "exit"; Q.t0 = t; }
+        if (t - Q.t0 > (Q.peek ?? 0) + (lamp && ld < 1.2 ? 2 : 0) || R) { Q.phase = "exit"; Q.t0 = t; Q.toCentre = this.stopping; }
       } else if (Q.phase === "exit") {
-        const pts: Vec3[] = [PEEK, OUTSIDE, [PORCH[0], PORCH[1], ground(PORCH[0], PORCH[1]) + SIT_Z]], k = clamp((t - Q.t0) / 2.2, 0, 1), np = this.along(pts, smooth(k));
+        // stopping: it slides out and on to the centre of the sand in one move (3 s instead of the porch's 2.2)
+        const end: Vec2 = Q.toCentre ? CENTRE : PORCH, dur = Q.toCentre ? 3 : 2.2;
+        const pts: Vec3[] = [PEEK, OUTSIDE, [end[0], end[1], ground(end[0], end[1]) + SIT_Z]], k = clamp((t - Q.t0) / dur, 0, 1), np = this.along(pts, smooth(k));
         this.v = v3.scale(v3.sub(np, this.p), 1 / Math.max(dt, 1e-3)); this.p = np; face = JAR_FACE; state = "EMERGING"; mottle = 0.6; pose = { kind: "perch", stiff: 1, wave: 0.45 };
         if (k >= 1 || R) { this.den = null; this.roam = null; this.goal = this.p.slice(); this.v = [0, 0, 0]; }
       }
@@ -412,7 +555,7 @@ export class Octopus {
     }
     if (!this.den || this.den.phase === "go") {
       // ---- a shell to fetch: something you dropped comes first
-      if (!this.fetch && !this.den) { const p = this.parts.find((q) => q.state === "floor"); if (p) { this.startFetch(p, t); this.roam = null; this.hunt = null; } }
+      if (!this.fetch && !this.den && !this.stopping) { const p = this.parts.find((q) => q.state === "floor"); if (p) { this.startFetch(p, t); this.roam = null; this.hunt = null; } }
       if (this.fetch && R) { const F = this.fetch, p = F.part, s = this.freeSlot(), [x, y] = GARDEN[s]!; p.state = "placed"; p.slot = s; p.pos = [x, y, ground(x, y) + SHELL_Z(p.size)]; this.fetch = null; }
       if (this.fetch) {
         const F = this.fetch, p = F.part;
@@ -451,14 +594,18 @@ export class Octopus {
       } else {
         if (this.touchArm) { this.release(this.touchArm); this.touchArm = null; }
         if (R) { goal = [PORCH[0], PORCH[1]]; face = JAR_FACE; state = "RESTING"; this.endProbe(); this.roam = null; this.hunt = null; }
-        else if (this.den && this.den.phase === "go") { /* heading home: the goal was set above */ }
+        else if (this.stopping) {
+          // stop: crawl (or swim, from far) to the centre of the sand, then turn to face the viewer
+          const dC = Math.hypot(CENTRE[0] - this.p[0], CENTRE[1] - this.p[1]);
+          goal = [CENTRE[0], CENTRE[1]]; face = dC > 0.18 ? Math.atan2(CENTRE[1] - this.p[1], CENTRE[0] - this.p[0]) : CENTRE_YAW; state = "RETURNING";
+        } else if (this.den && this.den.phase === "go") { /* heading home: the goal was set above */ }
         else if (this.hunt && crab) {
           const H = this.hunt, cp: Vec3 = [crab.p[0], crab.p[1], crab.z()], dx = cp[0] - this.p[0], dy = cp[1] - this.p[1], dd = Math.hypot(dx, dy);
           look = cp;
           if (H.phase === "stalk") {
             state = "STALKING"; mottle = 1; dark = 0.4; cloud = 0; face = Math.atan2(dy, dx); goal = [cp[0] - (dx / dd) * 0.4, cp[1] - (dy / dd) * 0.4]; H.slow = true;
             if (crab.state !== "WANDER" || t - H.t0 > 14) { this.hunt = null; this.lastHunt = t; this.roam = null; }
-            else if (dd < 0.6) { H.phase = "pounce"; H.t0 = t; H.from = [this.p[0], this.p[1], this.p[2]]; const pv = crab.v; H.to = [cp[0] + pv[0] * 0.5, cp[1] + pv[1] * 0.5]; H.spooked = false; }
+            else if (dd < 0.6) { H.phase = "pounce"; H.t0 = t; H.from = [this.p[0], this.p[1], this.p[2]]; const pv = crab.v; H.to = [cp[0] + pv[0] * 0.5, cp[1] + pv[1] * 0.5]; if (this.box) { const b = this.box(H.to[1], this.p[2]); H.to = [clamp(H.to[0], b.x0, b.x1), Math.max(H.to[1], b.y0)]; } H.spooked = false; }
           } else if (H.phase === "pounce") {
             const from = H.from!, to = H.to!, k = clamp((t - H.t0) / 0.75, 0, 1), e = smooth(k), gz = ground(to[0], to[1]) + SIT_Z * 0.85;
             const np: Vec3 = [lerp(from[0], to[0], e), lerp(from[1], to[1], e), lerp(from[2], gz, e) + Math.sin(Math.PI * k) * 0.3];
@@ -529,6 +676,13 @@ export class Octopus {
         const gz = ground(goal[0]!, goal[1]!), g3: Vec3 = [goal[0]!, goal[1]!, goal[2] != null ? goal[2] : gz + SIT_Z];
         // the text's ceiling: outside a visit the body stays in the band (06 section 3)
         if (g3[2] > zMax) g3[2] = Math.max(zMax, gz + SIT_Z * 0.9);
+        // the card's frame: it turns back short of where the frame cannot follow it (06, after founder review); a stop's centre is always in frame
+        if (this.box && !this.stopping) {
+          const b = this.box(g3[1], g3[2]), x0 = b.x0 + TURN, x1 = b.x1 - TURN;
+          g3[0] = x0 < x1 ? clamp(g3[0], x0, x1) : (b.x0 + b.x1) / 2;
+          if (g3[1] < b.y0 + TURN * 0.5) g3[1] = b.y0 + TURN * 0.5;
+          else if (b.y1 > b.y0 + TURN && g3[1] > b.y1 - TURN * 0.5) g3[1] = b.y1 - TURN * 0.5;
+        }
         const d = v3.sub(g3, this.p), dist = v3.len(d), dh = Math.hypot(d[0], d[1]);
         swim = swim || !sitting || dh > 0.85;
         if (swim && sitting && dh > 0.85) { const lift = Math.min(0.42, dh * 0.3); d[2] += lift; } // a long way: up off the sand and swim
@@ -542,9 +696,15 @@ export class Octopus {
           let acc = v3.add(v3.scale(d, swim ? 1.1 : 2.2), v3.scale(this.v, swim ? -1.7 : -3.2));
           acc = v3.add(acc, v3.scale(dir, this.contract * 1.3 * Math.min(1, dist * 2.5)));
           if (swim) acc[2] += 0.04 * Math.sin(t * 0.7) - this.contract * 0.03;
-          this.v = v3.add(this.v, v3.scale(acc, dt));
-          const cap = swim ? 0.5 : this.hunt ? 0.1 : 0.2, sp = v3.len(this.v);
-          if (sp > cap) this.v = v3.scale(this.v, cap / sp);
+          if (this.stopping) {
+            // stop: a steady approach that closes in firmly, so it is home within the 4 s (or 6 s from the jar)
+            const want = dist > 1e-4 ? v3.scale(d, Math.min(swim ? STOP_SWIM : STOP_CRAWL, dist * STOP_GAIN) / dist) : [0, 0, 0];
+            this.v = v3.lerp(this.v, want, 1 - Math.exp(-dt * 5));
+          } else {
+            this.v = v3.add(this.v, v3.scale(acc, dt));
+            const cap = swim ? 0.5 : this.hunt ? 0.1 : 0.2, sp = v3.len(this.v);
+            if (sp > cap) this.v = v3.scale(this.v, cap / sp);
+          }
           this.p = v3.add(this.p, v3.scale(this.v, dt));
         }
         // obstacles: rocks and the jar push the body aside; the sand holds it up
@@ -560,7 +720,8 @@ export class Octopus {
         if (this.p[2] > zMax) { this.p[2] = zMax; if (this.v[2] > 0) this.v[2] = 0; }
         this.p[2] = Math.max(this.p[2], ground(this.p[0], this.p[1]) + SIT_Z * 0.9);
         this.p[0] = clamp(this.p[0], BOUND.x0, BOUND.x1); this.p[1] = clamp(this.p[1], BOUND.y0, BOUND.y1);
-        const dd = v3.len(v3.sub(g3, this.p));
+        if (this.box && !this.stopping) this.inBox(dt);
+        const dd =v3.len(v3.sub(g3, this.p));
         this.perched = sitting && !swim && dd < 0.06 && v3.len(this.v) < 0.08;
         const tv = v3.len([this.v[0], this.v[1], 0]) > 0.03 ? v3.norm([this.v[0], this.v[1], 0]) : null;
         pose = fk < 2 ? { kind: this.perched || !swim ? "perch" : "swim", c: 0.6, stiff: 1, wave: 0.4 } : !swim ? { kind: "perch", tv: dd > 0.08 ? tv : null, stiff: 1.05, wave: 0.3 } : { kind: "swim", c: this.contract, stiff: 1, wave: 0.7 };
@@ -587,6 +748,7 @@ export class Octopus {
     }
     // kinematic paths (the pounce's arc) keep under the ceiling too
     if (kin && this.p[2] > zMax) this.p[2] = Math.max(zMax, ground(this.p[0], this.p[1]) + SIT_Z * 0.85);
+    if (kin && !this.den && this.box) this.inBox(dt);
     this.state = state; this.pose = pose;
     // ---- orientation: eyes toward what it wants; the mantle leads when it travels fast (jet swimming is mantle first)
     this.yaw.set(this.yaw.x + wrapAngle(face - this.yaw.x), this.den && this.den.fast ? 9 : 1.6, 1);
@@ -617,21 +779,28 @@ export class Octopus {
     this.separate();
     for (const p of this.parts)
       if (p.state === "held" && this.fetch?.arm) { const T = this.tip(this.fetch.arm); p.pos = [T[0], T[1], Math.max(ground(T[0], T[1]) + SHELL_Z(p.size), T[2] - 0.015)]; p.rot += dt * 0.5; p.tilt = 0.4; }
+    // stopping: what the jet stirred up clears twice as fast, so the stop is done in time
+    const age = this.stopping ? 2 : 1;
     for (const g of this.grains) {
-      g.life += dt; g.v = v3.scale(g.v, Math.exp(-dt * 2.2)); g.v[2] -= 0.5 * dt; g.p = v3.add(g.p, v3.scale(g.v, dt));
+      g.life += dt * age; g.v = v3.scale(g.v, Math.exp(-dt * 2.2)); g.v[2] -= 0.5 * dt; g.p = v3.add(g.p, v3.scale(g.v, dt));
       const gz = ground(g.p[0], g.p[1]) + 0.004;
       if (g.p[2] < gz) { g.p[2] = gz; g.v = [0, 0, 0]; }
     }
     this.grains = this.grains.filter((g) => g.life < 3 && !R);
-    for (const k of this.inks) { k.life += dt; k.p = v3.add(k.p, v3.scale(k.v, dt)); k.v = v3.scale(k.v, Math.exp(-dt * 0.6)); }
+    for (const k of this.inks) { k.life += dt * age; k.p = v3.add(k.p, v3.scale(k.v, dt)); k.v = v3.scale(k.v, Math.exp(-dt * 0.6)); }
     this.inks = this.inks.filter((k) => k.life < 4.5 && !R);
-    for (const s of this.sparks) { s.life += dt; s.p = v3.add(s.p, v3.scale(s.v, dt)); s.v = v3.scale(s.v, Math.exp(-dt * 1.5)); }
+    for (const s of this.sparks) { s.life += dt * age; s.p = v3.add(s.p, v3.scale(s.v, dt)); s.v = v3.scale(s.v, Math.exp(-dt * 1.5)); }
     this.sparks = this.sparks.filter((s) => s.life < s.max && !R);
-    if (t > this.nextBlink && !R) { this.blinkT = t; this.nextBlink = t + 3 + rand() * 5; }
+    if (t > this.nextBlink && !R && !this.stopping) { this.blinkT = t; this.nextBlink = t + 3 + rand() * 5; }
     const bk = (t - this.blinkT) / 0.24;
     this.blink = bk >= 0 && bk < 1 ? Math.sin(Math.PI * bk) * 0.95 : this.den && this.den.phase === "hide" ? 0.35 : 0;
     this.pupil.set(clamp(0.18 + this.dark.x * 0.7 + this.pale.x * 0.4 - (lamp ? clamp(1.3 - ld, 0, 1) * 0.25 : 0) + (this.hunt ? 0.2 : 0), 0, 1));
     if (R) this.pupil.snap(); else this.pupil.step(dt);
+    // stop: once there (and the ink and plankton have cleared), ease into the centre pose
+    if (this.stopping && !this.den && !this.settle && !R) {
+      const dC = Math.hypot(CENTRE[0] - this.p[0], CENTRE[1] - this.p[1]), crabNear = !crab || Math.hypot(crab.p[0] - this.crabSpot[0], crab.p[1] - this.crabSpot[1]) < 0.3 || this.stopT > 3;
+      if (dC < 0.1 && v3.len(this.v) < 0.25 && !this.inks.length && !this.sparks.length && !this.grains.length && this.blink === 0 && crabNear) this.settle = { t: 0, from: this.poseOf(), crab: crab ? crab.pose() : null };
+    }
   }
 
   // arms slide past one another instead of passing through: matching points of every pair of arms keep a little apart
@@ -704,7 +873,7 @@ export class Octopus {
     for (let i = 1; i < n; i++) { const u = i / (n - 1); D[i] = this.poseDir(arm, u, B, pose); K[i] = 1 - Math.exp(-h * (5.5 * Math.pow(1 - u, 1.6) + 0.4) * stiff); }
     const nearRock: number[] = [];
     for (const [c, s] of NEAR_ROCKS) if (Math.hypot(c[0] - B.H[0], c[1] - B.H[1]) < Math.max(s[0], s[1]) + arm.L + 0.2) nearRock.push(c[0], c[1], c[2], s[0], s[1], s[2]);
-    const ox = JAR.o[0], oy = JAR.o[1], ax = JAR.ax[0], ay = JAR.ax[1], armTop = this.armTop;
+    const ox = JAR.o[0], oy = JAR.o[1], ax = JAR.ax[0], ay = JAR.ax[1], armTop = this.armTop, wall = this.wall;
     const JB = jarLocal(B.H), bodyIn = JB.s > 0 && JB.s < JAR.L && JB.rl < jarR(JB.s);
     const j04 = jarAt(0.4), jarNear = JB.s < JAR.L + arm.L + 0.2 && Math.hypot(B.H[0] - j04[0], B.H[1] - j04[1]) < arm.L + 0.8;
     const wk = arm.mode === "step" ? [5, 3, 1.6, 0.8, 0.4] : [3.6, 2, 1.2, 0.7, 0.35];
@@ -744,6 +913,7 @@ export class Octopus {
           const gz = ground(p[0], p[1]) + r + 0.004;
           if (p[2] < gz) { p[2] = gz; if (ground0 || arm.mode === "step") { const q = Q[i]!; q[0] = lerp(q[0], p[0], 0.5); q[1] = lerp(q[1], p[1], 0.5); } }
           if (p[2] > armTop) p[2] = Math.max(armTop, gz);
+          if (wall) wall(p, r);
           for (let k6 = 0; k6 < nearRock.length; k6 += 6) {
             const m2 = r + 0.004, cx = nearRock[k6]!, cy = nearRock[k6 + 1]!, cz = nearRock[k6 + 2]!, ex = nearRock[k6 + 3]! + m2, ey = nearRock[k6 + 4]! + m2, ez = nearRock[k6 + 5]! + m2;
             const qx = (p[0] - cx) / ex, qy = (p[1] - cy) / ey, qz = (p[2] - cz) / ez, L = Math.sqrt(qx * qx + qy * qy + qz * qz);
