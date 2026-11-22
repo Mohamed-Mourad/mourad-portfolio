@@ -184,7 +184,7 @@ The page scrolls about 230 px on desktop as the cards come fully into view (furt
 | Layer | What it does | Speed against the scroll |
 | --- | --- | --- |
 | Cards | Move with the page. They are in normal flow | 1× |
-| Headline and subline | Rise 40 px and fade to 0.25 | About 0.5×, so they fall behind the cards |
+| Headline and subline | Rise 28 px. They do not fade: at the end of this short scroll they are still on screen and must stay fully legible | Slower than the cards, so they fall behind them |
 | Wordmark and dateline | Scroll away with the page | 1× |
 | Light in the letters | Strength 1 → 0.55 | — |
 | Striations | Phase drifts up, strength 1 → 0.5 | 0.3× |
@@ -338,7 +338,7 @@ Nothing on the page runs continuously while it cannot be seen.
 | 1, light | Coarse pointer (phones and tablets) | WebGL at device pixel ratio 1, lower bar density, no pointer light, no tilt |
 | 2, full | Fine pointer | WebGL at device pixel ratio up to 1.5, everything |
 
-A frame monitor watches the first two seconds of live frames. If the median frame takes longer than 24 ms, it first drops the device pixel ratio to 1. If that is not enough, it fades the canvas out and leaves the poster. It measures time, not frame counts, so a phone in Low Power Mode running a steady 30 fps is left alone.
+A frame monitor watches the first two seconds of live frames. If the median frame takes longer than 40 ms (slower than a steady 30 fps), it first drops the device pixel ratio to 1. If that is not enough, it fades the canvas out and leaves the poster. It measures time, not frame counts, so a phone in Low Power Mode running a steady 30 fps is left alone.
 
 The plan mentions a looping video as the fallback for the striations. This spec uses the still instead: it is the first paint anyway, it costs no extra bytes, and a video would loop forever. Flagged as a deviation.
 

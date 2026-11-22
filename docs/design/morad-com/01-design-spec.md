@@ -144,11 +144,13 @@ A masthead. Reading order runs top to bottom and left to right like a front page
 | --- | --- | --- | --- | --- |
 | 1440 | 64 | 1312 × 447 | 88 px, one line, subline at its right | 3 across, 421 wide, peek 184, third rotated 5° |
 | 1024 | 40 | 944 × 321 | 62 px, one line, subline at its right | 3 across, 299 wide, peek 168, third rotated 5° |
-| 768 | 32 | 704 × 240 | 56 px, two lines, subline below | 3 across, 224 wide, square shells, third rotated 4° |
-| 390 | 20 | 350 × 119 | 44 px, two lines, subline below | Stacked tabs, full width, no rotation |
-| 360 | 16 | 328 × 112 | 40 px, two lines, subline below | Stacked tabs, full width, no rotation |
+| 768 | 32 | 704 × 240 | 72 px, two lines, subline below | 3 across, 224 wide, square shells, third rotated 4° |
+| 390 | 20 | 350 × 119 | 44 px, two lines, subline below | Three rows, full width, no rotation |
+| 360 | 16 | 328 × 112 | 40 px, two lines, subline below | Three rows, full width, no rotation |
 
-The wordmark is as wide as the content, capped at 50svh tall so short laptop screens (1366×768) keep room for the statement. When the cap applies, it stays left-aligned and narrower than the content. The headline size is `clamp(40px, 6.1vw, 88px)`.
+The wordmark is as wide as the content, capped at 50svh tall so short laptop screens (1366×768) keep room for the statement. When the cap applies, it stays left-aligned and narrower than the content. The headline size is `clamp(60px, 6.1vw, 88px)` from 1024 up and `clamp(40px, 11.2vw, 72px)` below.
+
+The statement is anchored just above the cards. On tall screens (a portrait tablet, a phone) the open space this leaves between the dateline and the headline is where the falling light is seen.
 
 ### Composition by width
 
@@ -180,7 +182,7 @@ The wordmark is as wide as the content, capped at 50svh tall so short laptop scr
 
 **768.** The headline breaks into its two sentences and the subline moves under it.
 
-**390 and 360.** The wordmark still spans the full width, so the name is the first thing on a phone too. The dateline becomes two rows: the sentence nav, then the clock at the left with the Contact pill at the right. Headline in two lines, subline under it. The cards become three stacked tabs, each 56 px tall at rest and full width, so all three calls to action are in the first viewport. Scrolling opens them into three full cards. No rotation.
+**390 and 360.** The wordmark still spans the full width, so the name is the first thing on a phone too. The dateline becomes two rows: the sentence nav, then the clock at the left with the Contact pill at the right. Headline in two lines, subline under it. The cards become three rows, each 72 px tall: a small thumbnail of the visual at the left, then the arm name with "Enter Labs ↗" under it. All three calls to action are in the first viewport and the page does not scroll. No rotation, no gels.
 
 ```
 ┌────────────────────────────┐
@@ -198,13 +200,13 @@ The wordmark is as wide as the content, capped at 50svh tall so short laptop scr
 │ Labs, Studio, Robotics.    │
 │ One senior team in Cairo.  │
 │                            │
-│ ┌────────────────────────┐ │
-│ │ ● LABS    Enter Labs ↗ │ │
-│ ├────────────────────────┤ │
-│ │ ● STUDIO  Enter Studio↗│ │
-│ ├────────────────────────┤ │
-│ │ ● ROBOTICS Enter Robo…↗│ │
-└─┴────────────────────────┴─┘ ← fold
+│ ┌─────┐ ● LABS             │
+│ └─────┘ Enter Labs ↗       │
+│ ┌─────┐ ● STUDIO           │
+│ └─────┘ Enter Studio ↗     │
+│ ┌─────┐ ● ROBOTICS         │
+│ └─────┘ Enter Robotics ↗   │
+└────────────────────────────┘ ← fold
 ```
 
 DOM order equals visual order at every width: wordmark, nav links, clock, Contact, headline, subline, cards (Labs, Studio, Robotics). The canvas and the light layers are `aria-hidden` and outside the tab order.
@@ -218,7 +220,7 @@ Only three families load on morad.com: Instrument Serif (400 roman and 400 itali
 | Element | Token | Setting |
 | --- | --- | --- |
 | Wordmark | — | "Morad" in Instrument Serif 400, converted to outlines and shipped as one SVG path. It does not depend on a font loading |
-| Headline | `display-xl` range | Instrument Serif 400, `clamp(40px, 6.1vw, 88px)`, line height 1.0, tracking −0.02em, `--ink`, left-aligned |
+| Headline | `display-xl` range | Instrument Serif 400, 60 to 88 px from 1024 up and 40 to 72 px below (see section 3), line height 1.0, tracking −0.02em, `--ink`, left-aligned |
 | The italic word | same | Instrument Serif 400 italic on the single word "build". The period stays roman |
 | Subline | `data` | Geist Mono 400, 13 px, line height 1.6, `--ink-soft`, left-aligned, `text-wrap: balance`, max 30ch |
 | Nav sentence | `body` | Geist Sans 400, 16 px, `--ink` links with `--ink-quiet` commas. Sentence case |
@@ -227,7 +229,7 @@ Only three families load on morad.com: Instrument Serif (400 roman and 400 itali
 | Card name | `label` | Geist Mono 500, uppercase, 12 px, +0.08em, `--ink` |
 | Card action | — | Geist Sans 500, 14 px, `--ink`, ends in ↗ |
 | Subdomain (on hover) | `data` | Geist Mono 400, 13 px, `--ink` |
-| Placeholder tag | `label` | Geist Mono 500, uppercase, 11 px, +0.08em, `--ink-quiet` |
+| Placeholder tag | `label` | Geist Mono 500, uppercase, 11 px, +0.08em, `--ink-quiet` on a `--bg-2` chip so it stays legible over the visual. It reads "Sample" (the word `CLAUDE.md` uses), or "Concept" on the Robotics card |
 
 **The wordmark's typeface.** The founder asked for "a fitting professional font". Instrument Serif is the brand's display serif, it is already the voice of every headline, and at this size its tall, slightly condensed letters give the light narrow vertical openings that agree with the striations. The choice is easy to change: the wordmark is one path in one file.
 
@@ -297,7 +299,7 @@ Each card is one link. The whole card is the target.
 │ │                                       │ │
 │ │            visual panel               │ │    ← panel: --bg-2, radius 12
 │ │                                       │ │
-│ │ PLACEHOLDER                           │ │
+│ │ SAMPLE                                │ │
 │ └───────────────────────────────────────┘ │
 └───────────────────────────────────────────┘
 ```
@@ -314,9 +316,9 @@ Nothing real exists for any of the three (founder, 22 Nov 2026), so each visual 
 
 | Card | The plan asks for | Placeholder in this build |
 | --- | --- | --- |
-| Labs | A tiny live experiment (one of the playground letters) | A letter "L" built from a field of short white strokes that lean toward the pointer while the card is hovered. SVG and CSS |
+| Labs | A tiny live experiment (one of the playground letters) | A letter "L" built from a field of short white strokes that lean while the card is hovered. SVG and CSS only, no script |
 | Studio | The latest case-study still | An empty frame with crop marks and a stepped tone ramp, plainly a slot waiting for an image. No fake client, no fake UI |
-| Robotics | A raw concrete room with a wireframe of the finished interior | A one-point-perspective room in flat concrete greys with a `--robotics` wireframe of walls and a ceiling grid over it. Tagged "CONCEPT · PLACEHOLDER" |
+| Robotics | A raw concrete room with a wireframe of the finished interior | A one-point-perspective room in flat concrete greys with a `--robotics` wireframe of walls and a ceiling grid over it. Tagged "Concept" |
 
 ### States
 
