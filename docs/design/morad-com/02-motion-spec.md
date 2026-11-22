@@ -355,3 +355,20 @@ Under 200 KB (compressed) before WebGL. The WebGL chunk (`three` and `@react-thr
 - **GPU cost:** the frame monitor's own numbers, logged in development.
 - **Pausing:** scroll the hero away and switch tabs, then confirm in the Performance panel that no frames are produced.
 - **Not measurable from this machine:** behavior on a real mid-range phone. A fast laptop hides most problems. This will be reported as "verified from code and desktop trace, needs a device recording", not as passed.
+
+---
+
+## 9. As built
+
+`DESIGN.md` at the repo root is the record of what shipped. Where this spec and the code differ, the code is right. The differences found by the documenter's audit:
+
+- **Light on load.** The letters come up from 0.22 opacity; the shafts from 0.03 to 0.13.
+- **Fill mode.** `animation-fill-mode: backwards`, so transitions work normally once an entrance has finished.
+- **CustomEase.** Only "out" and "inOut" are registered in GSAP. The soft curve is used in CSS only.
+- **`--dur-slow`.** Used for the lamp tint and for the still's shafts and gels stepping back. The canvas itself does not fade in.
+- **Nav link focus.** A single ring at offset 0, not the double ring.
+- **Scroll exit.** Ends at the maximum scroll (`end: "max"`). One DOM transform (the statement, 28 px) and one strength value going to 0.55. There is no phase drift in the striations.
+- **Scene.** One draw call (a full-screen plane) with two textures: the wordmark mask and the stem profile. The pointer uniform is `uLamp`.
+- **Labs card.** CSS hover only. It has no script and no observer.
+- **Card transitions.** The individual `translate`, `rotate` and `scale` properties, not `transform`.
+- **Not measured.** The 4 ms GPU budget has not been re-measured at device pixel ratio 2, and nothing has been measured on a real phone, in Safari or in Firefox.

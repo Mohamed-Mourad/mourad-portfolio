@@ -86,7 +86,7 @@ morad.com ships dark only in this build. There is no light theme toggle.
 | `--labs` | `#2f6bff` | Labs accent |
 | `--studio` | `#ff6a4d` | Studio accent |
 | `--robotics` | `#ffd21f` | Robotics accent |
-| `--field-cap` | `#343437` | Not a paint color. The brightest the falling light may get underneath any text |
+| `--field-cap` | `#3a3a3c` | Not a token in code and not a paint color: the brightest the falling light may get underneath any text. The shader clamps at 0.17 of paper over the wall (about `#333336`); the still's shafts are a layer at 0.13 opacity, 0.2 below 1024 px (about `#3a3a3a`) |
 
 Neutral and accent values are the starting values from `docs/plans/00-overview.md` and the type specimen. `--ink-soft`, `--border-control` and `--field-cap` are new and derived for contrast.
 
@@ -97,9 +97,9 @@ Neutral and accent values are the starting values from `docs/plans/00-overview.m
 | `--ink` | `--bg-0` | 16.38 | AA, AAA |
 | `--ink` | `--bg-1` | 15.69 | AA, AAA |
 | `--ink` | `--bg-2` | 15.14 | AA, AAA |
-| `--ink` | `--field-cap` (text in the falling light, worst case) | 10.4 | AA, AAA |
+| `--ink` | `--field-cap` (text in the falling light, worst case) | 9.5 | AA, AAA |
 | `--ink-soft` | `--bg-0` | 9.83 | AA, AAA |
-| `--ink-soft` | `--field-cap` (subline in the falling light, worst case) | 6.2 | AA |
+| `--ink-soft` | `--field-cap` (subline in the falling light, worst case) | 5.7 | AA |
 | `--ink-quiet` | `--bg-0` | 5.95 | AA |
 | `--ink-quiet` | `--bg-2` (placeholder tag in a card) | 5.50 | AA |
 | `--black` | `--paper` (Contact pill, hover) | 17.74 | AA, AAA |
@@ -374,3 +374,19 @@ What changed after review:
 - **Risk checked:** a masthead with a dateline can slide into the "broadsheet" look (hairlines everywhere, dense columns). This design uses one hairline, no columns and no numbered labels.
 - **Removed:** a small wordmark in the nav (the masthead is the wordmark), the LABS / STUDIO / ROBOTICS lockup matrix in the nav (the three cards already say it, and it would add a second row of small caps), a "scroll" hint, numbered card labels.
 - **Accents** stay as dots and gels at rest, with a fill only under the pointer.
+
+---
+
+## 10. As built
+
+`DESIGN.md` at the repo root was written from the code after the build and is the record of what shipped. Where this spec and the code differ, the code and `DESIGN.md` are right. The differences found by the documenter's audit:
+
+- **Focus ring.** A 2 px `--ink` outline at offset 4 px over a 4 px `--black` band. Cards use 10 px and 10 px, phone rows 4 px and 4 px. Nav links use a single ring at offset 0 so it never covers a neighbor.
+- **Quiet ink in the light.** The nav's commas are `--ink-quiet` and do sit in the falling light. They are decorative punctuation, hidden from assistive technology.
+- **Gels.** The still's gels are 10% and do not change on hover. The 14% at rest and 45% while an arm holds the light exist only in the live scene.
+- **How the still is drawn.** CSS `repeating-linear-gradient` bars masked by the wordmark as an SVG data URI, not an SVG pattern.
+- **Swap to WebGL.** One matched frame, not a crossfade (see the motion spec).
+- **Film grain.** Amplitude 0.024, static, stronger inside the letters.
+- **Grid.** There is no 12-column grid in code. The only grid is the three-column card row.
+- **Development placeholder styling.** A 1 px dashed outline on the headline and subline. The card visuals carry their visible "Sample" or "Concept" tag in every environment instead.
+- **Tokens.** `--scrollbar: #3a3a40` exists in code and is not in the table in section 2.
