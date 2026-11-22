@@ -40,14 +40,15 @@ export function guards(layout: TextLayout | null): Guard[] {
   const ls = layout.line, x0 = Math.min(...ls.map((r) => r.x)), y0 = Math.min(...ls.map((r) => r.y)), x1 = Math.max(...ls.map((r) => r.x + r.w)), y1 = Math.max(...ls.map((r) => r.y + r.h));
   return [box(layout.name, 0.22), box({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, 0.06), box(layout.host, 0.12)];
 }
-/** A mark's alpha, held under the cap of any text box it is under (a rectangle of the mark, CSS px). */
-function guard(G: Guard[], a: number, x0: number, y0: number, x1 = x0, y1 = y0) {
+/** A mark's alpha, held under the cap of any text box it is under (a rectangle of the mark, CSS px). A mark in front of the engraving (`front`) adds to world that may already be at the cap: under a box it fades out. */
+function guard(G: Guard[], a: number, x0: number, y0: number, x1 = x0, y1 = y0, front = false) {
   let out = a;
   for (const g of G) {
-    if (out <= g.a) continue;
+    const lim = front ? 0 : g.a;
+    if (out <= lim) continue;
     const e = Math.max(g.x0 - x1, x0 - g.x1, g.y0 - y1, y0 - g.y1);
     if (e >= SOFT) continue;
-    out = Math.min(out, lerp(a, g.a, 1 - sstep(0, SOFT, e)));
+    out = Math.min(out, lerp(a, lim, 1 - sstep(0, SOFT, e)));
   }
   return out;
 }
@@ -126,16 +127,17 @@ export function annotate(A: AnnotateArgs) {
       if (c[0] < -4 || c[0] > w + 4 || c[1] < -4 || c[1] > h + 4) continue;
       const lit = lp ? LK * Math.exp(-Math.pow(v3.len(v3.sub(q, lp)), 2) / 0.07) : 0, fog = clamp(1 - (c[2] - 4.5) / 6, 0.1, 1), rr = clamp(((2.6 + lit * 2) / c[2]) * s * 2, 0.4, 2.2);
       let a = (0.05 + 0.18 * s) * fog;
-      if (card) a = guard(G, a * (1 - sstep(1.0, 1.7, z)), c[0], c[1]);
+      const front = sy <= oc.p[1] + 0.1;
+      if (card) a = guard(G, a * (1 - sstep(1.0, 1.7, z)), c[0], c[1], c[0], c[1], front);
       a += lit * 0.85;
       if (a < 0.004) continue;
-      const cx = sy > oc.p[1] + 0.1 ? ob : o;
+      const cx = front ? o : ob;
       cx.fillStyle = `rgba(${(200 + 40 * lit) | 0},${(215 + 30 * lit) | 0},255,${a})`; cx.beginPath(); cx.arc(c[0], c[1], rr, 0, 7); cx.fill();
     }
   }
   // ---- sand kicked up
   for (const g of oc.grains) {
-    const q = P(g.p), a = guard(G, 0.5 * clamp(1 - g.life / 3, 0, 1), q[0], q[1]);
+    const q = P(g.p), a = guard(G, 0.5 * clamp(1 - g.life / 3, 0, 1), q[0], q[1], q[0], q[1], true);
     o.fillStyle = `rgba(215,212,200,${a})`; o.beginPath(); o.arc(q[0], q[1], clamp((g.size * 4.5) / q[2], 0.5, 2), 0, 7); o.fill();
   }
   // ---- ink: a dark cloud that hides it for a moment
@@ -154,7 +156,7 @@ export function annotate(A: AnnotateArgs) {
   }
   // ---- bioluminescence: plankton the lantern or the jet disturbed
   for (const s of oc.sparks) {
-    const c = P(s.p), k = s.life / s.max, a0 = Math.sin(Math.PI * Math.min(1, k * 1.2)) * (1 - k * 0.3), a = card ? guard(G, a0, c[0], c[1]) : a0;
+    const c = P(s.p), k = s.life / s.max, a0 = Math.sin(Math.PI * Math.min(1, k * 1.2)) * (1 - k * 0.3), a = card ? guard(G, a0, c[0], c[1], c[0], c[1], true) : a0;
     o.fillStyle = `rgba(70,130,255,${0.16 * a})`; o.beginPath(); o.arc(c[0], c[1], 4.5 * s.s, 0, 7); o.fill();
     o.fillStyle = `rgba(190,215,255,${0.9 * a})`; o.beginPath(); o.arc(c[0], c[1], 1.1 * s.s, 0, 7); o.fill();
   }

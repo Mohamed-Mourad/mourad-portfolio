@@ -29,6 +29,8 @@ const D = 6;
 const HEIGHT = [0.55, 1.05];
 /** Card: the lantern may rise this high (the prototype held it at 1.5), so it can pass over the name. */
 const LAMP_TOP_CARD = 3;
+/** Card: the deep water's faint engraving (06 section 1): tone near the seabed, tone high up, coverage, on. Far things fog into it. */
+const WATER_LINES = [0.07, 0.05, 0.35, 1];
 
 const params = typeof location === "undefined" ? new URLSearchParams() : new URLSearchParams(location.search);
 /** Test hooks (the prototype's): the lantern held at a point (stage fractions; band fractions in a card), a startle and a trip home before the warm-up ends. */
@@ -306,6 +308,7 @@ class OctopusCreature implements Creature {
     const anchors = { mantle: v3.add(bc, v3.scale(mAxis, 0.17 * OS)), eye: eyes[1]!, jar: v3.add(jarAt(0.35), [0, 0, JAR.R]) };
     buildArms(oc, r);
     const items: Item[] = [
+      ...(this.card ? [{ mesh: "water", tone: 0, pattern: 13, cast: false } as Item] : []),
       { mesh: "seabed", tone: 0.23, pattern: 7, cast: false },
       ...ROCKS.map(([c, s, yaw, k]): Item => ({ mesh: k ? "rock1" : "rock0", model: frame(c, [Math.cos(yaw), Math.sin(yaw), 0], [-Math.sin(yaw), Math.cos(yaw), 0]), scale: s, tone: 0.42, pattern: 8 })),
       ...this.worms.flatMap((wm): Item[] => {
@@ -333,7 +336,7 @@ class OctopusCreature implements Creature {
     const lp = this.lampP || [0, 0, -9], J = jarLocal(oc.p);
     r.draw({
       VP, cam, items, light: this.light, key, LVP, skin: [oc.mottle.x, oc.dark.x, oc.pale.x, oc.cloud.x], gaze: oc.gaze, time: oc.cloudPh, blink: oc.blink, pupil: oc.pupil.x,
-      lamp: [lp[0], lp[1], lp[2], this.lampK.x * 1.25], fog: [5.4, 9.8], height: this.card ? HEIGHT : [100, 101], camo: [oc.camo.x, oc.camoKind, 0, 0], jarOn: J.s > -0.1 && J.rl < JAR.Rn + 0.06 ? 1 - sstep(JAR.L, JAR.L + 0.32, J.s) : 0,
+      lamp: [lp[0], lp[1], lp[2], this.lampK.x * 1.25], fog: [5.4, 9.8], height: this.card ? HEIGHT : [100, 101], water: this.card ? WATER_LINES : [0, 0, 0, 0], camo: [oc.camo.x, oc.camoKind, 0, 0], jarOn: J.s > -0.1 && J.rl < JAR.Rn + 0.06 ? 1 - sstep(JAR.L, JAR.L + 0.32, J.s) : 0,
       fw: Math.max(1, Math.round(w)), fh: Math.max(1, Math.round(h)),
       lines: { spacing: (this.card ? 2.4 : 2.6) * dpr, bloom: 0.32, bloomLod: this.card ? 2.6 : 3.4, origin: this.card ? this.cv.width / 2 : 0, bg: this.host.palette.ground, caps: input.caps },
     });

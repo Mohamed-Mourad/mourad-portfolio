@@ -33,7 +33,7 @@ precision highp float; out vec4 o; void main(){ o=vec4(1.); }`;
 const FS_SOLID = `#version 300 es
 precision highp float; precision highp sampler2DShadow;
 in vec3 vWP, vN, vL; in vec2 vUV; layout(location=0) out vec4 o; layout(location=1) out vec4 oFlag;
-uniform vec3 uCam, uLight, uKey, uGaze; uniform float uTone, uSat, uRamp, uPattern, uTime, uNoise, uBlink, uPupil, uFlag; uniform vec4 uSkin, uLamp, uCamo; uniform vec2 uFog, uHeight;
+uniform vec3 uCam, uLight, uKey, uGaze; uniform float uTone, uSat, uRamp, uPattern, uTime, uNoise, uBlink, uPupil, uFlag; uniform vec4 uSkin, uLamp, uCamo; uniform vec2 uFog, uHeight; uniform vec4 uWater;
 uniform mat4 uLVP; uniform sampler2DShadow uShadow;
 float h3(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
 float vn(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
@@ -45,7 +45,10 @@ vec3 bump(vec3 N, float h, float k){ vec3 dx=dFdx(vWP), dy=dFdy(vWP); float hx=d
 float shade(float soft){ vec4 lp=uLVP*vec4(vWP,1.); vec3 q=lp.xyz/lp.w*0.5+0.5; if(q.x<0.||q.x>1.||q.y<0.||q.y>1.) return 1.;
   float s=0., ts=soft/1024.; if(soft>3.){ for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) s+=texture(uShadow,vec3(q.xy+vec2(i,j)*ts*1.6,q.z-0.003)); return s/9.; }
   for(int i=-2;i<=2;i++) for(int j=-2;j<=2;j++) s+=texture(uShadow,vec3(q.xy+vec2(i,j)*ts,q.z-0.003)); return s/25.; }
-void main(){ vec3 N=normalize(vN), V=normalize(uCam-vWP); bool backF=dot(N,V)<0.; if(backF) N=-N;
+// card: the deep water's own faint engraving (06 section 1), dimmer with height but never gone: what far things fog into
+vec4 water(){ return vec4(mix(uWater.x,uWater.y,smoothstep(0.5,3.,vWP.z)),0.32,0.15,uWater.z); }
+void main(){ if(uPattern>12.5){ o=water(); oFlag=vec4(0.); return; }   // the water column behind everything
+  vec3 N=normalize(vN), V=normalize(uCam-vWP); bool backF=dot(N,V)<0.; if(backF) N=-N;
   bool isSkin=uPattern>2.5&&uPattern<5.5, isArm=uPattern>4.5&&uPattern<5.5, isEye=uPattern>3.5&&uPattern<4.5; vec3 q=vL*uNoise;
   float m=vn(q*3.)*0.6+vn(q*7.)*0.4, sp=vn(q*40.), chrom=smoothstep(0.7,0.9,sp)*0.7, pap=smoothstep(0.68,0.95,vn(q*16.));
   float sk=0., ring=0., inner=0.;
@@ -101,20 +104,24 @@ void main(){ vec3 N=normalize(vN), V=normalize(uCam-vWP); bool backF=dot(N,V)<0.
   if(uPattern>6.5&&uPattern<8.5) tone*=1.-0.85*smoothstep(uHeight.x,uHeight.y,vWP.z);
   // the deep: far things fade into the dark water
   float fd=length(uCam-vWP), fg=smoothstep(uFog.x,uFog.y,fd);
-  o=vec4(clamp(tone,0.,1.)*(1.-fg*0.85),clamp(ramp,0.,1.),sat,1.-fg); oFlag=vec4(uFlag); }`;
+  // card: a thing fogs into the water; it stays opaque until well into the fog, so the water's 2D light never shows through a bright thing (the text limiter only sees this layer)
+  vec4 W=water(); W.a=mix(1.,W.a,smoothstep(0.8,1.,fg));
+  o=uWater.w>0.5 ? mix(vec4(clamp(tone,0.,1.),clamp(ramp,0.,1.),sat,1.),W,fg) : vec4(clamp(tone,0.,1.)*(1.-fg*0.85),clamp(ramp,0.,1.),sat,1.-fg); oFlag=vec4(uFlag); }`;
 
 const I4 = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const ONE: Vec3 = [1, 1, 1];
 
+/** The water column sheet: beyond the fog (fully fogged at every camera), wider and taller than any view. */
+export const WATER = { y: 9, x: 40, z0: -3, z1: 30 };
 /** The seabed sheet: x across (dense where the animal lives, coarser out to the overscan), y in depth. */
 export const SEABED = { X0: -5, X1: 5, XO: 8.5, NX: 150, NXO: 20, NY: 84, Y0: -3.2, Y1: 5.5 };
 
-type MeshName = "sphere" | "seabed" | "jar" | "shell" | "tube" | "web" | "rock0" | "rock1";
+type MeshName = "sphere" | "water" | "seabed" | "jar" | "shell" | "tube" | "web" | "rock0" | "rock1";
 type Mesh = { v: WebGLVertexArrayObject; count: number; bufs: Partial<Record<"aPos" | "aNor" | "aUV", WebGLBuffer>>; p: Float32Array; n: Float32Array; uv: Float32Array | null };
 export type Item = { mesh: MeshName; model?: Mat4; scale?: readonly number[]; tone: number; pattern?: number; cast?: boolean; noise?: number; shape?: number; sqz?: number; sat?: number; ramp?: number; flag?: number };
 export type DrawArgs = {
   VP: Mat4; cam: Vec3; items: Item[]; fw: number; fh: number; light: Vec3; key: Vec3; LVP: Mat4; skin: number[]; gaze: Vec3;
-  time: number; blink: number; pupil: number; lamp: number[]; fog: number[]; height: number[]; camo: number[]; jarOn: number;
+  time: number; blink: number; pupil: number; lamp: number[]; fog: number[]; height: number[]; water: number[]; camo: number[]; jarOn: number;
   lines: Omit<LinesParams, "ink" | "ramp"> & { bg: readonly number[] };
 };
 
@@ -232,7 +239,9 @@ export class Renderer {
     const WK = this.WK, wi: number[] = [];
     for (let a = 0; a < 8; a++) { const o = a * WK * 2; for (let k = 0; k < WK - 1; k++) { const i0 = o + k * 2; wi.push(i0, i0 + 1, i0 + 2, i0 + 1, i0 + 3, i0 + 2); } }
     const web = this.mesh(new Float32Array(8 * WK * 2 * 3), new Float32Array(8 * WK * 2 * 3), new Float32Array(8 * WK * 2 * 2), wi, true);
-    this.meshes = { sphere, seabed, jar, shell, tube, web, rock0: rocks[0]!, rock1: rocks[1]! };
+    // the water column: a far vertical sheet behind the whole scene (card only), at y = WATER.y
+    const { y: wy, x: wx, z0, z1 } = WATER, water = this.mesh([-wx, wy, z0, wx, wy, z0, wx, wy, z1, -wx, wy, z1], [0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0], null, [0, 1, 2, 0, 2, 3]);
+    this.meshes = { sphere, water, seabed, jar, shell, tube, web, rock0: rocks[0]!, rock1: rocks[1]! };
   }
   get tube() { return this.meshes.tube; }
   get web() { return this.meshes.web; }
@@ -262,7 +271,7 @@ export class Renderer {
       gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
     }
   }
-  draw({ VP, cam, items, fw, fh, light, key, LVP, skin, gaze, time, blink, pupil, lamp, fog, height, camo, jarOn, lines }: DrawArgs) {
+  draw({ VP, cam, items, fw, fh, light, key, LVP, skin, gaze, time, blink, pupil, lamp, fog, height, water, camo, jarOn, lines }: DrawArgs) {
     const gl = this.gl;
     this.mask.ensure(fw, fh);
     for (const pr of [this.pS, this.pD]) { gl.useProgram(pr.p); gl.uniform3f(pr.u.uJO ?? null, JAR.o[0], JAR.o[1], JAR.zc); gl.uniform3f(pr.u.uJA ?? null, JAR.ax[0], JAR.ax[1], 0); gl.uniform1f(pr.u.uJOn ?? null, jarOn); }
@@ -284,7 +293,7 @@ export class Renderer {
     gl.useProgram(S.p);
     gl.uniformMatrix4fv(u.uVP ?? null, false, VP); gl.uniform3fv(u.uCam ?? null, cam); gl.uniform3fv(u.uLight ?? null, light); gl.uniform3fv(u.uKey ?? null, key); gl.uniformMatrix4fv(u.uLVP ?? null, false, LVP);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.sdepth); gl.uniform1i(u.uShadow ?? null, 1); gl.activeTexture(gl.TEXTURE0); gl.uniform1f(u.uBlink ?? null, blink); gl.uniform1f(u.uPupil ?? null, pupil);
-    gl.uniform4fv(u.uSkin ?? null, skin); gl.uniform3fv(u.uGaze ?? null, gaze); gl.uniform1f(u.uTime ?? null, time); gl.uniform4fv(u.uLamp ?? null, lamp); gl.uniform2fv(u.uFog ?? null, fog); gl.uniform2fv(u.uHeight ?? null, height); gl.uniform4fv(u.uCamo ?? null, camo);
+    gl.uniform4fv(u.uSkin ?? null, skin); gl.uniform3fv(u.uGaze ?? null, gaze); gl.uniform1f(u.uTime ?? null, time); gl.uniform4fv(u.uLamp ?? null, lamp); gl.uniform2fv(u.uFog ?? null, fog); gl.uniform2fv(u.uHeight ?? null, height); gl.uniform4fv(u.uWater ?? null, water); gl.uniform4fv(u.uCamo ?? null, camo);
     for (const it of items) {
       const m = this.meshes[it.mesh]; gl.bindVertexArray(m.v);
       gl.uniformMatrix4fv(u.uModel ?? null, false, it.model || I4); gl.uniform3fv(u.uScale ?? null, it.scale || ONE);
