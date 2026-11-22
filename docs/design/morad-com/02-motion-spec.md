@@ -89,8 +89,8 @@ Nothing starts from `opacity: 0` except the subline. The headline and the poster
 | Robotics card | Support | 480 | 700 | Opacity 0.4 → 1, rise 28 px (keeps its 5°) | `--ease-out` | 40 ms after Studio |
 | Placeholder tags, accent dots | Decoration | — | — | None. They ride their cards | — | Carried |
 | **CSS entrance complete** | | **1180** | | | | |
-| WebGL canvas | Lead (takes over from the still) | When ready, never before 1200 | 400 | Opacity 0 → 1 over the still | `--ease-out` | Sequence: after the lamp is up |
-| Idle shimmer and pointer light | — | At canvas fade end | 800 | Strength 0 → 1 | `--ease-out` | Follows the canvas |
+| WebGL canvas | Lead (takes over from the still) | When ready, never before 1200 | One frame | A matched swap, not a fade. The still and the canvas have the same brightness, and the name changes hands in a single frame. A crossfade was measured on the recording to dip and then bump by several percent, because two half-faded layers of light do not add up to one | — | Sequence: after the lamp is up |
+| Idle shimmer and pointer light | — | At the swap | 800 | Drift speed 0 → 1 | Linear | Follows the canvas |
 
 The stagger gaps shrink (80, 140, 80, 60, 40), which `choreograph` asks for so the group reads as a wave and not a metronome. The lead travels least in distance but most in brightness. The cards travel furthest because they are literally rising from below the edge.
 
@@ -127,7 +127,7 @@ links  ████████████████████████�
 
 - Does the brightness change read as a lamp coming up, or as an image fading in? Scrub 0 to 600 ms on the recording. If it reads as a fade, raise the starting opacity toward 0.35 and lengthen nothing.
 - Do the three cards read as one rise? Step frames 380 to 700 ms.
-- Is the canvas crossfade invisible? Step frames around its start. Any shift in the striations means the poster was captured at the wrong size or time.
+- Is the swap to the canvas invisible? Measured on the load recording: the average brightness of the name changes by about 2% at the swap. Step frames around it for any shift in the striations.
 
 ---
 
@@ -310,7 +310,7 @@ How it is wired: CSS uses `@media (prefers-reduced-motion: reduce)`. GSAP uses `
 | Effect | Driver | Budget | How it stays inside |
 | --- | --- | --- | --- |
 | Load entrance | CSS keyframes | 0 ms of main-thread work per frame | `transform` and `opacity` only. Compositor |
-| WebGL scene, desktop | R3F, one canvas | 4 ms GPU per frame at 1440×900, device pixel ratio capped at 1.5 | Two draw calls: one full-screen triangle and the mark. No post-processing, no render targets, no shadows, no textures. Procedural noise, two lookups per pixel at most |
+| WebGL scene, desktop | R3F, one canvas | 4 ms GPU per frame at 1440×900, device pixel ratio capped at 2 | Two draw calls: one full-screen triangle and the mark. No post-processing, no render targets, no shadows, no textures. Procedural noise, two lookups per pixel at most |
 | WebGL scene, phone | Not loaded | 0 | Touch devices keep the still |
 | Per-frame JavaScript | `useFrame` | 0.5 ms | Mutates uniforms through refs. No React state inside the frame loop, ever |
 | Pointer tracking | One passive `pointermove` listener | 0.1 ms per event | Writes two numbers to the signals object. The smoothing happens in the frame loop |

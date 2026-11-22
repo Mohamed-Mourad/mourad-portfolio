@@ -180,9 +180,11 @@ The statement is anchored just above the cards. On tall screens (a portrait tabl
 
 **1024.** Same composition at smaller sizes.
 
-**768.** The headline breaks into its two sentences and the subline moves under it.
+**768.** The headline breaks into its two sentences and the subline moves under it. In each card the action sits under the arm name, because a 224 px card cannot hold both side by side with room to spare.
 
-**390 and 360.** The wordmark still spans the full width, so the name is the first thing on a phone too. The dateline becomes two rows: the sentence nav, then the clock at the left with the Contact pill at the right. Headline in two lines, subline under it. The cards become three rows, each 72 px tall: a small thumbnail of the visual at the left, then the arm name with "Enter Labs ↗" under it. All three calls to action are in the first viewport and the page does not scroll. No rotation, no gels.
+**Landscape phones (under 500 px tall).** The wordmark is capped at 36svh, the dateline stays on one row, and the headline goes back to one line at 32 to 44 px with the subline at its right, so the name, the statement and the three card labels are all in the first screen.
+
+**390 and 360.** The wordmark still spans the full width, so the name is the first thing on a phone too. The dateline becomes two rows: the sentence nav, then the clock at the left with the Contact pill at the right. Headline in two lines, subline under it. The cards become three rows, each 72 px tall: a small thumbnail of the visual at the left with its "Sample" tag as a caption under the art, then the arm name with "Enter Labs ↗" under it. All three calls to action are in the first viewport and the page does not scroll. No rotation, no gels.
 
 ```
 ┌────────────────────────────┐
@@ -308,7 +310,7 @@ Each card is one link. The whole card is the target.
 - **Shell.** Thick soft bezel, after FluxEdit's cards. This is the part that fills with the accent.
 - **Accessible name.** "Enter Labs, labs.morad.com".
 - **Sizes.** Shell aspect 4:3 at 1440 and 1024, 1:1 at 768. Full card height at 1440 is about 348 px, of which 184 px peeks.
-- **The rotated one.** The Robotics card rests at 5° clockwise, pivoting on its top-left corner, label included.
+- **The rotated one.** The Robotics card rests at 5° clockwise, pivoting on its bottom-left corner, label included, so it leans away from the Studio card and never touches it.
 
 ### Content per card
 

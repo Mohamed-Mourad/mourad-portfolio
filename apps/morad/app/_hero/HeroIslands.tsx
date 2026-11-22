@@ -156,6 +156,11 @@ export function HeroIslands() {
     };
   }, [signals]);
 
+  // Coming back on screen or to the tab: draw once, in case anything changed while paused.
+  useEffect(() => {
+    if (running) touch(signals);
+  }, [running, signals]);
+
   const onReady = useCallback(() => {
     document.getElementById("hero")?.setAttribute("data-live", "");
   }, []);

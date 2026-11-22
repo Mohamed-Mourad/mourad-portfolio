@@ -59,18 +59,30 @@
   transition: opacity var(--dur-slow) var(--ease-out);
 }
 
+/* The canvas arrives in one frame, not as a fade (see .glyphs below). It fades only on the way out. */
 .hero[data-live] .live {
   opacity: 1;
+  transition: none;
 }
 
 /* Once the live scene is up, the still steps back. */
-.hero[data-live] :is(.glyphs, .shafts),
+.hero[data-live] .shafts,
 .hero[data-live] .cards::before {
   opacity: 0;
   visibility: hidden;
   transition:
     opacity var(--dur-slow) var(--ease-out),
     visibility 0s linear var(--dur-slow);
+}
+
+/*
+  The name does not crossfade. Two half-faded layers of light are darker or brighter than
+  either alone, which showed as a dip, then a bump, in the load recording. The still and the
+  canvas are matched in brightness and swap in a single frame, so nothing is seen to change.
+*/
+.hero[data-live] .glyphs {
+  visibility: hidden;
+  transition: none;
 }
 
 /* ---------- Layout ---------- */
@@ -85,13 +97,15 @@
   /* Wordmark width: the full measure, unless that would make it taller than half the screen. */
   --wm-w: min(100cqw, 50svh * 2.9372);
   --wm-h: calc(var(--wm-w) / 2.9372);
+  --top-pad: var(--space-24);
   container-type: inline-size;
   position: relative;
   display: flex;
   flex-direction: column;
   min-height: calc(100svh - var(--peek));
-  padding-top: var(--space-24);
-  padding-bottom: var(--space-24);
+  padding-top: var(--top-pad);
+  /* The headline's descenders hang into this gap, so it is a step wider than the card gutter. */
+  padding-bottom: var(--space-32);
 }
 
 /* ---------- Masthead ---------- */
@@ -125,7 +139,7 @@
   position: absolute;
   z-index: -1;
   left: 0;
-  top: calc(var(--space-24) + var(--wm-h));
+  top: calc(var(--top-pad) + var(--wm-h));
   width: var(--wm-w);
   height: 62svh;
   opacity: 0.13;
@@ -144,8 +158,9 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-8) var(--space-24);
-  margin-top: var(--space-12);
-  padding-bottom: var(--space-4);
+  /* Equal air above and below the row: the nav sits midway between the name and the hairline. */
+  margin-top: var(--space-8);
+  padding-bottom: var(--space-8);
   border-bottom: 1px solid var(--rule);
 }
 
@@ -239,10 +254,17 @@
   /* Sits just above the cards. On tall screens the open space above it is where the light falls. */
   margin-top: auto;
   padding-top: var(--space-48);
+  /* The headline size, shared with the subline so the two can sit on one baseline. */
+  --headline: clamp(3.75rem, 6.1vw, 5.5rem);
+  /*
+    How far the subline is lifted when it sits beside the headline. The serif's baseline is
+    0.168em above the foot of its line box and the mono's is 0.523em above its own.
+  */
+  --baseline-lift: max(0px, var(--headline) * 0.168 - 0.523em);
 }
 
 .headline {
-  font: 400 clamp(3.75rem, 6.1vw, 5.5rem) / 1 var(--serif);
+  font: 400 var(--headline) / 1 var(--serif);
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
@@ -260,7 +282,8 @@
   --from-opacity: 0;
   --from-y: 6px;
   max-width: 30ch;
-  padding-bottom: 0.5em;
+  /* Its last line shares the headline's baseline at every headline size. */
+  padding-bottom: var(--baseline-lift);
   /* Set against the right edge of the measure, in line with the Contact pill above it. */
   text-align: end;
   color: var(--ink-soft);
@@ -307,7 +330,8 @@
   display: block;
   border-radius: 20px;
   rotate: var(--tilt);
-  transform-origin: 0 0;
+  /* Pivot on the bottom-left corner: the tilt leans the card away from its neighbor. */
+  transform-origin: 0 100%;
   /* Room for the focus ring when the browser scrolls a focused card into view. */
   scroll-margin-block: var(--space-24);
   transition:
@@ -455,6 +479,10 @@
   stroke: var(--robotics);
 }
 
+.card:focus-visible .wire {
+  transition: none;
+}
+
 /* The arm's own site takes over the screen. Driven by HeroMotion. */
 .curtain {
   position: fixed;
@@ -477,6 +505,8 @@
 
 /* Keyboard focus shows the hover end state at once. Keyboard actions are never animated. */
 .card:focus-visible {
+  /* Above its neighbors, so the tilted card never covers a corner of the ring. */
+  z-index: 1;
   outline-offset: 10px;
   box-shadow: 0 0 0 10px var(--black);
   rotate: 0deg;
@@ -484,8 +514,8 @@
 }
 
 /* The light follows keyboard focus at once too. */
-.hero:has(:focus-visible) :is(.glyphs, .shafts) {
-  transition: none;
+.hero:not([data-live]):has(:focus-visible) :is(.glyphs, .shafts) {
+  transition: opacity var(--dur-slow) var(--ease-out);
 }
 
 .card:focus-visible .fill {
@@ -529,10 +559,6 @@
     transition-duration: var(--dur-fast);
   }
 
-  .wordmark:hover .glyphs {
-    opacity: 1;
-    transition-duration: var(--dur-fast);
-  }
 
   .item:hover .card {
     translate: 0 -16px;
@@ -546,7 +572,12 @@
     inset: 0;
     translate: 0 16px;
     rotate: var(--tilt);
-    transform-origin: 0 0;
+    transform-origin: 0 100%;
+  }
+
+  /* The tilted card sweeps a wider corner while it straightens: its pad reaches further. */
+  .item:nth-child(3):hover .card::after {
+    inset: -40px -40px 0 0;
   }
 
   .item:hover .fill {
@@ -617,8 +648,11 @@
   }
 }
 
-/* Too narrow for the name and the action side by side: stack them. */
-@container (max-width: 223.98px) {
+/*
+  Too narrow for the name and the action side by side: stack them. The longest pair,
+  "Robotics" and "Enter Robotics", needs 212px plus a readable gap between the two.
+*/
+@container (max-width: 247.98px) {
   .head {
     flex-direction: column;
     align-items: flex-start;
@@ -670,13 +704,12 @@
   }
 
   .statement {
+    --headline: clamp(2.5rem, 11.2vw, 4.5rem);
     flex-direction: column;
     align-items: flex-start;
+    /* The subline belongs to the headline: closer to it than to the cards below. */
+    gap: var(--space-16);
     padding-top: var(--space-32);
-  }
-
-  .headline {
-    font-size: clamp(2.5rem, 11.2vw, 4.5rem);
   }
 
   .line {
@@ -715,11 +748,8 @@
   }
 
   .top {
-    padding-top: var(--space-16);
-  }
-
-  .shafts {
-    top: calc(var(--space-16) + var(--wm-h));
+    --top-pad: var(--space-16);
+    padding-bottom: var(--space-24);
   }
 
   .dateline {
@@ -736,7 +766,6 @@
 
   .statement {
     padding-top: var(--space-24);
-    gap: var(--space-16);
   }
 
   .cards {
@@ -790,15 +819,36 @@
     border-radius: 8px;
   }
 
+  /*
+    A 96px thumbnail has no room for a chip on top of the art. The tag becomes a caption
+    under it, at full size and tracking, and the art keeps the space above.
+  */
+  .panel {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .visual {
+    flex: 1;
+    min-height: 0;
+  }
+
   .tag {
-    left: 4px;
-    bottom: 4px;
-    padding: 0 4px;
-    letter-spacing: 0.04em;
+    position: static;
+    padding: 0 6px 3px;
+    border-radius: 0;
+    background: none;
   }
 
   .host {
     display: none;
+  }
+
+  /* With no subdomain to swap in, the action text stays put under focus and hover. */
+  .card:focus-visible .enter,
+  .item:hover .enter {
+    translate: none;
+    opacity: 1;
   }
 
   .swap {
@@ -818,6 +868,50 @@
 @media (max-width: 374.98px) {
   .hero {
     --gutter: var(--space-16);
+  }
+}
+
+/*
+  Short and wide, a phone on its side: the name gives up height so the whole statement
+  and the top of the cards are on the first screen. There is width to spare, so the
+  dateline and the statement keep their one-row desktop form.
+*/
+@media (max-height: 499.98px) and (orientation: landscape) {
+  .top {
+    --top-pad: var(--space-16);
+    --wm-w: min(100cqw, 36svh * 2.9372);
+    padding-bottom: var(--space-24);
+  }
+
+  .dateline {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-8) var(--space-24);
+    margin-top: var(--space-8);
+  }
+
+  .meta {
+    justify-content: flex-start;
+    min-height: 0;
+  }
+
+  .statement {
+    --headline: clamp(2rem, 5vw, 2.75rem);
+    flex-direction: row;
+    align-items: flex-end;
+    /* Below about 40px the lift runs out, so the browser aligns the two baselines itself. */
+    align-items: last baseline;
+    gap: var(--space-24) var(--space-32);
+    padding-top: var(--space-24);
+  }
+
+  .line {
+    display: inline-block;
+  }
+
+  .subline {
+    padding-bottom: var(--baseline-lift);
+    text-align: end;
   }
 }
 

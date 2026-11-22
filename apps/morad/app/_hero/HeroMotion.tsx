@@ -101,11 +101,21 @@ export function HeroMotion({ signals }: { signals: HeroSignals }) {
       const onUp = (event: PointerEvent) => {
         if (event.pointerType !== "mouse") lightTo(null);
       };
+      // Only keyboard focus owns the light. A mouse press also focuses the link, and must not
+      // switch off the tint the pointer is holding.
+      let focused = false;
       const onFocusIn = (event: FocusEvent) => {
         const visible = event.target instanceof Element && event.target.matches(":focus-visible");
-        lightTo(visible ? armOf(event.target) : null, true);
+        const arm = visible ? armOf(event.target) : null;
+        if (!arm) return;
+        focused = true;
+        lightTo(arm, true);
       };
-      const onFocusOut = () => lightTo(null, true);
+      const onFocusOut = () => {
+        if (!focused) return;
+        focused = false;
+        lightTo(null, true);
+      };
       hero.addEventListener("pointerover", onOver);
       hero.addEventListener("pointerleave", onLeave);
       hero.addEventListener("pointerdown", onDown);

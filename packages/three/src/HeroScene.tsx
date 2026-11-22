@@ -212,7 +212,8 @@ function Wall({ signals, pathD, viewBox, follow: followPointer, onReady, onFail 
     u.uDpr.value = dpr;
     u.uRect.value.set(signals.rectX, signals.rectY, signals.rectW, signals.rectH);
     // The shimmer runs while there is activity and comes to rest without it, so nothing
-    // on the page moves for more than a few seconds on its own (WCAG 2.2.2).
+    // on the page moves for more than a few seconds on its own (WCAG 2.2.2). Only its speed
+    // eases: the bars keep their variation, so resting and waking are not visible as a change.
     const resting = now - signals.activity > SETTLE_AFTER_MS;
     u.uShimmer.value = resting
       ? Math.max(0, u.uShimmer.value - dt / 1.2)
