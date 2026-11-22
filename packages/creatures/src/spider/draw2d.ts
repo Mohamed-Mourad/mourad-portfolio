@@ -113,7 +113,8 @@ export class Draw2D {
       for (const sx of [-3 * X, -X, X, 3 * X]) faded([sx, WY, 0], [sx, WY, EXT.wallZ], 0.14, 1, 16);
       faded([-EXT.wallX, WY, SHELF_Z], [EXT.wallX, WY, SHELF_Z], 0.3, 1.2, 56);
     }
-    const bins = card ? [-20, 28] : [0, 9];
+    // The prototype's nine bins only: repeated along the overscanned shelf they read as a printed strip (06, review).
+    const bins = [0, 9];
     for (let i = bins[0]!; i < bins[1]!; i++) {
       const x0 = -1.32 + i * 0.3, f = card ? lamp2d(x0 + 0.12, SHELF_Z) : 1; if (f < 0.02) continue;
       line([[x0, WY, SHELF_Z], [x0, WY, SHELF_Z + 0.13], [x0 + 0.24, WY, SHELF_Z + 0.13], [x0 + 0.24, WY, SHELF_Z]], 0.2 * f); line([[x0 + 0.08, WY, SHELF_Z + 0.065], [x0 + 0.16, WY, SHELF_Z + 0.065]], 0.25 * f);

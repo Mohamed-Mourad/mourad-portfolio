@@ -90,7 +90,7 @@ for (const [name, arm] of Object.entries(ARMS)) {
     await page.mouse.move(card.x + card.width / 2, card.y + card.height + 60);
     await step(page, 60);
   }
-  // The wink with the pointer: held on the name's second letter (spider: scan), swept across it (octopus: light).
+  // The wink with the pointer: held on the name's second letter (spider: scan), swept across it (octopus, butterfly: light).
   const letters = await page.evaluate((a) => [...document.querySelectorAll(`a[data-arm="${a}"] [data-letter]`)].map((el) => { const r = el.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }), arm);
   await step(page, 60 * 20); // the cooldown
   if (name === "spider") {
@@ -101,14 +101,14 @@ for (const [name, arm] of Object.entries(ARMS)) {
       await step(page, 15);
       if (k >= 3) await shot(arm, `worlds-text-${name}-scan-${k - 2}.png`);
     }
-  } else if (name === "octopus") {
+  } else {
     await page.mouse.move(card.x + card.width / 2, card.y - 40);
     await step(page, 10);
     for (let i = 0; i <= 90; i++) {
       const t = i / 90;
       await page.mouse.move(letters[0][0] - 30 + (letters.at(-1)[0] - letters[0][0] + 60) * t, letters[0][1] + 6 * Math.sin(t * 6));
       await step(page, 1);
-      if (i % 30 === 15) await shot(arm, `worlds-text-${name}-lantern-${(i - 15) / 30 + 1}.png`);
+      if (i % 30 === 15) await shot(arm, `worlds-text-${name}-${name === "octopus" ? "lantern" : "sun"}-${(i - 15) / 30 + 1}.png`);
     }
   }
   await page.mouse.move(card.x + card.width / 2, card.y + card.height + 60);
@@ -126,9 +126,16 @@ for (const [name, arm] of Object.entries(ARMS)) {
   const boxes = await page.evaluate((a) => {
     const card = document.querySelector(`a[data-arm="${a}"]`);
     const r0 = card.getBoundingClientRect();
+    // What the text actually draws (as the engine's governor measures it), not its block's box.
     const rel = (el) => {
-      const r = el.getBoundingClientRect();
-      return [r.x - r0.x - 4, r.y - r0.y - 4, r.width + 8, r.height + 8];
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const rs = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
+      const x0 = Math.min(...rs.map((r) => r.left));
+      const y0 = Math.min(...rs.map((r) => r.top));
+      const x1 = Math.max(...rs.map((r) => r.right));
+      const y1 = Math.max(...rs.map((r) => r.bottom));
+      return [x0 - r0.x - 4, y0 - r0.y - 4, x1 - x0 + 8, y1 - y0 + 8];
     };
     return { name: rel(card.querySelector("[data-text=name]")), line: rel(card.querySelector("[data-text=line]")), host: rel(card.querySelector("[data-text=host]")) };
   }, arm);

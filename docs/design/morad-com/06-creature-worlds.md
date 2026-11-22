@@ -53,9 +53,11 @@ The world continues behind the text and darkens there by its own light, not by a
 
 | Text | Colour | Needs | World Y at most | Gives |
 | --- | --- | --- | --- | --- |
-| Name (56 px serif, large text) | `--ink` (Y 0.829) | 3:1 | 0.22 | ≥ 3.25:1 |
-| Line (15 px) | `--ink-soft` (Y 0.479) | 4.5:1 | 0.060 | ≥ 4.8:1 |
-| Subdomain row (13 px mono) | `--ink` | 4.5:1 | 0.12 | ≥ 5.2:1 |
+| Name (56 px serif, large text) | `--ink` (Y 0.829) | 3:1 | 0.20 | ≥ 3.5:1 |
+| Line (15 px) | `--ink-soft` (Y 0.479) | 4.5:1 | 0.050 | ≥ 5.3:1 |
+| Subdomain row (13 px mono) | `--ink` | 4.5:1 | 0.09 | ≥ 6.3:1 |
+
+The caps leave headroom for the card's own falling light (`.card::before`), which is drawn over the world: with the first caps (0.22 / 0.06 / 0.12) the light bars over the spider's lit arm brought the subdomain row to 4.45:1. Boxes are what the text draws (its glyph runs), not its full-width block.
 
 - Each world's light model is tuned so these hold at every camera extreme. A **limiter** in the lines pass enforces them as a hard ceiling on world pixels under the text boxes (soft knee, so it never reads as a shape); it engages only where the light model alone would exceed the cap. The creature itself is exempt: it is not the world, and its time over the text is limited (section 3).
 - Measured by the contrast check in `scripts/review/worlds-text.mjs` (gate 4).

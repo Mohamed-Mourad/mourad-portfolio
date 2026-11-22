@@ -144,7 +144,10 @@ export class TextGovernor {
     return rel(new DOMRect(x0, y0, x1 - x0, y1 - y0));
   }
 
-  /** The text boxes in canvas CSS px with their luminance caps (06, section 1): name, line, host. */
+  /**
+   * The text boxes in canvas CSS px with their luminance caps (06, section 1): name, line, host.
+   * The caps leave headroom for the card's falling light (.card::before), drawn over the world.
+   */
   capBoxes(): Array<{ r: Rect; cap: number }> {
     const L = this.layout;
     if (!L) return [];
@@ -156,9 +159,9 @@ export class TextGovernor {
       return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
     };
     return [
-      { r: L.name, cap: 0.22 },
-      { r: union(L.line), cap: 0.06 },
-      { r: L.host, cap: 0.12 },
+      { r: L.name, cap: 0.2 },
+      { r: union(L.line), cap: 0.05 },
+      { r: L.host, cap: 0.09 },
     ];
   }
 

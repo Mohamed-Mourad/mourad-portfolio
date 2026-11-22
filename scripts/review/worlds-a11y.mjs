@@ -18,7 +18,8 @@ await page.evaluate(() => document.getElementById("arms")?.scrollIntoView({ bloc
 await page.waitForTimeout(5000);
 const cdp = await page.context().newCDPSession(page);
 const { nodes } = await cdp.send("Accessibility.getFullAXTree");
-const norm = (s) => s.replace(/\s+/g, " ").replace(/\s+,/g, ",").trim();
+// Chrome puts a space at each <wbr> in the subdomain (markup unchanged since 04): ignore it.
+const norm = (s) => s.replace(/\s+/g, " ").replace(/\s+,/g, ",").replace(/ \./g, ".").trim();
 let bad = 0;
 for (const [arm, expected] of Object.entries(EXPECTED)) {
   const link = nodes.find((n) => n.role?.value === "link" && (n.name?.value ?? "").includes(arm === "labs" ? "Labs" : arm === "studio" ? "Studio" : "Robotics") && (n.name?.value ?? "").startsWith("Enter"));

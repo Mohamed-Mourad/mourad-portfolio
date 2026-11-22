@@ -102,10 +102,16 @@ try {
     const context = await browser.newContext({ viewport: { width: 1200, height: 800 }, deviceScaleFactor: 1 });
     const page = await context.newPage();
     await page.addInitScript(STEPPER);
+    // Vite may reload the page once on a cold start (dependency scan): wait it out.
     await page.goto(`${base}?c=${name}&view=card&fixed`);
+    await page.waitForTimeout(3000);
     for (let i = 0; i < 400; i++) {
-      if (await page.evaluate((k) => (window.__creatures?.[k]?.stats()?.frames ?? 0) > 1, key)) break;
-      await step(page, 2);
+      try {
+        if (await page.evaluate((k) => (window.__creatures?.[k]?.stats()?.frames ?? 0) > 1, key)) break;
+        await step(page, 2);
+      } catch {
+        await page.waitForLoadState("load");
+      }
       await page.waitForTimeout(20);
     }
     const tiles = [];
