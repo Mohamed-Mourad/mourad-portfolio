@@ -27,13 +27,13 @@ uniform sampler2D uFlag; uniform int uHasFlag, uCaps; uniform vec4 uCapBox[3]; u
 vec3 limit(vec3 c){
   if(uCaps==0) return c;
   if(uHasFlag==1 && texture(uFlag,uv).r>0.5) return c;
-  vec3 lin=pow(max(c,vec3(0.)),vec3(2.2)); float Y=dot(lin,vec3(0.2126,0.7152,0.0722)); float k=1.;
+  vec3 cc=clamp(c,0.,1.); vec3 lin=mix(cc/12.92,pow((cc+0.055)/1.055,vec3(2.4)),step(0.04045,cc)); float Y=dot(lin,vec3(0.2126,0.7152,0.0722)); float k=1.;
   for(int i=0;i<3;i++){ if(i>=uCaps) break; vec4 b=uCapBox[i];
     vec2 d=max(b.xy-gl_FragCoord.xy,gl_FragCoord.xy-b.zw); float e=max(d.x,d.y); float w=1.-smoothstep(0.,uCapSoft,e);
     if(w<=0.) continue; float cap=uCap[i], knee=0.6*cap;
     float Yl=Y<knee?Y:knee+(cap-knee)*(1.-exp(-(Y-knee)/(cap-knee)));
     k=min(k,mix(1.,Yl/max(Y,1e-5),w)); }
-  return pow(lin*k,vec3(1./2.2)); }
+  vec3 l2=lin*k; return mix(l2*12.92,1.055*pow(l2,vec3(1./2.4))-0.055,step(0.0031308,l2)); }
 `;
 
 const FS_GLOW = `${HEAD}
