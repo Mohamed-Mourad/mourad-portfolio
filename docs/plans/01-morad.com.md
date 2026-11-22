@@ -25,10 +25,10 @@ Later: `/writing` for essays, `/press` for a press kit, and Arabic.
    - The navigation is written as a sentence ("Labs, Studio, Robotics, About"), with a small Contact pill at the right.
    - A small "● Cairo 00:15" live local clock at top right gives a basement-style live detail that is always true.
 2. **The three arm cards.** Three cards peek up from the bottom edge of the hero, following FluxEdit's layout.
-   - **Labs card:** a tiny live experiment (one of the playground letters).
-   - **Studio card:** the latest case-study still.
-   - **Robotics card:** a raw concrete room with a wireframe of the finished interior.
-   - On hover, a card lifts, fills with its arm's accent, and shows its subdomain in mono.
+   - Each card is a type-led door: the arm's name, one line on what it does, and its subdomain, with the whole card as one link.
+   - At its foot lives the arm's creature, engraved in the same vertical striation lines as the name: an octopus for **Labs**, a butterfly for **Studio**, a spider on its web for **Robotics**. Each shows as a still at rest and comes alive while its card is hovered or focused (once on touch).
+   - On hover, a contribution-grid border ripples around the card in its accent, the card's light warms, and its creature wakes. Nothing lifts or fills.
+   - Specs: `docs/design/morad-com/04-hero-revision.md` (cards, grid) and `05-creatures-in-cards.md` (creatures).
 3. **The statement.** One paragraph in the Anthropic style: a sans-bold claim running into a serif explanation of what Morad is and why the three arms belong together.
 4. **How the arms connect.** The LABS / STUDIO / ROBOTICS lockup drawn as a small diagram: Labs explorations feed Studio and Robotics, and Studio revenue funds Labs.
 5. **Latest from all three.** The three newest dated items from across the arm sites, pulled automatically at build time. They show the company is moving.
