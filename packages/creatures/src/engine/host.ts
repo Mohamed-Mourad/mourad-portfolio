@@ -585,8 +585,9 @@ export class Specimen {
         }
       }
     }
-    // The hard guard: no part past the card's edge, ever (fast moves may touch it).
-    if (bounds && this.motionState === "playing") {
+    // The hard guard: no part past the card's edge, ever (fast moves may touch it). It holds while
+    // stopping too, so the frame comes home no faster than the creature walks to the centre.
+    if (bounds) {
       const ox = this.pan.x - before.x;
       const oy = this.pan.y - before.y;
       const l = bounds.l + ox;

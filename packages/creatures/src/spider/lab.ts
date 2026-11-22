@@ -17,7 +17,9 @@ export type Led = {
 type Job = {
   kind: string; led?: Led; to?: number | "pad" | "spot"; sock?: number; spot?: Vec3; phase?: string; t: number; fast?: boolean; wait?: number;
 };
-export type LabInput = { laser: Vec3 | null; laserSpeed: number; laserStill: number; threat?: boolean; circle?: number; tapSpider?: boolean; drop?: Vec2; settling?: boolean };
+export type LabInput = { laser: Vec3 | null; laserSpeed: number; laserStill: number; threat?: boolean; circle?: number; tapSpider?: boolean; drop?: Vec2; settling?: boolean; stop?: boolean };
+/** Where the arm parks (its start pose): over the bench's back, clear of the spider's mark. */
+const PARK: Vec3 = [ARMB.c[0] + 0.3, ARMB.c[1] - 0.25, 0.45];
 
 // ================================================================ the desk arm
 // The arm runs the bench's supply chain: it takes LEDs from the parts bin and sets them on the hand-off pad for the
@@ -55,6 +57,20 @@ export class Arm {
   update(dt: number, inp: LabInput, lab: Lab, R: boolean) {
     const t = (this.t += dt), sp = lab.spider, sc = sp.center(); let T: Vec3 | null = null, g = 0.5, w = 5, state = "IDLE", camT = 0.35; this.say = t - this.caughtT < 1.5 ? "CAUGHT" : "";
     if (this.frozen > 0) { this.frozen -= dt; this.state = "HOLD"; return; }
+    // stop (card, prompt 05): drop the plan; a part in the gripper is set down in the bin (or on the pad), then it parks
+    if (inp.stop) {
+      if (this.mode === "bump") this.mode = "idle";
+      this.queue = [];
+      const Jc = this.job;
+      if (Jc && Jc.led && Jc.led.state === "arm") {
+        if (Jc.kind !== "PUTTING DOWN") {
+          // into the bin if it has room, else onto the bench beside the spider's mark, clear of its legs
+          const slot = lab.binSlot(), a = this.tip();
+          Jc.kind = "PUTTING DOWN"; Jc.to = slot >= 0 ? slot : "spot"; Jc.spot = [a[0] < 0 ? -0.9 : 0.9, 0.3, 0]; Jc.fast = true;
+          if (Jc.phase !== "release") { Jc.phase = "travel"; Jc.t = t; }
+        }
+      } else if (Jc && !(Jc.phase === "release" || Jc.phase === "clear")) { if (Jc.led && Jc.led.claimed === "arm") Jc.led.claimed = false; this.job = null; }
+    }
     // travel height: low and quick on an open bench, high over the spider when it is under the path
     const travel = (to: P2) => {
       const a = this.tip(), ax = to[0]! - a[0], ay = to[1]! - a[1], L2 = ax * ax + ay * ay || 1e-9, u = clamp(((sc[0] - a[0]) * ax + (sc[1] - a[1]) * ay) / L2, 0, 1);
@@ -62,7 +78,7 @@ export class Arm {
     };
     // a part you drop is the most interesting thing on the bench: the arm drops what it is doing (unless it is holding something),
     // swings over fast and tries to catch it in the air; if it lands first it snatches it off the bench
-    if (!R && this.mode !== "bump") {
+    if (!R && this.mode !== "bump" && !inp.stop) {
       const drop = lab.leds.find((l) => (l.state === "falling" || (l.state === "bench" && l.dropped)) && !l.claimed && d2(l.pos, ARMB.c) < 1.14 && (l.state === "falling" || d2(l.pos, sc) > 0.35));
       const Jc = this.job, busy = Jc && Jc.led && Jc.led.state === "arm";
       if (drop && !busy && !(Jc && Jc.fast)) {
@@ -72,7 +88,7 @@ export class Arm {
       }
     }
     // a settle (touch sleep) lets the arm finish what it is doing but start nothing new
-    if (!this.job && this.mode !== "bump" && !R && !inp.settling) { this.job = this.plan(lab); if (this.job) { this.job.phase = "reach"; this.job.t = t; if (this.job.led && this.job.kind !== "QC CHECK") this.job.led.claimed = "arm"; } }
+    if (!this.job && this.mode !== "bump" && !R && !inp.settling && !inp.stop) { this.job = this.plan(lab); if (this.job) { this.job.phase = "reach"; this.job.t = t; if (this.job.led && this.job.kind !== "QC CHECK") this.job.led.claimed = "arm"; } }
     if (R && !this.job && this.mode !== "bump") { const j = this.plan(lab); if (j && j.led && j.kind !== "QC CHECK") this.instant(j, lab); }
     const J = this.job, led0 = J && J.led;
     if (J && J.kind === "QC CHECK" && J.sock != null && J.led) {
@@ -91,12 +107,13 @@ export class Arm {
       else if (J.phase === "down") { T = [src[0], src[1], src[2] + 0.05]; g = 1; if (J.fast) w = 8; if (t - J.t > (J.fast ? 0.15 : 0.35) && v3.len(v3.sub(this.tip(), T)) < 0.03) { J.phase = "grip"; J.t = t; } }
       else if (J.phase === "grip") { T = [src[0], src[1], src[2] + 0.05]; g = 0; if (t - J.t > (J.fast ? 0.12 : 0.2)) { if (led.state === "board") lab.unplug(led); led.state = "arm"; led.dropped = false; J.phase = "travel"; J.t = t; } }
       else if (J.phase === "travel") { T = [dest[0], dest[1], travel(dest)]; g = 0; w = 4.6; if (v3.len(v3.sub(this.tip(), T)) < 0.04) { J.phase = "lower"; J.t = t; } }
-      else if (J.phase === "lower") { T = [dest[0], dest[1], dest[2] + 0.06]; g = 0; if (t - J.t > 0.35 && v3.len(v3.sub(this.tip(), T)) < 0.03) { J.phase = "release"; J.t = t; } }
-      else if (J.phase === "release") { T = [dest[0], dest[1], dest[2] + 0.06]; g = 1; if (t - J.t > 0.15 && led.state === "arm") this.place(led, J.to!, lab); if (t - J.t > 0.3) { J.phase = "clear"; J.t = t; } }
-      else if (J.phase === "clear") { T = [dest[0], dest[1], 0.32]; g = 0.6; if (t - J.t > 0.3) this.job = null; }
+      else if (J.phase === "lower") { T = [dest[0], dest[1], dest[2] + 0.06]; g = 0; if (t - J.t > (inp.stop ? 0.15 : 0.35) && v3.len(v3.sub(this.tip(), T)) < 0.03) { J.phase = "release"; J.t = t; } }
+      else if (J.phase === "release") { T = [dest[0], dest[1], dest[2] + 0.06]; g = 1; if (t - J.t > (inp.stop ? 0.08 : 0.15) && led.state === "arm") this.place(led, J.to!, lab); if (t - J.t > (inp.stop ? 0.16 : 0.3)) { J.phase = "clear"; J.t = t; } }
+      else if (J.phase === "clear") { T = [dest[0], dest[1], 0.32]; g = 0.6; if (t - J.t > (inp.stop ? 0.12 : 0.3)) this.job = null; }
       if (led.state === "arm") { const a = this.tip(); led.pos = [a[0], a[1], a[2] - 0.055]; }
     } else if (this.mode === "bump") { T = [this.bumpPt[0], this.bumpPt[1], this.bumpPt[2] + 0.05]; g = 0; state = "FIST BUMP"; camT = 1; }
     else if (inp.laser && d2(inp.laser, ARMB.c) < 1.14 && d2(inp.laser, ARMB.c) > 0.18 && d2(inp.laser, sc) > 0.4) { const L = inp.laser; T = [L[0], L[1], 0.2 + 0.03 * Math.sin(t * 2)]; g = 0.55 + 0.45 * Math.sin(t * 4); state = "TRACKING"; camT = 1; }
+    else if (inp.stop) { T = [PARK[0], PARK[1], PARK[2]]; g = 0.5; w = 6; state = "PARKED"; camT = 0.35; }
     else { // nothing to do: it keeps its camera on the spider, from above and to one side, at a polite distance
       const d = [sc[0] - ARMB.c[0], sc[1] - ARMB.c[1]] as const, l = Math.hypot(d[0], d[1]) || 1, reach = Math.min(0.7, Math.max(0.25, l - 0.6));
       T = [ARMB.c[0] + (d[0] / l) * reach + 0.04 * Math.sin(t * 0.7), ARMB.c[1] + (d[1] / l) * reach, 0.6 + 0.04 * Math.sin(t * 0.5)]; g = 0.45 + 0.08 * Math.sin(t * 0.9); w = 2.2; state = "WATCHING"; camT = 0.7;
@@ -124,6 +141,7 @@ export class Arm {
       // already touching (the spider walked into it): get out of the way upward first
       if (this.clearance(this.tip(), caps, skip) < 0.05 || this.clearance(this.tip(), capsA, skip) < 0.03) { const a = this.tip(); T = this.reach([a[0], a[1], a[2] + 0.3]); w = 9; }
     }
+    if (inp.stop) w = Math.max(w, 6.5); // a stop is brisk: finish the move and park within the 4 s
     this.state = state;
     T = this.reach(T);
     this.T.forEach((s, i) => { s.set(T[i]!, w, 0.95); if (R) s.snap(); else s.step(dt); });
@@ -135,6 +153,17 @@ export class Arm {
     if (to === "pad") { led.state = "pad"; led.pos = [PAD[0], PAD[1], 0]; }
     else if (to === "spot") { led.state = "bench"; led.offered = true; const s = this.job?.spot ?? led.pos; led.pos = [s[0], s[1], s[2]]; }
     else { led.state = "bin"; led.slot = to; const b = BIN_SLOTS[to]!; led.pos = [b[0], b[1], b[2]]; }
+  }
+  /** Card (prompt 05): parked and still. */
+  atRest() { return !this.job && this.mode === "idle" && this.frozen <= 0 && [...this.T, this.grip, this.cam].every((s) => s.settled(2e-3)); }
+  /** Card (prompt 05): parked at once (the centre pose); a part in the gripper goes to the bin, or the pad. */
+  park(lab: Lab) {
+    const J = this.job;
+    if (J && J.led && J.led.state === "arm") { const slot = lab.binSlot(); this.place(J.led, slot >= 0 ? slot : "pad", lab); }
+    else if (J && J.led && J.led.claimed === "arm") J.led.claimed = false;
+    this.job = null; this.queue = []; this.mode = "idle"; this.frozen = 0; this.say = ""; this.state = "PARKED";
+    const T = this.reach(PARK); this.T.forEach((s, i) => { s.set(T[i]!); s.snap(); });
+    this.grip.set(0.5); this.grip.snap(); this.cam.set(0.35); this.cam.snap();
   }
   instant(j: Job, lab: Lab) { if (!j.led || j.to == null) return; if (j.led.state === "board") lab.unplug(j.led); this.place(j.led, j.to, lab); }
   // the chain: base, shoulder, elbow, wrist, tool point
@@ -216,14 +245,14 @@ export class Lab {
   standNear(at: P2, dist: number, pref: number): Stand {
     for (const k of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7, 8]) {
       const a = pref + k * 0.4, p: Vec2 = [at[0]! + Math.cos(a) * dist, at[1]! + Math.sin(a) * dist];
-      if (Math.abs(p[0]) > BENCH.x - 0.34 || p[1] < BENCH.yF + 0.43 || p[1] > BENCH.yB - 0.31) continue;
+      if (Math.abs(p[0]) > Math.min(BENCH.x - 0.34, this.spider.xMax - 0.02) || p[1] < BENCH.yF + 0.43 || p[1] > BENCH.yB - 0.31) continue;
       if (OBST.some(([c, r]) => d2(p, c) < r + 0.27)) continue;
       return { p, face: Math.atan2(at[1]! - p[1], at[0]! - p[0]) };
     }
     // nowhere fully clear: the spot with the most room
     let best: Vec2 = [0, 0], bm = -9;
     for (let k = 0; k < 24; k++) {
-      const a = (k / 24) * 6.283, p: Vec2 = [clamp(at[0]! + Math.cos(a) * dist, -BENCH.x + 0.34, BENCH.x - 0.34), clamp(at[1]! + Math.sin(a) * dist, BENCH.yF + 0.43, BENCH.yB - 0.31)];
+      const xl = Math.min(BENCH.x - 0.34, this.spider.xMax - 0.02), a = (k / 24) * 6.283, p: Vec2 = [clamp(at[0]! + Math.cos(a) * dist, -xl, xl), clamp(at[1]! + Math.sin(a) * dist, BENCH.yF + 0.43, BENCH.yB - 0.31)];
       const m = Math.min(...OBST.map(([c, r]) => d2(p, c) - r)); if (m > bm) { bm = m; best = p; }
     }
     return { p: best, face: Math.atan2(at[1]! - best[1], at[0]! - best[0]) };
@@ -241,13 +270,15 @@ export class Lab {
     const target = inp.laser ? this.targetAt(inp.laser) : null;
     const tip = this.arm.tip(), AJ = this.arm.joints();
     this.spider.dyn = ([[tip, 0.1], [AJ.W, 0.08]] as Array<[Vec3, number]>).filter(([q]) => q[2] < 0.42);
-    const sin: SpiderInput = { laser: inp.laser, laserSpeed: inp.laserSpeed, laserStill: inp.laserStill, target, threat: inp.threat, circle: inp.circle, tapSpider: inp.tapSpider, settling: inp.settling };
+    const sin: SpiderInput = { laser: inp.laser, laserSpeed: inp.laserSpeed, laserStill: inp.laserStill, target, threat: inp.threat, circle: inp.circle, tapSpider: inp.tapSpider, settling: inp.settling, stop: inp.stop };
     this.spider.update(dt, sin, this, R);
     if (inp.threat) this.arm.frozen = 1.6;
     this.arm.update(dt, inp, this, R);
     // a full row of LEDs: a light chase, a little celebration, then the arm takes them out for the next round
     const full = this.board.every(Boolean);
-    if (full && t - this.celebrateT > 12 && !(this.arm.job && this.arm.job.kind !== "QC CHECK") && !this.arm.queue.length) {
+    // stop: no celebration or QC blink, the motor spins down (faster, so it is still within the 4 s)
+    if (inp.stop) { this.celebrateT = -99; this.qc = null; this.motorT = -99; this.propV.set(0, 6, 1); this.btnT = -99; } else this.propV.omega = 1.6;
+    if (!inp.stop && full && t - this.celebrateT > 12 && !(this.arm.job && this.arm.job.kind !== "QC CHECK") && !this.arm.queue.length) {
       this.celebrateT = t; const sp = this.spider;
       if (!sp.estop && !sp.dance && !sp.carry) { sp.interrupt(this); sp.task = { kind: "celebrate", t0: sp.t }; }
       this.pendingReset = t + 2.6;
@@ -270,6 +301,22 @@ export class Lab {
       if (this.leds.length > 9) { const old = this.leds.find((l) => l.state === "bench" && !l.claimed); if (old) this.leds.splice(this.leds.indexOf(old), 1); }
     }
     for (const l of this.leds) if (l.state === "falling") { l.vz = (l.vz ?? 0) - 2.2 * dt; l.pos[2] += l.vz * dt; l.rot += dt * 4; if (l.pos[2] <= 0 || R) { l.pos[2] = 0; l.state = "bench"; this.spider.burst([l.pos[0], l.pos[1], 0.01], 5); } }
+  }
+  /** Card (prompt 05): everything at rest after a stop: the spider on its mark, the arm parked, the motor, LEDs and dock still. */
+  atRest() {
+    if (!this.spider.atRest() || !this.arm.atRest() || this.leds.some((l) => l.state === "falling" || !l.lit.settled())) return false;
+    return Math.abs(this.propV.x) < 0.02 && this.btn.settled() && this.dockGlow.settled();
+  }
+  /** Card (prompt 05): the centre pose at once (the still, the mount, a stop under reduced motion or off screen). */
+  centre() {
+    for (const l of this.leds) if (l.state === "falling") { l.pos[2] = 0; l.state = "bench"; }
+    this.spider.centrePose();
+    this.arm.park(this);
+    this.celebrateT = -99; this.qc = null; this.motorT = -99; this.btnT = -99; this.charging = false;
+    this.propV.set(0); this.propV.snap(); this.btn.set(0); this.btn.snap(); this.dockGlow.set(0.15); this.dockGlow.snap();
+    for (const l of this.leds) { l.lit.set(l.state === "board" ? 1 : 0); l.lit.snap(); }
+    const tip = this.arm.tip(), AJ = this.arm.joints();
+    this.spider.dyn = ([[tip, 0.1], [AJ.W, 0.08]] as Array<[Vec3, number]>).filter(([q]) => q[2] < 0.42);
   }
   /** The machine nearest the spider that keyboard focus points the laser at (06, section 4). */
   focusPoi(): Poi {

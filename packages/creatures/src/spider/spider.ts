@@ -9,7 +9,7 @@
 */
 import { Spring, clamp, lerp, v3, wrapAngle, type Vec2, type Vec3 } from "../engine/math";
 import type { Lab, Led } from "./lab";
-import { ARMB, BENCH, BOARD, BUTTON, DEG, DOCK, LEGDEF, MOTOR, OBST, PAD, POI, RIDE, SOCKETS, SS, UP, d2, ease, ik2, rot, type Blink, type P2, type Poi } from "./world";
+import { ARMB, BENCH, BOARD, BUTTON, DEG, DOCK, LEGDEF, MOTOR, OBST, PAD, POI, RIDE, SOCKETS, SS, STOP_AT, STOP_EYES, STOP_FACE, UP, d2, ease, ik2, rot, type Blink, type P2, type Poi } from "./world";
 
 export type Axes = { f: Vec3; r: Vec3; u: Vec3; f0: Vec3; r0: Vec3 };
 export type Leg = {
@@ -32,6 +32,8 @@ export type Spark = { p: Vec3; v: Vec3; life: number };
 export type SpiderInput = {
   laser: Vec3 | null; laserSpeed: number; laserStill: number; target: (Poi & { key: string }) | null;
   threat?: boolean; circle?: number; tapSpider?: boolean; settling?: boolean;
+  /** Card (prompt 05): stop motion. It walks to the bench centre and stands. */
+  stop?: boolean;
 };
 type Pose = { zT: number; pitchT: number; rollT: number; palpT: number; pinchT: number; eyesT: number; look: Vec3 | null };
 
@@ -62,6 +64,8 @@ export class Spider {
   estop: { t0: number } | null = null;
   bumpT = 0;
   lastScan: string | null = null;
+  /** Card (prompt 05): the furthest |x| its centre may go and still be framed whole by the frame follow. */
+  xMax = Infinity;
   sparks: Spark[] = [];
   palpTarget: Vec3 | null = null;
   dyn: Array<[P2, number]> = [];
@@ -87,7 +91,9 @@ export class Spider {
   }
   home() { for (const L of this.legs) { L.foot = this.restFoot(L); L.step = null; } }
   // ---- locomotion: steer toward a goal, keep clear of the machines, alternate tetrapod gait
-  drive(dt: number, goal: P2, face: number | null, vmax: number, R: boolean) {
+  drive(dt: number, goalIn: P2, face: number | null, vmax: number, R: boolean, turnRate = 1.9, approach = 2.2) {
+    // card: a goal past what the frame can follow is brought back inside it (it turns back at the edge of its territory)
+    const xl = Math.min(BENCH.x - 0.32, this.xMax), goal: Vec2 = [clamp(goalIn[0]!, -xl, xl), goalIn[1]!];
     const dist = d2(goal, this.p), BODY = 0.25;
     if (R) { this.p = [goal[0]!, goal[1]!]; if (face != null) this.yaw = face; this.v = [0, 0]; this.home(); return true; }
     // steer for the goal, or around the first machine standing on the straight line to it
@@ -99,20 +105,20 @@ export class Spider {
       if (dq < R0 && u > 0.02 && u < 0.98) {
         let nx = qx - c[0]!, ny = qy - c[1]!; if (Math.hypot(nx, ny) < 1e-3) { nx = -ay; ny = ax; }
         // go round on the side with room (the bench edge may close the other)
-        const side = (s: number): Vec2 => { const k = (R0 + 0.05) / Math.hypot(nx, ny), w = [c[0]! + s * nx * k, c[1]! + s * ny * k] as const; return [clamp(w[0], -BENCH.x + 0.32, BENCH.x - 0.32), clamp(w[1], BENCH.yF + 0.42, BENCH.yB - 0.3)]; };
+        const side = (s: number): Vec2 => { const k = (R0 + 0.05) / Math.hypot(nx, ny), w = [c[0]! + s * nx * k, c[1]! + s * ny * k] as const; return [clamp(w[0], -xl, xl), clamp(w[1], BENCH.yF + 0.42, BENCH.yB - 0.3)]; };
         const w1 = side(1), w2 = side(-1), room = (w: Vec2) => d2(w, c) - R0; tgt = room(w1) > -0.02 || room(w1) >= room(w2) ? w1 : w2; break;
       }
     }
-    const d = [tgt[0]! - this.p[0], tgt[1]! - this.p[1]] as const, dl = Math.hypot(d[0], d[1]), sp0 = Math.min(vmax, dist * 2.2);
+    const d = [tgt[0]! - this.p[0], tgt[1]! - this.p[1]] as const, dl = Math.hypot(d[0], d[1]), sp0 = Math.min(vmax, dist * approach);
     let want: Vec2 = dist > 0.02 && dl > 1e-4 ? [(d[0] / dl) * sp0, (d[1] / dl) * sp0] : [0, 0];
     const sp = Math.hypot(want[0], want[1]), hdg = sp > 0.03 ? Math.atan2(want[1], want[0]) : face != null ? face : this.yaw, dy = wrapAngle(hdg - this.yaw);
-    const turn = clamp(dy, -1.9 * dt, 1.9 * dt); this.yaw += turn;
+    const turn = clamp(dy, -turnRate * dt, turnRate * dt); this.yaw += turn;
     const align = clamp(1 - Math.abs(dy) / 1.2, 0, 1); want = [want[0] * align, want[1] * align]; // turn first, then walk
     const k = 1 - Math.exp(-dt * 6); this.v = [lerp(this.v[0], want[0], k), lerp(this.v[1], want[1], k)];
     let np: Vec2 = [this.p[0] + this.v[0] * dt, this.p[1] + this.v[1] * dt];
     // and never through one
     for (const [c, r] of OBST.concat(this.dyn)) { const R0 = r + BODY - 0.04, o = [np[0] - c[0]!, np[1] - c[1]!] as const, ol = Math.hypot(o[0], o[1]); if (ol < R0 && ol > 1e-4) np = [c[0]! + (o[0] / ol) * R0, c[1]! + (o[1] / ol) * R0]; }
-    this.p = [clamp(np[0], -BENCH.x + 0.32, BENCH.x - 0.32), clamp(np[1], BENCH.yF + 0.42, BENCH.yB - 0.3)];
+    this.p = [clamp(np[0], -xl, xl), clamp(np[1], BENCH.yF + 0.42, BENCH.yB - 0.3)];
     return dist < 0.03 && (face == null || Math.abs(wrapAngle(face - this.yaw)) < 0.12);
   }
   gait(dt: number, R: boolean) {
@@ -120,10 +126,12 @@ export class Spider {
     const lead = 0.22, pred: Vec2 = [this.p[0] + this.v[0] * lead, this.p[1] + this.v[1] * lead], spread = this.dance ? 1.05 : 1;
     const stepping = [0, 1].map((g) => this.legs.some((L) => L.g === g && L.step));
     for (const L of this.legs) {
-      if (L.step) { L.step.p += dt / L.step.dur; if (L.step.p >= 1) { L.foot = L.step.to; L.step = null; this.z.v -= 0.08 * SS; } continue; }
+      if (L.step) { L.step.p += dt / L.step.dur; if (L.step.p >= 1) { L.foot = L.step.to; L.step = null; if (this.task.kind !== "home" || this.task.phase !== "settle") this.z.v -= 0.08 * SS; } continue; }
       if (L.ovw.x > 0.05) continue;
       const tgt = this.restFoot(L, pred, this.yaw + this.angVel * lead, spread), err = d2(L.foot, tgt);
-      if (((err > 0.055 * SS && !stepping[1 - L.g]) || err > 0.16 * SS) && !this.estop) { L.step = { from: [L.foot[0], L.foot[1], L.foot[2]], to: tgt, p: 0, dur: clamp(0.2 + err * 0.5, 0.2, 0.32) }; stepping[L.g] = true; }
+      // stopped on its mark, the legs settle: every foot steps home exactly, one group at a time
+      const tight = this.task.kind === "home" && this.task.phase === "settle" ? 0.002 : 0.055 * SS;
+      if (((err > tight && !stepping[1 - L.g]) || err > 0.16 * SS) && !this.estop) { L.step = { from: [L.foot[0], L.foot[1], L.foot[2]], to: tgt, p: 0, dur: tight < 0.01 ? 0.14 : clamp(0.2 + err * 0.5, 0.2, 0.32) }; stepping[L.g] = true; }
     }
   }
   // a stepping foot swings around the body (in angle and radius), not across it, and around the machines
@@ -157,6 +165,9 @@ export class Spider {
     // the battery drains with work and charges on the dock
     this.battery = clamp(this.battery - dt * (0.0035 + 0.006 * Math.hypot(this.v[0], this.v[1])), 0, 1);
     // ---- interruptions: emergency stop, the dance, your laser
+    // ---- stop (card, prompt 05): drop everything and walk to the bench centre; play again: back to work from there
+    if (inp.stop) { if (this.task.kind !== "home") { this.interrupt(lab, true); this.estop = null; this.dance = null; this.task = { kind: "home", t0: t, phase: "go" }; } }
+    else if (this.task.kind === "home") { this.task = { kind: "idle", t0: t }; this.idleUntil = t + 0.3; }
     if (inp.threat && !R && !this.estop && this.task.kind !== "boot") { this.interrupt(lab); this.estop = { t0: t }; this.dance = null; }
     if (inp.circle && !R && !this.estop && !this.dance && this.task.kind !== "boot") { this.interrupt(lab); this.dance = { t0: t, dir: inp.circle }; }
     if (inp.tapSpider && !R && !this.estop && !this.dance && this.task.kind !== "boot" && this.task.kind !== "wave") { this.interrupt(lab); this.task = { kind: "wave", t0: t }; }
@@ -220,7 +231,7 @@ export class Spider {
       const pk = t - (T.pounce ?? -9);
       if (pk < 0.7) {
         this.state = "POUNCING"; const e = pk / 0.7; pitchT = e < 0.4 ? -0.35 : 0.18; zT = e < 0.4 ? RIDE + 0.05 * SS : 0.09 * SS;
-        for (const L of this.legs.filter((L) => L.k === 0)) { L.ov = e < 0.45 ? this.toW([L.s * 0.12, 0.3, 0.16]) : [L0[0] + L.s * 0.04 * Math.cos(this.yaw), L0[1] - L.s * 0.04 * Math.sin(this.yaw), 0.01]; L.ovw.set(1, 16, 0.6); }
+        for (const L of this.legs.filter((L) => L.k === 0)) { L.ov = e < 0.45 ? this.toW([L.s * 0.12, 0.3, 0.16]) : [clamp(L0[0] + L.s * 0.04 * Math.cos(this.yaw), this.p[0] - 0.45, this.p[0] + 0.45), clamp(L0[1] - L.s * 0.04 * Math.sin(this.yaw), this.p[1] - 0.45, this.p[1] + 0.45), 0.01]; L.ovw.set(1, 16, 0.6); }
         this.drive(dt, this.p, face, 0, R);
       } else {
         for (const L of this.legs) L.ovw.set(0, 9, 0.8);
@@ -236,6 +247,17 @@ export class Spider {
       } else {
         const t1 = T.t1 ?? t; this.state = "SCANNING"; this.say = P.name; this.drive(dt, this.p, face, 0, R); this.scanT = P; this.scan = (t - t1) / 1.9; pitchT = -0.06;
         if (t - t1 > 1.9) { this.scanT = null; this.scan = 0; this.task = { kind: "idle", t0: t, after: T.inspect }; this.idleUntil = t + 0.5; }
+      }
+    } else if (T.kind === "home") {
+      // stop: walk to the mark briskly, then ease exactly onto it and let the legs settle
+      this.state = "STOPPING"; eyesT = STOP_EYES;
+      if (T.phase === "go") { const near = d2(this.p, STOP_AT) < 0.1 && Math.abs(wrapAngle(STOP_FACE - this.yaw)) < 0.8;
+        if (this.drive(dt, STOP_AT, STOP_FACE, 0.7, R, 4, 6) || near || R) { T.phase = "settle"; } }
+      else {
+        const k = 1 - Math.exp(-12 * dt), dyaw = wrapAngle(STOP_FACE - this.yaw);
+        const np: Vec2 = [lerp(this.p[0], STOP_AT[0], k), lerp(this.p[1], STOP_AT[1], k)];
+        this.v = dt > 0 ? [(np[0] - this.p[0]) / dt, (np[1] - this.p[1]) / dt] : [0, 0]; this.p = np; this.yaw += dyaw * k;
+        if ((d2(this.p, STOP_AT) < 1e-3 && Math.abs(dyaw) < 1e-3) || R) { this.p = [STOP_AT[0], STOP_AT[1]]; this.yaw = STOP_FACE; this.v = [0, 0]; }
       }
     } else if (T.kind === "glyph" && T.at) {
       // card only: from the bench the turret turns up toward a letter of the name and scans it
@@ -312,7 +334,7 @@ export class Spider {
     void lab;
     for (const L of this.legs) { if (L.ov) L.ovLast = L.ov; else if (!this.estop) L.ovw.set(0, 9, 0.8); }
     this.angVel = dt > 0 ? wrapAngle(this.yaw - prevYaw) / Math.max(dt, 1e-3) : this.angVel;
-    const bob = R ? 0 : 0.006 * SS * Math.sin(this.t * 2.1);
+    const bob = R || this.task.kind === "home" ? 0 : 0.006 * SS * Math.sin(this.t * 2.1);
     this.z.set(zT + bob); this.pitch.set(pitchT); this.roll.set(rollT); this.palp.set(palpT); this.pinch.set(pinchT); this.eyes.set(eyesT);
     this.aim(look);
     for (const s of [this.z, this.pitch, this.roll, this.palp, this.pinch, this.eyes, this.headYaw, this.headPitch, ...this.legs.map((L) => L.ovw)]) if (R) s.snap(); else s.step(dt);
@@ -326,7 +348,7 @@ export class Spider {
   aim(look: Vec3 | null) {
     let hy = 0, hp = 0;
     if (look) { const c = this.center(), d = v3.sub(look, c); hy = clamp(wrapAngle(Math.atan2(d[1], d[0]) - this.yaw), -0.7, 0.7); hp = clamp(Math.atan2(d[2], Math.hypot(d[0], d[1])) * 0.8, -0.5, 0.35); }
-    else hy = 0.35 * Math.sin(this.t * 0.6) * Math.sin(this.t * 0.23);
+    else if (this.task.kind !== "home") hy = 0.35 * Math.sin(this.t * 0.6) * Math.sin(this.t * 0.23);
     this.headYaw.set(hy); this.headPitch.set(hp);
   }
   /** Reduced motion in a card (06, section 5): one pose, without advancing time. The turret turns to `look` at once. */
@@ -342,17 +364,40 @@ export class Spider {
     for (const L of this.legs) { const [H, K, An, F] = this.legJoints(L, A, c); caps.push([H, K, 0.022 * SS, L.name], [K, An, 0.018 * SS, L.name], [An, F, 0.01 * SS, L.name]); }
     this.caps = caps;
   }
-  interrupt(lab: Lab) {
+  interrupt(lab: Lab, fall = false) {
     if (this.paused) { const P = this.paused; this.paused = null; if (P.led && P.led.state !== "held" && P.led.claimed === true) P.led.claimed = false; }
     const T = this.task;
     if (T.kind === "build" && T.led && (T.led.state === "bench" || T.led.state === "pad") && T.led.claimed !== "arm") T.led.claimed = false;
     if (T.kind === "bump") lab.arm.release();
-    this.dropCarry(); this.scanT = null; this.scan = 0;
+    this.dropCarry(fall); this.scanT = null; this.scan = 0;
   }
   burst(p: Vec3, n: number) {
     for (let i = 0; i < n; i++) { const a = this.rand() * 6.28, e = this.rand() * 1.2; this.sparks.push({ p: [p[0], p[1], p[2]], v: [Math.cos(a) * Math.cos(e) * 0.7, Math.sin(a) * Math.cos(e) * 0.7, Math.sin(e) * 0.8 + 0.2], life: this.rand() * 0.2 }); }
   }
-  dropCarry() { if (this.carry) { const c = this.carry; c.state = "bench"; c.claimed = false; c.pos = [c.pos[0], c.pos[1], 0]; this.carry = null; } }
+  /** Lets go of what it carries: onto the bench at once, or (`fall`, the stop) dropped so it falls the last few centimetres. */
+  dropCarry(fall = false) {
+    if (!this.carry) return;
+    const c = this.carry; c.claimed = false; this.carry = null;
+    if (fall && c.pos[2] > 0.002) { c.state = "falling"; c.vz = 0; c.dropped = false; } else { c.state = "bench"; c.pos = [c.pos[0], c.pos[1], 0]; }
+  }
+  /** Card (prompt 05): standing still on its mark, every part at rest. */
+  atRest() {
+    const T = this.task;
+    if (T.kind !== "home" || T.phase !== "settle" || this.p[0] !== STOP_AT[0] || this.p[1] !== STOP_AT[1] || this.yaw !== STOP_FACE || this.sparks.length) return false;
+    if (this.legs.some((L) => L.step || L.ovw.x > 2e-3 || d2(L.foot, this.restFoot(L)) > 4e-3)) return false;
+    return [this.z, this.pitch, this.roll, this.palp, this.pinch, this.eyes, this.headYaw, this.headPitch, ...this.legs.map((L) => L.ovw)].every((s) => s.settled(2e-3));
+  }
+  /** Card (prompt 05): the centre pose, exactly (the still, the mount and the stopped state). */
+  centrePose() {
+    this.dropCarry(); this.estop = null; this.dance = null; this.scanT = null; this.scan = 0; this.sparks = []; this.palpTarget = null; this.paused = null;
+    this.p = [STOP_AT[0], STOP_AT[1]]; this.yaw = STOP_FACE; this.v = [0, 0]; this.angVel = 0;
+    this.task = { kind: "home", t0: this.t, phase: "settle" }; this.state = "STOPPING";
+    this.z.set(RIDE); this.pitch.set(0); this.roll.set(0); this.palp.set(0); this.pinch.set(1); this.eyes.set(STOP_EYES); this.headYaw.set(0); this.headPitch.set(0);
+    for (const L of this.legs) { L.ov = null; L.ovLast = undefined; L.ovw.set(0); }
+    for (const s of [this.z, this.pitch, this.roll, this.palp, this.pinch, this.eyes, this.headYaw, this.headPitch, ...this.legs.map((L) => L.ovw)]) s.snap();
+    this.home();
+    this.capsules();
+  }
   nextTask(lab: Lab): Task {
     const t = this.t;
     if (this.battery < 0.25) return { kind: "charge", phase: "go", t0: t };

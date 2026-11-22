@@ -41,6 +41,15 @@ export const UP: Vec3 = [0, 0, 1];
 export const SS = 1.2; // the unit is drawn larger than life so it carries the bench
 export const LEGDEF: Array<[number, number, number, number, number, number]> = [[30, 32, 0.5, 0.22, 0.26, 0.07], [66, 68, 0.46, 0.2, 0.24, 0.065], [112, 114, 0.45, 0.2, 0.235, 0.065], [150, 150, 0.5, 0.22, 0.26, 0.07]].map(([a, b, R, l1, l2, l3]) => [a!, b!, R! * SS, l1! * SS, l2! * SS, l3! * SS]);
 export const RIDE = 0.15 * SS; // body height when walking
+/**
+ * Stop (prompt 05): the centre of the bench under the card camera's default framing, where a
+ * stopped spider stands facing the viewer (yaw −90°), eyes dimmed. Also the still and the mount pose.
+ */
+export const STOP_AT: Vec2 = [0, 0.05];
+export const STOP_FACE = -Math.PI / 2;
+export const STOP_EYES = 0.3;
+/** Card frame (prompt 05): the spider's reach from its centre (feet at full spread, foot pads), world units. */
+export const BODY_REACH = 0.7;
 
 // ---- the wall behind (2D, under the engraving) and the bench's drawing
 export const WY = BENCH.yB + 0.32;
@@ -61,13 +70,13 @@ export const TOOLS_DZ_CARD = -0.24;
  * |x| ≤ 4.40, y ≥ −0.09. Each is extended with ≥ 25% margin; the lab's ends fade out in the
  * lamp's falloff (LAMP) inside the margin, beyond what any card shows.
  */
-export const EXT = { bench: 7, wallX: 7, wallZ: 4.2, floorZ: -0.9, floorY0: -1.6, floorX: 7 };
+export const EXT = { bench: 9, wallX: 9, wallZ: 4.2, floorZ: -0.9, floorY0: -1.6, floorX: 9 };
 /** Card (review): the bench front face's tone, so the lit centre leads and the slab does not read as an even stripe. */
 export const BENCH_FRONT = 0.7;
 /** The floor under the bench keeps its coverage to the card's sides (its fade is past anything a card shows). */
-export const FLOOR_FADE = [5.8, 6.8] as const;
+export const FLOOR_FADE = [7.6, 8.6] as const;
 /** The bench lamp's falloff: along the bench (|x| from x0 to x1; review: 1.7–6.6 → 1.2–3.5, lit in the centre) and up the wall (z from z0 to z1, down to 1 − zDrop). */
-export const LAMP = { x0: 1.2, x1: 3.5, xKeep: 0.25, end0: 4.6, end1: 6.6, z0: 1.25, z1: 2.8, zDrop: 0.85, wallX0: 5.8, wallX1: 6.8 };
+export const LAMP = { x0: 1.2, x1: 3.5, xKeep: 0.25, end0: 4.6, end1: 6.6, z0: 1.25, z1: 2.8, zDrop: 0.85, wallX0: 7.6, wallX1: 8.6 };
 /** The 2D layer's falloff (wall dots, shelf, seams, bench edge): the same lamp, kept faintly visible up the wall. */
 export const lamp2d = (x: number, z: number) => {
   const ax = Math.abs(x), s = (a: number, b: number, v: number) => smooth(clamp((v - a) / (b - a), 0, 1));
