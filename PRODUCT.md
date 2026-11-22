@@ -60,7 +60,7 @@ One senior team with three arms. Labs explorations feed Studio and Robotics; Stu
 
 **Open decisions**
 
-- Monogram and wordmark: not designed yet. The 3D hero depends on the mark; until then the hero uses a clearly temporary placeholder mark.
+- Wordmark typeface: the logo is the name "Morad" set in type (founder, 22 Nov 2026). The hero sets it in Instrument Serif, which is provisional until the founder signs off.
 - Hero headline: not chosen. Drafts are in `docs/plans/01-morad.com.md`.
 - Language: English first; whether and when Arabic ships is undecided. Right-to-left support is planned in the design system.
 - Accent colors: starting values are not confirmed.
@@ -70,7 +70,7 @@ One senior team with three arms. Labs explorations feed Studio and Robotics; Stu
 ## Brand Commitments
 
 - Name: Morad. Arms: Morad Labs, Morad Studio, Morad Robotics.
-- One mark: the Morad monogram, as a flat logo and a 3D object. A small LABS / STUDIO / ROBOTICS matrix sits next to the wordmark.
+- One mark: the name "Morad" set in type. There is no monogram and no arm matrix beside it (founder, 22 Nov 2026; this supersedes the monogram described in `docs/plans/`).
 - The visual direction is pinned by `docs/plans/` and `docs/design/`; skills work inside it and never replace it.
 - The team is described as senior people, with no headcount.
 - City: Cairo.
@@ -80,7 +80,7 @@ One senior team with three arms. Labs explorations feed Studio and Robotics; Stu
 - Typefaces chosen and licensed (SIL OFL): see `docs/type/morad-type-specimen.html`.
 - Inspiration board with screenshots: `docs/inspo/inspo.md`.
 - Domain: buying `morad.com` is decided.
-- **Absent, and not to be fabricated** (founder, 22 Nov 2026): no real Labs experiment, no Studio case study cleared to publish, no Robotics visual, no monogram, no client logos, no stats, no testimonials, no prototype footage. Anything standing in for these must be a labeled placeholder.
+- **Absent, and not to be fabricated** (founder, 22 Nov 2026): no real Labs experiment, no Studio case study cleared to publish, no Robotics visual, no client logos, no stats, no testimonials, no prototype footage. Anything standing in for these must be a labeled placeholder.
 
 ## Product Principles
 

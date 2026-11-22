@@ -68,7 +68,7 @@ void main() {
   float f = fract(p.x / period);
   float line = smoothstep(0.0, 0.14, f) * (1.0 - smoothstep(0.43, 0.57, f));
   float drift = noise(vec2(col * 0.31, p.y * 0.006 + uTime * 0.07)) * 2.0 - 1.0;
-  float bar = mix(0.34, 1.0, line) * (0.85 + 0.15 * hash(col)) * (1.0 + 0.1 * drift);
+  float bar = mix(0.5, 1.0, line) * (0.85 + 0.15 * hash(col)) * (1.0 + 0.1 * drift);
 
   // The lamp brightens what is near it, and the bars under the pointer.
   float ld = distance(p, uLamp) / size.x;
@@ -87,7 +87,7 @@ void main() {
   float ramp = mix(0.82, 1.0, smoothstep(0.05, 1.0, uv.y));
   // Gain chosen so the live name is as bright as the still it takes over from
   // (measured on the load recording: the two must not differ by a visible step).
-  float letter = m * bar * ramp * lamp * near * 0.77;
+  float letter = m * bar * ramp * lamp * near * 0.87;
   letter = letter * (1.0 - 0.55 * shade) + lit * 0.3;
 
   // The falling light.

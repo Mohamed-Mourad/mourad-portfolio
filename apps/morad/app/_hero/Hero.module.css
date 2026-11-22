@@ -32,7 +32,7 @@
   --bars: repeating-linear-gradient(
     90deg,
     var(--lamp) 0 var(--bar-line),
-    color-mix(in srgb, var(--lamp) 34%, transparent) var(--bar-line) var(--bar-period)
+    color-mix(in srgb, var(--lamp) 50%, transparent) var(--bar-line) var(--bar-period)
   );
   transition:
     --lamp var(--dur-slow) var(--ease-out),
@@ -87,8 +87,13 @@
 
 /* ---------- Layout ---------- */
 
+/*
+  The measure follows the name. On a short screen the name is capped at half the height, so
+  the whole column narrows with it: the dateline, the statement and the cards always share
+  the name's right edge.
+*/
 .wrap {
-  max-width: calc(1312px + 2 * var(--gutter));
+  max-width: calc(min(1312px, 50svh * 2.9372) + 2 * var(--gutter));
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
@@ -121,7 +126,6 @@
 .glyphs {
   position: absolute;
   inset: 0;
-  opacity: 0.86;
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--bg-0) 18%, transparent), transparent 88%),
     var(--bars);
@@ -144,8 +148,8 @@
   height: 62svh;
   opacity: 0.13;
   background: var(--bars);
-  -webkit-mask-image: var(--stems), linear-gradient(180deg, #000, rgb(0 0 0 / 0.5) 35%, transparent);
-  mask-image: var(--stems), linear-gradient(180deg, #000, rgb(0 0 0 / 0.5) 35%, transparent);
+  -webkit-mask-image: var(--stems), linear-gradient(180deg, transparent, #000 20px, rgb(0 0 0 / 0.5) 35%, transparent);
+  mask-image: var(--stems), linear-gradient(180deg, transparent, #000 20px, rgb(0 0 0 / 0.5) 35%, transparent);
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-composite: source-in;
@@ -181,7 +185,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding-inline: 6px;
+  padding-inline: 6px 1px;
   border-radius: 6px;
   /* The links sit close together: the ring hugs the link so it never covers its neighbors. */
   outline-offset: 0;
@@ -194,7 +198,7 @@
 }
 
 .comma {
-  margin-inline: -6px 2px;
+  margin-inline: 0 3px;
   color: var(--ink-quiet);
 }
 
@@ -219,9 +223,9 @@
   color: var(--ink);
 }
 
-/* Without JavaScript there is no time to show, so the clock is not shown at all. */
-.clock:has(time:empty) {
-  visibility: hidden;
+/* Without JavaScript there is no time to show. The place is still true, so it stays. */
+.clock time:empty {
+  display: none;
 }
 
 .srOnly {
@@ -442,7 +446,8 @@
 .tag {
   position: absolute;
   left: 12px;
-  bottom: 10px;
+  /* At the top of the panel, inside the part of the card that peeks above the fold. */
+  top: 10px;
   padding: 1px 6px;
   border-radius: 4px;
   background: var(--bg-2);
@@ -469,9 +474,9 @@
   stroke: #47474e;
 }
 
-/* The Robotics wireframe is quiet at rest, so one arm does not outweigh the other two. */
+/* The Robotics wireframe is neutral at rest: at rest, accents are only dots and gels. */
 .wire {
-  stroke: color-mix(in srgb, var(--robotics) 45%, var(--bg-2));
+  stroke: #5c5c63;
   transition: stroke var(--dur-exit) ease;
 }
 

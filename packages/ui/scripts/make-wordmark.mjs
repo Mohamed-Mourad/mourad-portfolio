@@ -97,15 +97,26 @@ for (const [x1, y1, x2, y2] of segments) {
   }
 }
 hits.sort((a, b) => a.x - b.x);
+// Each column of light has soft sides (feathered inward), so it reads as light, not as a bar.
+const FEATHER = 0.55; // percent of the wordmark's width
 const stops = ["transparent 0%"];
 let winding = 0;
+let from = 0;
 for (const hit of hits) {
   const was = winding !== 0;
   winding += hit.dir;
   const is = winding !== 0;
-  const pct = (((hit.x - vb[0]) / vb[2]) * 100).toFixed(2);
-  if (!was && is) stops.push(`transparent ${pct}%`, `#000 ${pct}%`);
-  if (was && !is) stops.push(`#000 ${pct}%`, `transparent ${pct}%`);
+  const pct = ((hit.x - vb[0]) / vb[2]) * 100;
+  if (!was && is) from = pct;
+  if (was && !is) {
+    const soft = Math.min(FEATHER, (pct - from) / 2);
+    stops.push(
+      `transparent ${from.toFixed(2)}%`,
+      `#000 ${(from + soft).toFixed(2)}%`,
+      `#000 ${(pct - soft).toFixed(2)}%`,
+      `transparent ${pct.toFixed(2)}%`,
+    );
+  }
 }
 stops.push("transparent 100%");
 const stems = `linear-gradient(90deg, ${stops.join(", ")})`;

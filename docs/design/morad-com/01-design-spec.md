@@ -148,7 +148,7 @@ A masthead. Reading order runs top to bottom and left to right like a front page
 | 390 | 20 | 350 × 119 | 44 px, two lines, subline below | Three rows, full width, no rotation |
 | 360 | 16 | 328 × 112 | 40 px, two lines, subline below | Three rows, full width, no rotation |
 
-The wordmark is as wide as the content, capped at 50svh tall so short laptop screens (1366×768) keep room for the statement. When the cap applies, it stays left-aligned and narrower than the content. The headline size is `clamp(60px, 6.1vw, 88px)` from 1024 up and `clamp(40px, 11.2vw, 72px)` below.
+The wordmark is as wide as the content, and the content's measure follows the name: on a short screen the name is capped at 50svh tall, and the whole column narrows with it (from 1312 px down), so the dateline, the statement and the cards always end on the name's right edge. At 1366×768 the measure is 1128 px. The headline size is `clamp(60px, 6.1vw, 88px)` from 1024 up and `clamp(40px, 11.2vw, 72px)` below.
 
 The statement is anchored just above the cards. On tall screens (a portrait tablet, a phone) the open space this leaves between the dateline and the headline is where the falling light is seen.
 
@@ -224,14 +224,14 @@ Only three families load on morad.com: Instrument Serif (400 roman and 400 itali
 | Wordmark | — | "Morad" in Instrument Serif 400, converted to outlines and shipped as one SVG path. It does not depend on a font loading |
 | Headline | `display-xl` range | Instrument Serif 400, 60 to 88 px from 1024 up and 40 to 72 px below (see section 3), line height 1.0, tracking −0.02em, `--ink`, left-aligned |
 | The italic word | same | Instrument Serif 400 italic on the single word "build". The period stays roman |
-| Subline | `data` | Geist Mono 400, 13 px, line height 1.6, `--ink-soft`, left-aligned, `text-wrap: balance`, max 30ch |
+| Subline | `data` | Geist Mono 400, 13 px, line height 1.6, `--ink-soft`, `text-wrap: balance`, max 30ch. Right-aligned to the edge of the measure when it sits beside the headline, left-aligned when it is stacked under it |
 | Nav sentence | `body` | Geist Sans 400, 16 px, `--ink` links with `--ink-quiet` commas. Sentence case |
 | Clock | `data` | Geist Mono 400, 13 px, tabular figures. "Cairo" in `--ink-soft`, time in `--ink` |
 | Contact pill | — | Geist Sans 500, 14 px |
 | Card name | `label` | Geist Mono 500, uppercase, 12 px, +0.08em, `--ink` |
 | Card action | — | Geist Sans 500, 14 px, `--ink`, ends in ↗ |
 | Subdomain (on hover) | `data` | Geist Mono 400, 13 px, `--ink` |
-| Placeholder tag | `label` | Geist Mono 500, uppercase, 11 px, +0.08em, `--ink-quiet` on a `--bg-2` chip so it stays legible over the visual. It reads "Sample" (the word `CLAUDE.md` uses), or "Concept" on the Robotics card |
+| Placeholder tag | `label` | Geist Mono 500, uppercase, 11 px, +0.08em, `--ink-quiet` on a `--bg-2` chip at the top-left of the panel, so it is inside the part of the card that peeks above the fold and stays legible over the visual. It reads "Sample" (the word `CLAUDE.md` uses), or "Concept" on the Robotics card |
 
 **The wordmark's typeface.** The founder asked for "a fitting professional font". Instrument Serif is the brand's display serif, it is already the voice of every headline, and at this size its tall, slightly condensed letters give the light narrow vertical openings that agree with the striations. The choice is easy to change: the wordmark is one path in one file.
 
@@ -298,10 +298,9 @@ Each card is one link. The whole card is the target.
 ● LABS                          Enter Labs ↗      ← label row, on --bg-0, outside the shell
 ┌───────────────────────────────────────────┐
 │ ┌───────────────────────────────────────┐ │    ← shell: --bg-1, radius 20, 10 px bezel
-│ │                                       │ │
+│ │ SAMPLE                                │ │
 │ │            visual panel               │ │    ← panel: --bg-2, radius 12
 │ │                                       │ │
-│ │ SAMPLE                                │ │
 │ └───────────────────────────────────────┘ │
 └───────────────────────────────────────────┘
 ```
@@ -320,7 +319,7 @@ Nothing real exists for any of the three (founder, 22 Nov 2026), so each visual 
 | --- | --- | --- |
 | Labs | A tiny live experiment (one of the playground letters) | A letter "L" built from a field of short white strokes that lean while the card is hovered. SVG and CSS only, no script |
 | Studio | The latest case-study still | An empty frame with crop marks and a stepped tone ramp, plainly a slot waiting for an image. No fake client, no fake UI |
-| Robotics | A raw concrete room with a wireframe of the finished interior | A one-point-perspective room in flat concrete greys with a wireframe of walls and a ceiling grid over it. The wireframe is `--robotics` mixed to 45% at rest and full strength on hover, focus and press, so the accent rule in section 2 holds and one arm does not outweigh the other two. Tagged "Concept" |
+| Robotics | A raw concrete room with a wireframe of the finished interior | A one-point-perspective room in flat concrete greys with a wireframe of walls and a ceiling grid over it. The wireframe is a neutral grey at rest and `--robotics` on hover, focus and press, so the accent rule in section 2 holds and one arm does not outweigh the other two. Tagged "Concept" |
 
 ### States
 
