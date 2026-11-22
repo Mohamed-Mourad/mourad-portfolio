@@ -31,6 +31,25 @@ const GLYPH_HOLD = 0.6;
 const KEY_LIGHT = v3.norm([-0.35, -0.3, 1]);
 const LVP = M4.mul(M4.ortho(-1.8, 1.8, -1.5, 1.5, 0.5, 10), M4.lookAt(v3.add([0, 0, 0.2], v3.scale(KEY_LIGHT, 5)), [0, 0, 0.2], [0, 1, 0]));
 
+/** Card (review): the arm's wrist keeps at least this far below the band's top (band CSS px). */
+const ARM_CLEAR = 16;
+/**
+ * The highest world z over a bench point that the band camera shows at least ARM_CLEAR px below
+ * the band's top, at rest and at both parallax elevations (±3°). The band camera's vertical
+ * projection does not depend on the card's width, so this is fixed for the card.
+ */
+function armCeiling() {
+  const h = 240, S = h / 1.78, D = 6, fovy = 2 * Math.atan(h / 2 / (S * D)), ctr = [0, 0.08, 0.38];
+  const cams = [-3, 0, 3].map((d) => { const el = (24 + d) * DEG, eye = v3.add(ctr, [0, -D * Math.cos(el), D * Math.sin(el)]); return M4.mul(M4.persp(fovy, 405 / h, 0.1, 60), M4.lookAt(eye, ctr, [0, 0, 1])); });
+  // at az = 0 the vertical projection does not depend on x either: a table over y, interpolated
+  const Y0 = -1, DY = 0.01, table = Array.from({ length: 301 }, (_, i) => {
+    let lo = 0, hi = 3;
+    for (let k = 0; k < 20; k++) { const z = (lo + hi) / 2; if (cams.every((VP) => project(VP, [0, Y0 + i * DY, z], 405, h)[1] >= ARM_CLEAR)) lo = z; else hi = z; }
+    return lo;
+  });
+  return (_x: number, y: number) => { const f = clamp((y - Y0) / DY, 0, 299.999), i = Math.floor(f); return lerp(table[i]!, table[i + 1]!, f - i); };
+}
+
 class SpiderWorld implements Creature {
   readonly ok: boolean;
   readonly glCanvas: HTMLCanvasElement | null;
@@ -77,6 +96,7 @@ class SpiderWorld implements Creature {
     this.ramp = new Float32Array(RAMP_STOPS.flatMap((h) => (h ? hex(h) : [...host.palette.accent])));
     const rand = prng(53);
     this.lab = new Lab(rand, this.card ? BLINK_CARD : BLINK_STAGE);
+    if (this.card) this.lab.arm.ceiling = armCeiling();
     let ok = false;
     const gl = this.cv.getContext("webgl2", { premultipliedAlpha: true, alpha: true, antialias: false });
     if (gl) {
@@ -213,7 +233,7 @@ class SpiderWorld implements Creature {
     this.d2d.draw(lab, {
       w, h, dpr, VP: this.VP, S: this.S, dt: this.dt, reduced: input.reduced, laser: this.laser, dot: this.dot, anchors,
       bodyScreen: this.bodyScreen ?? this.project2(sp.center(), input),
-      glyph: letter ? { box: letter, label: sp.say || `GLYPH ‘${letter.char}’`, k: sp.scan } : null,
+      glyph: letter ? { box: letter, k: sp.scan } : null,
       readout: this.readout, pad: w < 400 ? 16 : 24, caps: this.capBoxes(input),
     }, this.clock);
   }

@@ -12,7 +12,7 @@ import { clamp, follow60, lerp, project, smooth, ray, v3, type Mat4, type Vec2, 
 import { READOUT_ALPHA, type Fonts, type Palette, type Rect } from "../engine/types";
 import type { Lab } from "./lab";
 import type { Anchors } from "./scene";
-import { BENCH, BIN, BOARD, DOCK, EXT, MOTOR, PAD, SHELF_Z, WT, WY, lamp2d } from "./world";
+import { BENCH, BIN, BOARD, DOCK, EXT, MOTOR, PAD, SHELF_Z as SHELF_STAGE, SHELF_Z_CARD, TOOLS_DZ_CARD, WT, WY, lamp2d } from "./world";
 
 const NAMES = {
   bin: "parts bin", pad: "hand-off pad", turret: "sensor turret", carapace: "carapace module", coxa: "coxa servo", knee: "knee actuator", ram: "hydraulic ram", battery: "battery pack", palp: "gripper palps",
@@ -27,8 +27,8 @@ export type Frame2D = {
   laser: Vec3 | null; bodyScreen: Vec2; anchors: Anchors;
   /** Card: the pointer when it is over no bench (the laser dot rests where it points). */
   dot: Vec2 | null;
-  /** Card: the letter being scanned, its box in canvas px, and its label. */
-  glyph: { box: Rect; label: string; k: number } | null;
+  /** Card: the letter being scanned and its box in canvas px (no label: DESIGN.md). */
+  glyph: { box: Rect; k: number } | null;
   /** Card: the readout's opacity (0 hides it) and the padding it sits at. */
   readout: number; pad: number;
   /** Card: the text limiter's boxes (06, section 1) in canvas CSS px with their luminance caps; the 2D wall keeps under them itself. */
@@ -85,7 +85,7 @@ export class Draw2D {
         if (f * alpha > 0.004) line([p, q], alpha * f, lw);
       }
     };
-    const { x: X, yF } = BENCH;
+    const { x: X, yF } = BENCH, SHELF_Z = card ? SHELF_Z_CARD : SHELF_STAGE, tdz = card ? TOOLS_DZ_CARD : 0;
     // ---- the wall behind: pegboard, tools on hooks, a shelf of parts bins (under the engraving)
     if (!card) {
       for (let x = -X + 0.06; x < X; x += 0.1) for (let z = 0.12; z < WT - 0.05; z += 0.1) { const q = P([x, WY, z]); ob.fillStyle = ink(0.16); ob.fillRect(q[0] - 1, q[1] - 1, 2, 2); }
@@ -120,12 +120,12 @@ export class Draw2D {
       line([[x0, WY, SHELF_Z], [x0, WY, SHELF_Z + 0.13], [x0 + 0.24, WY, SHELF_Z + 0.13], [x0 + 0.24, WY, SHELF_Z]], 0.2 * f); line([[x0 + 0.08, WY, SHELF_Z + 0.065], [x0 + 0.16, WY, SHELF_Z + 0.065]], 0.25 * f);
     }
     // pliers, screwdriver, wrench: line drawings on hooks
-    const tool = (pts: ReadonlyArray<readonly [number, number]>, s = 0.2) => line(pts.map(([x, z]) => [x, WY, z]), s, 1);
+    const tool = (pts: ReadonlyArray<readonly [number, number]>, s = 0.2) => line(pts.map(([x, z]) => [x, WY, z + tdz]), s, 1);
     tool([[-1.1, 0.82], [-1.08, 0.6], [-1.12, 0.38]]); tool([[-1.1, 0.82], [-1.12, 0.6], [-1.06, 0.38]]); tool([[-1.13, 0.84], [-1.07, 0.84]]);
     tool([[-0.82, 0.86], [-0.82, 0.7]], 0.24); tool([[-0.835, 0.7], [-0.805, 0.7], [-0.81, 0.42], [-0.83, 0.42], [-0.835, 0.7]]);
     tool([[-0.6, 0.85], [-0.6, 0.45]]); tool([[-0.63, 0.88], [-0.6, 0.85], [-0.57, 0.88]]); tool([[-0.63, 0.42], [-0.6, 0.45], [-0.57, 0.42]]);
     // a coil of solder wire on a hook
-    for (let k = 0; k < 3; k++) line(Array.from({ length: 25 }, (_, i) => { const a = (i / 24) * 6.283; return [1.0 + 0.09 * Math.cos(a), WY, 0.62 + k * 0.012 + 0.09 * Math.sin(a)]; }), 0.18);
+    for (let k = 0; k < 3; k++) line(Array.from({ length: 25 }, (_, i) => { const a = (i / 24) * 6.283; return [1.0 + 0.09 * Math.cos(a), WY, 0.62 + tdz + k * 0.012 + 0.09 * Math.sin(a)]; }), 0.18);
     // the bench's edge and legs
     if (!card) { line([[-X, yF, -0.08], [X, yF, -0.08]], 0.3); line([[-X, yF, -0.08], [-X, yF, -0.9]], 0.18); line([[X, yF, -0.08], [X, yF, -0.9]], 0.18); }
     else {
@@ -173,7 +173,7 @@ export class Draw2D {
       const g = F.glyph, e = P(v3.lerp(lenses[0]!, lenses[1]!, 0.5)), cx = g.box.x + g.box.w / 2, cy = g.box.y + g.box.h / 2;
       const k = 0.5 + 0.5 * Math.sin(g.k * Math.PI * 4 - Math.PI / 2), a: Vec2 = [g.box.x, cy], b: Vec2 = [g.box.x + g.box.w, cy], m: Vec2 = [lerp(a[0], b[0], k), cy];
       const pulse = 2 * Math.sin(this.clock * 6);
-      this.beam(e, a, b, m, [cx, cy], g.box.w / 2 + 6 + pulse, g.box.h / 2 + 6 + pulse, g.label, ink);
+      this.beam(e, a, b, m, [cx, cy], g.box.w / 2 + 6 + pulse, g.box.h / 2 + 6 + pulse, null, ink);
     }
     // ---- sparks
     for (const s of sp.sparks) { const q = P(s.p), a = clamp(1 - s.life / 0.9, 0, 1); o.fillStyle = `rgba(255,236,150,${a})`; o.beginPath(); o.arc(q[0], q[1], 1.6 * a + 0.4, 0, 7); o.fill(); }
@@ -229,13 +229,13 @@ export class Draw2D {
   }
 
   /** The scanner: a fan of light from the lenses to the target's edge a-b, a bright sweep line to m, corner brackets around c and the label. */
-  private beam(e: readonly number[], a: readonly number[], b: readonly number[], m: readonly number[], c: Vec2, bx: number, by: number, label: string, ink: (a: number) => string) {
+  private beam(e: readonly number[], a: readonly number[], b: readonly number[], m: readonly number[], c: Vec2, bx: number, by: number, label: string | null, ink: (a: number) => string) {
     const o = this.o, yel = (al: number) => `rgba(${this.palette.accentRgb},${al})`; void ink;
     o.fillStyle = yel(0.08); o.beginPath(); o.moveTo(e[0]!, e[1]!); o.lineTo(a[0]!, a[1]!); o.lineTo(b[0]!, b[1]!); o.closePath(); o.fill();
     o.strokeStyle = yel(0.3); o.lineWidth = 1; o.beginPath(); o.moveTo(e[0]!, e[1]!); o.lineTo(a[0]!, a[1]!); o.moveTo(e[0]!, e[1]!); o.lineTo(b[0]!, b[1]!); o.stroke();
     o.strokeStyle = yel(0.9); o.lineWidth = 1.4; o.beginPath(); o.moveTo(e[0]!, e[1]!); o.lineTo(m[0]!, m[1]!); o.stroke();
     o.strokeStyle = yel(0.7); o.lineWidth = 1;
     for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) { o.beginPath(); o.moveTo(c[0] + sx * bx, c[1] + sy * (by - 6)); o.lineTo(c[0] + sx * bx, c[1] + sy * by); o.lineTo(c[0] + sx * (bx - 6), c[1] + sy * by); o.stroke(); }
-    o.font = `500 10px ${this.fonts.mono}`; o.fillStyle = yel(0.95); o.fillText(label, c[0] + bx + 6, c[1] - by);
+    if (label) { o.font = `500 10px ${this.fonts.mono}`; o.fillStyle = yel(0.95); o.fillText(label, c[0] + bx + 6, c[1] - by); }
   }
 }

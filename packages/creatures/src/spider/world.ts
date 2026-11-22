@@ -46,6 +46,13 @@ export const RIDE = 0.15 * SS; // body height when walking
 export const WY = BENCH.yB + 0.32;
 export const WT = 1.45;
 export const SHELF_Z = 1.02;
+/**
+ * Card (review): the shelf and its nine bins drop 0.33 (1.02 → 0.69) so the bins' tops clear the
+ * band's top by ≥ 24 px at every parallax (they read as a rule under the subdomain row); the tools
+ * and the solder coil drop 0.24 with them so the shelf does not cut through their hooks.
+ */
+export const SHELF_Z_CARD = 0.69;
+export const TOOLS_DZ_CARD = -0.24;
 
 /**
  * Card overscan (06, section 1). The furthest the card camera sees, at every card width from 272
@@ -55,10 +62,17 @@ export const SHELF_Z = 1.02;
  * lamp's falloff (LAMP) inside the margin, beyond what any card shows.
  */
 export const EXT = { bench: 7, wallX: 7, wallZ: 4.2, floorZ: -0.9, floorY0: -1.6, floorX: 7 };
-/** The bench lamp's falloff: along the bench (|x| from x0 to x1) and up the wall (z from z0 to z1, down to 1 − zDrop). */
-export const LAMP = { x0: 1.7, x1: 6.6, z0: 1.25, z1: 2.8, zDrop: 0.85, wallX0: 5.8, wallX1: 6.8 };
+/** Card (review): the bench front face's tone, so the lit centre leads and the slab does not read as an even stripe. */
+export const BENCH_FRONT = 0.7;
+/** The floor under the bench keeps its coverage to the card's sides (its fade is past anything a card shows). */
+export const FLOOR_FADE = [5.8, 6.8] as const;
+/** The bench lamp's falloff: along the bench (|x| from x0 to x1; review: 1.7–6.6 → 1.2–3.5, lit in the centre) and up the wall (z from z0 to z1, down to 1 − zDrop). */
+export const LAMP = { x0: 1.2, x1: 3.5, xKeep: 0.25, end0: 4.6, end1: 6.6, z0: 1.25, z1: 2.8, zDrop: 0.85, wallX0: 5.8, wallX1: 6.8 };
 /** The 2D layer's falloff (wall dots, shelf, seams, bench edge): the same lamp, kept faintly visible up the wall. */
-export const lamp2d = (x: number, z: number) => (1 - smooth(clamp((Math.abs(x) - LAMP.x0) / (LAMP.x1 - LAMP.x0), 0, 1))) * (1 - 0.72 * smooth(clamp((z - LAMP.z0) / (LAMP.z1 - LAMP.z0), 0, 1)));
+export const lamp2d = (x: number, z: number) => {
+  const ax = Math.abs(x), s = (a: number, b: number, v: number) => smooth(clamp((v - a) / (b - a), 0, 1));
+  return (1 - (1 - LAMP.xKeep) * s(LAMP.x0, LAMP.x1, ax)) * (1 - s(LAMP.end0, LAMP.end1, ax)) * (1 - 0.72 * s(LAMP.z0, LAMP.z1, z));
+};
 
 /**
  * Blink rates (06, section 6): frames per second of each on/off pattern. The prototype's boot

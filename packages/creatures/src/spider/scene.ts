@@ -9,7 +9,7 @@ import { M4, v3, type Vec3 } from "../engine/math";
 import type { Lab } from "./lab";
 import type { Leg } from "./spider";
 import { beam, drum, rod, type Item } from "./renderer";
-import { ARMB, BENCH, BIN, BOARD, BUTTON, DOCK, EXT, LAMP, MOTOR, PAD, SS, UP, WY, frame, rot } from "./world";
+import { ARMB, BENCH, BENCH_FRONT, BIN, BOARD, BUTTON, DOCK, EXT, FLOOR_FADE, LAMP, MOTOR, PAD, SS, UP, WY, frame, rot } from "./world";
 
 const bez = (a: Vec3, b: Vec3, c: Vec3, n: number): Vec3[] => Array.from({ length: n }, (_, i) => { const t = i / (n - 1); return [0, 1, 2].map((k) => (1 - t) * (1 - t) * a[k]! + 2 * (1 - t) * t * b[k]! + t * t * c[k]!) as Vec3; });
 const CABLES = [bez([-1.15, 0.33, 0.012], [-0.95, -0.12, 0.01], [-0.72, -0.22, 0.012], 11), bez([0.98, -0.06, 0.012], [0.4, -0.5, 0.01], [-0.08, -0.26, 0.012], 12), bez([-1.15, 0.36, 0.012], [-1.1, 0.55, 0.01], [-1.3, 0.6, 0.012], 5)];
@@ -22,10 +22,10 @@ export function buildScene(lab: Lab, card: boolean): { items: Item[]; anchors: A
   const yel = { pattern: 0, tone: 0.66, sat: 0.92, ramp: 0.55 }, graph = { pattern: 0, tone: 0.34, sat: 0.08, ramp: 0.4 }, metal = { pattern: 1, tone: 0.7 }, rub = { pattern: 7, tone: 0.2 };
   // ---- the bench and its machines (the card's bench runs on past the card's sides, into the lamp's falloff)
   const bx = card ? EXT.bench : BENCH.x;
-  I.push({ mesh: "cube", model: M4.T(0, (BENCH.yF + BENCH.yB) / 2, -0.04), scale: [bx, (BENCH.yB - BENCH.yF) / 2, 0.04], pattern: 5, tone: 0.34, cast: false });
+  I.push({ mesh: "cube", model: M4.T(0, (BENCH.yF + BENCH.yB) / 2, -0.04), scale: [bx, (BENCH.yB - BENCH.yF) / 2, 0.04], pattern: 5, tone: 0.34, front: card ? BENCH_FRONT : 1, cast: false });
   if (card) {
     // the floor under the bench, seen below its front edge; and the wall the pegboard hangs on, faint, so the engraving never stops
-    I.push({ mesh: "cube", model: M4.T(0, (EXT.floorY0 + WY) / 2, EXT.floorZ - 0.01), scale: [EXT.floorX, (WY - EXT.floorY0) / 2, 0.01], pattern: 7, tone: 0.16, alpha: 0.5, cast: false });
+    I.push({ mesh: "cube", model: M4.T(0, (EXT.floorY0 + WY) / 2, EXT.floorZ - 0.01), scale: [EXT.floorX, (WY - EXT.floorY0) / 2, 0.01], pattern: 7, tone: 0.16, alpha: 0.5, fade: FLOOR_FADE, cast: false });
     I.push({ mesh: "cube", model: M4.T(0, WY + 0.01, (EXT.floorZ + EXT.wallZ) / 2), scale: [EXT.wallX, 0.01, (EXT.wallZ - EXT.floorZ) / 2], pattern: 7, tone: 0.06, alpha: 0.36, fade: [LAMP.wallX0, LAMP.wallX1], cast: false });
   }
   I.push({ mesh: "cube", model: M4.T(BOARD.c[0], BOARD.c[1], BOARD.h / 2), scale: [BOARD.hw, BOARD.hd, BOARD.h / 2], pattern: 6, tone: 0.62 });

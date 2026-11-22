@@ -37,6 +37,8 @@ export class Arm {
   caughtT = -99;
   bumpPt: Vec3 = [0, 0, 0];
   blocked = false;
+  /** Card: the highest the wrist may sit over a bench point (world z), from the band camera; null on the stage. */
+  ceiling: ((x: number, y: number) => number) | null = null;
   free() { return this.mode === "idle" && !this.job; }
   bump(p: Vec3) { this.mode = "bump"; this.bumpPt = p; }
   release() { if (this.mode === "bump") this.mode = "idle"; }
@@ -136,7 +138,12 @@ export class Arm {
   }
   instant(j: Job, lab: Lab) { if (!j.led || j.to == null) return; if (j.led.state === "board") lab.unplug(j.led); this.place(j.led, j.to, lab); }
   // the chain: base, shoulder, elbow, wrist, tool point
-  reach(T: Vec3): Vec3 { const dv = [T[0] - ARMB.c[0], T[1] - ARMB.c[1]] as const, dl = Math.hypot(dv[0], dv[1]) || 1e-6, k = clamp(dl, 0.12, 1.16) / dl; return [ARMB.c[0] + dv[0] * k, ARMB.c[1] + dv[1] * k, clamp(T[2], 0.05, 0.86)]; }
+  // Card (review): the wrist (tool point + 0.13, plus its 0.04 drum) stays under the ceiling, so the gripper and what it holds stay in the band.
+  reach(T: Vec3): Vec3 {
+    const dv = [T[0] - ARMB.c[0], T[1] - ARMB.c[1]] as const, dl = Math.hypot(dv[0], dv[1]) || 1e-6, k = clamp(dl, 0.12, 1.16) / dl, x = ARMB.c[0] + dv[0] * k, y = ARMB.c[1] + dv[1] * k;
+    const hi = this.ceiling ? Math.max(0.05, Math.min(0.86, this.ceiling(x, y) - 0.17)) : 0.86;
+    return [x, y, clamp(T[2], 0.05, hi)];
+  }
   // the least gap between any link of the arm, posed with its tool at T, and any part of the spider
   clearance(T: Vec3, caps: Cap[], skip: string | null = null) {
     const J = this.joints(T), W1 = v3.add(J.W, [0, 0, -0.06]), links: Array<[Vec3, Vec3, number]> = [[J.S, J.E, 0.05], [J.E, J.W, 0.04], [J.W, W1, 0.03], [W1, J.T, 0.035]];
@@ -144,7 +151,17 @@ export class Arm {
   }
   joints(Tin?: Vec3) {
     const T = Tin || this.tip(), yaw = Math.atan2(T[1] - ARMB.c[1], T[0] - ARMB.c[0]), S: Vec3 = [ARMB.c[0], ARMB.c[1], ARMB.ped + 0.19];
-    const W: Vec3 = [T[0], T[1], T[2] + 0.13], [E, W2] = ik2(S, W, ARMB.l1, ARMB.l2, [0, 0, 1]); return { yaw, S, E, W: W2, T: [W2[0], W2[1], W2[2] - 0.13] as Vec3 };
+    const W: Vec3 = [T[0], T[1], T[2] + 0.13];
+    let [E, W2] = ik2(S, W, ARMB.l1, ARMB.l2, [0, 0, 1]);
+    // Card (review): an elbow that would rise past the ceiling bends forward instead of up, just as far as it must
+    const C = this.ceiling;
+    if (C && E[2] + 0.052 > C(E[0], E[1])) {
+      const bend = (t: number): Vec3 => v3.norm([0, -t, 1 - t]);
+      let lo = 0, hi = 1;
+      for (let k = 0; k < 10; k++) { const m = (lo + hi) / 2, [e] = ik2(S, W, ARMB.l1, ARMB.l2, bend(m)); if (e[2] + 0.052 > C(e[0], e[1])) lo = m; else hi = m; }
+      [E, W2] = ik2(S, W, ARMB.l1, ARMB.l2, bend(hi));
+    }
+    return { yaw, S, E, W: W2, T: [W2[0], W2[1], W2[2] - 0.13] as Vec3 };
   }
 }
 

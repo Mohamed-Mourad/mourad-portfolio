@@ -26,7 +26,7 @@ const FS_SOLID = `#version 300 es
 precision highp float; precision highp sampler2DShadow;
 in vec3 vWP, vN, vL; in vec2 vUV; layout(location=0) out vec4 o; layout(location=1) out vec4 oFlag;
 uniform vec3 uCam, uLight, uKey; uniform float uTone, uSat, uRamp, uPattern, uGlow, uClock; uniform mat4 uLVP; uniform sampler2DShadow uShadow;
-uniform float uFlag, uAlpha, uFall; uniform vec2 uFadeX;
+uniform float uFlag, uAlpha, uFall, uFront; uniform vec2 uFadeX;
 float h3(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
 float vn(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
   return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
@@ -56,7 +56,8 @@ void main(){ vec3 N=normalize(vN), V=normalize(uCam-vWP); if(dot(N,V)<0.) N=-N;
     tone=0.06+specK*1.6+specF*0.6+rim*0.3; ramp=0.2; sat=0.2; glow=uGlow*(core*0.9+ring*0.5); }
   if(P==4){ glow=uGlow; }
   if(P==5){ vec2 g=vWP.xy*10.; float l=max(grid(g.x,0.03),grid(g.y,0.03))*0.5+max(grid(g.x*0.2,0.012),grid(g.y*0.2,0.012))*0.5, top=step(0.7,N.z);
-    float spk=vn(vWP*90.)*0.08; tone=uTone*(0.78+spk)*(0.22+0.78*sh)*(1.-0.38*l*top)+specK*0.12; ramp=0.5; sat=0.; }
+    float spk=vn(vWP*90.)*0.08; tone=uTone*(0.78+spk)*(0.22+0.78*sh)*(1.-0.38*l*top)+specK*0.12; ramp=0.5; sat=0.;
+    tone*=mix(1.,uFront,step(0.7,-N.y)); }
   if(P==6){ float top=step(0.7,N.z); vec2 g=vWP.xy*40.; float hole=(1.-smoothstep(0.16,0.26,length(fract(g)-0.5)))*top;
     float rail=top*(1.-smoothstep(0.004,0.007,abs(abs(vWP.y-(${f(BOARD.c[1])}))-0.088)));
     tone=uTone*lam*(0.2+0.8*sh)*(1.-0.7*hole)+specK*0.2; ramp=0.75; sat=rail*0.9; tone=mix(tone,0.75*lam,rail*0.6); }
@@ -68,7 +69,9 @@ void main(){ vec3 N=normalize(vN), V=normalize(uCam-vWP); if(dot(N,V)<0.) N=-N;
   if(glow>0.){ tone=mix(tone,1.,clamp(glow,0.,1.)); ramp=mix(ramp,0.74,glow); sat=mix(sat,1.,glow); }
   // card: the bench lamp falls off up the wall (tone) and toward the lab's ends (coverage, to the ground colour)
   float fz=1.-${f(LAMP.zDrop)}*smoothstep(${f(LAMP.z0)},${f(LAMP.z1)},vWP.z), fx=1.-smoothstep(uFadeX.x,uFadeX.y,abs(vWP.x));
-  tone*=mix(1.,fz,uFall);
+  // the lamp lights the centre of the bench: along it the tone falls to xKeep between x0 and x1 (the engraving stays, thinner)
+  float lx=1.-${f(1 - LAMP.xKeep)}*smoothstep(${f(LAMP.x0)},${f(LAMP.x1)},abs(vWP.x));
+  tone*=mix(1.,fz*lx,uFall);
   o=vec4(clamp(tone,0.,1.),clamp(ramp,0.,1.),clamp(sat,0.,1.),uAlpha*mix(1.,fx,uFall)); oFlag=vec4(uFlag,0.,0.,1.); }`;
 
 export type MeshName = "cube" | "sphere" | "cyl";
@@ -80,6 +83,8 @@ export type Item = {
   flag?: boolean;
   /** Coverage in the mask (1 = opaque engraving). */
   alpha?: number;
+  /** The bench's front face tone (card: BENCH_FRONT). */
+  front?: number;
   /** Card: |x| over which the lamp's falloff fades the part's coverage out. */
   fade?: readonly [number, number];
 };
@@ -165,7 +170,7 @@ export class Renderer {
       const m = this.meshes[it.mesh]; gl.bindVertexArray(m.v);
       gl.uniformMatrix4fv(u.uModel ?? null, false, it.model); gl.uniform3fv(u.uScale ?? null, it.scale);
       gl.uniform1f(u.uTone ?? null, it.tone); gl.uniform1f(u.uSat ?? null, it.sat || 0); gl.uniform1f(u.uRamp ?? null, it.ramp ?? 0.5); gl.uniform1f(u.uPattern ?? null, it.pattern || 0); gl.uniform1f(u.uGlow ?? null, it.glow || 0);
-      gl.uniform1f(u.uFlag ?? null, it.flag ? 1 : 0); gl.uniform1f(u.uAlpha ?? null, it.alpha ?? 1);
+      gl.uniform1f(u.uFlag ?? null, it.flag ? 1 : 0); gl.uniform1f(u.uAlpha ?? null, it.alpha ?? 1); gl.uniform1f(u.uFront ?? null, it.front ?? 1);
       const fd = it.fade ?? DEFAULT_FADE; gl.uniform2f(u.uFadeX ?? null, fd[0], fd[1]);
       gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0);
     }
@@ -187,7 +192,7 @@ export class Renderer {
   }
 }
 
-const DEFAULT_FADE = [LAMP.x0, LAMP.x1] as const;
+const DEFAULT_FADE = [LAMP.end0, LAMP.end1] as const;
 
 // parts between two points: a beam (box) or a rod (cylinder), and a cylinder about an axis
 type Extra = Partial<Omit<Item, "mesh" | "model" | "scale">> & { tone: number };
