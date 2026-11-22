@@ -48,6 +48,8 @@ const FOLLOW = {
   spider: [{}],
   octopus: [{}, { cx: -1.05, cy: -0.1 }, { cx: 1.2, cy: -0.1 }, { cx: -1.05, cy: 0.45 }, { cx: 1.2, cy: 0.45 }],
 };
+/** The frame follow's pan extremes (prompt 05): the engine's MAX_PAN, ±140 px across, ±48 px up and down. */
+const PANS = [{}, { px: -140 }, { px: 140 }, { py: -48 }, { py: 48 }, { px: -140, py: 48 }, { px: 140, py: 48 }];
 const ARM = { butterfly: "studio", spider: "robotics", octopus: "labs" };
 
 const server = spawn(`pnpm --filter @morad/creatures exec vite --config dev/vite.config.ts --port ${PORT}`, { shell: true, stdio: "ignore" });
@@ -125,7 +127,7 @@ try {
       await page.waitForTimeout(60);
       await step(page, 4);
       for (const [az, el] of PARALLAX)
-        for (const follow of FOLLOW[name]) {
+        for (const follow of FOLLOW[name].flatMap((f) => PANS.map((p) => ({ ...f, ...p })))) {
           await page.evaluate(([k, f]) => window.__creatures[k].force(f), [key, { az, el, ...follow }]);
           await step(page, 150);
           const url = await page.evaluate((k) => window.__creatures[k].snapshot(), key);
