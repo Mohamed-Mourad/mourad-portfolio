@@ -33,7 +33,7 @@ await page.evaluate(() => {
 });
 
 // Hover each card, then rest on the third card's edges, counting hover changes.
-const flips = await page.evaluate(() => {
+await page.evaluate(() => {
   window.__flips = 0;
   const item = document.querySelectorAll("#arms > li")[2];
   let last = item.matches(":hover");
