@@ -284,6 +284,17 @@ The water's own blue tints (glow, shafts, jellies, snow, sparks, lantern glow) s
 
 Frame-rate: the stage labels' `lerp 0.14` per frame is `follow60(0.14, dt)`; everything else in the spider was already per second or per event.
 
+## Parity (gate 2)
+
+`scripts/review/worlds-parity.mjs`: the app's band beside the prototype's card at 405 × 240, same pointer, same scenarios, virtual 60 Hz time with `?fixed`. Sheets `worlds-parity-<creature>-sheet.png` (rows: rest, roaming at 2/5/8 s, each interaction ×3, reduced; prototype then app per column), side-by-side videos `worlds-parity-<creature>-<scenario>.webm`.
+
+Same look, the same behaviours reached in the same states (butterfly FEEDING, EXPLORING, FOLLOWING, COMING TO YOU, LANDING, FLEEING; spider CHASING, POUNCING, SCANNING, DANCING, E-STOP, REBOOTING; octopus CURIOUS, TOUCHING, JETTING, HIDING, PEEKING), at the same speed. Differences kept, with their reasons:
+
+- **Scale.** Framing from the band's height only: in a 405 px card the butterfly is about 19% larger than in the prototype's 405 px card (S 109.1 vs 91.6), the octopus about 9% (200 vs 183), the spider the same. One still serves every width.
+- **The moment.** The app starts from the still's warm-up (4 / 6 / 8 s), so a scenario starts from a different moment of the creature's life than the prototype's; the creature's response to the same pointer is the same.
+- **The card's light** (`.card::before`) falls over the band in the app; the prototype's card has none.
+- **Readout.** Shown only while awake, on the card's padding (05).
+
 ## Changed in review
 
 (Filled in at review.)
