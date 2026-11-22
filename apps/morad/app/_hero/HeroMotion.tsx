@@ -47,7 +47,9 @@ export function HeroMotion({ signals }: { signals: HeroSignals }) {
         const progress = max > 8 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
         // The statement stays fully legible: it is still on screen when the scroll ends.
         if (statement) statement.style.translate = `0 ${(-28 * progress).toFixed(2)}px`;
-        signals.strength = 1 - 0.45 * progress;
+        // The light recedes only slightly: the name is still on screen when the cards are in
+        // full view, and it must still be the brightest thing there.
+        signals.strength = 1 - 0.12 * progress;
         touch(signals);
       };
       const onScroll = () => {

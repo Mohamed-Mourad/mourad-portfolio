@@ -147,10 +147,10 @@ Hover effects are wrapped in `@media (hover: hover) and (pointer: fine)`. Focus 
 | 8 | Always, while visible | Wordmark, idle | The letters do not move. The bars of light inside them shimmer with the field (row 12) | Continuous, slow | — | Frozen | Shader uniform `uTime` |
 | 9 | Pointer move | The lamp behind the wall | Lamp position toward the pointer × 0.35 of the viewport. Letters near it brighten up to +30%. Smoothing `1 − exp(−4·dt)` per frame (about 0.064 at 60 fps), X and Y independent | Continuous | Exponential smoothing | Fixed at center | R3F `useFrame`, reads a shared signals object, writes uniforms |
 | 10 | Pointer move | Letter depth | The lit inner edge of each letter moves to the side facing the lamp (a 2 px edge), and the shafts lean up to 6 px. Smoothing `1 − exp(−2.5·dt)` (about 0.041 at 60 fps), so depth trails the lamp | Continuous | Exponential smoothing | No change | R3F `useFrame` |
-| 11 | Scroll | Wordmark light | Strength 1 → 0.55. The letters themselves scroll away with the page | Scrubbed over the hero's exit | `linear` | Not scrubbed. Static | GSAP ScrollTrigger scrub writing the signals object |
+| 11 | Scroll | Wordmark light | Strength 1 → 0.88 (it recedes only slightly: the name is still on screen when the cards are in full view). The letters themselves scroll away with the page | Scrubbed over the hero's exit | `linear` | Not scrubbed. Static | GSAP ScrollTrigger scrub writing the signals object |
 | 12 | While there is activity | Striations, idle | Each bar's brightness varies by ±10% from a slow noise that drifts upward. No global pulse. After 5 s with no pointer, hover or scroll activity the shimmer eases to rest over 1.2 s and drawing stops; any activity brings it back over 0.8 s | Until it settles | Linear ramp | Frozen | Shader, `uTime` and `uShimmer` |
 | 13 | Pointer move | Striations | Bars within 180 px of the pointer's x brighten up to +12%, sharing the pointer light's smoothing | Continuous | Exponential smoothing | Off | Shader, `uPointer` |
-| 14 | Scroll | Striations | Overall strength 1 → 0.55, with the light in the name (row 11). Returns to full while an arm holds the light | Scrubbed | `linear` | Static | GSAP ScrollTrigger scrub → `strength` |
+| 14 | Scroll | Striations | Overall strength 1 → 0.88, with the light in the name (row 11) | Scrubbed | `linear` | Static | GSAP ScrollTrigger scrub → `strength` |
 | 15 | Hover | Card | Rise 16 px | 240 ms in, 200 ms out | `--ease-out` | No rise | CSS transition on `transform` |
 | 16 | Hover | Card shell | Accent layer slides up from below the shell, `translateY(100% → 0)`, clipped by the shell's rounded edge, under the inner panel. A slide, not `scaleY(0)`, so nothing appears from nothing | 240 ms in, 200 ms out | `--ease-out` | Opacity 0 → 1, 160 ms, no slide | CSS transition on `transform` |
 | 17 | Hover | Card action text | "Enter Labs" slides up and out, "labs.morad.com" slides up and in, each by its own height, inside a clipped line | 240 ms | `--ease-out` | Opacity crossfade, 160 ms | CSS transition on `transform` and `opacity` |
@@ -186,7 +186,7 @@ The page scrolls about 230 px on desktop as the cards come fully into view (furt
 | Cards | Move with the page. They are in normal flow | 1× |
 | Headline and subline | Rise 28 px. They do not fade: at the end of this short scroll they are still on screen and must stay fully legible | Slower than the cards, so they fall behind them |
 | Wordmark and dateline | Scroll away with the page | 1× |
-| Light in the letters | Strength 1 → 0.55 | — |
+| Light in the letters | Strength 1 → 0.88 | — |
 | Striations | Phase drifts up, strength 1 → 0.5 | 0.3× |
 | Nav | Scrolls away with the page. It is not sticky in this build | 1× |
 
@@ -367,7 +367,7 @@ Under 200 KB (compressed) before WebGL. The WebGL chunk (`three` and `@react-thr
 - **CustomEase.** Only "out" and "inOut" are registered in GSAP. The soft curve is used in CSS only.
 - **`--dur-slow`.** Used for the lamp tint and for the still's shafts and gels stepping back. The canvas itself does not fade in.
 - **Nav link focus.** A single ring at offset 0, not the double ring.
-- **Scroll exit.** Ends at the maximum scroll (`end: "max"`). One DOM transform (the statement, 28 px) and one strength value going to 0.55. There is no phase drift in the striations.
+- **Scroll exit.** Ends at the maximum scroll (`end: "max"`). One DOM transform (the statement, 28 px) and one strength value going to 0.88. There is no phase drift in the striations.
 - **Scene.** One draw call (a full-screen plane) with two textures: the wordmark mask and the stem profile. The pointer uniform is `uLamp`.
 - **Labs card.** CSS hover only. It has no script and no observer.
 - **Card transitions.** The individual `translate`, `rotate` and `scale` properties, not `transform`.

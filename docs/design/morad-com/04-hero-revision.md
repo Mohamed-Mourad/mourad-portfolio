@@ -61,7 +61,7 @@ The card leads with its name. A small labeled row above a heading (an eyebrow) i
 - Three columns from 1024 px up. Column gap 48 px at 1280 and up, 40 px at 1024. The gap is wide because each card's hover border lives in it.
 - The three cards share row tracks through CSS subgrid (name, line, subdomain, slot), so names, lines and slots align across cards whatever the copy length. Measured: the four row tops are identical across the three cards at 1440, 1280 and 1024.
 - Below 1024 px the doors stack, one per row, 40 px apart, and 48 px apart on phones: closer than that, with every touch border lit, neighboring rings read as one band. The phone gutter is 24 px so a border clears the screen edge. Three columns there would be too narrow to hold a subdomain on one line.
-- Peek at the fold: 184 px at 1280 and up, 168 px at 1024, 328 px when stacked, 316 px on phones, so the first screen shows the first door and the second's subdomain and name, with the fold falling between rows of text and never through one.
+- Peek at the fold: 184 px at 1280 and up, 196 px at 1024, 328 px when stacked, 316 px on phones, so the first screen shows the first door and the second's subdomain and name, with the fold falling between rows of text and never through one.
 
 ### States
 
@@ -71,7 +71,7 @@ The card leads with its name. A small labeled row above a heading (an eyebrow) i
 | Hover (fine pointer) | The grid border (section B). The card's light rises from 0.22 to 0.4 and takes 30% of the arm's accent, over 240 ms `--ease-out`, 200 ms out. The ↗ nudges `translate(2px, −2px)`, 160 ms in, 200 ms out. The name's light does not change: it stays paper-white. Nothing lifts, nothing fills |
 | Focus-visible | The same grid, shown at once, plus a 2 px solid accent outline at the card's edge. The card's light changes instantly |
 | Pressed | The grid pulses one level up for 120 ms. In CSS, with no script needed: a 1 px inset line in the accent and a brighter light in the card. No scale |
-| Leaving (after click) | The handoff curtain from `02-motion-spec.md`, opening from the card's square edge. It is not a flat field: it is the wall with the same bars of light in the arm's color (34% on the lines, 12% between). If the navigation does not commit it clears after 1.2 s |
+| Leaving (after click) | The handoff curtain from `02-motion-spec.md`, opening from the card's square edge. It is not a field of color: it is the bare wall with the name's columns of light on it (the same stems and bars), in the arm's color at 62%. If the navigation does not commit it clears after 1.2 s |
 
 ---
 
@@ -174,5 +174,5 @@ Gate (`find-animation-opportunities`): frequency is once or a few times a visit;
 | Wordmark tint on card hover (carried over from the first build) | Removed | It broke "one idea": the whole name changing hue competed with the pointer response and the grid, and rose and khaki looked cheap |
 | Card order: subdomain row, name, line (first pass of this revision) | Name, line, subdomain row | A labeled row above a heading is the generated-card eyebrow. The finish review flagged it |
 | Creature slot filled with striations inside its own area (first pass) | The light runs through the whole card and 28 px past its foot; the slot is empty room | Bars that stop dead on the card's edge read as bars standing on a floor, not light passing through |
-| Handoff curtain in the arm's full color (first build) | The wall with bars of light in the arm's color, clears after 1.2 s | A full-screen flat color was the harsh ring again at a larger size, and the only frame on the page with no light in it |
+| Handoff curtain in the arm's full color (first build) | The bare wall with the name's columns of light in the arm's color, clears after 1.2 s | A full-screen flat color was the harsh ring again at a larger size, and the only frame on the page with no light in it |
 | Smooth scroll and scroll-linked exit with Lenis and ScrollTrigger (first build) | A passive scroll listener | Idle CPU must be zero. Both libraries run every frame |

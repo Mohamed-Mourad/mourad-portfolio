@@ -460,20 +460,33 @@
 
 /*
   The arm's own site takes over the screen. Driven by HeroMotion, which sets --arm.
-  Not a flat field of color: the wall, with the same bars of light in the arm's color.
+  Not a field of color: the bare wall, and on it the name's columns of light, now in the
+  arm's color. The same stems, the same bars.
 */
 .curtain {
   position: fixed;
   inset: 0;
   z-index: 10;
   visibility: hidden;
-  background:
-    repeating-linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--arm, var(--paper)) 34%, var(--bg-0)) 0 var(--bar-line),
-      color-mix(in srgb, var(--arm, var(--paper)) 12%, var(--bg-0)) var(--bar-line) var(--bar-period)
-    );
+  background: var(--bg-0);
   pointer-events: none;
+}
+
+.curtain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--arm, var(--paper)) 62%, var(--bg-0)) 0 var(--bar-line),
+    transparent var(--bar-line) var(--bar-period)
+  );
+  -webkit-mask-image: var(--stems), linear-gradient(180deg, rgb(0 0 0 / 0.35), #000);
+  mask-image: var(--stems), linear-gradient(180deg, rgb(0 0 0 / 0.35), #000);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
 
 /* ---------- States ---------- */
@@ -589,7 +602,8 @@
 @media (max-width: 1279.98px) {
   .hero {
     --gutter: 40px;
-    --peek: 168px;
+    /* The fold falls just under the subdomain row, even where the line above runs to three lines. */
+    --peek: 196px;
   }
 
   .cards {
