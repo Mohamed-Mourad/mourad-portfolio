@@ -1,32 +1,40 @@
 /*
-  Specimen 03, the octopus (Labs). A port of experiments/creatures/octopus/index.html
-  (prototype 5): the Specimen class's camera, input and drawing, split into step() and draw().
-  Stage mode is the prototype's #stage; card mode its compact #slot with the changes in
-  docs/design/morad-com/05-creatures-in-cards.md ("Changed from the prototypes"):
-  - scale S = h / 1.45 (height term only); lines phased from the canvas centre; ground --bg-1;
-  - no entrance (it starts at rest at the den); it settles and stops (`calm`);
-  - no tap actions; the state readout sits at --creature-inset and only shows while engaged.
+  Specimen 03, the octopus (Labs), on the deep seabed. A port of the world prototype
+  experiments/creatures/worlds/octopus/index.html: the Specimen class's camera, lantern, input
+  and drawing, split into step() and draw(). Stage mode is the prototype's #stage; card mode its
+  compact #slot, with the changes in docs/design/morad-com/06-creature-worlds.md:
+  - the camera is framed in the band (S = band height / 1.2, elevation 14°, the compact follow
+    clamps) and continues up behind the text through the band projection;
+  - the world is opaque to the card's edges and dark under the text (draw2d.ts, renderer.ts);
+  - no presses; the lantern lights the name's letters it passes; the body keeps under the band's
+    top outside a visit; touch sleep sends it home to its jar;
+  - the state readout only while engaged, at the card's padding.
+  Files: world.ts (the deep), octopus.ts, crab.ts, renderer.ts (WebGL), draw2d.ts (2D layers).
 */
 import { hex } from "../engine/gl";
-import { DEG, M4, Spring, clamp, follow, follow60, lerp, prng, v3, type Mat4, type Vec3 } from "../engine/math";
-import { READOUT_ALPHA, type Creature, type CreatureFactory, type Host, type Input, type Sample } from "../engine/types";
-import { Renderer, buildArms, type Item } from "./render";
-import { ARM_RANDS, JAR, NP, OS, Octopus, ROCKS, TANK, type OInput } from "./sim";
-
-// a model matrix from a centre and two axes (x, y); z completes the frame
-function frameM(c: readonly number[], x0: readonly number[], y0: readonly number[]): Mat4 {
-  const y = v3.norm(y0), x = v3.norm(v3.sub(x0, v3.scale(y, v3.dot(x0, y)))), z = v3.cross(x, y);
-  return new Float32Array([x[0], x[1], x[2], 0, y[0], y[1], y[2], 0, z[0], z[1], z[2], 0, c[0]!, c[1]!, c[2]!, 1]);
-}
-
-const NAMES = { mantle: "mantle", eye: "eye", siphon: "siphon", arm: "arm", sucker: "suckers", web: "interbrachial web", den: "den", part: "M8 hex nut" } as const;
-type Key = keyof typeof NAMES;
-const KEYS = Object.keys(NAMES) as Key[];
-type Cand = [Key, Vec3, number, string?];
-/** The prototype's one `rand` stream: random calls its first frame's motes make. */
-const MOTE_RANDS = 54 * 5;
+import { WARM } from "../engine/host";
+import { DEG, M4, Spring, bandProjection, clamp, lerp, follow, prng, project, ray, sstep, v3, type Mat4, type Vec2, type Vec3 } from "../engine/math";
+import type { Circle, Creature, CreatureFactory, Force, Host, Input, Probe, Sample } from "../engine/types";
+import { Crab } from "./crab";
+import { KEYS, annotate, type LabelState, type Snow } from "./draw2d";
+import { NP, OCTOPUS_RANDS, Octopus, armR, type OInput } from "./octopus";
+import { Renderer, buildArms, type Item } from "./renderer";
+import { BOUND, JAR, NEAR_ROCKS, OS, ROCKS, UP, frame, ground, jarAt, jarLocal, makeWorms, rockPt, translate, type Worm } from "./world";
 
 const RAMP_HEX = ["#0a1330", "#1a3a8f", "#2f6bff", "#8ab0ff", "#eaf1ff"];
+/** Card mode: the still's warm-up, 8 s of 1/60 s steps (06 section 7). */
+const PRIME = 8 * 60;
+const D = 6;
+/** Card: the world's light falls off between these heights above the seabed (06 section 1: dark under the text). */
+const HEIGHT = [0.55, 1.05];
+/** Card: the lantern may rise this high (the prototype held it at 1.5), so it can pass over the name. */
+const LAMP_TOP_CARD = 3;
+
+const params = typeof location === "undefined" ? new URLSearchParams() : new URLSearchParams(location.search);
+/** Test hooks (the prototype's): the lantern held at a point (stage fractions; band fractions in a card), a startle and a trip home before the warm-up ends. */
+const LAMP_Q = params.get("lamp");
+const THREAT_Q = params.has("threat") ? Number(params.get("threat")) : null;
+const HOME_Q = params.has("home") ? Number(params.get("home")) : null;
 
 const createOctopus: CreatureFactory = (host: Host): Creature => new OctopusCreature(host);
 export default createOctopus;
@@ -37,68 +45,68 @@ class OctopusCreature implements Creature {
   readonly primeSteps: number;
   private host: Host;
   private card: boolean;
-  private bg: HTMLCanvasElement;
-  private cv: HTMLCanvasElement;
-  private ov: HTMLCanvasElement;
   private o: CanvasRenderingContext2D;
   private ob: CanvasRenderingContext2D;
+  private cv: HTMLCanvasElement;
   private r: Renderer | null = null;
   private rand: () => number;
-  oc: Octopus;
+  private oc: Octopus;
+  private crab: Crab;
+  private worms: Worm[] = makeWorms();
+  private snow: Snow;
   private camAz = new Spring(0, 2.5, 1);
   private camEl = new Spring(0, 2.5, 1);
+  private camX = new Spring(-0.4, 0.9, 1);
+  private camY = new Spring(0.1, 0.9, 1);
   private light: Vec3 = [-0.4, -0.7, 0.75];
-  private lightMoving = false;
+  private lampK = new Spring(0, 5, 1);
+  private lampP: Vec3 | null = null;
+  private lamp: Vec3 | null = null;
   private stillT = 0;
-  private tapTouch: Vec3 | null = null;
-  private tapTouchUntil = 0;
-  private simT = 0;
-  private ev: { tapBody?: boolean; threat?: boolean; drop?: [number, number] } = {};
-  private labels: Record<Key, number> = Object.fromEntries(KEYS.map((k) => [k, 0])) as Record<Key, number>;
-  private lastLabelPos: Partial<Record<Key, Cand>> = {};
-  private S = 100;
+  private sparkAcc = 0;
+  private ev: { tapBody?: boolean; threat?: boolean; drop?: Vec2 } = {};
+  private labels: LabelState = { alpha: Object.fromEntries(KEYS.map((k) => [k, 0])) as LabelState["alpha"], last: {} };
   private clock = 0;
-  private motes: [number, number, number, number, number][];
+  private S = 100;
+  private ctr: Vec3 = [0, 0, 0];
   private VP: Mat4 | null = null;
   private cam: Vec3 = [0, 0, 0];
-  private headScreen: Vec3 | null = null;
-  private anchors: Record<"mantle" | "eye" | "siphon" | "den", Vec3> | null = null;
-  private glass: Vec3 | null = null;
-  private touch: Vec3 | null = null;
-  private wasEngaged = false;
-  /** Card mode: the state readout's alpha, 1 while engaged. */
+  private headScreen: Vec3 = [0, 0, 1];
+  private crabScreen: Vec3 = [0, 0, 1];
   private readout = 0;
-  private insetW = -1;
-  private inset = 16;
+  private forced: Force = null;
+  private steps = 0;
+  private warmSteps: number;
+  private settlingSent = false;
 
   constructor(host: Host) {
     this.host = host;
     this.card = host.mode === "card";
-    this.bg = host.canvas();
+    const bg = host.canvas();
     this.cv = host.canvas();
-    this.ov = host.canvas();
-    this.o = this.ov.getContext("2d")!;
-    this.ob = this.bg.getContext("2d")!;
-    // The prototype has one `rand` stream: the stage's octopus is built first (24 calls), then the
-    // card's (24), then each draws its motes on its first frame (stage 270, then card 270). Each
-    // instance has its own stream with the prototype's seed, burning what the other would use.
+    const ov = host.canvas();
+    this.o = ov.getContext("2d")!;
+    this.ob = bg.getContext("2d")!;
+    // The prototype has one `rand` stream, used first by the stage's octopus (43 calls) and then
+    // the card's. Each instance has its own stream with the prototype's seed; the card burns the
+    // stage's calls, so it starts from the prototype card's arms and shells.
     this.rand = prng(53);
-    const burn = (n: number) => { for (let i = 0; i < n; i++) this.rand(); };
-    if (this.card) burn(ARM_RANDS);
-    this.oc = new Octopus(this.rand, this.card);
-    if (!this.card) burn(ARM_RANDS);
-    else burn(MOTE_RANDS);
-    const rand = this.rand, X = TANK.x, WL = TANK.water;
-    this.motes = Array.from({ length: 54 }, () => [(rand() * 2 - 1) * X, TANK.yF + rand() * (TANK.yB - TANK.yF), rand() * WL, rand() * 6.28, 0.3 + rand() * 0.7]);
-    // Card mode: 1/60 s steps from construction to the true rest (arms laid on the sand, calm 0), measured.
-    this.primeSteps = this.card ? 451 : 0;
+    if (this.card) for (let i = 0; i < OCTOPUS_RANDS; i++) this.rand();
+    this.oc = new Octopus(this.rand);
+    this.crab = new Crab(this.rand);
+    // The snow has its own stream, so drawing never changes the simulation.
+    const sr = prng(53);
+    this.snow = Array.from({ length: this.card ? 70 : 130 }, () => [sr() * 5 - 2.5, -0.9 + sr() * 3.2, sr() * 1.7, sr() * 6.28, 0.3 + sr() * 0.7]);
+    this.primeSteps = this.card ? PRIME : 0;
+    this.warmSteps = this.primeSteps + Math.round(WARM * 60);
 
     const gl = this.cv.getContext("webgl2", { premultipliedAlpha: true, alpha: true, antialias: false });
     if (!gl) return;
     const ramp = RAMP_HEX.map((h, i) => (i === 2 ? host.palette.accent : hex(h)));
     try {
       this.r = new Renderer(gl, this.cv, host.palette.ink, new Float32Array(ramp.flat()));
-    } catch {
+    } catch (error) {
+      console.error(error);
       this.r = null;
       return;
     }
@@ -107,268 +115,233 @@ class OctopusCreature implements Creature {
   }
 
   // ---------------------------------------------------------------- camera and projection
-  private camera(w: number, h: number) {
-    const S = this.card ? h / 1.45 : w < 600 ? Math.min(w / 2.45, h / 1.9) : Math.min(w / 2.75, h / 1.62);
+  /** The band's camera (the prototype's camera() at the band's size), then the band projection onto the whole canvas. */
+  private camera(input: Input) {
+    const w = input.w, bh = input.band.h;
+    const S = this.card ? bh / 1.2 : w < 600 ? Math.min(w / 2.0, bh / 1.7) : Math.min(w / 2.6, bh / 1.5);
     this.S = S;
-    const D = 6, fovy = 2 * Math.atan(h / 2 / (S * D)), az = this.camAz.x, el = (h > w * 1.2 ? 26 : 14) * DEG + this.camEl.x; // tall screens look down into the tank
-    const ctr: Vec3 = [-0.02, 0, this.card ? 0.46 : 0.5], eye = v3.add(ctr, [D * Math.cos(el) * Math.sin(az), -D * Math.cos(el) * Math.cos(az), D * Math.sin(el)]);
-    return { VP: M4.mul(M4.persp(fovy, w / h, 0.1, 60), M4.lookAt(eye, ctr, [0, 0, 1])), cam: eye, S };
+    const fovy = 2 * Math.atan(bh / 2 / (S * D)), az = this.camAz.x, el = (!this.card && bh > w * 1.2 ? 24 : 14) * DEG + this.camEl.x; // tall screens look down at the seabed
+    const ctr: Vec3 = [this.camX.x, this.camY.x, this.card ? 0.36 : 0.46], eye = v3.add(ctr, [D * Math.cos(el) * Math.sin(az), -D * Math.cos(el) * Math.cos(az), D * Math.sin(el)]);
+    this.ctr = ctr;
+    const band = M4.mul(M4.persp(fovy, w / bh, 0.1, 60), M4.lookAt(eye, ctr, [0, 0, 1]));
+    return { VP: bandProjection(band, input.h, bh), cam: eye, S };
   }
-  private project(VP: Mat4, p: readonly number[], w: number, h: number): Vec3 {
-    const x = VP[0]! * p[0]! + VP[4]! * p[1]! + VP[8]! * p[2]! + VP[12]!, y = VP[1]! * p[0]! + VP[5]! * p[1]! + VP[9]! * p[2]! + VP[13]!, ww = VP[3]! * p[0]! + VP[7]! * p[1]! + VP[11]! * p[2]! + VP[15]!;
-    return [((x / ww) * 0.5 + 0.5) * w, (1 - ((y / ww) * 0.5 + 0.5)) * h, ww];
+  private view(input: Input) {
+    if (!this.VP) { const c = this.camera(input); this.VP = c.VP; this.cam = c.cam; }
+    return this.VP;
   }
-  // where a screen point meets the front glass, if it is on the tank
-  glassAt(VP: Mat4, x: number, y: number, w: number, h: number, zmax = TANK.water): Vec3 | null {
-    const inv = M4.inv(VP), nx = (x / w) * 2 - 1, ny = 1 - (y / h) * 2, a = M4.apply4(inv, [nx, ny, -1, 1]), b = M4.apply4(inv, [nx, ny, 1, 1]);
-    const p0: Vec3 = [a[0] / a[3], a[1] / a[3], a[2] / a[3]], p1: Vec3 = [b[0] / b[3], b[1] / b[3], b[2] / b[3]], t = (TANK.yF - p0[1]) / (p1[1] - p0[1]), g = v3.lerp(p0, p1, t);
-    return Math.abs(g[0]) < TANK.x && g[2] > 0 && g[2] < zmax ? g : null;
+  // where a screen point meets the sand
+  private seabedAt(VP: Mat4, x: number, y: number, w: number, h: number): Vec3 | null {
+    const [p0, p1] = ray(VP, x, y, w, h), at = (t: number) => v3.lerp(p0, p1, t), above = (q: Vec3) => q[2] > ground(q[0], q[1]);
+    let lo = 0, hi = 0.5;
+    if (above(at(hi))) { hi = 1; if (above(at(hi))) return null; }
+    for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (above(at(m))) lo = m; else hi = m; }
+    return at(hi);
+  }
+  // the lantern: in the water at about the animal's depth, or just above the sand if you point at it
+  private lampAt(VP: Mat4, x: number, y: number, w: number, h: number): Vec3 {
+    const [p0, p1] = ray(VP, x, y, w, h), yl = clamp(this.oc.p[1] - 0.4, -0.45, 0.55), t = (yl - p0[1]) / (p1[1] - p0[1]);
+    let g = v3.lerp(p0, p1, t);
+    if (g[2] < ground(g[0], g[1]) + 0.07) { const s = this.seabedAt(VP, x, y, w, h); if (s) g = [s[0], s[1], ground(s[0], s[1]) + 0.07]; }
+    // stage: in the water (the prototype's 1.5); card: high enough to pass over the name (06 section 3)
+    g[2] = Math.min(g[2], this.card ? LAMP_TOP_CARD : 1.5);
+    return g;
+  }
+  /** The pointer driving the lantern: the real one (or the focus point), or ?lamp= held. */
+  private pointerOf(input: Input): { x: number; y: number } | null {
+    if (LAMP_Q) {
+      const [fx = 0.5, fy = 0.5] = LAMP_Q.split(",").map(Number);
+      return { x: fx * input.w, y: input.band.top + fy * input.band.h };
+    }
+    return input.pointer && input.inside ? input.pointer : null;
+  }
+  /** The highest the body may be at its place, so its dome stays under the band's top (06 section 3). */
+  private zMax(VP: Mat4, input: Input, dy = 0, up = 0.44) {
+    const ceil = input.text.ceiling;
+    if (!this.card || !Number.isFinite(ceil) || input.text.visiting) return Infinity;
+    const x = this.oc.p[0], y = this.oc.p[1] + dy, top = (z: number) => project(VP, [x, y, z + up], input.w, input.h)[1], lim = ceil + 6;
+    let lo = 0, hi = 4;
+    if (top(hi) > lim) return Infinity;
+    if (top(lo) < lim) return 0;
+    for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; if (top(m) > lim) lo = m; else hi = m; }
+    return lo;
   }
 
   // ---------------------------------------------------------------- input
   move(q: Sample, p: Sample, v: number) {
     const hs = this.headScreen;
-    if (hs && v > 2400) {
+    if (v > 2400) {
       const sx = p.x - q.x, sy = p.y - q.y, L2 = sx * sx + sy * sy || 1, k = clamp(((hs[0] - q.x) * sx + (hs[1] - q.y) * sy) / L2, 0, 1);
       if (Math.hypot(q.x + sx * k - hs[0], q.y + sy * k - hs[1]) < 0.35 * this.S) this.ev.threat = true;
+    }
+    // the water lights up where the lantern is swept through it: plankton that glow when disturbed
+    if (v > 260 && this.lampP) {
+      this.sparkAcc += Math.min(4, v / 600);
+      while (this.sparkAcc > 1) { this.sparkAcc--; this.oc.spark(this.lampP, 1, 0.05); }
     }
   }
   press(p: Sample, input: Input) {
     if (this.card) return;
-    const hs = this.headScreen;
-    if (hs && Math.hypot(p.x - hs[0], p.y - hs[1]) < 0.3 * this.S) this.ev.tapBody = true;
+    const hs = this.headScreen, cs = this.crabScreen, crab = this.crab;
+    if (Math.hypot(p.x - hs[0], p.y - hs[1]) < 0.3 * this.S) this.ev.tapBody = true;
+    else if (Math.hypot(p.x - cs[0], p.y - cs[1]) < Math.max(22, 0.14 * this.S)) { crab.flee(this.oc.p, crab.t); this.oc.spark([crab.p[0], crab.p[1], crab.z() + 0.03], 8, 0.06); }
     else {
-      const g = this.VP && this.glassAt(this.VP, p.x, p.y, input.w, input.h, TANK.top + 0.35);
-      if (g && g[2] > 0.8) this.ev.drop = [clamp(g[0], -TANK.x + 0.1, TANK.x - 0.1), -0.25 + this.rand() * 0.5];
-      else if (g) { this.tapTouch = g; this.tapTouchUntil = this.simT + 3.5; }
+      const g = this.VP && this.seabedAt(this.VP, p.x, p.y, input.w, input.h);
+      if (g && g[1] < 1.15 && g[1] > -0.6) {
+        const x = clamp(g[0], BOUND.x0 + 0.1, BOUND.x1 - 0.1), y = clamp(g[1], -0.45, 1.0), J = jarLocal([x, y, 0.05]);
+        if (!(J.s > -0.1 && J.s < JAR.L && J.rl < JAR.R + 0.08) && !NEAR_ROCKS.some(([c, s]) => Math.hypot((x - c[0]) / (s[0] + 0.03), (y - c[1]) / (s[1] + 0.03)) < 1)) this.ev.drop = [x, y];
+      }
     }
   }
-  rest() {
-    this.oc.rest();
-    this.stillT = 0;
-  }
-  focusPoint(w: number, h: number) {
-    const S = h / 1.45;
-    return { x: w / 2 + 0.3 * S, y: h / 2 - 0.15 * S };
+  focusPoint(input: Input) {
+    const VP = this.view(input), h = project(VP, this.oc.frameB().bc, input.w, input.h);
+    return { x: h[0] + 0.35 * this.S, y: h[1] - 0.25 * this.S };
   }
 
   // ---------------------------------------------------------------- simulation
   step(input: Input) {
-    const { dt, w, h, reduced } = input, oc = this.oc;
-    this.simT += dt;
-    if (this.card && input.engaged && !this.wasEngaged) oc.wake();
-    this.wasEngaged = input.engaged;
-    if (!reduced) this.clock += dt * oc.calm;
-    const ptr = input.pointer && input.inside ? input.pointer : null;
-    const px = ptr ? clamp((ptr.x / w) * 2 - 1, -1, 1) : 0, py = ptr ? clamp((ptr.y / h) * 2 - 1, -1, 1) : 0;
-    this.camAz.set(px * 7 * DEG); this.camEl.set(-py * 3 * DEG);
-    if (reduced) { this.camAz.snap(); this.camEl.snap(); } else { this.camAz.step(dt); this.camEl.step(dt); }
-    const { VP, cam } = this.camera(w, h);
+    const { dt, w, h, reduced: R } = input, oc = this.oc, crab = this.crab;
+    const index = dt > 0 ? this.steps++ : -1;
+    if (!R) this.clock += dt;
+    const ptr = this.pointerOf(input);
+    const px = ptr ? clamp((ptr.x / w) * 2 - 1, -1, 1) : 0, py = ptr ? clamp(((ptr.y - input.band.top) / input.band.h) * 2 - 1, -1, 1) : 0;
+    this.camAz.set(px * 6 * DEG); this.camEl.set(-py * 3 * DEG);
+    // the view drifts after the animal, a little behind it
+    const fx = this.card ? clamp(oc.p[0] * 0.85, -1.05, 1.2) : clamp(oc.p[0] * 0.6, -0.75, 0.9), fy = this.card ? clamp(oc.p[1] * 0.4, -0.1, 0.45) : clamp(oc.p[1] * 0.25, 0, 0.3);
+    this.camX.set(fx); this.camY.set(fy);
+    const F = this.forced;
+    if (F?.az != null) this.camAz.set(F.az * DEG);
+    if (F?.el != null) this.camEl.set(F.el * DEG);
+    if (F?.cx != null) this.camX.set(F.cx);
+    if (F?.cy != null) this.camY.set(F.cy);
+    // the end of the warm-up shows the view where it wants to be (the prototype snaps after ?warm); a forced value is held exactly
+    const snap = R || dt === 0 || index === this.warmSteps - 1;
+    const held = [F?.az != null, F?.el != null, F?.cx != null, F?.cy != null];
+    [this.camAz, this.camEl, this.camX, this.camY].forEach((s, i) => { if (snap || held[i]) s.snap(); else s.step(dt); });
+    const { VP, cam } = this.camera(input);
     this.VP = VP; this.cam = cam;
-    const glass = ptr ? this.glassAt(VP, ptr.x, ptr.y, w, h) : null;
-    this.stillT = glass && input.speed < 380 ? this.stillT + dt : 0;
-    const touch = glass && this.stillT > 0.6 ? glass : this.simT < this.tapTouchUntil ? this.tapTouch : null;
-    const inp: OInput = { glass, touch, inside: input.inside, hoverMax: this.card ? 0.38 : 0.6, engaged: input.engaged, ...this.ev };
-    oc.update(dt, inp, reduced);
-    this.ev = {};
-    this.glass = glass; this.touch = touch;
-    // the cursor is a lamp from outside the glass
-    let lt = v3.norm([-0.4, -0.7, 0.75]);
-    if (glass) lt = v3.norm([glass[0] - oc.p[0], -1.1, glass[2] - 0.2 + 0.6]);
-    this.light = v3.norm(v3.lerp(this.light, lt, reduced ? 1 : 1 - Math.exp(-dt * 5)));
-    this.lightMoving = v3.len(v3.sub(this.light, lt)) > 2e-3;
-    this.headScreen = this.project(VP, oc.frameB().H, w, h);
-    if (this.card) this.readout = reduced ? (input.engaged ? 1 : 0) : lerp(this.readout, input.engaged ? 1 : 0, follow(8, dt));
+    const lamp = ptr ? this.lampAt(VP, ptr.x, ptr.y, w, h) : null;
+    this.lamp = lamp;
+    if (lamp) this.lampP = this.lampP && !R ? v3.lerp(this.lampP, lamp, follow(18, dt)) : lamp;
+    this.lampK.set(lamp ? 1 : 0);
+    if (R) this.lampK.snap(); else this.lampK.step(dt);
+    this.stillT = lamp && input.speed < 160 ? this.stillT + dt : 0;
+    // the card's readout shows only while engaged, fading at 1 − e^(−8t)
+    if (this.card) { const to = input.engaged ? 1 : 0; this.readout = R ? to : lerp(this.readout, to, follow(8, dt)); }
+    // touch sleep: home to the jar, and stay there
+    if (input.settling && !this.settlingSent) oc.goHome();
+    this.settlingSent = input.settling;
+    if (dt > 0 || R) {
+      const lampIn = lamp ? this.lampP : null, ls = lampIn ? project(VP, lampIn, w, h) : null;
+      const inp: OInput = {
+        lamp: lampIn, lampSpeed: input.speed, still: this.stillT, ...this.ev,
+        threat: this.ev.threat || index === this.warmSteps - Math.round((THREAT_Q ?? -1e9) * 60),
+        zMax: this.zMax(VP, input), armTop: Math.min(this.zMax(VP, input, 0, 0), this.zMax(VP, input, 1, 0)), leave: input.text.mustLeave, hold: input.settling,
+        touchOk: !ls || !this.card || !Number.isFinite(input.text.ceiling) || ls[1] > input.text.ceiling,
+      };
+      // reduced motion: snap the pose to the input; dt = 0 in a card does it without advancing time
+      const n = R && dt === 0 ? 4 : 1;
+      for (let i = 0; i < n; i++) { oc.update(dt, i ? { ...inp, threat: false, tapBody: false, drop: undefined } : inp, R, crab); crab.update(dt, oc, lampIn, R); }
+      this.ev = {};
+      if (HOME_Q != null && index === this.warmSteps - Math.round(HOME_Q * 60)) { oc.endProbe(); oc.roam = null; oc.den = { phase: "go", t0: oc.t, fast: false, hide: { kind: "jar" } }; }
+      // tube worms snap shut when the light, an arm or the crab comes close, and open again slowly
+      const ct: Vec3 = [crab.p[0], crab.p[1], crab.z()];
+      for (const wm of this.worms) {
+        const near = (q: readonly number[] | null, r: number) => !!q && v3.len(v3.sub(q, wm.p)) < r;
+        if (near(lampIn, 0.3) || near(oc.p, 0.42) || oc.arms.some((a) => near(oc.tip(a), 0.2)) || near(ct, 0.14)) wm.shutT = oc.t;
+        const open = oc.t - wm.shutT > 2.6;
+        wm.open.set(open ? 1 : 0, open ? 2.2 : 30);
+        if (R) wm.open.snap(); else wm.open.step(dt);
+      }
+    }
+    this.headScreen = project(VP, oc.frameB().bc, w, h);
+    this.crabScreen = project(VP, [crab.p[0], crab.p[1], crab.z()], w, h);
+    // the wink (06 section 3): the lantern lights the letters it passes, as it lights the seabed
+    const layout = input.text.layout;
+    if (this.card && layout && !R && this.lampP && this.lampK.x > 0.01) {
+      const c = project(VP, this.lampP, w, h);
+      for (const l of layout.letters) {
+        const dd = Math.hypot(l.x + l.w / 2 - c[0], l.y + l.h / 2 - c[1]);
+        if (dd >= 0.42 * this.S) continue;
+        const ld = dd / this.S, k = ((this.lampK.x * 1.25) / (1 + ld * ld * 7)) * (1 - sstep(0.3, 0.42, ld));
+        input.text.light(l.i, Math.min(1, k));
+      }
+    }
   }
 
   settled(input: Input) {
-    const oc = this.oc;
-    if (input.reduced) {
-      if (this.card) return !oc.busy && (input.engaged || this.readout < 0.01);
-      return !oc.busy && KEYS.every((k) => this.labels[k] < 0.01 || this.labels[k] > 0.99);
-    }
-    if (!this.card) return false; // an octopus is never entirely still
-    return (
-      !input.engaged && oc.calm < 0.01 && oc.home && !oc.explore && oc.blink === 0 && v3.len(oc.v) < 1e-3 && oc.armMotion < 1e-5 &&
-      !oc.grains.length && !oc.parts.some((p) => p.state === "falling") && this.readout < 0.01 &&
-      this.camAz.settled(1e-4) && this.camEl.settled(1e-4) && !this.lightMoving
-    );
+    if (input.reduced) return true;
+    return this.oc.home;
   }
 
-  quiet(input: Input) {
-    const oc = this.oc;
-    const quiet = !input.inside && !oc.busy && !oc.explore && !oc.parts.some((p) => p.state === "falling") && !oc.grains.length && this.simT > this.tapTouchUntil;
-    return quiet ? 26 : 0;
+  // ---------------------------------------------------------------- the governor and the scripts
+  footprint(input: Input): Circle[] {
+    if (!this.card) return [];
+    const VP = this.view(input), { w, h } = input, oc = this.oc, Fc = this.S * D, out: Circle[] = [];
+    const add = (p: readonly number[], r: number) => { const c = project(VP, p, w, h); if (c[2] > 0) out.push({ x: c[0], y: c[1], r: Math.max(2, (r * Fc) / c[2]) }); };
+    const B = oc.frameB();
+    add(B.bc, 0.19 * OS);
+    for (const s of [-1, 1]) add(v3.add(B.bc, v3.add(v3.scale(B.r, s * 0.062 * OS), v3.scale(B.f, 0.118 * OS))), 0.05 * OS);
+    for (const a of oc.arms) for (const k of [3, 8, 13, 18, 23, 28]) { const p = a.pts[k]; if (p) add(p, armR(k / (NP - 1)) + 0.01); }
+    for (const p of oc.parts) if (p.state === "held") add(p.pos, 0.06 * p.size);
+    return out;
   }
+  probe(input: Input): Probe | null {
+    if (!this.VP) return null;
+    const VP = this.VP, { w, h } = input, top = input.band.top, P = (p: readonly number[]): [number, number] => { const c = project(VP, p, w, h); return [c[0], c[1] - top]; };
+    const crab = this.crab, worm = rockPt(0, [0.1, -0.5, 0.85]).p;
+    return { S: this.S, w, h: input.band.h, body: P(this.oc.frameB().bc), crab: P([crab.p[0], crab.p[1], crab.z()]), worm: P([worm[0], worm[1], worm[2] + 0.06]) };
+  }
+  force(f: Force) { this.forced = f; }
 
   // ---------------------------------------------------------------- drawing
   draw(input: Input) {
     const r = this.r;
     if (!r) return;
-    const { w, h, dpr } = input, oc = this.oc;
-    if (!this.VP) { const c = this.camera(w, h); this.VP = c.VP; this.cam = c.cam; }
-    const VP = this.VP, cam = this.cam, S = this.S;
+    const { w, h, dpr } = input, oc = this.oc, crab = this.crab, VP = this.view(input), cam = this.cam, S = this.S;
     // the scene
-    const B = oc.frameB(), { H, f, r: rr, nC, mC } = B, mAxis = B.m;
-    const bth = oc.breath.x * oc.calm * Math.sin(oc.t * 2 * Math.PI * 0.3) * 0.5 + (0.35 - oc.contract) * 0.9, br = 1 + 0.05 * bth;
-    const eyes = [-1, 1].map((s) => v3.add(H, v3.add(v3.scale(rr, s * 0.074 * OS), v3.add(v3.scale(f, 0.028 * OS), v3.scale(mAxis, 0.042 * OS)))));
-    const sA = v3.add(H, v3.add(v3.scale(rr, 0.09 * OS), v3.add(v3.scale(f, -0.03 * OS), v3.scale(mAxis, -0.012 * OS)))), sB = v3.add(sA, v3.add(v3.scale(rr, 0.035 * OS), v3.add(v3.scale(f, 0.03 * OS), v3.scale(mAxis, -0.02 * OS))));
-    this.anchors = { mantle: v3.add(mC, v3.scale(mAxis, 0.14 * OS)), eye: eyes[1]!, siphon: sB, den: [JAR.mouth, JAR.y, JAR.z + JAR.rn] };
+    const B = oc.frameB(), { f, r: rr, bc } = B, mAxis = B.m, bth = oc.breath.x * Math.sin(oc.t * 2 * Math.PI * 0.3) * 0.5 + (0.35 - oc.contract) * 0.9, br = 1 + 0.04 * bth, sq = oc.sq.x, sw = 0.68 + 0.32 * sq;
+    // the face: two eyes set into the front of the dome, low down
+    const eyes = [-1, 1].map((s) => v3.add(bc, v3.add(v3.scale(rr, s * 0.062 * OS * sw), v3.add(v3.scale(f, 0.118 * OS * sw), v3.scale(mAxis, -0.045 * OS)))));
+    const anchors = { mantle: v3.add(bc, v3.scale(mAxis, 0.17 * OS)), eye: eyes[1]!, jar: v3.add(jarAt(0.35), [0, 0, JAR.R]) };
     buildArms(oc, r);
     const items: Item[] = [
-      { mesh: "cube", model: M4.T(0, 0.025, -0.05), scale: [TANK.x, TANK.yB - TANK.yF, 0.05].map((v, i) => (i === 1 ? v / 2 : v)), tone: 0.32, pattern: 7, cast: false },
-      ...ROCKS.map(([c, s]): Item => ({ mesh: "sphere", model: M4.T(c[0], c[1], c[2]), scale: s, tone: 0.36 })),
-      { mesh: "tube", tone: 0.6, pattern: 5, noise: 1.6 },
-      { mesh: "web", tone: 0.24, pattern: 3, noise: 1.6, cast: false },
-      { mesh: "sphere", model: frameM(mC, rr, mAxis), scale: [0.14 * OS * br * (0.6 + 0.4 * oc.sq.x), 0.22 * OS * br * oc.sq.x, 0.13 * OS * br * (0.6 + 0.4 * oc.sq.x)], tone: 0.62, pattern: 3, shape: 1 },
-      { mesh: "sphere", model: frameM(nC, rr, mAxis), scale: [0.1 * OS, 0.1 * OS, 0.085 * OS], tone: 0.62, pattern: 3 },
-      { mesh: "sphere", model: frameM(H, rr, f), scale: [0.11 * OS, 0.1 * OS, 0.088 * OS], tone: 0.62, pattern: 3 },
-      { mesh: "sphere", model: frameM(v3.add(H, v3.scale(mAxis, -0.065 * OS)), rr, f), scale: [0.08 * OS, 0.08 * OS, 0.05 * OS], tone: 0.6, pattern: 3 },
-      ...eyes.map((e): Item => ({ mesh: "sphere", model: M4.T(e[0], e[1], e[2]), scale: [0.036 * OS, 0.036 * OS, 0.036 * OS], tone: 0.62, pattern: 4 })),
-      ...eyes.map((e): Item => ({ mesh: "sphere", model: frameM(v3.add(e, v3.scale(mAxis, 0.026 * OS)), rr, f), scale: [0.03 * OS, 0.026 * OS, 0.014 * OS], tone: 0.62, pattern: 3 })),
-      { mesh: "sphere", model: frameM(v3.lerp(sA, sB, 0.5), rr, v3.sub(sB, sA)), scale: [0.016 * OS * (1 + 0.15 * bth), v3.len(v3.sub(sB, sA)) * 0.62, 0.016 * OS * (1 + 0.15 * bth)], tone: 0.6, pattern: 3 },
-      ...oc.parts.map((p): Item => ({ mesh: "hex", model: frameM(p.pos, [Math.cos(p.rot), Math.sin(p.rot), 0], p.state === "falling" ? [Math.sin(p.rot) * 0.5, 0.4, 1] : [0, 0, 1]), scale: [0.045, 0.045, 0.019], tone: 0.8, pattern: 6 })),
+      { mesh: "seabed", tone: 0.23, pattern: 7, cast: false },
+      ...ROCKS.map(([c, s, yaw, k]): Item => ({ mesh: k ? "rock1" : "rock0", model: frame(c, [Math.cos(yaw), Math.sin(yaw), 0], [-Math.sin(yaw), Math.cos(yaw), 0]), scale: s, tone: 0.42, pattern: 8 })),
+      ...this.worms.flatMap((wm): Item[] => {
+        const o = wm.open.x, n = wm.n, side = v3.norm(v3.cross(n, Math.abs(n[2]) > 0.9 ? [1, 0, 0] : UP));
+        return [
+          { mesh: "sphere", model: frame(v3.add(wm.p, v3.scale(n, 0.03)), side, n), scale: [0.011, 0.04, 0.011], tone: 0.5, pattern: 11 },
+          { mesh: "sphere", model: frame(v3.add(wm.p, v3.scale(n, 0.062 + 0.012 * o)), side, n), scale: [0.006 + 0.03 * o, 0.006 + 0.018 * o, 0.006 + 0.03 * o], tone: 0.62, pattern: 10 },
+        ];
+      }),
+      { mesh: "tube", tone: 0.6, pattern: 5, noise: 1.6, flag: 1 },
+      { mesh: "web", tone: 0.5, pattern: 3, noise: 1.6, cast: false, sqz: 1, flag: 1 },
+      { mesh: "sphere", model: frame(bc, rr, mAxis), scale: [0.152 * OS * br * sw, 0.19 * OS * br * (0.85 + 0.15 * sq), 0.142 * OS * br * sw], tone: 0.62, pattern: 3, shape: 1, sqz: 2, flag: 1 },
+      // the eyes sit on soft turrets with a little lid over each: the one bit of real anatomy the simple dome keeps
+      ...eyes.map((e): Item => ({ mesh: "sphere", model: frame(v3.sub(e, v3.scale(f, 0.012 * OS)), rr, f), scale: [0.046 * OS, 0.04 * OS, 0.046 * OS], tone: 0.62, pattern: 3, sqz: 2, flag: 1 })),
+      ...eyes.map((e): Item => ({ mesh: "sphere", model: translate(e), scale: [0.034 * OS, 0.034 * OS, 0.034 * OS], tone: 0.62, pattern: 4, sqz: 2, flag: 1 })),
+      ...eyes.map((e): Item => ({ mesh: "sphere", model: frame(v3.add(e, v3.scale(mAxis, 0.024 * OS)), rr, f), scale: [0.032 * OS, 0.028 * OS, 0.013 * OS], tone: 0.62, pattern: 3, sqz: 2, flag: 1 })),
+      ...oc.parts.map((p): Item => {
+        const c = Math.cos(p.rot), s = Math.sin(p.rot), ct = Math.cos(p.tilt || 0), st = Math.sin(p.tilt || 0);
+        return { mesh: "shell", model: frame(p.pos, [c, s, 0], [-s * ct, c * ct, st]), scale: [0.055 * p.size, 0.055 * p.size, 0.034 * p.size], tone: 0.66, pattern: 9, flag: p.state === "held" ? 1 : 0 };
+      }),
+      ...crab.items(),
+      { mesh: "jar", model: frame([JAR.o[0], JAR.o[1], JAR.zc], [JAR.ax[0], JAR.ax[1], 0], [-JAR.ax[1], JAR.ax[0], 0]), tone: 0.5, pattern: 12 },
     ];
-    // a nut lies flat: give the prism its own z axis
-    for (const it of items)
-      if (it.mesh === "hex" && it.model) {
-        const m = it.model, x = [m[0]!, m[1]!, m[2]!], z = [m[4]!, m[5]!, m[6]!], y = v3.cross(z, x);
-        it.model = new Float32Array([x[0]!, x[1]!, x[2]!, 0, y[0], y[1], y[2], 0, z[0]!, z[1]!, z[2]!, 0, m[12]!, m[13]!, m[14]!, 1]);
-      }
-    const key = v3.norm([0.42, 0.34, 1]), LVP = M4.mul(M4.ortho(-1.75, 1.75, -1.5, 1.5, 0.5, 10), M4.lookAt(v3.add([0, 0, 0.3], v3.scale(key, 5)), [0, 0, 0.3], [0, 1, 0]));
+    const key = v3.norm([0.25, 0.35, 1]), lc: Vec3 = [this.ctr[0], 0.3, 0.3], LVP = M4.mul(M4.ortho(-1.9, 1.9, -1.6, 1.6, 0.5, 10), M4.lookAt(v3.add(lc, v3.scale(key, 5)), lc, [0, 1, 0]));
+    const lp = this.lampP || [0, 0, -9], J = jarLocal(oc.p);
     r.draw({
-      VP, cam, items, light: this.light, key, LVP, skin: [oc.mottle.x, oc.dark.x, oc.pale.x, oc.cloud.x], gaze: oc.gaze, time: oc.cloudPh, clock: this.clock, blink: oc.blink, pupil: oc.pupil.x,
+      VP, cam, items, light: this.light, key, LVP, skin: [oc.mottle.x, oc.dark.x, oc.pale.x, oc.cloud.x], gaze: oc.gaze, time: oc.cloudPh, blink: oc.blink, pupil: oc.pupil.x,
+      lamp: [lp[0], lp[1], lp[2], this.lampK.x * 1.25], fog: [5.4, 9.8], height: this.card ? HEIGHT : [100, 101], camo: [oc.camo.x, oc.camoKind, 0, 0], jarOn: J.s > -0.1 && J.rl < JAR.Rn + 0.06 ? 1 - sstep(JAR.L, JAR.L + 0.32, J.s) : 0,
       fw: Math.max(1, Math.round(w)), fh: Math.max(1, Math.round(h)),
-      lines: { spacing: (this.card ? 2.4 : 2.6) * dpr, bloom: 0.32, bloomLod: this.card ? 2.6 : 3.4, origin: this.card ? this.cv.width / 2 : 0, bg: this.host.palette.ground },
+      lines: { spacing: (this.card ? 2.4 : 2.6) * dpr, bloom: 0.32, bloomLod: this.card ? 2.6 : 3.4, origin: this.card ? this.cv.width / 2 : 0, bg: this.host.palette.ground, caps: input.caps },
     });
-    this.annotate(input, VP, S, this.glass, this.touch);
-  }
-
-  private annotate(input: Input, VP: Mat4, S: number, glass: Vec3 | null, touch: Vec3 | null) {
-    const { w, h, dpr: d } = input, o = this.o, ob = this.ob, oc = this.oc, P = (p: readonly number[]) => this.project(VP, p, w, h);
-    const { inkRgb, accentRgb } = this.host.palette, fonts = this.host.fonts;
-    for (const c of [o, ob]) { c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h); c.lineCap = "round"; c.lineJoin = "round"; }
-    const ink = (a: number) => `rgba(${inkRgb},${a})`, blue = (a: number) => `rgba(${accentRgb},${a})`, mono = (px: number, wt = 400) => `${wt} ${px}px ${fonts.mono}`;
-    const line = (c: CanvasRenderingContext2D, pts: readonly (readonly number[])[], style: string, lw = 1, dash: number[] | null = null) => {
-      c.strokeStyle = style; c.lineWidth = lw; if (dash) c.setLineDash(dash); c.beginPath();
-      pts.forEach((p, i) => { const q = P(p); if (i) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); });
-      c.stroke(); if (dash) c.setLineDash([]);
-    };
-    const { x: X, yF, yB, water: WL, top: TP } = TANK;
-    // ---- the tank behind: back edges, back water line (under the engraving)
-    line(ob, [[-X, yB, 0], [-X, yB, TP], [X, yB, TP], [X, yB, 0]], ink(0.16));
-    line(ob, [[-X, yF, TP], [-X, yB, TP]], ink(0.16)); line(ob, [[X, yF, TP], [X, yB, TP]], ink(0.16));
-    const ripple = Math.max(0, ...oc.parts.map((p) => p.splash || 0)), wl = (x: number) => WL + ripple * 0.012 * Math.sin(x * 14 + oc.t * 9);
-    line(ob, Array.from({ length: 40 }, (_, i) => { const x = -X + (i / 39) * 2 * X; return [x, yB, wl(x)]; }), blue(0.35));
-    line(ob, [[-X, yB, WL], [-X, yF, WL]], blue(0.25)); line(ob, [[X, yB, WL], [X, yF, WL]], blue(0.25));
-    // ---- light falling through the surface (under the engraving)
-    const ck = this.clock;
-    for (let i = 0; i < 4; i++) {
-      const x0 = -0.9 + i * 0.62 + 0.08 * Math.sin(ck * 0.25 + i * 1.7), sk = 0.42, wd = 0.16 + 0.06 * Math.sin(ck * 0.31 + i);
-      const a = P([x0 - wd, 0.2, WL]), b = P([x0 + wd, 0.2, WL]), c = P([x0 + wd + sk, 0.2, 0]), e = P([x0 - wd + sk * 0.8, 0.2, 0]);
-      const g = ob.createLinearGradient(0, a[1], 0, c[1]); g.addColorStop(0, `rgba(140,175,255,${0.05 + 0.02 * Math.sin(ck * 0.5 + i * 2)})`); g.addColorStop(1, "rgba(140,175,255,0)");
-      ob.fillStyle = g; ob.beginPath(); ob.moveTo(a[0], a[1]); ob.lineTo(b[0], b[1]); ob.lineTo(c[0], c[1]); ob.lineTo(e[0], e[1]); ob.closePath(); ob.fill();
-    }
-    // ---- the jar den: glass drawn as apparatus (under the engraving)
-    const circ = (x: number, rr: number, n = 36): Vec3[] => Array.from({ length: n + 1 }, (_, i) => { const a = (i / n) * 2 * Math.PI; return [x, JAR.y + Math.cos(a) * rr, JAR.z + Math.sin(a) * rr]; });
-    for (const [x, rr] of [[JAR.x0, JAR.r], [JAR.x1, JAR.r], [JAR.neck, JAR.rn], [JAR.mouth, JAR.rn]] as const) line(ob, circ(x, rr), ink(0.32), 1);
-    for (const a of [Math.PI / 2, -Math.PI / 2, 0.35, Math.PI + 0.35]) {
-      const s = Math.sin(a), c = Math.cos(a);
-      line(ob, [[JAR.x0, JAR.y + c * JAR.r, JAR.z + s * JAR.r], [JAR.x1, JAR.y + c * JAR.r, JAR.z + s * JAR.r], [JAR.neck, JAR.y + c * JAR.rn, JAR.z + s * JAR.rn], [JAR.mouth, JAR.y + c * JAR.rn, JAR.z + s * JAR.rn]], ink(a === 0.35 || a > 3 ? 0.12 : 0.32));
-    }
-    // ---- motes drifting in the water
-    for (const [mx, my, mz, ph, s] of this.motes) {
-      const z = (mz - ck * 0.012 * s + 50 * WL) % WL, q = P([mx + 0.03 * Math.sin(ck * 0.3 * s + ph), my, z]), rr = clamp((4.5 / q[2]) * s, 0.5, 1.8);
-      o.fillStyle = `rgba(200,215,255,${0.1 + 0.25 * s * (1 - Math.abs(z / WL - 0.5))})`; o.beginPath(); o.arc(q[0], q[1], rr, 0, 7); o.fill();
-    }
-    // ---- in front: the front glass, its frame, reflections, the jar's near rim
-    line(o, [[-X, yF, 0], [-X, yF, TP], [X, yF, TP], [X, yF, 0], [-X, yF, 0]], ink(0.42), 1.2);
-    line(o, Array.from({ length: 40 }, (_, i) => { const x = -X + (i / 39) * 2 * X; return [x, yF, wl(x)]; }), blue(0.6), 1.1);
-    line(o, [[-X + 0.25, yF, TP - 0.1], [-X + 0.65, yF, TP - 0.5]], ink(0.08), 6); line(o, [[X - 0.5, yF, 0.5], [X - 0.2, yF, 0.2]], ink(0.06), 10);
-    line(o, circ(JAR.mouth, JAR.rn).filter((_, i) => i < 19), ink(0.28), 1);
-    // when it's inside, the jar's glass is in front of it: its near wall reads over the body
-    const inJar = clamp((JAR.mouth + 0.12 - oc.p[0]) / 0.2, 0, 1);
-    if (inJar > 0) {
-      for (const [x, rr] of [[JAR.x1, JAR.r], [JAR.neck, JAR.rn]] as const) line(o, circ(x, rr).filter((_, i) => i >= 9 && i <= 27), ink(0.26 * inJar), 1);
-      for (const a of [2.0, 2.8, 3.6]) {
-        const c = Math.cos(a), s = Math.sin(a);
-        line(o, [[JAR.x0, JAR.y + c * JAR.r, JAR.z + s * JAR.r], [JAR.x1, JAR.y + c * JAR.r, JAR.z + s * JAR.r], [JAR.neck, JAR.y + c * JAR.rn, JAR.z + s * JAR.rn], [JAR.mouth, JAR.y + c * JAR.rn, JAR.z + s * JAR.rn]], ink(0.2 * inJar));
-      }
-    }
-    if (!this.card) {
-      o.font = mono(10.5); o.fillStyle = ink(0.5); o.textAlign = "center";
-      const a = P([-X, yF, -0.14]), b = P([X, yF, -0.14]); line(o, [[-X, yF, -0.14], [X, yF, -0.14]], ink(0.3));
-      for (const q of [a, b]) { o.strokeStyle = ink(0.3); o.beginPath(); o.moveTo(q[0] - 4, q[1] + 4); o.lineTo(q[0] + 4, q[1] - 4); o.stroke(); }
-      o.fillText("1 240", (a[0] + b[0]) / 2, a[1] + 14);
-      const wq = P([X, yF, WL]); o.textAlign = "left"; o.strokeStyle = ink(0.4); o.beginPath(); o.moveTo(wq[0] + 8, wq[1]); o.lineTo(wq[0] + 3, wq[1] - 7); o.lineTo(wq[0] + 13, wq[1] - 7); o.closePath(); o.stroke();
-      o.fillText("WL +560", wq[0] + 18, wq[1] - 1);
-      const jq = P([JAR.x0 - 0.02, JAR.y, JAR.z + JAR.r + 0.1]); o.fillText("Ø 176 · DEN", jq[0], jq[1]);
-    }
-    // ---- sand kicked up by the jet
-    for (const g of oc.grains) { const q = P(g.p), a = clamp(1 - g.life / 3.2, 0, 1); o.fillStyle = `rgba(215,212,200,${0.55 * a})`; o.beginPath(); o.arc(q[0], q[1], clamp((g.size * 5) / q[2], 0.5, 2.2), 0, 7); o.fill(); }
-    // ---- the fingertip on the glass; sucker prints where an arm touches it
-    if (glass) { const q = P(glass); o.strokeStyle = ink(0.8); o.lineWidth = 1; o.beginPath(); o.arc(q[0], q[1], 10, 0, 7); o.stroke(); o.fillStyle = ink(0.85); o.beginPath(); o.arc(q[0], q[1], 1.6, 0, 7); o.fill(); }
-    const ta = oc.touchArm;
-    if (ta && touch && ta.target) {
-      const T = oc.tip(ta), dd = v3.len(v3.sub(T, ta.target));
-      if (dd < 0.06) for (let i = 0; i < 4; i++) { const qq = P(ta.pts[NP - 1 - i * 2]!); o.strokeStyle = blue(0.85); o.beginPath(); o.arc(qq[0], qq[1], 3.2 - i * 0.4, 0, 7); o.stroke(); }
-    }
-    if (this.card) {
-      if (this.readout < 0.01) return;
-      if (this.insetW !== w) { this.insetW = w; this.inset = parseFloat(getComputedStyle(this.host.el).getPropertyValue("--creature-inset")) || 16; }
-      o.fillStyle = ink(READOUT_ALPHA * this.readout); o.font = mono(10, 500); o.textAlign = "right"; o.fillText(oc.state, w - this.inset, h - 14); o.textAlign = "left";
-      return;
-    }
-    // ---- labels where you look
-    const cands: Cand[] = [];
-    if (glass && !oc.retreat && this.anchors) {
-      const p = P(glass), near = (q: Vec3) => Math.hypot(q[0] - p[0], q[1] - p[1]), add = (k: Key, wpt: readonly number[]) => { const q = P(wpt); cands.push([k, q, near(q)]); };
-      for (const k of ["mantle", "eye", "siphon", "den"] as const) add(k, this.anchors[k]);
-      let best: Cand | null = null;
-      for (const a of oc.arms) { const q = P(a.pts[12]!), dd = near(q); if (!best || dd < best[2]) best = ["arm", q, dd, a.name]; }
-      if (best) cands.push(best);
-      let bt: Cand | null = null;
-      for (const a of oc.arms) { const q = P(a.pts[NP - 4]!), dd = near(q); if (!bt || dd < bt[2]) bt = ["sucker", q, dd]; }
-      if (bt) cands.push(bt);
-      const a0 = oc.arms[0]!.pts[3]!, a1 = oc.arms[7]!.pts[3]!; add("web", v3.lerp(a0, a1, 0.5));
-      const pp = oc.parts.filter((q) => q.state === "placed" || q.state === "floor");
-      if (pp.length) { let bp: Cand | null = null; for (const q of pp) { const s = P(q.pos), dd = near(s); if (!bp || dd < bp[2]) bp = ["part", s, dd]; } if (bp) cands.push(bp); }
-    }
-    cands.sort((a, b) => a[2] - b[2]);
-    const show = new Map(cands.filter((c) => c[2] < 0.32 * S).slice(0, 3).map((c) => [c[0], c] as const));
-    const hs = this.headScreen ?? P(oc.p), placed: { l: number[]; r: number[] } = { l: [], r: [] };
-    KEYS.forEach((key, idx) => {
-      const shown = show.get(key);
-      if (shown) this.lastLabelPos[key] = shown;
-      // per-frame 0.14 at 60 Hz in the prototype
-      this.labels[key] = input.reduced ? (shown ? 1 : 0) : lerp(this.labels[key], shown ? 1 : 0, follow60(0.14, input.dt));
-      const a = this.labels[key];
-      if (a < 0.01) return;
-      const c = this.lastLabelPos[key];
-      if (!c) return;
-      const p = c[1];
-      let dx = p[0] - hs[0], dy = p[1] - hs[1];
-      const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l; if (l < 4) { dx = 0.7; dy = -0.7; }
-      const right = dx >= 0, ex = p[0] + dx * 40;
-      let ey = p[1] + dy * 40;
-      const col = placed[right ? "r" : "l"]; for (const y of col) if (Math.abs(ey - y) < 34) ey = y + 34; col.push(ey);
-      const lx = ex + (right ? 26 : -26), name = key === "arm" ? `arm ${c[3]}` : NAMES[key];
-      o.globalAlpha = a; o.strokeStyle = ink(0.55); o.lineWidth = 1; o.beginPath(); o.moveTo(p[0], p[1]); o.lineTo(ex, ey); o.lineTo(lx, ey); o.stroke();
-      o.fillStyle = ink(0.95); o.beginPath(); o.arc(p[0], p[1], 2.2, 0, 7); o.fill(); o.textAlign = right ? "left" : "right";
-      o.font = `italic 400 17px ${fonts.serif}`; o.fillText(name, lx + (right ? 6 : -6), ey + 5);
-      o.fillStyle = ink(0.45); o.font = mono(9.5); o.fillText(`03.${String(idx + 1).padStart(2, "0")}`, lx + (right ? 6 : -6), ey - 12);
-      o.textAlign = "left"; o.globalAlpha = 1;
+    annotate({
+      o: this.o, ob: this.ob, input, card: this.card, VP, S, F: S * D, ctr: this.ctr, clock: this.clock, oc, crab, worms: this.worms, snow: this.snow,
+      lamp: this.lamp, lampP: this.lampP, lampK: this.lampK.x, stillT: this.stillT, headScreen: this.headScreen, anchors, labels: this.labels, readout: this.readout,
+      palette: this.host.palette, fonts: this.host.fonts,
     });
-    // ---- caption and readouts
-    o.fillStyle = ink(0.92); o.font = `italic 400 ${clamp(w * 0.03, 20, 28)}px ${fonts.serif}`; o.fillText("Fig. 03, Octopus artifex", 30, h - 46);
-    o.fillStyle = ink(0.5); o.font = mono(10.5); o.fillText(w >= 480 ? "MORAD LABS · SPECIMEN 03 · TANK T-1" : "MORAD LABS · SPECIMEN 03", 30, h - 26);
-    const chroma = Math.round((oc.mottle.x * 0.5 + oc.cloud.x * 0.3 + oc.dark.x * 0.2) * 100);
-    const out = oc.arms.filter((a) => a.mode !== "rest").length;
-    const rows: [string, number, number][] = [[oc.state, 0.88, 500], [`CHROMA ${chroma}% · ${out} ARM${out === 1 ? "" : "S"} OUT`, 0.55, 400], [`COLLECTION ${oc.collection} PART${oc.collection === 1 ? "" : "S"}`, 0.55, 400]];
-    o.textAlign = "right";
-    if (w >= 640) rows.forEach(([s, a, wt], i) => { o.fillStyle = ink(a); o.font = mono(i ? 10.5 : 11, wt); o.fillText(s, w - 30, h - 62 + i * 18); });
-    else rows.slice(0, 2).forEach(([s, a, wt], i) => { o.fillStyle = ink(a); o.font = mono(i ? 10.5 : 11, wt); o.fillText(s, w - 30, 42 + i * 18); });
-    o.textAlign = "left";
   }
 
   destroy() {
