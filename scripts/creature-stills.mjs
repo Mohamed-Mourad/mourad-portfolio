@@ -1,10 +1,11 @@
 // The creature stills: each slot's first paint, generated from the creatures themselves.
-// Never drawn by hand. Spec: docs/design/morad-com/05-creatures-in-cards.md, section 4.
+// Never drawn by hand. Spec: docs/design/morad-com/06-creature-worlds.md, section 7.
 //
 // Usage: node scripts/creature-stills.mjs
-// Runs the parity harness (packages/creatures/dev), mounts each creature in card mode in a
-// 1024 x 240 slot, lets it reach its rest state (the same priming the live card runs), and
-// writes its composited canvases, with transparency, at DPR 1 and 2:
+// Runs the parity harness (packages/creatures/dev), mounts each world in card mode in a
+// 1024 x 512 card (the band is its bottom 240 px), primes it from its seed to the still's state
+// (the same priming the live card runs; ?hold keeps it there), and writes its composited
+// canvases at DPR 1 and 2:
 //   apps/morad/public/creatures/{labs,studio,robotics}{,@2x}.{avif,webp}
 import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -35,18 +36,19 @@ const browser = await launch();
 try {
   for (const [name, arm] of CREATURES) {
     for (const dpr of [1, 2]) {
-      const context = await browser.newContext({ viewport: { width: 1100, height: 500 }, deviceScaleFactor: dpr });
+      const context = await browser.newContext({ viewport: { width: 1100, height: 700 }, deviceScaleFactor: dpr });
       const page = await context.newPage();
-      await page.goto(`${base}?c=${name}&view=card&w=1024`);
+      await page.goto(`${base}?c=${name}&view=card&w=1024&h=512&hold`);
       const ok = await page.evaluate(() => window.__harness.ready);
       if (!ok) throw new Error(`${name} did not start`);
-      // Asleep: primed to rest, first frame drawn, loop stopped.
-      await page.waitForFunction((key) => window.__creatures?.[key]?.stats()?.running === false, `${arm}:card`, { timeout: 20000 });
+      // Primed and its first frame drawn (held there by ?hold).
+      await page.waitForFunction((key) => (window.__creatures?.[key]?.stats()?.frames ?? 0) >= 2, `${arm}:card`, { timeout: 30000 });
       const size = await page.evaluate(() => {
-        const r = document.getElementById("slot").getBoundingClientRect();
-        return [r.width, r.height];
+        const r = document.getElementById("world").getBoundingClientRect();
+        const b = document.getElementById("slot").getBoundingClientRect();
+        return [r.width, r.height, b.height, r.bottom - b.bottom];
       });
-      if (size[0] !== 1024 || size[1] !== 240) throw new Error(`${name}: slot is ${size.join(" x ")}, expected 1024 x 240`);
+      if (size[0] !== 1024 || size[1] !== 512 || size[2] !== 240 || Math.abs(size[3]) > 0.5) throw new Error(`${name}: world ${size.join(" x ")}, expected 1024 x 512 with a 240 px band at its foot`);
       const url = await page.evaluate((key) => window.__creatures[key].snapshot(), `${arm}:card`);
       const png = Buffer.from(url.split(",")[1], "base64");
       const suffix = dpr === 2 ? "@2x" : "";
