@@ -185,7 +185,10 @@ class ButterflySpecimen implements Creature {
   }
   /** Whether a body at p keeps its wings below the subdomain row and can be framed whole. */
   private fits(p: readonly number[], VP: Mat4, input: Input) {
-    return project(VP, [p[0]!, p[1]!, p[2]! + REACH], input.w, input.h)[1] >= this.reachLimit(input) - 1 && this.framable(p, FRAME_R_FLY, input);
+    // judged with the camera as it will settle there (the follow lowers the camera for a low perch, lifting it on screen)
+    const { VP: at } = this.view(input, { cx: clamp(0.6 * p[0]!, -SPAN_CARD, SPAN_CARD), cz: 0.55 + 0.5 * p[2]! });
+    const ok = (m: Mat4) => project(m, [p[0]!, p[1]!, p[2]! + REACH], input.w, input.h)[1] >= this.reachLimit(input) - 1;
+    return ok(VP) && ok(at) && this.framable(p, FRAME_R_FLY, input);
   }
   /**
    * Whether the whole butterfly (radius r around p) can be framed with p as the camera follow would
@@ -235,8 +238,13 @@ class ButterflySpecimen implements Creature {
    */
   private watchFoot(input: Input, dt: number) {
     const b = this.b;
-    if (!b.flying) { b.low = Math.max(0, b.low - 0.6 * dt); return; }
     const print = this.footprint(input);
+    // the top: the subdomain row may never be covered. Close to it, `high` flattens the upstroke and
+    // lowers the flight targets further; it relaxes at 0.6/s with room again
+    const top = Math.min(...print.map((c) => c.y - c.r)), above = this.reachLimit(input) - REACH_GAP + 4 - top;
+    if (above > -24) b.high = Math.min(1, b.high + (above + 24) / 20);
+    else b.high = Math.max(0, b.high - 0.6 * dt);
+    if (!b.flying) { b.low = Math.max(0, b.low - 0.6 * dt); return; }
     const bottom = Math.max(...print.map((c) => c.y + c.r));
     const limit = input.h - input.frame.margin / 2 + Math.max(0, input.frame.maxPan.y + input.pan.y);
     const over = bottom - limit;
@@ -325,6 +333,8 @@ class ButterflySpecimen implements Creature {
     if (ptr && sunPresent) {
       let bd = 0.32 * S;
       for (const fl of W.flowers) { const q = project(VP, fl.surfaceAt(W.t), input.w, input.h), d = Math.hypot(q[0] - ptr.x, q[1] - ptr.y); if (d < bd) { bd = d; pf = fl; } }
+      // card: a flower it could not rest on without its wings over the card's text is not offered (no ring, no flight)
+      if (pf && card && !this.fits(pf.perchAt(W.t), VP, input)) pf = null;
     }
     this.pointHeld = pf && pf === this.pointed ? this.pointHeld + dt : 0;
     this.pointed = pf;
@@ -340,7 +350,7 @@ class ButterflySpecimen implements Creature {
       settling: input.settling,
       stop: card && input.stop,
       mustLeave: card && text.mustLeave,
-      lower: card ? (p) => this.lower(p, VP, input) : (p) => p,
+      lower: card ? (p) => this.lower(p, VP, input, REACH + 0.5 * b.high) : (p) => p,
     };
     b.fits = card ? (p) => this.fits(p, VP, input) : () => true;
     if (card) {

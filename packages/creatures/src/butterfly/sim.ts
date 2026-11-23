@@ -92,6 +92,8 @@ export class Butterfly {
   thMin = -Math.PI / 2;
   /** Card: 0–1, how close its lowest part is to the card's foot (set by the specimen): flattens the downstroke and the climb. */
   low = 0;
+  /** Card: 0–1, how close its highest part is to the subdomain row (set by the specimen): flattens the upstroke. */
+  high = 0;
   /** At home: perched on the centre flower in the rest pose. */
   get home() {
     return !this.flying && !!this.centre && this.perch.ref === this.centre;
@@ -403,7 +405,8 @@ export class Butterfly {
     this.phase += 2 * Math.PI * this.freq * dt;
     const e = this.env, mid = lerp(12, 26, e) * DEG;
     // card: near the card's foot the downstroke is shallower (the stroke's top is unchanged)
-    const amp = Math.min(lerp(30, 50, near) * e * DEG, Math.max(0, mid - Math.max(this.thMin, lerp(-Math.PI / 2, 0.15, this.low))));
+    // and near the card's text the upstroke is shallower (its wingtips stay clear of the subdomain row)
+    const amp = Math.min(lerp(30, 50, near) * e * DEG, Math.max(0, mid - Math.max(this.thMin, lerp(-Math.PI / 2, 0.15, this.low))), Math.max(0, lerp(Math.PI / 2, mid + 0.05, this.high) - mid));
     this.flapMid = mid;
     this.flapAmp = amp;
     this.thF.x = mid + amp * Math.sin(this.phase);
