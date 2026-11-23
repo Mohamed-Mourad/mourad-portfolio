@@ -1,6 +1,6 @@
 # morad.com — the creature worlds in the arm cards
 
-Status: **built and reviewed** (23 Nov 2026). Written before the build; measurements, the differences kept and review changes are filled in below. One open exception (WCAG 2.2.2, section 9) waits for the founder. This file supersedes sections 1, 2, 3, 4 and 6 of `05-creatures-in-cards.md` where it says so; the rest of `05` stands (see [What 05 still holds](#what-05-still-holds)).
+Status: **built, reviewed, and revised after the founder's review** (prompt 05, 23 Nov 2026). The WCAG 2.2.2 exception of the first build is resolved by Stop motion. This file supersedes sections 1, 2, 3, 4 and 6 of `05-creatures-in-cards.md` where it says so; the rest of `05` stands (see [What 05 still holds](#what-05-still-holds)).
 
 **Skills that informed this file:** `frontend-design` (one idea: the card *is* the world's plate, with the type printed over it), `impeccable` `shape` in pinned mode (seed: none (pinned); the direction contract's thesis is unchanged), `emil-design-eng` and `animate` (what runs, at what rate, what eases and what is instant), `choreograph` (the grid ripple still leads; letters are a wink, never a second show).
 
@@ -228,7 +228,7 @@ Machine: Intel Arc 140T laptop (ANGLE D3D11), production build. **No real mid-ra
 
 **First measurement failed and was fixed:** Lighthouse mobile scored 64 with TBT 2.2 s: shader programs were linked with a synchronous status query (460 ms of main thread on the laptop, more on a phone), and on touch the first card mounted during the load though it could not yet roam. Fixed as recorded in section 7 (parallel compile; touch mounts after the first gesture). No allowed cut (shadow resolution, tessellation, instancing, snow, DPR) was needed.
 
-### Open exception: motion that starts on its own
+### Motion that starts on its own *(resolved: see Changed after founder review, Stop motion)*
 
 WCAG 2.2.2 (Pause, Stop, Hide, Level A) asks for a way to pause motion that starts by itself, lasts more than 5 s and sits beside other content. Roaming while in view (founder decision 1) is such motion. What limits it now: reduced motion keeps the still; nothing runs off screen or in a hidden tab; touch sleeps after 20 s without a gesture. On desktop it runs while the card is in view. **Open, for the founder:** a small pause control in the hero (recommended), a desktop sleep after a few seconds without input, or accepting the exception.
 
@@ -358,7 +358,25 @@ The founder reviewed the built cards (`screens/founder-note-05-cards.png`, about
 
 Frame test (`worlds-frame.mjs`, 3 min roaming plus every interaction twice): see gate 3 in the build report; 0 px past any edge at 272, 405, 607 and 959 px for all three.
 
-### 4. Other fixes from the review
+### Measured after the founder fixes (production build, Arc 140T)
+
+| | Budget | Measured |
+| --- | --- | --- |
+| Frame test, past any card edge | 0 px | 0 px for all three at 272, 405, 607, 959 px (within 12 px of an edge: butterfly 13.3 / 0.5 / 0.02 / 0.15%, spider 4.0 / 0 / 0 / 0%, octopus 15.6 / 3.6 / 0.1 / 0%) |
+| Edge coverage at the new pan extremes | all covered | 4235 configurations, all covered |
+| Text | 0 cover of the subdomain row | 0 frames for all three; contrast ≥ 6.7:1 (line), ≥ 10:1 (row), ≥ 12:1 (name) |
+| Stop | ≤ 4 s (6 s from the jar), one frame reduced | octopus 2.88 s, butterfly 3.42 s, spider 3.10 s (app); harness worst 3.88 / 3.88 / 3.88 s; reduced 0.02 s |
+| Reload while stopped | the still is the first live frame | mean difference 1.4–2.2 / 255 after a 1 px blur (the AVIF codec alone: about 1.0) |
+| Idle while stopped | no rAF, no timers | 0 calls in 3 s |
+| Speeds | no faster than the prototypes | every stop motion capped at its prototype's own maxima (butterfly flight 1.1, octopus swim 0.5, spider walk 0.62 / turn 3.2 rad/s); the frame's pan follows no faster than the creature (24 px/s to settle) and comes home at ≤ 80 px/s |
+| Main thread, hovered creature, p95 | < 2 ms | octopus 1.6, butterfly 1.3, spider 1.3 ms |
+| Main thread, all three in view, p95 | < 4 ms | 3.0–3.9 ms (closest to the budget with nothing hovered); 60 Hz held |
+| Chunks, gzipped | flag > 30 KB | **octopus 32.3 KB (over the flag)**, spider 25.6, butterfly 25.0 |
+| JS at load | < 200 KB before WebGL | 139.6 KB at load (was 138.3); about 177 KB before WebGL |
+| Lighthouse mobile | ≥ 90, TBT ≤ 50 ms, LCP / CLS no worse | 92 ×3, TBT 10 ms, LCP 3.38 s (was 3.39), CLS 0; applied throttling 95, LCP 2.33 s (was 2.5) |
+| Flashes | ≤ 3 / s | 0–3 in every stop and motion video |
+
+
 
 - **Labs reads clearly at rest** (card only): the octopus's skin is lifted (tone + 0.14 × (0.07 + 0.5 × rim + 0.1 × N.z), off while camouflaged), the rocks are a shade darker (tone 0.42 → 0.36), and the jar's glaze catches the downwelling light (tone + 0.35 × (0.14 × N.z + 0.6 × (N·H)^22), dimmed where crusted) so its rim, lip and round body read. The deep water is unchanged. Kept: at 1024 px and wider the jar sits near or past the card's left edge in the centre pose (its place is the prototype's); it reads whenever the octopus goes home.
 - **Studio's grass is calm** (card only): blade-tip brightening 1.25 → 0.82, specular 0.2 → 0.03, backlight 0.35 → 0.15, blade coverage thins toward the tip (1 − 0.45 v²), sward tone 0.62 → 0.52; flower blooms 1.4× so they read as flowers, still under half the butterfly's span. Checked at DPR 1 and 2.
