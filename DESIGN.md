@@ -142,7 +142,7 @@ The page is finished at first paint. The server-rendered HTML and CSS draw the c
 Motion is brightness first. Almost nothing changes position.
 
 - **Curves.** Exactly three, defined in `packages/ui/src/tokens.css`, and no others may be added: `--ease-out` `cubic-bezier(0.23, 1, 0.32, 1)` for anything entering or answering the visitor; `--ease-in-out` `cubic-bezier(0.77, 0, 0.175, 1)` for something on screen that changes size (the handoff curtain); `--ease-soft` `cubic-bezier(0.32, 0.72, 0, 1)` for the light coming up on load. The CSS keyword `ease` is used for small color and opacity changes. Scroll-linked values are linear. Values drawn in the canvas and the shader approach their targets exponentially in code.
-- **Durations.** `--dur-press` 120 ms, `--dur-fast` 160 ms, `--dur-exit` 200 ms, `--dur-base` 240 ms, `--dur-slow` 400 ms, `--dur-entrance` 700 ms, `--dur-ignite` 1100 ms. Entering a hover state uses 240 ms for a card's light and 160 ms for small changes (underline, pill fill, arrow); leaving uses 200 ms. Exits are faster than entrances.
+- **Durations.** `--dur-press` 120 ms, `--dur-fast` 160 ms, `--dur-exit` 200 ms, `--dur-base` 240 ms, `--dur-slow` 400 ms, `--dur-entrance` 700 ms, `--dur-ignite` 1100 ms. Entering a hover state uses 160 ms for small changes (underline, pill fill, arrow); leaving uses 200 ms. Exits are faster than entrances.
 - **Entrance from a visible state.** On load the light in the letters comes up from 0.22 of its resting opacity over 1100 ms on `--ease-soft` (the shafts from 0.03 to their resting 0.13). The two headline lines start at 0.45 opacity and rise 12 px and 10 px over 700 ms, delayed 80 ms and 160 ms. The cards start at 0.4 opacity and rise 28 px over 700 ms, delayed 380, 440 and 480 ms. Only the subline starts from 0 (600 ms, delayed 300 ms, 6 px). The nav, clock and pill do not animate. All of it is CSS keyframes with `animation-fill-mode: backwards`, so it runs from the first frame without script, and it ends at 1180 ms.
 - **One pointer interaction on the name.** In the live scene, within a Gaussian radius around the pointer (sigma 150 px), the bars in the name brighten by up to 30% and the lit part of each bar thickens from 43% to 55% of the period. The position follows the pointer smoothly (`1 - exp(-6 * dt)` per frame) and the effect fades in and out with a 100 ms time constant, about 300 ms to complete, as the pointer arrives or leaves the window. Nothing else in the name moves: no shimmer, no lamp, no lean, no color.
 - **The grid border.** Pointing at a card wakes a border of small cells around it (see Components): it ripples in from where the pointer entered, shimmers slowly, rests after 5 s without pointer movement, and fades out in 200 ms when the pointer leaves.
@@ -151,11 +151,11 @@ Motion is brightness first. Almost nothing changes position.
 - **Touch sleep.** On touch, 20 s without a scroll, touch or pointer event puts the creatures to sleep: each finishes what it is doing (the butterfly holds its next perch, the spider finishes its task and stands, the octopus goes home to its jar), then its loop stops on its last frame, within 6 s at most. Any scroll or touch wakes them to roaming.
 - **The winks.** Each creature answers its card's name once, with light only, while the card is hovered: the butterfly's sun warms the letters it passes, the spider's turret scans the letter its laser has held for 0.6 s (beam and corner brackets, 1.6 s), the octopus's lantern lights the letters it passes. A lit letter brightens from Warm Paper Ink to Lamp Paper and a soft glow of the arm's accent rises behind it (`text-shadow: 0 0 12px`, at most 0.45 of the accent), fading in and out at `1 − e^(−10t)`, about 0.3 s; the letter itself never takes the accent. At most one text interaction per card every 20 s.
 - **Hover is read from the thing that does not move.** Card hover is matched on the list item, which holds the link and its border canvas. Hover styles exist only inside `@media (hover: hover) and (pointer: fine)`.
-- **Keyboard focus is never animated.** On `:focus-visible` a card's outline, its light and its grid border appear at once, in their settled state, and leave at once. While keyboard focus is among the cards, no card's light eases. Activating a card from the keyboard navigates with no curtain.
+- **Keyboard focus is never animated.** On `:focus-visible` a card's outline and its grid border appear at once, in their settled state, and leave at once. Activating a card from the keyboard navigates with no curtain.
 - **Nothing runs that is not seen.** There is no smooth-scroll library and no scroll-trigger library. The WebGL scene draws on demand and stops when the pointer stops. The grid loop runs only while a grid is changing. The creatures are the one loop on a resting page, and only while their card is in view (30 fps, or full rate hovered). All of them stop while their subject is off screen, and the scene and the creatures also stop in a hidden tab.
 - **Scroll.** Where the page can scroll, a passive scroll handler maps two values at most once per frame, linearly: the statement rises up to 28 px, and the live scene's light falls from 1 to 0.88 (it recedes only slightly, so the name is still the brightest thing with the cards in full view). The statement never fades. Nothing is pinned.
 - **Handoff.** A click or tap on a card never delays the link. The curtain, which is the bare wall with the name's columns of light on it in that arm's color, opens from the card's own box to the full viewport (480 ms, `--ease-in-out`) while the masthead, statement and cards fade out in 200 ms. If the navigation has not committed after 1.2 s, the curtain fades out in 200 ms and the page is given back.
-- **Reduced motion is a designed still.** With `prefers-reduced-motion: reduce` the hero is fully lit from the first frame; the headline, subline and cards fade together from 0.6 over 300 ms with no movement; the arrow does not nudge; a card's light changes in 160 ms; the grid border is one fixed grid that fades in and out in 160 ms on hover and appears at once on focus; the clock dot does not pulse; the pill does not scale; no creature roams, and its world is mounted only when the pointer comes within 160 px of a card or it is focused, then draws one frame per change (its awake pose, lit at the focus point, on hover or focus; its rest pose on leave; pointer moves do not redraw); no letter moves or lights; on touch the still stays and nothing mounts; and neither the WebGL scene nor the scroll and handoff script is loaded.
+- **Reduced motion is a designed still.** With `prefers-reduced-motion: reduce` the hero is fully lit from the first frame; the headline, subline and cards fade together from 0.6 over 300 ms with no movement; the arrow does not nudge; the grid border is one fixed grid that fades in and out in 160 ms on hover and appears at once on focus; the clock dot does not pulse; the pill does not scale; the page starts with motion stopped unless the visitor chose otherwise (each card shows its creature's centre pose, the still); no creature roams, and its world is mounted only when the pointer comes within 160 px of a card or it is focused, then draws one frame per change (its awake pose, lit at the focus point, on hover or focus; its rest pose on leave; pointer moves do not redraw); no letter moves or lights; on touch the still stays and nothing mounts; and neither the WebGL scene nor the scroll and handoff script is loaded.
 
 ### What is provisional
 
@@ -167,9 +167,11 @@ Motion is brightness first. Almost nothing changes position.
 
 Placeholder copy carries a `data-placeholder` attribute with a short label. It is never outlined or tagged on the page. In development builds only, a small fixed badge counts and lists it (see Components).
 
-### Open exception
+### Stop motion
 
-- **The roaming has no pause or stop control (WCAG 2.2.2, Pause, Stop, Hide).** The creatures move on their own for as long as their card is in view, longer than 5 s, and the page offers no control to pause them. Reduced motion stills them, they pause off screen and in a hidden tab, and on touch they sleep after 20 s without a gesture, but none of these is a control on the page. This is an open exception pending a founder decision, not a resolved one.
+- **One control for the page, in the hero's voice.** "Stop motion" / "Stopping…" / "Play motion": the subline's last line, Geist Mono 13 px in Quiet Paper Ink with a 6 px square (stop) or triangle (play) mark, a 44 px hit area and a 2 px Lamp Paper focus ring; before the cards in the tab order; a real button whose name follows its state (no `aria-pressed`); a polite status line says "Motion stopped." / "Motion playing.". A boot script applies the stored choice (`localStorage` `morad:motion`) or reduced motion before first paint; without script it is hidden, because nothing moves.
+- **Stopping is the creatures' own.** Each finishes or abandons what it does and goes to the centre of its card by its own locomotion, no faster than its prototype ever moves (the butterfly flies to the centre daisy and folds its wings; the spider walks to the bench centre, faces you, its eyes dim, the arm parks; the octopus leaves its jar or cover and crawls to the centre of the sand); then every loop stops and the last frame stays. Within 4 s (6 s from the octopus's jar). Under reduced motion it is one cut.
+- **While stopped** nothing moves, hover and focus included; the grid border still answers. Nothing mounts: the still is the centre pose. Play eases roaming back in over 1 s.
 
 ## Colors
 
@@ -180,7 +182,7 @@ A near-black ground, warm paper-white ink and light, and three arm accents held 
 
 ### Secondary
 The three arms are equals; none is "the" brand color.
-- **Labs Blue** (`labs`, #2f6bff), **Studio Coral** (`studio`, #ff6a4d), **Robotics Yellow** (`robotics`, #ffd21f): each appears as the 6 px dot before its arm's subdomain, and as the accent stop of its creature's color ramp (read from the token, so the creature always matches its dot). Behind a letter its creature lights, it is the glow (at most 0.45 opacity), never the letter. While its arm is awake it also colors that card's grid border, 30% of that card's light, the 2 px focus outline and the 1 px press line. On the way out it colors the bars of the handoff curtain (34% of the accent over Wall Black on the lines, 12% between).
+- **Labs Blue** (`labs`, #2f6bff), **Studio Coral** (`studio`, #ff6a4d), **Robotics Yellow** (`robotics`, #ffd21f): each appears as the 6 px dot before its arm's subdomain, and as the accent stop of its creature's color ramp (read from the token, so the creature always matches its dot). Behind a letter its creature lights, it is the glow (at most 0.45 opacity), never the letter. While its arm is awake it also colors that card's grid border, the 2 px focus outline and the 1 px press line. On the way out it colors the bars of the handoff curtain (34% of the accent over Wall Black on the lines, 12% between).
 - **Robotics Amber** (`robotics-dim`, #ffb41f): the three faintest levels of the Robotics grid border. Yellow turns olive at low opacity on a dark ground; amber holds its hue. It is used nowhere else.
 
 ### Neutral
@@ -205,7 +207,7 @@ The three arms are equals; none is "the" brand color.
 
 **The Equal Brightness Rule.** The three accents are matched by brightness, not by opacity. The grid border gives each arm its own opacity ramp: blue, the darkest, runs highest; yellow, the lightest, runs lowest and hands its faint levels to Robotics Amber.
 
-**The Field Cap Rule.** Light that falls behind text is limited so the text stays readable. In the shader the falling light is clamped to 0.17 of Lamp Paper over Wall Black; in the still the shafts are a layer at 0.13 opacity (0.2 below 1024 px). Inside a card the light is held to 16% of its strength through the upper 42% of the card, where the text sits. Under each card's text the world itself is capped, by its own light model and, as a hard ceiling, a soft-kneed limiter in its lines pass, at a luminance of 0.20 under the name, 0.05 under the line and 0.09 under the subdomain row (measured at the brightest pixel within 4 px of what the text draws); at the cap the text keeps at least 3.5:1, 5.3:1 and 6.3:1, with headroom left for the card's light drawn over the world. No text is ever placed over the lit letters of the name.
+**The Field Cap Rule.** Light that falls behind text is limited so the text stays readable. In the shader the falling light is clamped to 0.17 of Lamp Paper over Wall Black; in the still the shafts are a layer at 0.13 opacity (0.2 below 1024 px). No hero light is drawn inside a card. Under each card's text the world itself is capped, by its own light model and, as a hard ceiling, a soft-kneed limiter in its lines pass, at a luminance of 0.20 under the name, 0.05 under the line and 0.09 under the subdomain row (measured at the brightest pixel within 4 px of what the text draws); at the cap the text keeps at least 3.5:1, 5.3:1 and 6.3:1. No text is ever placed over the lit letters of the name.
 
 ## Typography
 
@@ -277,7 +279,7 @@ One material, used for the letters, the shafts, the light in each card and the h
 - **Level between bars.** In the letters and the shafts, half the brightness of the line (50% of the lamp color), never black. In a card's light the gaps are clear, so the card's ground shows between the lines. On the curtain the lines are 62% of the arm's accent over the wall and the gaps are the bare wall; the bars are masked to the name's stems, so it is columns of colored light, never a field of color.
 - **In the letters.** The bars are masked by the wordmark outline, with a slight darkening at the top of the letters (18% Wall Black fading out by 88% of the height) so the name is brightest toward its foot.
 - **Falling from the letters.** The shafts are the same bars, masked to columns that sit exactly under the letters' stems (a gradient generated from the outline, each column feathered by 0.55% of the wordmark's width) and fading down the page over 62svh. Resting opacity 0.13, or 0.2 below 1024 px.
-- **Through each card.** See "The card's light" under Components.
+- **Under each card.** See "The card's light" under Components: it never covers a card.
 - **Live only.** The WebGL scene draws the same picture and adds what a still cannot: each bar has its own fixed brightness (85 to 100%), the inner edges of the letters are lit from one fixed direction, up and to the right, and shaded on the opposite side (a 2 px effect), a static film grain is added, the falling light always reaches at least as far as the cards, and the bars answer the pointer (see Motion grammar). The falling light is clamped (see the Field Cap Rule). Nothing in the scene moves on its own.
 
 ### Still and live
@@ -297,7 +299,7 @@ One material, used for the letters, the shafts, the light in each card and the h
 
 **The Striations Never Smooth Rule.** Light is always drawn as bars. There is no smooth glow, mesh gradient or soft bloom anywhere in the system; even the handoff curtain is bars.
 
-**The Light Passes Through Rule.** Light is never boxed. A card's light is the columns that actually fall from the name across that card: it runs through the whole card and carries on 28 px past its foot before fading, like light under a door. It never stops on an edge and never fills a rectangle of its own.
+**The Light Passes Through Rule.** Light is never boxed, and it never covers a card. The columns that fall from the name pass behind the cards and show again only as a 28 px tail under each card's foot, like light under a door. It never fills a rectangle of its own.
 
 ## Shapes
 
@@ -338,21 +340,21 @@ The headline at the left and the subline at the right, bottom-aligned on a share
 
 ### Arm card
 One link per arm; the whole card is the target. A flat, square-cornered rectangle of Shell Black with 24 px padding (16 px below 700 px) and the caught edge along its top. Accessible name, read from its content with visually hidden words: "Enter Labs, [its line], labs.morad.com".
-- **Layers.** The card is its own stacking context: the world at the back (under everything, filling the card), then the card's light and its caught edge (moved to `::after` so the world does not cover it), then the text. The world never draws in front of the text, so the text stays a real, selectable link and every pointer event lands on it.
+- **Layers.** The card is its own stacking context: the world at the back (under everything, filling the card), then the card's caught top edge and press line (`::after`, over the world), then the text. The hero's light is not drawn inside the card; its tail falls below the card's foot. The world never draws in front of the text, so the text stays a real, selectable link and every pointer event lands on it.
 - **Name row.** The arm's name in Card name type, Warm Paper Ink, one box per letter (see Typography). It is the first thing in the card.
 - **Line row.** One line on what the arm does in Card line type, Soft Ink, 12 px under the name (8 px below 700 px). Placeholder copy.
 - **Subdomain row.** 16 px under the line (12 px below 700 px): a 6 px dot in the arm's accent, 8 px, the subdomain in Data type, 8 px, then ↗ in Action type. If the subdomain must wrap at large text sizes it breaks before a dot, and the accent dot and the arrow stay on its first line.
-- **Creature band.** The card's foot, 240 px, marked `data-creature-slot` and hidden from assistive technology. It draws nothing itself: it is the frame the world's camera is set in (see Creature world below), and where the card's light is strongest.
-- **Hover (fine pointers only).** The grid border wakes. The card's light rises from 0.22 to 0.4 opacity and takes 30% of the arm's accent, 240 ms in on `--ease-out` and 200 ms out. The ↗ moves 2 px up and right, 160 ms in and 200 ms out. Nothing lifts, fills, tilts or swaps, and the name's light does not change.
-- **Focus.** The same grid, at once, plus a 2 px solid outline in the arm's accent on the card's own edge (offset 0), in place of the default double ring. The card's light changes at once. The outline is CSS, so focus is unmistakable before the grid script has loaded.
-- **Press.** In CSS, with no script: the press line appears and the card's light goes 0.06 above its awake opacity. With script, the grid pulses. The card does not scale.
+- **Creature band.** The card's foot, 240 px, marked `data-creature-slot` and hidden from assistive technology. It draws nothing itself: it is the frame the world's camera is set in (see Creature world below).
+- **Hover (fine pointers only).** The grid border wakes; it is the hover frame. The card's light does not change. The ↗ moves 2 px up and right, 160 ms in and 200 ms out. Nothing lifts, fills, tilts or swaps, and the name's light does not change.
+- **Focus.** The same grid, at once, plus a 2 px solid outline in the arm's accent on the card's own edge (offset 0), in place of the default double ring. The outline is CSS, so focus is unmistakable before the grid script has loaded.
+- **Press.** In CSS, with no script: the press line appears. With script, the grid pulses. The card does not scale.
 - **High contrast.** In forced-colors mode each card gets a 1 px `CanvasText` border.
 
 ### The card's light
 A layer behind each card's content (`.card::before`), not a box of its own.
 - **Material.** The bars of light: Lamp Paper lines with clear gaps, at the page's bar line and period.
 - **Where it falls.** Masked by the same letter-stem gradient the shafts use, stretched across the whole card row and shifted to the card's place in it, so each card shows the columns that actually cross it and the three cards differ. When the cards are stacked, each spans the whole name and shows all of its columns.
-- **How it gathers.** Held at 16% of its strength from the top of the card to 42% of its height, where the text sits; only 30% by 48 px above the card's foot, so over the world it stays faint and never reads as a second stripe system over the engraving; full strength only in the card's last strip; then carrying on 28 px below the card as it fades to nothing.
+- **Where it falls.** Never over a card's content: not the world, the creature or the text (founder review, 06). The card is opaque to it; the world inside is lit only by its own light. It falls on the wall, through the gaps between the cards, and as a 28 px tail under each card's foot, fading to nothing, like light under a door. It does not brighten on hover or focus.
 - **Strength.** 0.22 opacity at rest and 0.4 awake; 0.14 and 0.3 when stacked. Awake, its color is 70% Lamp Paper and 30% the arm's accent.
 
 ### Creature world
@@ -366,7 +368,7 @@ Each card is printed over its arm's world: the octopus's seabed for Labs, the bu
 - **States.** Still; roaming (30 fps while in view); awake (full rate, hovered or focused); paused (off screen or hidden tab); asleep (touch only, after 20 s without a gesture). See Motion grammar.
 - **Readout.** A small state word drawn by the creature, shown only while it is awake (fading in over about 0.3 s), right-aligned at the card's padding from the band's right edge (24 px, 16 px below 700 px) and 14 px above its foot, in Geist Mono 500 at 10 px, at 0.62 of Warm Paper Ink. It is the prototypes' own readout, carried over; never while roaming.
 - **Input.** The pointer anywhere over the card, the text included, drives the creature: the butterfly's sun and a fingertip, the spider's laser pointer, the octopus's lantern. There is no tap or click handler in the card: every click and tap navigates. On touch the roaming creature has no input.
-- **Accessibility.** The world, its still and its canvases are `aria-hidden` and not focusable; the link's accessible name does not change. Nothing flashes more than three times a second (any faster blink in a prototype is slowed to 3 Hz in a card). The roaming has no pause control: see Open exception.
+- **Accessibility.** The world, its still and its canvases are `aria-hidden` and not focusable; the link's accessible name does not change. Nothing flashes more than three times a second (any faster blink in a prototype is slowed to 3 Hz in a card). The roaming stops with Stop motion (see Stop motion).
 
 ### Grid border
 A border of small square cells around a card, in the arm's color, that wakes when the card is approached. Drawn on one canvas per card, a sibling of the link inside the list item, hidden from assistive technology and from the pointer.
@@ -408,7 +410,8 @@ A small fixed badge near the bottom-left corner that reads "Placeholder copy · 
 - **Do** paint each world first with its generated still, and regenerate the stills (`scripts/creature-stills.mjs`) whenever a creature, its world or a token it reads changes.
 - **Do** let a creature answer the text only with light: the letter brightens to Lamp Paper and the accent glows behind it.
 - **Do** run a roaming creature at 30 fps, at full rate only while its card is hovered or focused, and pause it off screen and in a hidden tab; on touch, mount nothing before the first gesture and sleep after 20 s without one.
-- **Do** let a card's light run through the whole card and 28 px past its foot, masked by the letter stems that actually cross it.
+- **Do** keep the hero's light behind the cards: on the wall, between them, and 28 px under each foot, masked by the letter stems that actually cross it.
+- **Do** keep every part of a creature inside its card: the frame follows it (a soft dead-zone pan, never faster than it, 0 px past the edge), and it does not roam where the frame cannot show it.
 - **Do** keep about 17 px of clear wall around every card for its grid border.
 - **Do** give each arm its own opacity ramp in the grid border, and draw the faint Robotics levels in `--robotics-dim`.
 - **Do** start every entrance from a visible, readable state. Only the subline may start from 0 opacity.
@@ -439,7 +442,8 @@ A small fixed badge near the bottom-left corner that reads "Placeholder copy · 
 - **Don't** place text over the lit letters, and don't let the falling light behind text exceed the cap.
 - **Don't** load the name's WebGL scene on touch devices, with Save-Data, or with reduced motion.
 - **Don't** add a library that runs a loop every frame. Apart from the roaming creatures in view, the page requests no animation frames at rest.
-- **Don't** let anything move on its own for more than 5 s. The roaming creatures are the one exception, and it is open: they have no pause or stop control (WCAG 2.2.2) until the founder decides (see Open exception).
+- **Don't** let anything move on its own for more than 5 s unless the page's Stop motion control stops it (WCAG 2.2.2).
+- **Don't** draw a world's details in the language of the hero's light (bright vertical stripes rising and fading upward): the forest's trees are dark silhouettes against its mist.
 - **Don't** delay or intercept a card's navigation for the sake of an animation.
 - **Don't** outline or tag placeholder copy on the page.
 - **Don't** add a second hairline or a second typeface per role.
