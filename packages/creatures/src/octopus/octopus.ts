@@ -83,17 +83,19 @@ export type OInput = {
 export const CENTRE: Vec2 = [0, 0.1];
 const CENTRE_YAW = -Math.PI / 2;
 /** Stop: the last approach eases into the centre pose over this long (s). */
-const SETTLE = 0.5;
+const SETTLE = 0.3;
 /** Stop: travel speed caps, crawling and swimming (units/s), and how firmly it closes in. */
-const STOP_CRAWL = 0.4, STOP_SWIM = 0.8, STOP_GAIN = 1.8;
+const STOP_SWIM = 0.5, STOP_GAIN = 1.8;
+/** Card: the body roams within this distance of CENTRE, so a stop at the prototype's own swimming speed is home in time (units). */
+const CARD_RANGE = 1.6;
 /** Body springs at rest: the centre pose's colour and life (no breath or ripple: the frame is still). */
 type RestSprings = { sq: number; dark: number; pale: number; mottle: number; cloud: number; breath: number; live: number; camo: number; pupil: number };
 export type BodyPose = { p: Vec3; yaw: number; m: Vec3; arms: Vec3[][]; s: RestSprings; gaze: Vec3; blink: number; contract: number };
 const REST_SPRINGS: RestSprings = { sq: 1, dark: 0, pale: 0, mottle: 0.45, cloud: 0, breath: 0, live: 0, camo: 0, pupil: 0.18 };
 /** Card frame: goals stay this far (units) inside where the frame can show the body, so it turns back before the edge. */
 const TURN = 0.15;
-/** Card frame: how fast the body is eased back inside the frame's reach (units/s). */
-const BOX_SPEED = 0.8;
+/** Card frame: how fast the body is eased back inside the frame's reach (units/s): the prototype's crawling speed, so no correction is faster than the animal walks. */
+const BOX_SPEED = 0.2;
 /** The centre pose keeps its arms within this box about CENTRE (units), so it fits the narrowest card (272 px). */
 const REST_REACH = { x: 0.5, yFront: 0.45 };
 
@@ -231,7 +233,7 @@ export class Octopus {
         const an = base + sd, d: Vec2 = [Math.cos(an), Math.sin(an)], er = 1 / Math.hypot(d[0] / sz[0], d[1] / sz[1]), sp: Vec2 = [c[0] + d[0] * (er + 0.23), c[1] + d[1] * (er + 0.23)];
         if (sp[0] < BOUND.x0 || sp[0] > BOUND.x1 || sp[1] < BOUND.y0 || sp[1] > BOUND.y1) continue;
         const z = ground(sp[0], sp[1]) + SIT_Z * 0.72, q: Vec3 = [sp[0], sp[1], z], q0 = q.slice();
-        if (this.box) { const b = this.box(sp[1], z); if (sp[0] < b.x0 || sp[0] > b.x1 || sp[1] < b.y0) continue; }
+        if (this.box) { const b = this.box(sp[1], z); if (sp[0] < b.x0 || sp[0] > b.x1 || sp[1] < b.y0 || Math.hypot(sp[0] - CENTRE[0], sp[1] - CENTRE[1]) > CARD_RANGE) continue; }
         pushRocks(q, 0.2);
         if (v3.len(v3.sub(q, q0)) > 0.05) continue;
         const J = jarLocal(q);
@@ -341,6 +343,7 @@ export class Octopus {
     if (b.x0 < b.x1) this.p[0] = clamp(clamp(this.p[0], b.x0, b.x1), this.p[0] - k, this.p[0] + k);
     if (this.p[1] < b.y0) this.p[1] = Math.min(b.y0, this.p[1] + k);
     else if (this.p[1] > b.y1 && b.y1 > b.y0) this.p[1] = Math.max(b.y1, this.p[1] - k);
+    { const ex = this.p[0] - CENTRE[0], ey = this.p[1] - CENTRE[1], e = Math.hypot(ex, ey); if (e > CARD_RANGE) { const s = Math.max(CARD_RANGE, e - k) / e; this.p[0] = CENTRE[0] + ex * s; this.p[1] = CENTRE[1] + ey * s; } }
   }
   /** Snaps to the centre pose (the still; a stop under reduced motion). The crab hides; nothing is under way. */
   centre(crab: Crab) {
@@ -682,9 +685,11 @@ export class Octopus {
           g3[0] = x0 < x1 ? clamp(g3[0], x0, x1) : (b.x0 + b.x1) / 2;
           if (g3[1] < b.y0 + TURN * 0.5) g3[1] = b.y0 + TURN * 0.5;
           else if (b.y1 > b.y0 + TURN && g3[1] > b.y1 - TURN * 0.5) g3[1] = b.y1 - TURN * 0.5;
+          { const ex = g3[0] - CENTRE[0], ey = g3[1] - CENTRE[1], e = Math.hypot(ex, ey), lim = CARD_RANGE - TURN; if (e > lim) { g3[0] = CENTRE[0] + (ex / e) * lim; g3[1] = CENTRE[1] + (ey / e) * lim; } }
         }
         const d = v3.sub(g3, this.p), dist = v3.len(d), dh = Math.hypot(d[0], d[1]);
-        swim = swim || !sitting || dh > 0.85;
+        // stopping: it swims home (at most the prototype's swimming speed, 0.5), and settles on the sand at the centre
+        swim = swim || !sitting || dh > 0.85 || this.stopping;
         if (swim && sitting && dh > 0.85) { const lift = Math.min(0.42, dh * 0.3); d[2] += lift; } // a long way: up off the sand and swim
         if (R) { this.p = [g3[0], g3[1], g3[2]]; this.v = [0, 0, 0]; this.contract = 0; }
         else {
@@ -698,7 +703,7 @@ export class Octopus {
           if (swim) acc[2] += 0.04 * Math.sin(t * 0.7) - this.contract * 0.03;
           if (this.stopping) {
             // stop: a steady approach that closes in firmly, so it is home within the 4 s (or 6 s from the jar)
-            const want = dist > 1e-4 ? v3.scale(d, Math.min(swim ? STOP_SWIM : STOP_CRAWL, dist * STOP_GAIN) / dist) : [0, 0, 0];
+            const want = dist > 1e-4 ? v3.scale(d, Math.min(STOP_SWIM, dist * STOP_GAIN) / dist) : [0, 0, 0];
             this.v = v3.lerp(this.v, want, 1 - Math.exp(-dt * 5));
           } else {
             this.v = v3.add(this.v, v3.scale(acc, dt));

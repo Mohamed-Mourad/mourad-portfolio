@@ -24,7 +24,9 @@ import { BOUND, JAR, NEAR_ROCKS, OS, ROCKS, UP, frame, ground, jarAt, jarLocal, 
 const RAMP_HEX = ["#0a1330", "#1a3a8f", "#2f6bff", "#8ab0ff", "#eaf1ff"];
 const D = 6;
 /** Card: the camera follow's rate (rad/s): the prototype's 0.9, a little quicker so the frame keeps the animal in a narrow card; quicker still while it goes to the centre on Stop. */
-const FOLLOW_W = 1.4, FOLLOW_STOP = 3.5, FOLLOW_REST = 7;
+const FOLLOW_W = 1.4, FOLLOW_STOP = 5, FOLLOW_REST = 12;
+/** Card: the follow's top speeds, x and y (units/s): the world prototype's own camera maxima, measured over 5 minutes of roaming with jets at ?fixed. */
+const CAM_VMAX = [0.371, 0.158];
 /** Card frame: room kept for the frame's own easing, px. */
 const FRAME_SLACK = 16;
 /** Card frame: how far below its centre the dome and the arm roots reach, px. */
@@ -232,8 +234,8 @@ class OctopusCreature implements Creature {
     const px = ptr ? clamp((ptr.x / w) * 2 - 1, -1, 1) : 0, py = ptr ? clamp(((ptr.y - input.band.top) / input.band.h) * 2 - 1, -1, 1) : 0;
     this.camAz.set(px * 6 * DEG); this.camEl.set(-py * 3 * DEG);
     // the view drifts after the animal, a little behind it
-    const [fx, fy] = this.followOf(oc.p);
-    // stopping: the view eases home with the animal, and closes the last of the way briskly once it rests
+    // stopping: the view heads home at once (at the prototype camera's top speed), and closes the last of the way briskly once it rests
+    const [fx, fy] = this.followOf(this.card && input.stop ? CENTRE : oc.p);
     const fw = !this.card ? 0.9 : input.stop ? (oc.resting ? FOLLOW_REST : FOLLOW_STOP) : FOLLOW_W;
     this.camX.set(fx, fw); this.camY.set(fy, fw);
     const F = this.forced;
@@ -244,7 +246,10 @@ class OctopusCreature implements Creature {
     // the end of the warm-up shows the view where it wants to be (the prototype snaps after ?warm); a forced value is held exactly
     const snap = R || dt === 0 || index === this.warmSteps - 1;
     const held = [F?.az != null, F?.el != null, F?.cx != null, F?.cy != null];
+    const was = [this.camX.x, this.camY.x];
     [this.camAz, this.camEl, this.camX, this.camY].forEach((s, i) => { if (snap || held[i]) s.snap(); else s.step(dt); });
+    // card: the follow never moves faster than the prototype's own camera ever does (its measured maxima at ?fixed)
+    if (this.card && !snap) [this.camX, this.camY].forEach((s, i) => { const c = CAM_VMAX[i]! * dt, w0 = was[i]!; if (!held[i + 2] && Math.abs(s.x - w0) > c) { s.x = w0 + Math.sign(s.x - w0) * c; s.v = Math.sign(s.v) * Math.min(Math.abs(s.v), CAM_VMAX[i]!); } });
     const { VP, cam } = this.camera(input);
     this.VP = VP; this.cam = cam;
     const lamp = ptr ? this.lampAt(VP, ptr.x, ptr.y, w, h) : null;
