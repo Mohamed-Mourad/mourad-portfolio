@@ -589,7 +589,7 @@ export class Specimen {
       const c = bounds ? { x: (bounds.l + bounds.r) / 2, y: (bounds.t + bounds.b) / 2 } : null;
       const cv = c && this.lastCentre ? Math.hypot(c.x - this.lastCentre.x, c.y - this.lastCentre.y) / dt : 0;
       this.lastCentre = c;
-      const vmax = this.motionState === "playing" ? cv + 24 : 160;
+      const vmax = this.motionState === "playing" ? cv + 24 : 80;
       const n = Math.max(1, Math.ceil((dt * PAN_OMEGA) / 0.25));
       const step = dt / n;
       for (let i = 0; i < n; i++) {

@@ -12,18 +12,18 @@
     "longestVisit": 0,
     "contrast": {
       "name": {
-        "worldY": 0.0204,
-        "ratio": 12.49,
+        "worldY": 0.022,
+        "ratio": 12.21,
         "need": 3
       },
       "line": {
-        "worldY": 0.0221,
-        "ratio": 7.33,
+        "worldY": 0.0284,
+        "ratio": 6.74,
         "need": 4.5
       },
       "host": {
-        "worldY": 0.0395,
-        "ratio": 9.83,
+        "worldY": 0.0368,
+        "ratio": 10.13,
         "need": 4.5
       }
     },
@@ -42,18 +42,18 @@
     "longestVisit": 0,
     "contrast": {
       "name": {
-        "worldY": 0.0249,
-        "ratio": 11.74,
+        "worldY": 0.0183,
+        "ratio": 12.88,
         "need": 3
       },
       "line": {
-        "worldY": 0.0219,
-        "ratio": 7.34,
+        "worldY": 0.018,
+        "ratio": 7.76,
         "need": 4.5
       },
       "host": {
-        "worldY": 0.019,
-        "ratio": 12.76,
+        "worldY": 0.0166,
+        "ratio": 13.21,
         "need": 4.5
       }
     },
@@ -69,21 +69,21 @@
     "maxShift": 0,
     "maxTurn": 0,
     "visits": 1,
-    "longestVisit": 1.73,
+    "longestVisit": 1.9,
     "contrast": {
       "name": {
-        "worldY": 0.0184,
-        "ratio": 12.85,
+        "worldY": 0.0144,
+        "ratio": 13.65,
         "need": 3
       },
       "line": {
-        "worldY": 0.0202,
-        "ratio": 7.52,
+        "worldY": 0.0159,
+        "ratio": 8.01,
         "need": 4.5
       },
       "host": {
-        "worldY": 0.0203,
-        "ratio": 12.51,
+        "worldY": 0.016,
+        "ratio": 13.33,
         "need": 4.5
       }
     },

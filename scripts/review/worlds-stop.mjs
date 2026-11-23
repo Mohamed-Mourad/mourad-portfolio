@@ -68,7 +68,8 @@ for (const reduced of [false, true]) {
     for (; stopFrames < 600; stopFrames++) {
       labels.add(await label(page));
       await frame();
-      if ((await motion(page)) === "stopped") break;
+      // This card's own creature (the page reads "stopped" only once all three are).
+      if ((await page.evaluate((k) => window.__creatures[k].motion(), key)) === "stopped") break;
     }
     const stoppedAfter = (stopFrames + 1) / 60;
     for (let i = 0; i < 90; i++) await frame();
@@ -108,7 +109,11 @@ for (const arm of ARMS) {
   await page.mouse.click(button.x + button.width / 2, button.y + button.height / 2);
   await page.mouse.move(10, 10);
   // Step until the live canvas has drawn its first frame (the still steps aside), and no further.
-  await pump(page, (a) => document.querySelector(`a[data-arm="${a}"] [data-creature-world]`)?.hasAttribute("data-live"), 800);
+  for (let i = 0; i < 3000; i++) {
+    if (await page.evaluate((a) => document.querySelector(`a[data-arm="${a}"] [data-creature-world]`)?.hasAttribute("data-live"), arm)) break;
+    await step(page, 1);
+    await page.waitForTimeout(5);
+  }
   const live = await page.screenshot({ clip: box, path: `${out}/after-stop-reload-${arm}-live.png` });
   // The still is AVIF at quality 45: compare after a 1 px blur, so codec noise on single-pixel
   // lines is not counted but any shift, pose or framing change is.

@@ -1,0 +1,86 @@
+[
+  {
+    "name": "butterfly",
+    "w": 272,
+    "frames": 9610,
+    "maxOver": 0,
+    "nearShare": 13.33
+  },
+  {
+    "name": "butterfly",
+    "w": 405,
+    "frames": 9610,
+    "maxOver": 0,
+    "nearShare": 0.48
+  },
+  {
+    "name": "butterfly",
+    "w": 607,
+    "frames": 9610,
+    "maxOver": 0,
+    "nearShare": 0.02
+  },
+  {
+    "name": "butterfly",
+    "w": 959,
+    "frames": 9610,
+    "maxOver": 0,
+    "nearShare": 0.15
+  },
+  {
+    "name": "spider",
+    "w": 272,
+    "frames": 9128,
+    "maxOver": 0,
+    "nearShare": 3.99
+  },
+  {
+    "name": "spider",
+    "w": 405,
+    "frames": 9128,
+    "maxOver": 0,
+    "nearShare": 0
+  },
+  {
+    "name": "spider",
+    "w": 607,
+    "frames": 9128,
+    "maxOver": 0,
+    "nearShare": 0
+  },
+  {
+    "name": "spider",
+    "w": 959,
+    "frames": 9128,
+    "maxOver": 0,
+    "nearShare": 0
+  },
+  {
+    "name": "octopus",
+    "w": 272,
+    "frames": 9610,
+    "maxOver": 0,
+    "nearShare": 15.99
+  },
+  {
+    "name": "octopus",
+    "w": 405,
+    "frames": 9610,
+    "maxOver": 0,
+    "nearShare": 5.98
+  },
+  {
+    "name": "octopus",
+    "w": 607,
+    "frames": 9610,
+    "maxOver": 0,
+    "nearShare": 0.09
+  },
+  {
+    "name": "octopus",
+    "w": 959,
+    "frames": 9610,
+    "maxOver": 0,
+    "nearShare": 0
+  }
+]

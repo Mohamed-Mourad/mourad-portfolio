@@ -4,27 +4,27 @@
     "w": 272,
     "frames": 9610,
     "maxOver": 0,
-    "nearShare": 13.33
+    "nearShare": 13.63
   },
   {
     "name": "butterfly",
     "w": 405,
     "frames": 9610,
     "maxOver": 0,
-    "nearShare": 0.48
+    "nearShare": 4.76
   },
   {
     "name": "butterfly",
     "w": 607,
     "frames": 9610,
     "maxOver": 0,
-    "nearShare": 0.02
+    "nearShare": 2.76
   },
   {
     "name": "butterfly",
     "w": 959,
     "frames": 9610,
     "maxOver": 0,
-    "nearShare": 0.15
+    "nearShare": 3.2
   }
 ]
