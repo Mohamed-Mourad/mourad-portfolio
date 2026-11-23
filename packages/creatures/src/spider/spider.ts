@@ -9,7 +9,7 @@
 */
 import { Spring, clamp, lerp, v3, wrapAngle, type Vec2, type Vec3 } from "../engine/math";
 import type { Lab, Led } from "./lab";
-import { ARMB, BENCH, BOARD, BUTTON, DEG, DOCK, LEGDEF, MOTOR, OBST, PAD, POI, RIDE, SOCKETS, SS, STOP_AT, STOP_EYES, STOP_FACE, UP, d2, ease, ik2, rot, type Blink, type P2, type Poi } from "./world";
+import { ARMB, BENCH, BOARD, BUTTON, DEG, DOCK, LEGDEF, MOTOR, OBST, PAD, POI, RIDE, SOCKETS, SS, STOP_AT, STOP_EYES, STOP_FACE, STOP_WALK, UP, d2, ease, ik2, rot, type Blink, type P2, type Poi } from "./world";
 
 export type Axes = { f: Vec3; r: Vec3; u: Vec3; f0: Vec3; r0: Vec3 };
 export type Leg = {
@@ -131,7 +131,7 @@ export class Spider {
       const tgt = this.restFoot(L, pred, this.yaw + this.angVel * lead, spread), err = d2(L.foot, tgt);
       // stopped on its mark, the legs settle: every foot steps home exactly, one group at a time
       const tight = this.task.kind === "home" && this.task.phase === "settle" ? 0.002 : 0.055 * SS;
-      if (((err > tight && !stepping[1 - L.g]) || err > 0.16 * SS) && !this.estop) { L.step = { from: [L.foot[0], L.foot[1], L.foot[2]], to: tgt, p: 0, dur: tight < 0.01 ? 0.14 : clamp(0.2 + err * 0.5, 0.2, 0.32) }; stepping[L.g] = true; }
+      if (((err > tight && !stepping[1 - L.g]) || err > 0.16 * SS) && !this.estop) { L.step = { from: [L.foot[0], L.foot[1], L.foot[2]], to: tgt, p: 0, dur: clamp(0.2 + err * 0.5, 0.2, 0.32) }; stepping[L.g] = true; }
     }
   }
   // a stepping foot swings around the body (in angle and radius), not across it, and around the machines
@@ -251,12 +251,13 @@ export class Spider {
     } else if (T.kind === "home") {
       // stop: walk to the mark briskly, then ease exactly onto it and let the legs settle
       this.state = "STOPPING"; eyesT = STOP_EYES;
-      if (T.phase === "go") { const near = d2(this.p, STOP_AT) < 0.1 && Math.abs(wrapAngle(STOP_FACE - this.yaw)) < 0.8;
-        if (this.drive(dt, STOP_AT, STOP_FACE, 0.7, R, 4, 6) || near || R) { T.phase = "settle"; } }
+      if (T.phase === "go") { const near = d2(this.p, STOP_AT) < 0.25 && Math.abs(wrapAngle(STOP_FACE - this.yaw)) < 1.2;
+        if (this.drive(dt, STOP_AT, STOP_FACE, STOP_WALK.speed, R, STOP_WALK.turn, 6) || near || R) { T.phase = "settle"; } }
       else {
-        const k = 1 - Math.exp(-12 * dt), dyaw = wrapAngle(STOP_FACE - this.yaw);
-        const np: Vec2 = [lerp(this.p[0], STOP_AT[0], k), lerp(this.p[1], STOP_AT[1], k)];
-        this.v = dt > 0 ? [(np[0] - this.p[0]) / dt, (np[1] - this.p[1]) / dt] : [0, 0]; this.p = np; this.yaw += dyaw * k;
+        // eased, but never faster than the prototype ever walks (0.62) or turns (3.2 rad/s, the dance)
+        const k = 1 - Math.exp(-12 * dt), dyaw = wrapAngle(STOP_FACE - this.yaw), dx = STOP_AT[0] - this.p[0], dy = STOP_AT[1] - this.p[1], dl = Math.hypot(dx, dy);
+        const mv = Math.min(dl * k, STOP_WALK.speed * dt), np: Vec2 = dl > 1e-9 ? [this.p[0] + (dx / dl) * mv, this.p[1] + (dy / dl) * mv] : [this.p[0], this.p[1]];
+        this.v = dt > 0 ? [(np[0] - this.p[0]) / dt, (np[1] - this.p[1]) / dt] : [0, 0]; this.p = np; this.yaw += clamp(dyaw * k, -STOP_WALK.turn * dt, STOP_WALK.turn * dt);
         if ((d2(this.p, STOP_AT) < 1e-3 && Math.abs(dyaw) < 1e-3) || R) { this.p = [STOP_AT[0], STOP_AT[1]]; this.yaw = STOP_FACE; this.v = [0, 0]; }
       }
     } else if (T.kind === "glyph" && T.at) {

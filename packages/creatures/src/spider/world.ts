@@ -48,6 +48,12 @@ export const RIDE = 0.15 * SS; // body height when walking
 export const STOP_AT: Vec2 = [0, -0.2]; // in front of the arm's pedestal, so the two silhouettes stay apart (06, prompt 05 review)
 export const STOP_FACE = -Math.PI / 2;
 export const STOP_EYES = 0.3;
+/**
+ * The walk to the mark (prompt 05, gate 6): at the prototype's own maxima, never past them: its
+ * chase speed (0.62 units/s) and its fastest body turn (the dance, 3.2 rad/s). Normal walking is
+ * 0.34 and 1.9; the stop uses the chase's pace so it is home within 4 s from anywhere on the bench.
+ */
+export const STOP_WALK = { speed: 0.62, turn: 3.2 };
 /** Card frame (prompt 05): the spider's reach from its centre (feet at full spread, foot pads), world units. */
 export const BODY_REACH = 0.7;
 
