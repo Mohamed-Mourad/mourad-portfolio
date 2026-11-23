@@ -188,7 +188,7 @@ This replaces 05 section 4.
 
 - **Never during the first paint or the scripted entrance**: the island itself waits for both, and mounting waits for an idle callback after that.
 - **Seeded state.** Every simulation is seeded *(Superseded: see [Changed after founder review](#changed-after-founder-review-prompt-05).)* (`prng(53)` as in the prototypes) and stepped at fixed 1/60 s while priming, so the state after the warm-up is the same in the stills script and in every browser. Warm-ups (chosen for a good still: the creature in the band, clear of the text): butterfly **4 s**, spider **6 s**, octopus **8 s**. Measured priming cost is recorded under Budgets.
-- **Stills** are written by `scripts/creature-stills.mjs` from the live creature at that state, at 1024 × 512 and DPR 1 and 2, as AVIF and WebP. Never drawn by hand.
+- **Stills** *(superseded: the still is now the centre pose, `creature.centre()`, see Changed after founder review)* are written by `scripts/creature-stills.mjs` from the live creature at that state, at 1024 × 512 and DPR 1 and 2, as AVIF and WebP. Never drawn by hand.
 - Cards taller than 512 px (very large text sizes) show the card surface above the still until the live canvas covers the card; the world's darkest value is the card surface, so the seam is not visible.
 
 ## 8. The package
@@ -348,9 +348,30 @@ The founder reviewed the built cards (`screens/founder-note-05-cards.png`, about
 | The name's light answering the pointer (the WebGL scene) | No (pointer) | — | Renders on demand only |
 | The card's light, hover lift of the arrow | No | — | User-started |
 
+### Per creature (frame, stop, centre pose)
+
+| Creature | Kept framable (card only) | Stop: how it gets to the centre, and the pose | Measured stop |
+| --- | --- | --- | --- |
+| Butterfly | Flight targets, the fingertip, perches and flee destinations are pulled into a region where its whole span can be framed with the pan (reach 1.12 units sideways, 0.9 of that down, margin 12 px, an 80 px / 16 px reserve of the pan); the downstroke and nose-up pitch are capped by the room above the card's foot. **Narrow cards (exception to the height-only framing):** `S = band / 2.2 · min(1, w / 330)`, 0.82× at 272 px, unchanged from 330 px up: at full scale it went 16.7 px past a 272 px card | A direct flight (1.8 units/s, no lift-off arc) to a new centre daisy (x 0, y 0.05, h 0.62), wings folded side-on (84° / 77°); the camera follow eases to its default | 1.95–3.82 s |
+| Spider | Walk, chase, scan and fetch goals and detour waypoints clamped to x ≤ min(1.13, xMax(w)) (binds only at 272 px, about 1.0); the pounce reaches at most 0.45 from the body; overscan to ±9 | Abandons its task, sets down a carried LED, walks (0.7 units/s) to (0, −0.2) in front of the arm's pedestal, faces you, legs re-step home, eyes dim to 0.3; the arm drops its plan, puts a held part away and parks; the motor spins down | 1.75–3.78 s |
+| Octopus | Its body stays within ±(maxPan + w/2 − 12 − arm half-span − 16) px of the camera centre, eased back at ≤ 0.8 units/s; goals stop 0.15 short of the edge; rock cover and pounce landings outside are skipped or clamped; arms walled to (w − 24)/2 − 6 px from the body and 4 px above the foot; camera follow 0.9 → 1.4 (3.5 while stopping) | Out of the jar (peek 1.2 s, then 3 s out) or cover, crawls (≤ 0.4) or swims (≤ 0.8) to (0, 0.1), perched facing you, arms relaxed and gathered (±0.5 units), eyes open; the crab hides beside the nearest rock, the worms open; ink, plankton and sand clear twice as fast | 1.67–3.82 s; 3.82 s from the jar (6 s allowed) |
+
+Frame test (`worlds-frame.mjs`, 3 min roaming plus every interaction twice): see gate 3 in the build report; 0 px past any edge at 272, 405, 607 and 959 px for all three.
+
 ### 4. Other fixes from the review
 
-(Filled in as built: Labs clarity, Studio's grass, the dev overlay, and what our own review found.)
+- **Labs reads clearly at rest** (card only): the octopus's skin is lifted (tone + 0.14 × (0.07 + 0.5 × rim + 0.1 × N.z), off while camouflaged), the rocks are a shade darker (tone 0.42 → 0.36), and the jar's glaze catches the downwelling light (tone + 0.35 × (0.14 × N.z + 0.6 × (N·H)^22), dimmed where crusted) so its rim, lip and round body read. The deep water is unchanged. Kept: at 1024 px and wider the jar sits near or past the card's left edge in the centre pose (its place is the prototype's); it reads whenever the octopus goes home.
+- **Studio's grass is calm** (card only): blade-tip brightening 1.25 → 0.82, specular 0.2 → 0.03, backlight 0.35 → 0.15, blade coverage thins toward the tip (1 − 0.45 v²), sward tone 0.62 → 0.52; flower blooms 1.4× so they read as flowers, still under half the butterfly's span. Checked at DPR 1 and 2.
+- **The dev overlay** ("copy · 5 items") is the PlaceholderBadge of CLAUDE.md rule 1: `layout.tsx` loads it only when `NODE_ENV === "development"`, so neither its script nor its styles reach a production page. The founder's screenshot came from the dev server.
+- **The forest's trees no longer look like the hero's light** (founder, during this round): the prototype's trunks were fills of fine vertical stripes brighter than the air, rising straight and fading upward, the same language as the light falling from the name. In card mode they are now four dark, forked silhouettes with a flared root, a slight lean and a branch stub, darker than an engraved forest mist (far ones 0.55, the nearest 1.0), with a faint horizontal hatch so every edge keeps line texture. The diagonal warm light shafts stay.
+- **The butterfly's cursor follows the pointer** (founder: it stuck, froze and vanished above the grass): the sun glyph and its hold-still ring were drawn at the fingertip's world point, which did not exist above the grass or over the text, and stopped at this round's clamps. They are now drawn at the pointer anywhere over the card; the light comes from where the pointer's ray meets the clearing; only the point the butterfly lands on or follows is clamped.
+- **Our own review found:**
+  - The first live frame after a mount could be moved by the frame follow (28 px): the follow never moves on a frame that does not advance.
+  - The vertical pan stayed lifted after the creature had been near the card's foot, carrying the world and the butterfly toward the text (the butterfly covered the subdomain row in 25.7% of frames): the vertical pan now always relaxes home.
+  - On odd-width cards the still sat on a whole pixel and the canvas half a pixel off: both now centre on the same rounded pixel (`round(down, 50% − 512px)`, `lineOrigin()`, a constant half-pixel lens shift).
+  - The subdomain row was measured as its stretched flex box (357 px) in some places and its text in others: the governor and the text gate now measure its text runs and dot.
+  - The Stop control is the subline's last line (critique: it collided with the subline at 320 px, sat off its rhythm when stacked and drifted on scroll); a boot script sets the stored or reduced-motion state before first paint; it is hidden without script; a polite status line announces "Motion stopped." / "Motion playing.".
+  - The spider's centre spot moved 0.25 toward the camera (y 0.05 → −0.2) so it no longer sits on the arm's pedestal.
 
 ## Changed in review
 
