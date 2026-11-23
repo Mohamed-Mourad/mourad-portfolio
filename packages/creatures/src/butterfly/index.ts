@@ -5,7 +5,7 @@
   docs/design/morad-com/06-creature-worlds.md (framing from the band, overscan, the world under
   the text, the letters warming in the sun, card input, reduced motion, touch settling).
 */
-import { DEG, M4, Spring, bandProjection, clamp, follow, follow60, lerp, prng, project, ray, v3, type Mat4, type Vec3 } from "../engine/math";
+import { DEG, M4, Spring, bandProjection, clamp, lineOrigin, follow, follow60, lerp, prng, project, ray, v3, type Mat4, type Vec3 } from "../engine/math";
 import { READOUT_ALPHA, type Circle, type Creature, type CreatureFactory, type Force, type Host, type Input, type Probe, type Sample } from "../engine/types";
 import { ANATOMY } from "./anatomy";
 import { Backdrop, drawOverlay, type Mote } from "./draw2d";
@@ -420,10 +420,10 @@ class ButterflySpecimen implements Creature {
     this.r.draw({
       b, VP, cam, light: this.light, sunDir: this.sunDir, lightAmt: this.lightAmt, ground, items, clock: this.clock,
       fw: Math.max(1, Math.round(w)), fh: Math.max(1, Math.round(h)),
-      spacing: (card ? 2.4 : 2.7) * dpr, bloomLod: card ? 2.8 : 3.6, origin: card ? cw / 2 : 0, ext: [E.x, E.y0, E.y1], caps: input.caps, calm: card ? 1 : 0,
+      spacing: (card ? 2.4 : 2.7) * dpr, bloomLod: card ? 2.8 : 3.6, origin: card ? lineOrigin(w, dpr) : 0, ext: [E.x, E.y0, E.y1], caps: input.caps, calm: card ? 1 : 0,
     });
     const { palette, fonts } = this.host;
-    this.backdrop.draw({ ctx: this.bg, dpr, P, clock: this.clock, card, groundRgb: palette.groundRgb, inkRgb: palette.inkRgb, origin: card ? cw / 2 : 0, caps: input.caps });
+    this.backdrop.draw({ ctx: this.bg, dpr, P, clock: this.clock, card, groundRgb: palette.groundRgb, inkRgb: palette.inkRgb, origin: card ? lineOrigin(w, dpr) : 0, caps: input.caps });
     drawOverlay({
       ctx: this.o, w, h, dpr, P, VP, S, cam, b, world: W, clock: this.clock, reduced: input.reduced, card, motes: this.motes,
       finger: this.finger, lightAmt: this.lightAmt, still: this.still, pointed: this.pointed, pointHeld: this.pointHeld,

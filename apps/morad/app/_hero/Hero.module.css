@@ -498,10 +498,11 @@
 .still {
   position: absolute;
   bottom: 0;
-  left: 50%;
+  /* Centred, on a whole pixel (an odd-width card would put the dense lines half a pixel off the
+     live canvas, which phases them from the same rounded centre). */
+  left: round(down, 50% - 512px, 1px);
   width: 1024px;
   height: 512px;
-  translate: -50% 0;
 }
 
 .still img {

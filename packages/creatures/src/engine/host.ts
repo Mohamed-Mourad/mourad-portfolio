@@ -170,6 +170,9 @@ export class Specimen {
   private forcedPan: { x: number; y: number } | null = null;
   /** The creature's footprint bounds at the last frame, and the pan (review scripts). */
   lastBounds: Bounds | null = null;
+  private centreFix() {
+    return this.mode === "card" ? Math.floor(this.w / 2) - this.w / 2 : 0;
+  }
   get panNow() {
     return { ...this.pan };
   }
@@ -441,7 +444,8 @@ export class Specimen {
       mode: this.mode,
       settling: this.settling,
       stop: this.motionState !== "playing",
-      pan: { x: this.pan.x, y: this.pan.y },
+      // On an odd-width card the picture is centred on a whole CSS px (rounded down), as the still is.
+      pan: { x: this.pan.x + this.centreFix(), y: this.pan.y },
       frame: { maxPan: MAX_PAN, margin: MARGIN },
       text: this.text ? this.text.input(this.bandTop, this.reduced) : STAGE_TEXT,
       caps: this.caps(),
@@ -752,7 +756,7 @@ export class Specimen {
     const bounds = this.mode === "card" ? boundsOf(print) : null;
     const was = { x: this.pan.x, y: this.pan.y };
     if (this.mode === "card" && !this.forcedPan) this.follow(input.dt, bounds);
-    const drawn = { ...input, pan: { x: this.pan.x, y: this.pan.y } };
+    const drawn = { ...input, pan: { x: this.pan.x + this.centreFix(), y: this.pan.y } };
     creature.draw(drawn);
     this.show();
     if (bounds && input.dt > 0) {

@@ -12,7 +12,7 @@
 */
 import { hex } from "../engine/gl";
 import type { LinesParams } from "../engine/lines";
-import { DEG, M4, Spring, bandProjection, clamp, follow, lerp, prng, project, ray, v3, wrapAngle, type Mat4, type Vec2, type Vec3 } from "../engine/math";
+import { DEG, M4, Spring, bandProjection, clamp, lineOrigin, follow, lerp, prng, project, ray, v3, wrapAngle, type Mat4, type Vec2, type Vec3 } from "../engine/math";
 import type { Circle, Creature, CreatureFactory, Force, Host, Input, Probe, Sample } from "../engine/types";
 import { Draw2D, type CapBox } from "./draw2d";
 import { Lab, type LabInput } from "./lab";
@@ -231,7 +231,7 @@ class SpiderWorld implements Creature {
     // the camera for this canvas size (it may have been resized since the last step)
     const { VP, cam } = this.camera(input); this.VP = VP; this.cam = cam;
     const { items, anchors } = buildScene(lab, this.card);
-    const lines: LinesParams = { spacing: (this.card ? 2.4 : 2.6) * dpr, bloom: 0.4, bloomLod: this.card ? 2.6 : 3.4, origin: this.card ? this.cv.width / 2 : 0, ink: palette.ink, bg: palette.ground, ramp: this.ramp, caps: input.caps };
+    const lines: LinesParams = { spacing: (this.card ? 2.4 : 2.6) * dpr, bloom: 0.4, bloomLod: this.card ? 2.6 : 3.4, origin: this.card ? lineOrigin(input.w, dpr) : 0, ink: palette.ink, bg: palette.ground, ramp: this.ramp, caps: input.caps };
     r.draw({ VP: this.VP, cam: this.cam, items, light: this.light, key: KEY_LIGHT, LVP, clock: this.clock, fw: Math.max(1, Math.round(w)), fh: Math.max(1, Math.round(h)), fall: this.card }, this.cv, lines);
     const letter = this.visit && sp.task.kind === "glyph" && sp.task.phase === "scan" ? input.text.layout?.letters.find((l) => l.i === this.visit!.i) : null;
     this.d2d.draw(lab, {

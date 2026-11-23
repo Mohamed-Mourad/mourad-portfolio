@@ -192,6 +192,12 @@ export function bandProjection(vp: Mat4, h: number, bandH: number, pan: { x: num
   return M4.mul(r, vp);
 }
 
+/**
+ * Where the striation lines are phased from, in device px: the card's centre, rounded down to a
+ * whole CSS px, so it matches the still (anchored at round(down, 50% − 512px)) on odd-width cards.
+ */
+export const lineOrigin = (w: number, dpr: number) => Math.floor(w / 2) * dpr;
+
 /** Projects a world point to canvas CSS px: [x, y, clip w]. */
 export function project(vp: Mat4, p: readonly number[], w: number, h: number): Vec3 {
   const x = vp[0]! * p[0]! + vp[4]! * p[1]! + vp[8]! * p[2]! + vp[12]!;

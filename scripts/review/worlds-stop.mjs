@@ -110,18 +110,21 @@ for (const arm of ARMS) {
   // Step until the live canvas has drawn its first frame (the still steps aside), and no further.
   await pump(page, (a) => document.querySelector(`a[data-arm="${a}"] [data-creature-world]`)?.hasAttribute("data-live"), 800);
   const live = await page.screenshot({ clip: box, path: `${out}/after-stop-reload-${arm}-live.png` });
-  const A = await sharp(still).removeAlpha().raw().toBuffer();
-  const B = await sharp(live).removeAlpha().raw().toBuffer();
+  // The still is AVIF at quality 45: compare after a 1 px blur, so codec noise on single-pixel
+  // lines is not counted but any shift, pose or framing change is.
+  const A = await sharp(still).removeAlpha().blur(1).raw().toBuffer();
+  const B = await sharp(live).removeAlpha().blur(1).raw().toBuffer();
   let diff = 0;
-  let max = 0;
+  let sum = 0;
   for (let i = 0; i < A.length; i++) {
     const d = Math.abs(A[i] - B[i]);
-    if (d > 8) diff += 1;
-    max = Math.max(max, d);
+    sum += d;
+    if (d > 24) diff += 1;
   }
   const share = (100 * diff) / A.length;
-  console.log(`reload ${arm}: mounted while stopped: ${mounted}; still vs first live frame: ${share.toFixed(3)}% of channels differ by more than 8/255 (max ${max})`);
-  if (mounted || share > 0.5) bad += 1;
+  const mean = sum / A.length;
+  console.log(`reload ${arm}: mounted while stopped: ${mounted}; still vs first live frame: mean difference ${mean.toFixed(2)}/255, ${share.toFixed(3)}% of channels differ by more than 24/255`);
+  if (mounted || share > 0.5 || mean > 3) bad += 1;
   await context.close();
 }
 

@@ -13,7 +13,7 @@
 */
 import { hex } from "../engine/gl";
 import { WARM } from "../engine/host";
-import { DEG, M4, Spring, bandProjection, clamp, lerp, follow, prng, project, ray, sstep, v3, type Mat4, type Vec2, type Vec3 } from "../engine/math";
+import { DEG, M4, Spring, bandProjection, clamp, lineOrigin, lerp, follow, prng, project, ray, sstep, v3, type Mat4, type Vec2, type Vec3 } from "../engine/math";
 import type { Circle, Creature, CreatureFactory, Force, Host, Input, Probe, Sample } from "../engine/types";
 import { Crab } from "./crab";
 import { KEYS, annotate, type LabelState, type Snow } from "./draw2d";
@@ -446,7 +446,7 @@ class OctopusCreature implements Creature {
       VP, cam, items, light: this.light, key, LVP, skin: [oc.mottle.x, oc.dark.x, oc.pale.x, oc.cloud.x], gaze: oc.gaze, time: oc.cloudPh, blink: oc.blink, pupil: oc.pupil.x,
       lamp: [lp[0], lp[1], lp[2], this.lampK.x * 1.25], fog: [5.4, 9.8], height: this.card ? HEIGHT : [100, 101], water: this.card ? WATER_LINES : [0, 0, 0, 0], clear: this.card ? CLEAR : [0, 0, 0, 0], camo: [oc.camo.x, oc.camoKind, 0, 0], jarOn: J.s > -0.1 && J.rl < JAR.Rn + 0.06 ? 1 - sstep(JAR.L, JAR.L + 0.32, J.s) : 0,
       fw: Math.max(1, Math.round(w)), fh: Math.max(1, Math.round(h)),
-      lines: { spacing: (this.card ? 2.4 : 2.6) * dpr, bloom: 0.32, bloomLod: this.card ? 2.6 : 3.4, origin: this.card ? this.cv.width / 2 : 0, bg: this.host.palette.ground, caps: input.caps },
+      lines: { spacing: (this.card ? 2.4 : 2.6) * dpr, bloom: 0.32, bloomLod: this.card ? 2.6 : 3.4, origin: this.card ? lineOrigin(input.w, dpr) : 0, bg: this.host.palette.ground, caps: input.caps },
     });
     annotate({
       o: this.o, ob: this.ob, input, card: this.card, VP, S, F: S * D, ctr: this.ctr, clock: this.clock, oc, crab, worms: this.worms, snow: this.snow,
