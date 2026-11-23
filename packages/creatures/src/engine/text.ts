@@ -133,9 +133,20 @@ export class TextGovernor {
 
   /** The box of what an element actually draws (its text and inline boxes), not its full-width block. */
   private contentBox(el: HTMLElement, rel: (r: DOMRect) => Rect): Rect {
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    const rs = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
+    // Text runs only (a flex child stretched across the card is not text), plus small marks like
+    // the row's dot.
+    const rs: DOMRect[] = [];
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (!n.textContent?.trim()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      for (const r of range.getClientRects()) if (r.width > 0 && r.height > 0) rs.push(r);
+    }
+    for (const mark of el.querySelectorAll<HTMLElement>("[aria-hidden='true']")) {
+      const r = mark.getBoundingClientRect();
+      if (r.width > 0 && r.width < 24 && r.height > 0) rs.push(r);
+    }
     if (!rs.length) return rel(el.getBoundingClientRect());
     const x0 = Math.min(...rs.map((r) => r.left));
     const y0 = Math.min(...rs.map((r) => r.top));

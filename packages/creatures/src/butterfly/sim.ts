@@ -81,6 +81,8 @@ export class Butterfly {
   rhythm: Rhythm = { gliding: false, until: 0 };
   /** Card: whether a perch keeps its wings clear of the card's text (set by the specimen each step). */
   fits: (p: Vec3) => boolean = () => true;
+  /** Card: how much room (px) a rest spot leaves under the card's text; the most-room spots are the fallback. */
+  room: (p: Vec3) => number = () => Infinity;
   /** Card: the flower at the centre of the card, where a stop sends it (null on the stage). */
   centre: Flower | null = null;
   /** Card: a stop is in progress (set from the input each step). */
@@ -94,6 +96,8 @@ export class Butterfly {
   low = 0;
   /** Card: 0–1, how close its highest part is to the subdomain row (set by the specimen): flattens the upstroke. */
   high = 0;
+  /** Card: 0–1, sink away from the card's text in flight (set by the specimen). */
+  sink = 0;
   /** At home: perched on the centre flower in the rest pose. */
   get home() {
     return !this.flying && !!this.centre && this.perch.ref === this.centre;
@@ -183,12 +187,18 @@ export class Butterfly {
     this.ant.v += 6;
   }
 
+  /** Rest spots it may take: those that fit; if none does, the two that leave the most room under the text. */
+  private clearOf(all: Perch[]): Perch[] {
+    const clear = all.filter((p) => this.fits(p.pos));
+    if (clear.length) return clear;
+    return all.slice().sort((a, b) => this.room(b.pos) - this.room(a.pos)).slice(0, 2);
+  }
   /** Somewhere to go next: flowers with nectar, the one you point at, never the same place twice in a row. */
   choose(pointed: Flower | null): Perch {
     const cur = this.perch;
     const all = this.world.perches().filter((p) => !(p.kind === cur.kind && (p.ref ? p.ref === cur.ref : p.key === cur.key)));
     // card: rest spots where it would cover the card's text are passed over (if any other is free)
-    const clear = all.filter((p) => this.fits(p.pos)), P = clear.length ? clear : all;
+    const P = this.clearOf(all);
     if (pointed) { const m = all.find((p) => p.ref === pointed); if (m) return m; }
     const fresh = P.find((p) => p.ref?.fresh);
     if (fresh?.ref) { fresh.ref.fresh = false; return fresh; }
@@ -220,7 +230,7 @@ export class Butterfly {
     this.act = null;
   }
   flee(inp?: SimInput) {
-    const all = this.world.perches(), clear = all.filter((p) => this.fits(p.pos)), P = clear.length ? clear : all;
+    const P = this.clearOf(this.world.perches());
     const far = P.slice().sort((a, b) => d2(b.pos, this.pos) - d2(a.pos, this.pos))[0]!;
     this.flyTo(far, "flee", 0.6, inp);
     this.ant.v += 6;
@@ -382,6 +392,8 @@ export class Butterfly {
     const speed = landing ? (home ? clamp(dist * 2.5, 0.2, 1.1) : clamp(dist * 1.3, 0.12, 0.6)) : f.kind === "flee" ? 1.1 : home ? HOME_SPEED : follow ? 0.55 : 0.72;
     const des = v3.scale(v3.norm(dx), speed);
     des[2] += landing ? 0 : glide ? -0.1 : 0.08;
+    // card: close under the text it sinks (and does not climb into it)
+    if (this.sink > 0) des[2] = Math.min(des[2], -0.6 * this.sink);
     const k = Math.min(1, dt * (landing ? 2.2 : 1.4));
     this.vel = v3.add(this.vel, v3.scale(v3.sub(des, this.vel), k));
     const j = landing ? Math.min(1, dist * 2) : 1;

@@ -37,6 +37,12 @@ const PLANE_Y = 0.15;
 const REACH = 1.35;
 /** And how far (canvas px) below the subdomain row the reach is kept. */
 const REACH_GAP = 10;
+/** Room (px) a rest spot must leave under the text, for landing and take-off beside it. */
+const PERCH_ROOM = 12;
+/** Card: the footprint keeps this far (px) below the subdomain row's bottom. */
+const CLEAR = 6;
+/** Card: the band's camera, px per degree of tilt (240 px over 2·atan(1.1/9)). */
+const PX_PER_DEG = 240 / ((2 * Math.atan(1.1 / 9)) / DEG);
 /** Card: blooms 1.4 times the prototype's, so the flowers read as flowers at the band's scale (still under half the butterfly). */
 const BLOOM_CARD = 1.4;
 /** Card overscan: sward blades outside the prototype's rectangle (same density, a separate stream). */
@@ -87,6 +93,8 @@ class ButterflySpecimen implements Creature {
   private S = 0;
   private wasInside = false;
   private forced: Force = null;
+  /** Card: the highest the parallax may tilt the camera down (radians), lowered while the butterfly is near the text. */
+  private elCap = 3 * DEG;
   /** Card: the state readout's fade (shown only while engaged). */
   private readout = 0;
   // what drawing needs, from step()
@@ -185,10 +193,15 @@ class ButterflySpecimen implements Creature {
   }
   /** Whether a body at p keeps its wings below the subdomain row and can be framed whole. */
   private fits(p: readonly number[], VP: Mat4, input: Input) {
-    // judged with the camera as it will settle there (the follow lowers the camera for a low perch, lifting it on screen)
+    // judged with the camera as it will settle there too (the follow lowers the camera for a low perch, lifting it on screen),
+    // with room to spare for landing and take-off beside it
+    return this.room(p, VP, input) >= PERCH_ROOM && this.framable(p, FRAME_R_FLY, input);
+  }
+  /** The room (px) a body at p leaves between its wings' reach and the subdomain row, with the current camera and the one it will settle to. */
+  private room(p: readonly number[], VP: Mat4, input: Input) {
     const { VP: at } = this.view(input, { cx: clamp(0.6 * p[0]!, -SPAN_CARD, SPAN_CARD), cz: 0.55 + 0.5 * p[2]! });
-    const ok = (m: Mat4) => project(m, [p[0]!, p[1]!, p[2]! + REACH], input.w, input.h)[1] >= this.reachLimit(input) - 1;
-    return ok(VP) && ok(at) && this.framable(p, FRAME_R_FLY, input);
+    const r = (m: Mat4) => project(m, [p[0]!, p[1]!, p[2]! + REACH], input.w, input.h)[1] - this.reachLimit(input);
+    return Math.min(r(VP), r(at));
   }
   /**
    * Whether the whole butterfly (radius r around p) can be framed with p as the camera follow would
@@ -241,9 +254,14 @@ class ButterflySpecimen implements Creature {
     const print = this.footprint(input);
     // the top: the subdomain row may never be covered. Close to it, `high` flattens the upstroke and
     // lowers the flight targets further; it relaxes at 0.6/s with room again
-    const top = Math.min(...print.map((c) => c.y - c.r)), above = this.reachLimit(input) - REACH_GAP + 4 - top;
+    const L = input.text.layout, line = L ? L.host.y + L.host.h + CLEAR : input.text.ceiling;
+    const top = Math.min(...print.map((c) => c.y - c.r)), above = line - top;
     if (above > -24) b.high = Math.min(1, b.high + (above + 24) / 20);
     else b.high = Math.max(0, b.high - 0.6 * dt);
+    // in flight it sinks away from the text; and the parallax may not tilt it up into the text
+    b.sink = clamp((above + 12) / 24, 0, 1);
+    if (above > -16) this.elCap = Math.max(-3 * DEG, Math.min(this.elCap, this.camEl.x) - ((above + 16) / PX_PER_DEG) * DEG);
+    else this.elCap = Math.min(3 * DEG, this.elCap + 1.5 * DEG * dt);
     if (!b.flying) { b.low = Math.max(0, b.low - 0.6 * dt); return; }
     const bottom = Math.max(...print.map((c) => c.y + c.r));
     const limit = input.h - input.frame.margin / 2 + Math.max(0, input.frame.maxPan.y + input.pan.y);
@@ -307,7 +325,8 @@ class ButterflySpecimen implements Creature {
     this.wasInside = inside;
     const px = ptr && inside ? clamp((ptr.x / input.w) * 2 - 1, -1, 1) : 0;
     const py = ptr && inside ? clamp(((ptr.y - input.band.top) / input.band.h) * 2 - 1, -1, 1) : 0;
-    if (!reduced) { this.camAz.set(px * 6 * DEG); this.camEl.set(-py * 3 * DEG); this.camAz.step(dt); this.camEl.step(dt); }
+    // card: the parallax tilt is capped where it would lift the butterfly into the card's text
+    if (!reduced) { this.camAz.set(px * 6 * DEG); this.camEl.set(Math.min(-py * 3 * DEG, this.elCap)); this.camAz.step(dt); this.camEl.step(dt); }
     // the camera drifts after the butterfly, so it stays the centre of the picture
     const S0 = this.view(input).S, span = this.span(input, S0);
     // stopping: it eases back to the default framing (centred on the centre flower), a little quicker
@@ -327,7 +346,14 @@ class ButterflySpecimen implements Creature {
     // card: the fingertip is held low enough that a butterfly on it keeps clear of the subdomain row
     if (finger && card) finger = this.lower(finger, VP, input);
     this.still = finger && input.speed < 60 ? this.still + dt : 0;
-    const sunPlate: Vec3 | null = finger ? [finger[0], finger[1] - 0.8, 0] : null;
+    // the sun: where your pointer's ray meets the clearing's middle, anywhere over the card (card); the
+    // fingertip above is only what the butterfly may land on or follow (the prototype: the same point)
+    let sun: Vec3 | null = finger;
+    if (card && ptr && sunPresent) {
+      const g = this.plane(VP, ptr.x, ptr.y, input);
+      if (g) sun = [clamp(g[0], -EXT.x, EXT.x), g[1], clamp(g[2], 0.3, 3.5)];
+    }
+    const sunPlate: Vec3 | null = sun ? [sun[0], sun[1] - 0.8, 0] : null;
     // pointing at a flower
     let pf: Flower | null = null;
     if (ptr && sunPresent) {
@@ -353,6 +379,7 @@ class ButterflySpecimen implements Creature {
       lower: card ? (p) => this.lower(p, VP, input, REACH + 0.5 * b.high) : (p) => p,
     };
     b.fits = card ? (p) => this.fits(p, VP, input) : () => true;
+    b.room = card ? (p) => this.room(p, VP, input) : () => Infinity;
     if (card) {
       // the room below the body (and what the frame can still pan) sets how deep the wings may beat
       const q = project(VP, b.pos, input.w, input.h), qx = project(VP, [b.pos[0] + 0.1, b.pos[1], b.pos[2]], input.w, input.h);
@@ -368,7 +395,7 @@ class ButterflySpecimen implements Creature {
       if (inside && !b.flying) b.update(0, inp, true, false);
       else if (inside) { b.sun.x = b.sun.target = 1; b.sun.v = 0; }
     } else {
-      W.step(dt, finger, R);
+      W.step(dt, sun, R);
       b.update(dt, inp, R);
     }
     if (card && !snapOnly) this.warmLetters(input, S);
@@ -376,7 +403,7 @@ class ButterflySpecimen implements Creature {
     this.clock += R ? 0 : dt;
     if (card) this.readout = reduced ? (input.engaged ? 1 : 0) : lerp(this.readout, input.engaged ? 1 : 0, follow(8, dt));
     this.lightAmt = clamp(Math.max(b.sun.x, 0.35), 0, 1);
-    this.light = finger ? [finger[0], finger[1] - 1.2, finger[2] + 1.6] : [-1.2, -0.6, 3.4];
+    this.light = sun ? [sun[0], sun[1] - 1.2, sun[2] + 1.6] : [-1.2, -0.6, 3.4];
     let sd = v3.norm(v3.sub(this.light, b.pos));
     if (sd[2] < 0.74) { sd = v3.norm([sd[0], sd[1], 0]); sd = v3.norm([sd[0] * 0.67, sd[1] * 0.67, 0.74]); }
     this.sunDir = sd;
@@ -416,7 +443,6 @@ class ButterflySpecimen implements Creature {
     const P = (p: readonly number[]) => project(VP, p, w, h);
     const { ground, items } = scene(W, card);
     const E = card ? EXT : WORLD;
-    const cw = this.glCanvas?.width ?? Math.round(w * dpr);
     this.r.draw({
       b, VP, cam, light: this.light, sunDir: this.sunDir, lightAmt: this.lightAmt, ground, items, clock: this.clock,
       fw: Math.max(1, Math.round(w)), fh: Math.max(1, Math.round(h)),
@@ -426,7 +452,7 @@ class ButterflySpecimen implements Creature {
     this.backdrop.draw({ ctx: this.bg, dpr, P, clock: this.clock, card, groundRgb: palette.groundRgb, inkRgb: palette.inkRgb, origin: card ? lineOrigin(w, dpr) : 0, caps: input.caps });
     drawOverlay({
       ctx: this.o, w, h, dpr, P, VP, S, cam, b, world: W, clock: this.clock, reduced: input.reduced, card, motes: this.motes,
-      finger: this.finger, lightAmt: this.lightAmt, still: this.still, pointed: this.pointed, pointHeld: this.pointHeld,
+      finger: this.finger, glyph: card && this.sunPresent && this.pointer ? { x: this.pointer.x, y: this.pointer.y } : null, lightAmt: this.lightAmt, still: this.still, pointed: this.pointed, pointHeld: this.pointHeld,
       pointer: this.pointer, sunPresent: this.sunPresent, bodyScreen: P(b.pos), inkRgb: palette.inkRgb, accentRgb: palette.accentRgb,
       serif: fonts.serif, mono: fonts.mono, readout: READOUT_ALPHA * this.readout, inset: w < 400 ? 16 : 24,
       labels: this.labels, labelK: input.reduced ? 1 : follow60(0.14, input.dt), caps: input.caps,

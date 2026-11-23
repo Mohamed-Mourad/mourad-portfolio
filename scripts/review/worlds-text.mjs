@@ -128,9 +128,14 @@ for (const [name, arm] of Object.entries(ARMS)) {
     const r0 = card.getBoundingClientRect();
     // What the text actually draws (as the engine's governor measures it), not its block's box.
     const rel = (el) => {
-      const range = document.createRange();
-      range.selectNodeContents(el);
-      const rs = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
+      const rs = [];
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (!n.textContent.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        for (const r of range.getClientRects()) if (r.width > 0 && r.height > 0) rs.push(r);
+      }
       const x0 = Math.min(...rs.map((r) => r.left));
       const y0 = Math.min(...rs.map((r) => r.top));
       const x1 = Math.max(...rs.map((r) => r.right));

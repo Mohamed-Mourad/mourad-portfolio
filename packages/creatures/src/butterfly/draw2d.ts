@@ -10,7 +10,7 @@
   the card's text is dark by its own light.
 */
 import type { TextCaps } from "../engine/lines";
-import { M4, clamp, lerp, prng, sstep, v3, type Mat4, type Vec3 } from "../engine/math";
+import { M4, clamp, lerp, sstep, v3, type Mat4, type Vec3 } from "../engine/math";
 import { ANATOMY } from "./anatomy";
 import type { Butterfly } from "./sim";
 import { BS, LIFT, bez2, type Flower, type World } from "./world";
@@ -23,25 +23,25 @@ const TRUNKS = [[0.7, 4.4, 0.2, 0.09], [1.3, 3.7, 0.26, 0.13], [-1.6, 3.5, 0.22,
 const TRUNK_TOP = 12;
 /** Card: the deep forest closes at this depth; its shaded floor and far wall carry faint stripes. */
 const FAR_Y = 8;
-const FAR_FLOOR = 0.05;
-const FAR_WALL = 0.07;
+const FAR_FLOOR = 0.07;
+const FAR_WALL = 0.11;
 /** Card: light shafts start this high in the canopy (the prototype's start at 3.6, above the band). */
 const SHAFT_TOP = 7;
-type Trunk = readonly [number, number, number, number];
 /**
- * Card overscan: the near row carried on past the prototype's seven (|x| > 3.9, seen only in wide
- * cards), and a far row behind them all that closes every gap, out to x ±16.
+ * Card: the forest's trees, as dark silhouettes against the engraved mist (06, after founder review:
+ * bright striped trunks read like the hero's columns of light). Darker than the air behind them,
+ * never lighter; shapes the light cannot have: a flared foot, a lean, a fork, a branch stub.
+ * x, depth y, radius, opacity (the far ones fade into the mist), fork height, lean per unit height,
+ * stub height and side.
  */
-const SIDE_ROW: Trunk[] = (() => {
-  const r = prng(1709), out: Trunk[] = [];
-  for (const s of [-1, 1]) for (let x = 4.1; x <= 12.5; x += 0.95) out.push([s * (x + (r() - 0.5) * 0.4), 2.6 + r() * 1.8, 0.2 + r() * 0.16, 0.12 + r() * 0.07]);
-  return out;
-})();
-const BACK_ROW: Trunk[] = (() => {
-  const r = prng(2711), out: Trunk[] = [];
-  for (let x = -16; x <= 16.01; x += 0.62) out.push([x + (r() - 0.5) * 0.3, 5.2 + r() * 1.8, 0.2 + r() * 0.14, 0.08 + r() * 0.04]);
-  return out;
-})();
+const TREES: ReadonlyArray<readonly [number, number, number, number, number, number, number, number]> = [
+  [-0.3, 4.9, 0.24, 0.55, 4.3, 0.05, 2.6, 1],
+  [3.6, 4.3, 0.26, 0.7, 3.9, -0.06, 2.2, -1],
+  [1.9, 3.1, 0.3, 0.9, 3.6, -0.07, 2.3, -1],
+  [-2.3, 2.5, 0.36, 1, 3.3, 0.09, 1.9, 1],
+];
+/** The silhouettes' faint horizontal hatch (engraved shade, across the light's direction), ink alpha. */
+const HATCH = 0.022;
 
 /** How much of the clearing's light is left at height z under the canopy, for the 2D layers (card). */
 export const canopyShade = (z: number) => 0.6 * sstep(2.2, 5.5, z);
@@ -76,7 +76,48 @@ export function capBoxes(caps: TextCaps | null, canvasH: number) {
 }
 
 export class Backdrop {
+  /** One tree, a dark silhouette (card): trunk from a flared foot, a fork into two limbs, a branch stub. */
+  private tree(ob: Ctx2D, P: P2, d: number, t: (typeof TREES)[number], ground: (al: number) => string) {
+    const [x, yy, r, al, fork, lean, stubZ, stubSide] = t;
+    const cx = (z: number) => x + lean * z + 0.015 * z * z * Math.sign(lean);
+    const half = (z: number) => r * (z < 0.45 ? 1 + 0.9 * (1 - z / 0.45) ** 2 : 1 - 0.3 * Math.min(1, z / fork));
+    const zs = [0, 0.08, 0.18, 0.3, 0.45, 0.9, 1.6, 2.4, fork, fork + 0.35];
+    const shapes: Array<Array<readonly number[]>> = [];
+    // the trunk
+    shapes.push([...zs.map((z) => [cx(z) - half(z), yy, z]), ...zs.slice().reverse().map((z) => [cx(z) + half(z), yy, z])]);
+    // two limbs from the fork, up into the canopy (each well under the trunk's width)
+    const fx = cx(fork), fw = half(fork);
+    for (const [dir, k, spread] of [[-1, 0.5, 0.22], [1, 0.42, 0.3]] as const) {
+      const lz = [fork, fork + 1, fork + 2.5, fork + 4.5, TRUNK_TOP];
+      const lc = (z: number) => fx + dir * (fw * 0.45 + spread * (z - fork) * (1 - 0.02 * (z - fork)));
+      const lw = (z: number) => fw * k * (1 - 0.35 * Math.min(1, (z - fork) / 6));
+      shapes.push([...lz.map((z) => [lc(z) - lw(z), yy, z]), ...lz.slice().reverse().map((z) => [lc(z) + lw(z), yy, z])]);
+    }
+    // a broken branch stub
+    const sx = cx(stubZ) + stubSide * half(stubZ) * 0.8;
+    shapes.push([[sx, yy, stubZ - 0.09], [sx + stubSide * 0.42, yy, stubZ + 0.3], [sx + stubSide * 0.44, yy, stubZ + 0.36], [sx, yy, stubZ + 0.1]]);
+    ob.save();
+    ob.setTransform(1, 0, 0, 1, 0, 0);
+    ob.scale(d, d);
+    ob.beginPath();
+    for (const sh of shapes) {
+      sh.forEach((p, i) => { const q = P(p); if (i) ob.lineTo(q[0], q[1]); else ob.moveTo(q[0], q[1]); });
+      ob.closePath();
+    }
+    // darker than the mist behind it (the far ones let a little of it through), then its engraved shade
+    ob.globalAlpha = al;
+    ob.fillStyle = ground(1);
+    ob.fill("nonzero");
+    if (this.hatch) {
+      ob.globalAlpha = HATCH * (0.6 + 0.4 * al);
+      ob.fillStyle = this.hatch;
+      ob.fill("nonzero");
+    }
+    ob.restore();
+  }
+
   private stripes: CanvasPattern | null = null;
+  private hatch: CanvasPattern | null = null;
   private px = 0;
 
   draw(a: BackdropArgs) {
@@ -99,6 +140,12 @@ export class Backdrop {
       x.fillStyle = `rgb(${a.inkRgb})`;
       x.fillRect(0, 0, Math.max(1, Math.round(d)), 4);
       this.stripes = ob.createPattern(c, "repeat");
+      const hc = document.createElement("canvas");
+      hc.width = 4;
+      hc.height = px;
+      const hx = hc.getContext("2d");
+      if (hx) { hx.fillStyle = `rgb(${a.inkRgb})`; hx.fillRect(0, 0, 4, Math.max(1, Math.round(d))); }
+      this.hatch = ob.createPattern(hc, "repeat");
       this.px = px;
     }
     const stripes = this.stripes;
@@ -108,9 +155,8 @@ export class Backdrop {
     const ground = (al: number) => `rgba(${a.groundRgb},${al})`;
     const trunk = (x: number, yy: number, r: number, al: number) => {
       const lean = 0.06 * Math.sin(x * 3);
-      // left edge up, right edge down: the prototype's six points, carried on up into the canopy in a card
+      // left edge up, right edge down: the prototype's six points (stage)
       const rows: Array<readonly [number, number, number]> = [[0, 1.35, 0], [0.35, 1, 0], [4.6, 0.8, 1]];
-      if (card) rows.push([TRUNK_TOP, 0.7, TRUNK_TOP / 4.6]);
       const left = rows.map(([z, k, l]) => P([x - r * k + lean * l, yy, z]));
       const right = rows.map(([z, k, l]) => P([x + r * k + lean * l, yy, z])).reverse();
       const q = [...left, ...right];
@@ -118,8 +164,6 @@ export class Backdrop {
       ob.setTransform(1, 0, 0, 1, 0, 0);
       ob.scale(d, d);
       const outline = () => { ob.beginPath(); q.forEach((p, i) => (i ? ob.lineTo(p[0], p[1]) : ob.moveTo(p[0], p[1]))); ob.closePath(); };
-      // card: a nearer trunk hides the far row behind it (stripes never stack into a brighter one)
-      if (card) { ob.globalAlpha = 1; ob.fillStyle = ground(1); outline(); ob.fill(); }
       ob.globalAlpha = al;
       ob.fillStyle = stripes;
       outline();
@@ -133,19 +177,6 @@ export class Backdrop {
       for (const p of right) ob.lineTo(p[0], p[1]);
       ob.closePath();
       ob.fill();
-      // up into the shade of the leaves
-      if (card) {
-        const y0 = P([x, yy, 2.2])[1], y1 = P([x, yy, 5.5])[1];
-        if (Math.abs(y1 - y0) > 0.5) {
-          const g = ob.createLinearGradient(0, y0, 0, y1);
-          g.addColorStop(0, ground(0));
-          g.addColorStop(1, ground(canopyShade(5.5)));
-          ob.globalAlpha = 1;
-          ob.fillStyle = g;
-          outline();
-          ob.fill();
-        }
-      }
       ob.restore();
     };
     if (card) {
@@ -178,9 +209,8 @@ export class Backdrop {
       };
       quad([[-40, 1.0, 0], [40, 1.0, 0], [40, FAR_Y, 0], [-40, FAR_Y, 0]], FAR_FLOOR);
       quad([[-40, FAR_Y, 0], [40, FAR_Y, 0], [40, FAR_Y, TRUNK_TOP], [-40, FAR_Y, TRUNK_TOP]], FAR_WALL, FAR_Y);
-      for (const [x, yy, r, al] of [...BACK_ROW, ...SIDE_ROW]) trunk(x, yy, r, al);
-    }
-    for (const [x, yy, r, al] of TRUNKS) trunk(x, yy, r, al);
+      for (const t of TREES) this.tree(ob, P, d, t, ground);
+    } else for (const [x, yy, r, al] of TRUNKS) trunk(x, yy, r, al);
     // light falling through the canopy
     for (let i = 0; i < 3; i++) {
       const x0 = -1.7 + i * 1.9 + 0.12 * Math.sin(ck * 0.2 + i * 2), wd = 0.28 + 0.08 * Math.sin(ck * 0.27 + i), sk = 0.9;
@@ -251,6 +281,8 @@ export type OverlayArgs = {
   card: boolean;
   motes: readonly Mote[];
   finger: Vec3 | null;
+  /** Card: the sun glyph at the pointer itself (canvas px), wherever it is over the card; null = at the fingertip (stage). */
+  glyph: { x: number; y: number } | null;
   lightAmt: number;
   still: number;
   pointed: Flower | null;
@@ -343,8 +375,8 @@ export function drawOverlay(a: OverlayArgs) {
   }
   // your fingertip and your light
   const finger = a.finger;
-  if (finger && a.lightAmt > 0.05) {
-    const q = P(finger), on = b.perch.kind === "finger";
+  if ((a.glyph || finger) && a.lightAmt > 0.05) {
+    const q: readonly [number, number] = a.glyph ? [a.glyph.x, a.glyph.y] : [P(finger!)[0], P(finger!)[1]], on = b.perch.kind === "finger";
     o.strokeStyle = ink(on ? 0.85 : 0.55);
     o.lineWidth = 1;
     o.beginPath(); o.arc(q[0], q[1], on ? 9 : 6, 0, 7); o.stroke();
