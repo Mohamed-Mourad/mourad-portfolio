@@ -45,7 +45,7 @@ export const RIDE = 0.15 * SS; // body height when walking
  * Stop (prompt 05): the centre of the bench under the card camera's default framing, where a
  * stopped spider stands facing the viewer (yaw −90°), eyes dimmed. Also the still and the mount pose.
  */
-export const STOP_AT: Vec2 = [0, 0.05];
+export const STOP_AT: Vec2 = [0, -0.2]; // in front of the arm's pedestal, so the two silhouettes stay apart (06, prompt 05 review)
 export const STOP_FACE = -Math.PI / 2;
 export const STOP_EYES = 0.3;
 /** Card frame (prompt 05): the spider's reach from its centre (feet at full spread, foot pads), world units. */

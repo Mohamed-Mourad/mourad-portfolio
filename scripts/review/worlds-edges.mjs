@@ -100,6 +100,9 @@ let failures = 0;
 try {
   for (const name of ["butterfly", "spider", "octopus"]) {
     if (only && only !== name) continue;
+    // A page that reloads mid-run (a dev-server rebuild) is run again from the start, once.
+    for (let attempt = 0; attempt < 2; attempt++) {
+    try {
     const key = `${ARM[name]}:card`;
     const context = await browser.newContext({ viewport: { width: 1200, height: 800 }, deviceScaleFactor: 1 });
     const page = await context.newPage();
@@ -166,6 +169,12 @@ try {
     await sharp({ create: { width: 1600, height: y + rowH, channels: 3, background: "#000" } }).composite(comp).png().toFile(`${out}/worlds-edges-${name}.png`);
     console.log(`${name}: ${tested} configurations tested`);
     await context.close();
+    break;
+    } catch (error) {
+      if (attempt === 1 || !String(error).includes("Execution context was destroyed")) throw error;
+      console.log(`${name}: the page reloaded mid-run; running it again`);
+    }
+    }
   }
 } finally {
   await browser.close();

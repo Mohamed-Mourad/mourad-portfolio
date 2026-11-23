@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { onMotionChange, setMotion, type MotionState } from "@morad/creatures";
 import styles from "./Hero.module.css";
 
@@ -12,10 +12,15 @@ import styles from "./Hero.module.css";
 
   The choice is remembered (localStorage morad:motion) and applied here, at hydration, before any
   creature mounts. With prefers-reduced-motion and no stored choice the page starts stopped.
-  Server-rendered as "Stop motion" so it exists, in the tab order before the cards, without script.
+  The boot script right after it sets the stored or reduced-motion state before first paint, so
+  the label is right from the start, and reveals the control (without script nothing moves, so
+  there is nothing to stop). A polite status line says when motion has stopped or plays again.
 */
 
 const KEY = "morad:motion";
+
+/** Runs before first paint, right after the button (the CairoClock pattern). */
+export const MOTION_BOOT = `(function(){var b=document.querySelector("[data-motion]");if(!b)return;try{var v=localStorage.getItem("${KEY}");var s=v==="stopped"||(v!=="playing"&&matchMedia("(prefers-reduced-motion: reduce)").matches);if(s){b.setAttribute("data-motion","stopped");b.lastChild.textContent="Play motion"}}catch(e){}b.setAttribute("data-ready","")})()`;
 
 const LABEL: Record<MotionState, string> = {
   playing: "Stop motion",
@@ -42,9 +47,15 @@ function remember(v: "playing" | "stopped") {
 
 export function MotionControl() {
   const [state, setState] = useState<MotionState>("playing");
+  const [said, setSaid] = useState("");
+  const asked = useRef(false);
 
   useEffect(() => {
-    const unsubscribe = onMotionChange(setState);
+    const unsubscribe = onMotionChange((m) => {
+      setState(m);
+      // Announced only after the visitor's own press, once the change has landed.
+      if (asked.current && m !== "stopping") setSaid(m === "stopped" ? "Motion stopped." : "Motion playing.");
+    });
     const initial = stored() ?? (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "stopped" : "playing");
     // The listener above reports the resulting state (playing, stopping or stopped).
     setMotion(initial);
@@ -54,13 +65,21 @@ export function MotionControl() {
   const toggle = () => {
     const next = state === "playing" ? "stopped" : "playing";
     remember(next);
+    asked.current = true;
     setMotion(next);
   };
 
   return (
-    <button type="button" className={styles.motion} data-motion={state} onClick={toggle}>
-      <span className={styles.motionMark} aria-hidden="true" />
-      {LABEL[state]}
-    </button>
+    <>
+      {/* The boot script may have set the stored state before hydration: let it stand. */}
+      <button type="button" className={styles.motion} data-motion={state} data-ready="" onClick={toggle} suppressHydrationWarning>
+        <span className={styles.motionMark} aria-hidden="true" />
+        {LABEL[state]}
+      </button>
+      <script dangerouslySetInnerHTML={{ __html: MOTION_BOOT }} />
+      <span className={styles.srOnly} role="status">
+        {said}
+      </span>
+    </>
   );
 }

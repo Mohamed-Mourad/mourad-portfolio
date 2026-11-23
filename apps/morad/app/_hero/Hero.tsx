@@ -74,16 +74,16 @@ export function Hero() {
                 Three ways to <em>build</em>.
               </span>
             </h1>
-            {/* PLACEHOLDER: subline copy, built only from confirmed facts in PRODUCT.md */}
-            <p className={styles.subline} data-placeholder="Subline">
-              Labs, Studio, Robotics. One senior team in Cairo.
-            </p>
+            <div className={styles.aside}>
+              {/* PLACEHOLDER: subline copy, built only from confirmed facts in PRODUCT.md */}
+              <p className={styles.subline} data-placeholder="Subline">
+                Labs, Studio, Robotics. One senior team in Cairo.
+              </p>
+              {/* The subline's last line: before the cards, so it is reached before the moving
+                  content (WCAG 2.2.2; 06, changed after founder review). */}
+              <MotionControl />
+            </div>
           </div>
-        </div>
-
-        {/* Before the cards, so it is reached before the moving content (WCAG 2.2.2; 06). */}
-        <div className={styles.motionRow}>
-          <MotionControl />
         </div>
 
         <ul id="arms" className={styles.cards} role="list" aria-label="The three arms" data-fade tabIndex={-1}>

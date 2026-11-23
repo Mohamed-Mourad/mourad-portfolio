@@ -291,14 +291,21 @@
   animation: rise var(--dur-entrance) var(--ease-out) var(--delay, 0ms) backwards;
 }
 
-.subline {
-  --from-opacity: 0;
-  --from-y: 6px;
+/* The statement's right column: the subline, then the motion control as its last line. */
+.aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   max-width: 30ch;
   /* Its last line shares the headline's baseline at every headline size. */
   padding-bottom: var(--baseline-lift);
   /* Set against the right edge of the measure, in line with the Contact pill above it. */
   text-align: end;
+}
+
+.subline {
+  --from-opacity: 0;
+  --from-y: 6px;
   color: var(--ink-soft);
   font: 400 0.8125rem/1.6 var(--mono);
   text-wrap: balance;
@@ -306,38 +313,38 @@
 }
 
 /*
-  Stop motion / Play motion (06, changed after founder review). A line of the hero's mono voice,
-  set at the cards' top right in the space above them, before them in the tab order. It takes no
-  room of its own (the row is 0 tall), so the cards and the peek stay where they are. Its mark is
-  a small square (stop) or triangle (play), the size of the cards' dots.
+  Stop motion / Play motion (06, changed after founder review): the subline's last line, in the
+  hero's mono at its 1.6 rhythm, so it reads as one more line of the statement at every width and
+  moves with it. Its hit area is 44 px tall; the negative margin keeps the visual line at 20.8 px.
+  Its mark is a small square (stop) or triangle (play), the size of the cards' dots. Hidden until
+  script has run (without script nothing moves).
 */
-.motionRow {
-  position: relative;
-  z-index: 1;
-  height: 0;
-}
-
 .motion {
-  position: absolute;
-  right: calc(-1 * var(--space-12));
-  bottom: var(--space-8);
   display: inline-flex;
   align-items: center;
   gap: var(--space-8);
   min-height: 44px;
+  margin: calc((1.3rem - 44px) / 2) calc(-1 * var(--space-12));
   padding: 0 var(--space-12);
   border: 0;
   background: none;
   color: var(--ink-soft);
-  font: 400 0.8125rem/1.25rem var(--mono);
+  font: 400 0.8125rem/1.6 var(--mono);
   white-space: nowrap;
   text-decoration: underline 1px transparent;
   text-underline-offset: 4px;
   cursor: pointer;
   touch-action: manipulation;
+  animation: rise 600ms var(--ease-out) 340ms backwards;
+  --from-opacity: 0;
+  --from-y: 6px;
   transition:
     color var(--dur-fast) ease,
     text-decoration-color var(--dur-fast) ease;
+}
+
+.motion:not([data-ready]) {
+  visibility: hidden;
 }
 
 .motion:focus-visible {
@@ -744,7 +751,8 @@
     display: block;
   }
 
-  .subline {
+  .aside {
+    align-items: flex-start;
     padding-bottom: 0;
     text-align: start;
   }
@@ -893,7 +901,8 @@
     display: inline-block;
   }
 
-  .subline {
+  .aside {
+    align-items: flex-end;
     padding-bottom: var(--baseline-lift);
     text-align: end;
   }
@@ -909,6 +918,7 @@
 
   .line,
   .subline,
+  .motion,
   .item {
     animation: settle 300ms ease backwards;
   }
