@@ -83,6 +83,8 @@ export class Butterfly {
   fits: (p: Vec3) => boolean = () => true;
   /** Card: how much room (px) a rest spot leaves under the card's text; the most-room spots are the fallback. */
   room: (p: Vec3) => number = () => Infinity;
+  /** Card: whether a point is inside its territory (see the specimen). */
+  inTerritory: (p: Vec3) => boolean = () => true;
   /** Card: the flower at the centre of the card, where a stop sends it (null on the stage). */
   centre: Flower | null = null;
   /** Card: a stop is in progress (set from the input each step). */
@@ -191,7 +193,8 @@ export class Butterfly {
   private clearOf(all: Perch[]): Perch[] {
     const clear = all.filter((p) => this.fits(p.pos));
     if (clear.length) return clear;
-    return all.slice().sort((a, b) => this.room(b.pos) - this.room(a.pos)).slice(0, 2);
+    const near = all.filter((p) => this.inTerritory(p.pos));
+    return (near.length ? near : all).sort((a, b) => this.room(b.pos) - this.room(a.pos)).slice(0, 2);
   }
   /** Somewhere to go next: flowers with nectar, the one you point at, never the same place twice in a row. */
   choose(pointed: Flower | null): Perch {
@@ -218,13 +221,15 @@ export class Butterfly {
     const lift = v3.add(P0, [(rand() - 0.5) * 0.4, -0.25, 0.5]);
     const over = v3.add(mid, [side[0] * wig, side[1] * wig - 0.2, Math.max(P0[2], P1[2]) - mid[2] + 0.35 + extra * 0.5]);
     // home on a stop: straight there, no wandering arc
-    const wps: Vec3[] = kind === "home" ? [] : [at(lift), at(over)];
+    // home: one leg to beside the centre flower, then in along x, so it arrives side-on (no turn after touchdown)
+    const from = P0[0] >= P1[0] ? 1 : -1;
+    const wps: Vec3[] = kind === "home" ? (Math.abs(P0[0] - P1[0]) > 1.3 ? [v3.add(P1, [from * 0.55, -0.05, 0.08])] : []) : [at(lift), at(over)];
     for (let i = 0; i < extra * 2; i++) { const x = (rand() - 0.5) * 4.6, y = (rand() - 0.5) * 1.6, z = 0.9 + rand() * 0.6; wps.push(at([x, y, z])); }
     wps.push(at(v3.add(P1, [0, -0.25, 0.45])));
     if (this.flying && kind !== "home") wps.shift();
     this.flight = { wps, i: 0, t0: this.t, kind, followed: 0 };
     this.perch = perch;
-    if (!this.flying) { this.phase = Math.PI / 2; this.freq = 2.4; this.vel = [0, 0, 0.45]; this.env = 1; this.rhythm = { gliding: false, until: this.t + 1.6 }; }
+    if (!this.flying) { this.phase = Math.PI / 2; this.freq = 2.4; this.vel = [0, 0, kind === "home" ? 0.2 : 0.45]; this.env = 1; this.rhythm = { gliding: false, until: this.t + 1.6 }; }
     this.mode = "flight";
     this.display = null;
     this.act = null;
@@ -325,7 +330,8 @@ export class Butterfly {
     }
     if (inp.finger && inp.cursorDist < 0.6 && inp.speed < 650 && A.kind !== "finger") { thT = Math.max(thT, 58 * DEG); state = "WARY"; w = 3.2; }
     // home on a stop: the folded rest pose, reached briskly and held
-    if (this.stopping) { thT = 84 * DEG; w = 9; z = 1; }
+    // home: the folded rest pose, closed at the prototype's quickest wing spring (its alert, 11 rad/s)
+    if (this.stopping) { thT = 84 * DEG; w = 11; z = 1; }
     if (t < this.settleUntil) state = "SETTLING";
     if (t < this.alertUntil) { thT = 86 * DEG; w = 11; z = 1; state = "ALERT"; }
     let flick: number | null = null;
@@ -337,7 +343,7 @@ export class Butterfly {
     }
     const tF = flick ?? thT, tH = flick != null ? flick + 4 * DEG : thT - (thT > 60 * DEG ? 7 : 3) * DEG;
     this.thF.set(tF, flick != null ? 13 : w, flick != null ? 0.75 : z);
-    this.thH.set(tH, flick != null ? 10 : w * 0.66, flick != null ? 0.8 : z);
+    this.thH.set(tH, flick != null || this.stopping ? 10 : w * 0.66, flick != null ? 0.8 : z);
     this.thF.step(dt);
     this.thH.step(dt);
     // prototype: lerp 0.1 per frame
@@ -350,9 +356,10 @@ export class Butterfly {
       yawT = this.perchYaw + clamp(wrapAngle(Math.atan2(dx, -dy) - this.perchYaw), -0.6, 0.6);
     }
     // home on a stop it turns side-on briskly (the prototype turns at 2.3 rad/s)
-    this.yaw.set(this.yaw.x + wrapAngle(yawT - this.yaw.x), this.stopping ? 6 : 2.3, 1);
-    this.pitch.set(A.kind === "feed" ? -0.12 : 0, this.stopping ? 8 : 4, 1);
-    this.roll.set(0, this.stopping ? 8 : 3, 1);
+    this.yaw.set(this.yaw.x + wrapAngle(yawT - this.yaw.x), this.stopping ? 2.6 : 2.3, 1);
+    // home: pitch and roll level at the prototype's quickest (its constructor's 5 and 4 rad/s)
+    this.pitch.set(A.kind === "feed" ? -0.12 : 0, this.stopping ? 5 : 4, 1);
+    this.roll.set(0, this.stopping ? 4 : 3, 1);
     this.ant.set(state === "WARY" || state === "ALERT" || state === "DISPLAY" ? 0.4 : A.kind === "finger" ? 0.25 : 0, 9, 0.7);
     this.tongue.set(tongueT, 3, 1);
     if (A.kind === "finger" && inp.finger) this.perch.pos = v3.add(inp.finger, [0, 0, LIFT]);
@@ -389,19 +396,23 @@ export class Butterfly {
     // going home it beats steadily: it is going somewhere
     const glide = this.rhythm.gliding && !landing && !home;
     this.env = lerp(this.env, glide ? 0.1 : 1, 1 - Math.exp(-dt * 3));
-    const speed = landing ? (home ? clamp(dist * 2.5, 0.2, 1.1) : clamp(dist * 1.3, 0.12, 0.6)) : f.kind === "flee" ? 1.1 : home ? HOME_SPEED : follow ? 0.55 : 0.72;
+    // home: it lands briskly but never faster than the prototype's fastest flight (1.1 units/s)
+    const speed = landing ? (home ? clamp(dist * 1.6, 0.15, HOME_SPEED) : clamp(dist * 1.3, 0.12, 0.6)) : f.kind === "flee" ? 1.1 : home ? clamp(v3.len(v3.sub(this.perch.pos, this.pos)) * 1.6, 0.3, HOME_SPEED) : follow ? 0.55 : 0.72;
     const des = v3.scale(v3.norm(dx), speed);
-    des[2] += landing ? 0 : glide ? -0.1 : 0.08;
+    des[2] += landing || home ? 0 : glide ? -0.1 : 0.08;
     // card: close under the text it sinks (and does not climb into it)
     if (this.sink > 0) des[2] = Math.min(des[2], -0.6 * this.sink);
-    const k = Math.min(1, dt * (landing ? 2.2 : 1.4));
+    // home: it turns onto its way at the prototype's landing responsiveness (2.2/s)
+    const k = Math.min(1, dt * (landing || home ? 2.2 : 1.4));
     this.vel = v3.add(this.vel, v3.scale(v3.sub(des, this.vel), k));
-    const j = landing ? Math.min(1, dist * 2) : 1;
+    // (home: straight there, without the wandering drift)
+    const j = home ? 0 : landing ? Math.min(1, dist * 2) : 1;
     this.vel[0] += (Math.sin(t * 1.3) + 0.5 * Math.sin(t * 2.1 + 1)) * 0.3 * dt * j;
     this.vel[1] += (Math.cos(t * 1.1) + 0.4 * Math.sin(t * 1.9 + 2)) * 0.3 * dt * j;
     this.vel[2] += Math.sin(t * 1.7 + 0.5) * 0.18 * dt * j;
     this.pos = v3.add(this.pos, v3.scale(this.vel, dt));
-    if (landing && dist < 0.45) {
+    // the final capture onto the perch; home: from 0.3 at 3.5/s (its fastest, 1.05 units/s, is under 1.1)
+    if (landing && dist < (home ? 0.3 : 0.45)) {
       const a = 1 - Math.exp(-dt * (home ? 3.5 : 2.2)), np = v3.add(this.pos, v3.scale(v3.sub(this.perch.pos, this.pos), a));
       this.vel = v3.scale(v3.sub(np, this.pos), 1 / Math.max(dt, 1e-3));
       this.pos = np;
@@ -430,7 +441,9 @@ export class Butterfly {
     this.twH = 0.2 * e * Math.cos(this.phase - 0.55);
     const sp = Math.hypot(this.vel[0], this.vel[1]);
     if (sp > 0.05) {
-      const yt = Math.atan2(-this.vel[0], this.vel[1]), prev = this.yaw.target;
+      // home: it flies side-on (its way home runs along x), so it touches down already in its rest heading
+      const side = Math.abs(wrapAngle(Math.PI / 2 - this.yaw.x)) <= Math.abs(wrapAngle(-Math.PI / 2 - this.yaw.x)) ? Math.PI / 2 : -Math.PI / 2;
+      const yt = home ? side : Math.atan2(-this.vel[0], this.vel[1]), prev = this.yaw.target;
       this.yaw.set(this.yaw.x + wrapAngle(yt - this.yaw.x), 2.6, 1);
       this.roll.set(clamp((-wrapAngle(this.yaw.target - prev) / Math.max(dt, 1e-3)) * 0.12, -0.35, 0.35), 2.5, 1);
     }
@@ -446,10 +459,10 @@ export class Butterfly {
       this.vel = [0, 0, 0];
       this.flight = null;
       this.visits++;
-      // home: the wings close a little more briskly, so it is still within the stop's 4 s
+      // home: settles sooner (the rest pose's own springs, at the prototype's rates, close the wings)
       const quick = f.kind === "home";
-      this.thF.set(84 * DEG, quick ? 6 : 3.2, quick ? 1 : 0.9);
-      this.thH.set(78 * DEG, quick ? 5 : 2.4, quick ? 1 : 0.9);
+      this.thF.set(84 * DEG, 3.2, 0.9);
+      this.thH.set(78 * DEG, 2.4, 0.9);
       this.settleUntil = t + (quick ? 0.5 : 1.0);
       this.state = "SETTLING";
       this.begin();
@@ -500,5 +513,5 @@ export class Butterfly {
   }
 }
 
-/** Going home on a stop, units/s (it travels at 0.72, flees at 1.1): home within the stop's 4 s. */
-export const HOME_SPEED = 1.8;
+/** Going home on a stop, units/s: the prototype's fastest flight (its flee), never faster. */
+export const HOME_SPEED = 1.1;

@@ -56,8 +56,13 @@ const FOOT: ReadonlyArray<readonly ["fore" | "hind", ReadonlyArray<readonly [num
 const FRAME_R_FLY = 1.12;
 /** Card: of the frame follow's pan, this much (px) is kept in reserve for the camera follow's lag and parallax. */
 const PAN_RESERVE = { x: 80, y: 16 };
-/** Card: the camera follow's rate (rad/s) while a stop brings it home (the prototype's 0.9 otherwise). */
-const HOME_OMEGA = 3.5;
+/** Card: the camera follow's rate (rad/s) while a stop brings it home: the prototype's quickest camera spring (its parallax, 3). */
+const HOME_OMEGA = 3;
+/**
+ * Card: the butterfly roams |x| ≤ 2.0 (rest spots further out are passed over), so a stop, flown at the
+ * prototype's own speeds, reaches the centre flower and is still within 4 s.
+ */
+const TERRITORY = 2.0;
 const BODY_FOOT = [[0.12, 0.035], [0.03, 0.04], [-0.12, 0.03], [-0.3, 0.025]] as const;
 
 type Pose = ReturnType<ButterflySpecimen["savePose"]>;
@@ -195,7 +200,7 @@ class ButterflySpecimen implements Creature {
   private fits(p: readonly number[], VP: Mat4, input: Input) {
     // judged with the camera as it will settle there too (the follow lowers the camera for a low perch, lifting it on screen),
     // with room to spare for landing and take-off beside it
-    return this.room(p, VP, input) >= PERCH_ROOM && this.framable(p, FRAME_R_FLY, input);
+    return Math.abs(p[0]!) <= TERRITORY + 0.05 && this.room(p, VP, input) >= PERCH_ROOM && this.framable(p, FRAME_R_FLY, input);
   }
   /** The room (px) a body at p leaves between its wings' reach and the subdomain row, with the current camera and the one it will settle to. */
   private room(p: readonly number[], VP: Mat4, input: Input) {
@@ -231,6 +236,8 @@ class ButterflySpecimen implements Creature {
    * subdomain row.
    */
   private lower(p: Vec3, VP: Mat4, input: Input, reach = REACH, r = FRAME_R_FLY): Vec3 {
+    // a card's territory: within reach of the centre flower in a stop's 4 s
+    p = [clamp(p[0], -TERRITORY, TERRITORY), p[1], p[2]];
     p = this.reachDown(p, VP, input, reach);
     return this.frameIn(p, r, input);
   }
@@ -380,6 +387,7 @@ class ButterflySpecimen implements Creature {
     };
     b.fits = card ? (p) => this.fits(p, VP, input) : () => true;
     b.room = card ? (p) => this.room(p, VP, input) : () => Infinity;
+    b.inTerritory = card ? (p) => Math.abs(p[0]) <= TERRITORY + 0.05 : () => true;
     if (card) {
       // the room below the body (and what the frame can still pan) sets how deep the wings may beat
       const q = project(VP, b.pos, input.w, input.h), qx = project(VP, [b.pos[0] + 0.1, b.pos[1], b.pos[2]], input.w, input.h);
@@ -496,8 +504,9 @@ class ButterflySpecimen implements Creature {
   atCentre(input: Input) {
     const b = this.b, c = this.world.centre;
     if (!input.stop || !c || !b.home || b.t < b.settleUntil) return false;
-    // still to the eye: angles within 0.6°, the camera within half a pixel
-    return [b.thF, b.thH, b.yaw, b.pitch, b.roll, b.ant, b.tongue, b.sun, this.camAz, this.camEl, c.dip, c.open].every((sp) => sp.settled(1e-2)) && [this.camX, this.camZ].every((sp) => sp.settled(4e-3));
+    // still to the eye: angles within 1.1° (2 px at a wingtip), the camera within half a pixel
+    // (the flower's dip and opening: 0.05 of their range, under a pixel)
+    return [b.thF, b.thH, b.yaw, b.pitch, b.roll, b.ant, b.tongue, b.sun, this.camAz, this.camEl].every((sp) => sp.settled(2e-2)) && [c.dip, c.open].every((sp) => sp.settled(5e-2)) && [this.camX, this.camZ].every((sp) => sp.settled(4e-3));
   }
 
   settled() {
