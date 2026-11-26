@@ -1,7 +1,7 @@
-// The works v2 prototype, live in the running app (dev only, NOT the build): proxies the production
-// server and injects v2/proto.js into the page. All three cards answer the cursor the same way.
-// Keys on the page: R replay · M reduced motion · T touch · V Robotics with/without the person ·
-// S silhouette test. Query: ?robotics=solo, ?reduced, ?touch.
+// The works prototype, live in the running app (dev only, NOT the build): proxies the production
+// server and injects the prototype into the page. v3 (prompt 09, default): scripted loops; keys
+// M reduced motion · P stop/play · T technique test; query ?reduced, ?technique. WORKS=v2 serves
+// the v2 interactive prototype (prompt 08) instead.
 // Usage:  sh scripts/review/serve.sh   then   node scripts/mockups/the-works/preview.mjs  → http://localhost:4320
 import { createServer, request } from "node:http";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync, mkdtempSync } from "node:fs";
@@ -17,7 +17,7 @@ const port = Number(process.env.PORT ?? 4320);
 
 /** @morad/render as browser ES modules, next to the prototype's own modules. Rebuilt per request in dev. */
 export function buildLib() {
-  const lib = mkdtempSync(join(tmpdir(), "works-v2-"));
+  const lib = mkdtempSync(join(tmpdir(), "works-"));
   mkdirSync(join(lib, "render"));
   const src = join(root, "packages/render/src");
   for (const f of readdirSync(src).filter((x) => x.endsWith(".ts"))) {
@@ -25,7 +25,11 @@ export function buildLib() {
     js = js.replace(/from "\.\/(\w+)"/g, 'from "./$1.js"');
     writeFileSync(join(lib, "render", f.replace(/\.ts$/, ".js")), js);
   }
-  for (const f of readdirSync(join(here, "v2")).filter((x) => x.endsWith(".js"))) writeFileSync(join(lib, f), readFileSync(join(here, "v2", f)));
+  const v = process.env.WORKS === "v2" ? "v2" : "v3";
+  for (const f of readdirSync(join(here, v)).filter((x) => x.endsWith(".js"))) writeFileSync(join(lib, f), readFileSync(join(here, v, f)));
+  // v2's modules under v2/ (the v3 technique test imports its figure).
+  mkdirSync(join(lib, "v2"));
+  for (const f of readdirSync(join(here, "v2")).filter((x) => x.endsWith(".js"))) writeFileSync(join(lib, "v2", f), readFileSync(join(here, "v2", f), "utf8").split('"./render/').join('"../render/'));
   return lib;
 }
 
@@ -62,5 +66,5 @@ if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, "/")}` || proc
     });
     up.on("error", () => res.writeHead(502).end("Start the app first: sh scripts/review/serve.sh"));
     req.pipe(up);
-  }).listen(port, () => console.log(`works v2 prototype on http://localhost:${port}`));
+  }).listen(port, () => console.log(`works prototype on http://localhost:${port}`));
 }
