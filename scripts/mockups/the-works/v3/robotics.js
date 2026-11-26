@@ -24,10 +24,11 @@ export function robotics(band) {
   const hw = (W / BAND_H) * 568 * Math.tan(11 * DEG);
   const root = -hw + 42, zf = 30;
   const wallZ = -70;
-  band.upload("wall", new Mesh().box(0, 100, wallZ - 4, 2 * hw + 400, 200, 8));
+  band.upload("wall", new Mesh().box(0, 85, wallZ - 4, 2 * hw + 400, 170, 8)); // stops short of the band's top: ground above it
   band.upload("unit", new Mesh().box(0, 0, 0, 1, 1, 1));
   band.upload("cylY", new Mesh().cyl(0, 0, 0, 1, 1, 24));
   band.upload("tablet", new Mesh().rrect(0, 0, 0, 26, 18, 2.5, 1.2));
+  const TS = 1.8; // hero scale, like the other props
   const cx = -hw + 0.72 * 2 * hw;
   const base = [cx, 0, 26];
   const yS = 96, L1 = 84, L2 = 72, LW = 16, PAD = 4;
@@ -54,7 +55,7 @@ export function robotics(band) {
   };
   const lerpQ = (a, b, k) => ({ yaw: a.yaw + (b.yaw - a.yaw) * k, sh: a.sh + (b.sh - a.sh) * k, el: a.el + (b.el - a.el) * k });
   const park = ik(base[0] - 40, 124, 26);
-  const Y0 = 34, Y1 = 176;
+  const Y0 = 30, Y1 = 152;
   const workY = (tau) => Y0 + (Y1 - Y0) * easeInOut(seg(tau, 2.0, 3.7));
 
   // The person: standing, the tablet held up at the chest; taps with the near hand; steps as the view travels.
@@ -127,17 +128,17 @@ export function robotics(band) {
       // The person and the tablet.
       const pose2 = alive(sample(keys, t), t, LOOP);
       const J = solve(pose2);
-      const TM = mul(M4.T(root + tabletAt[0], tabletAt[1], zf + 5), M4.rx(-58 * DEG), M4.ry(10 * DEG));
+      const TM = mul(M4.T(root + tabletAt[0] + 6, tabletAt[1] + 2, zf + 5), M4.rx(-48 * DEG), M4.ry(10 * DEG), S(TS));
       draws.push({ mesh: "tablet", m: TM, tone: 0.5, amb: 0.7, weight: 0.3, rim: 0.2 });
       const tap = tau < 0.5 ? clamp(1 - Math.abs(tau - 0.25) / 0.25, 0, 1) : 0;
       // Its screen: the wall's strips as a row of cells, done ones filled, the current one in the accent.
       for (let i = 0; i < 5; i++) {
         const done = i < 2 || (i === 2 && tau >= 3.7);
         const cur = i === 2;
-        draws.push({ mesh: "unit", m: mul(TM, M4.T(-9 + i * 4.5, 1.5, 0.9), S(3.4, 8, 0.4)), tone: (done ? 0.95 : cur ? 0.8 : 0.32) + tap * 0.1, accent: cur ? 0.7 : 0, amb: 1, weight: 0.24 });
+        draws.push({ mesh: "unit", m: mul(TM, M4.T(-9 + i * 4.5, 1.5, 0.9), S(3.4, 8, 0.4)), tone: (done ? 0.95 : cur ? 0.8 : 0.32) + (cur ? tap * 0.2 : 0), accent: cur ? 0.55 + tap * 0.45 : 0, amb: 1, weight: 0.24 });
       }
       draws.push({ mesh: "unit", m: mul(TM, M4.T(0, -5.5, 0.9), S(20, 2.4, 0.4)), tone: 0.6 + tap * 0.4, accent: tap * 0.6, amb: 1, weight: 0.24 });
-      draws.push(figureDraw(J, { o: [root, 0, zf], tone: 0.4, reveal }));
+      draws.push(figureDraw(J, { o: [root, 0, zf], tone: 0.4, gap: 7, reveal }));
       const labels = [{ text: "Concept", x: W - (W < 700 ? 16 : 24), y: BAND_H - 16, align: "right" }];
       return { vp, eye, draws, labels, columns, reveal, light: [0.55, 0.7, 0.6] };
     },

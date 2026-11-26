@@ -27,14 +27,14 @@ export function labs(band) {
   band.upload("stool", new Mesh().box(0, 44, 0, 34, 4, 20).cyl(0, 22, 0, 2.4, 42, 12).cyl(0, 1, 0, 14, 2, 20));
   const bx0 = root + 30, bx1 = hw + 30;
   band.upload("bench", new Mesh().box((bx0 + bx1) / 2, top - 2.5, -14, bx1 - bx0, 5, 68).box(bx0 + 4, (top - 5) / 2, 14, 4.5, top - 5, 4.5).box(bx0 + 4, (top - 5) / 2, -42, 4.5, top - 5, 4.5));
-  const B = [root + 66, top, 10]; // the board's origin (centre, on the bench)
+  const B = [root + 78, top, 14]; // the board's origin (centre, on the bench)
   band.upload("board", new Mesh().box(0, 0.8, 0, 22, 1.6, 15));
   band.upload("soc", new Mesh().box(1, 2.2, 1, 6.5, 1.3, 6.5));
   band.upload("header", new Mesh().box(-1, 2.7, -6, 18, 2.2, 2.4));
   band.upload("ports", new Mesh().box(10.5, 3.2, -3, 4, 4.4, 5).box(10.5, 2.8, 3.6, 4, 3.6, 4.4));
   band.upload("led", new Mesh().box(-8.5, 2.2, 5.4, 2, 1.6, 2));
-  band.upload("halo", new Mesh().cyl(-8.5, 1.8, 5.4, 4.2, 0.3, 20));
-  const BS = 1.6; // hero scale, so the board reads at 240 px
+  band.upload("halo", new Mesh().cyl(-8.5, 1.8, 5.4, 6, 0.3, 20));
+  const BS = 2.4; // hero scale, so the board reads at 240 px
   const pin = V.add(B, V.mul([-4, 3.8, -6], BS));
   const Mo = V.add(B, V.mul([-19, 0, 6], BS));
   band.upload("module", new Mesh().box(0, 1.6, 0, 6, 3.2, 6));
@@ -116,7 +116,7 @@ export function labs(band) {
     return out;
   }
 
-  function wire(a, b, sag, r, tone, accent = 0) {
+  function wire(a, b, sag, r, tone, accent = 0, pulseAt = -1) {
     const out = [];
     const N = 10;
     let prev = a;
@@ -124,7 +124,8 @@ export function labs(band) {
       const s = i / N;
       const p = [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s + Math.sin(Math.PI * s) * sag, a[2] + (b[2] - a[2]) * s];
       const d = V.sub(p, prev);
-      out.push({ mesh: "unit", m: mul(frame(V.lerp(prev, p, 0.5), d), S(r, V.len(d) + r * 0.6, r)), tone, weight: 0.5, amb: 0.7, accent });
+      const hot = pulseAt >= 0 ? Math.exp(-Math.pow((s - pulseAt) / 0.12, 2)) : 0; // a pulse travelling the cable
+      out.push({ mesh: "unit", m: mul(frame(V.lerp(prev, p, 0.5), d), S(r * (1 + hot), V.len(d) + r * 0.6, r * (1 + hot))), tone: Math.min(1, tone + hot * 0.5), weight: 0.5, amb: 0.7, accent: Math.max(accent, hot * 0.9) });
       prev = p;
     }
     return out;
@@ -150,7 +151,8 @@ export function labs(band) {
       if (led > 0) draws.push({ mesh: "halo", m: BM, tone: 0.55 * led, amb: 1, accent: led * 0.8, weight: 0.3 });
       draws.push({ mesh: "module", m: mul(M4.T(...Mo), S(BS)), tone: 0.6, amb: 0.6, weight: 0.5 });
       // The USB cable, along the bench.
-      draws.push(...wire(usbA, usbB, -1.5, 1.8, 0.5));
+      const pulse = seg(t, 0.75, 1.05);
+      draws.push(...wire(usbA, usbB, -1.5, 1.8, 0.5, 0, pulse > 0 && pulse < 1 ? pulse : -1));
       // The jumper: from the module to the header when plugged, else to the hand.
       const hand = [root + J.n.M[0], J.n.M[1], zf + 1];
       const end = plugged(t) ? pin : hand;

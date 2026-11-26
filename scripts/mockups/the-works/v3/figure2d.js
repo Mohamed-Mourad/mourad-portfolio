@@ -16,7 +16,7 @@ void main(){ vec2 l=mix(uBox.xy,uBox.zw,aP); vL=l; gl_Position=uVP*(uM*vec4(l,0.
 const FS = `#version 300 es
 precision highp float; in vec2 vL; out vec4 o;
 uniform vec4 uA[${MAXC}]; uniform vec2 uR[${MAXC}]; uniform int uN; uniform float uK, uTone, uSoft, uAlpha, uGap;
-uniform vec4 uReveal; uniform vec2 uView;
+uniform vec4 uReveal; uniform vec2 uView; uniform int uLegs;
 float cap(vec2 p, vec2 a, vec2 b, float ra, float rb){
   vec2 pa=p-a, ba=b-a; float h=clamp(dot(pa,ba)/max(dot(ba,ba),1e-4),0.,1.);
   return length(pa-ba*h)-mix(ra,rb,h); }
@@ -24,8 +24,9 @@ float smin(float a, float b, float k){ float h=max(k-abs(a-b),0.)/k; return min(
 void main(){
   vec2 fc=gl_FragCoord.xy; float yTop=uView.y-fc.y;
   if(uReveal.w>0. && (abs(fc.x-uReveal.x)>uReveal.y || yTop>uReveal.z)) discard;
-  float d=1e4;
-  for(int i=0;i<${MAXC};i++){ if(i>=uN) break; d=smin(d,cap(vL,uA[i].xy,uA[i].zw,uR[i].x,uR[i].y),uK); }
+  float d=1e4, g=1e4;
+  for(int i=0;i<${MAXC};i++){ if(i>=uN) break; float c=cap(vL,uA[i].xy,uA[i].zw,uR[i].x,uR[i].y); if(i>=uLegs) g=smin(g,c,4.5); else d=smin(d,c,uK); }
+  d=smin(d,g,uK*0.6);
   if(d>uGap) discard;
   if(d>0.){ o=vec4(0.,0.5,0.,0.); return; } // the knockout: no coverage (the card's ground shows), depth still written
   // Softer at the contour: the tone rises over uSoft cm inside the edge.
@@ -85,7 +86,7 @@ export function joints(p) {
     return { E, W, M: add(W, dir(lo), L.mitten) };
   };
   const leg = (k) => {
-    const up = (p[`h${k}`] ?? 0) * DEG, lo = up - (p[`k${k}`] ?? 0) * DEG;
+    const up = (p[`h${k}`] ?? (k === "N" ? 5 : -5)) * DEG, lo = up - (p[`k${k}`] ?? 2) * DEG;
     const K = add(P, dir(up), L.thigh);
     const A = add(K, dir(lo), L.shin);
     return { K, A, T: [A[0] + 13, Math.max(2, A[1] - 4)] };
@@ -137,7 +138,7 @@ export function mix(a, b, k) {
   }
   return o;
 }
-const defaults = { x: 0, y: 95, lean: 0, head: 0, aN: 4, eN: 8, aF: 4, eF: 8, hN: 0, kN: 0, hF: 0, kF: 0 };
+const defaults = { x: 0, y: 95, lean: 0, head: 0, aN: 4, eN: 8, aF: 4, eF: 8, hN: 5, kN: 2, hF: -5, kF: 2 };
 
 /** Joints for a blended pose, where a hand target present on one side fades into the angle pose. */
 export function solve(p) {
@@ -204,6 +205,7 @@ export function figureDraw(J, { o, flip = false, tone = 0.42, soft = 3.5, k = 9,
       gl.uniform4fv(u.uA, A);
       gl.uniform2fv(u.uR, R);
       gl.uniform1i(u.uN, caps.length);
+      gl.uniform1i(u.uLegs, caps.length - 6);
       gl.uniform1f(u.uK, k);
       gl.uniform1f(u.uTone, tone);
       gl.uniform1f(u.uSoft, soft);

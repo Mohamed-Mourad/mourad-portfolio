@@ -20,7 +20,7 @@ const opts = {
   technique: q.has("technique"),
   stopped: false,
 };
-const PHASE = { labs: 0, studio: 4.4, robotics: 8.1 };
+const PHASE = { labs: 0, studio: 4.4, robotics: 10.1 }; // Robotics' 4.2 s beat lands about 2 s off Studio's 4.0 s
 const cards = new Map();
 const stats = { ms: [], frames: 0 };
 
@@ -157,9 +157,9 @@ window.__works = {
   stats,
   step,
   /** Captures: every card from the start of its loop (its phase), past the entrance. */
-  reset({ entrance = false } = {}) {
+  reset({ entrance = false, zero = false } = {}) {
     for (const c of cards.values()) {
-      c.t = PHASE[c.arm];
+      c.t = zero ? 0 : PHASE[c.arm];
       c.entered = entrance ? 0 : 99;
       c.settle = null;
       c.drawn = false;

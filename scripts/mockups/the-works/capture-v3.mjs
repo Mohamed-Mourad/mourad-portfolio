@@ -73,10 +73,14 @@ function encode(dir, file, c = null, dpr = 2) {
 if (!only || only === "videos") {
   const { ctx, page, errors } = await open(1440, 900, 2);
   const { arms, cards } = await prepare(page);
-  // Two full loops of every card (the longest loop is 13.2 s), each card from the start of its loop.
-  await page.evaluate(() => window.__works.reset());
+  // Two full loops of every card (the longest loop is 13.2 s), each card from the start of its own loop.
+  await page.evaluate(() => window.__works.reset({ zero: true }));
   let dir = await record(page, arms, 26.4);
   for (const a of ARMS) encode(dir, `the-works-v3-${a}-loops.mp4`, cards[a]);
+  rmSync(dir, { recursive: true });
+  // The three together, as a visitor sees them: offset in phase.
+  await page.evaluate(() => window.__works.reset());
+  dir = await record(page, arms, 26.4);
   encode(dir, "the-works-v3-all.mp4");
   rmSync(dir, { recursive: true });
   // Stop motion: playing for 3 s, then the page's own control is pressed; each scene settles to its key beat.

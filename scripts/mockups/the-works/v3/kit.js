@@ -189,7 +189,7 @@ void main(){
   if(uRim>0.){ float r=1.-abs(dot(N,normalize(uEye-vW))); t+=uRim*pow(r,2.2); }
   if(uRough>0.){ bool fin=false; for(int i=0;i<16;i++){ if(i>=uFinN) break; vec4 f=uFin[i]; if(vW.x>f.x&&vW.x<f.y&&vW.y>f.z&&vW.y<f.w) fin=true; }
     // Rough plaster: low-frequency patches (prompt 08), not pixel noise.
-    if(!fin){ vec2 q=vW.xy; q.x=mod(q.x-uRoughOff,uPeriod); float r=tn(q*vec2(0.08,0.045),uPeriod*0.08)*0.65+tn(q*vec2(0.19,0.1)+7.3,uPeriod*0.19)*0.35; if(r<0.36) discard; t*=0.6+0.45*smoothstep(0.36,0.6,r); } else t*=1.5; }
+    if(!fin){ vec2 q=vW.xy; q.x=mod(q.x-uRoughOff,uPeriod); float b=tn(q*vec2(0.11,0.45),uPeriod*0.11); float r=tn(q*vec2(0.08,0.045),uPeriod*0.08); if(b<0.44) discard; t*=0.7+0.5*r; } else t*=2.0; }
   o=vec4(clamp(t,0.,1.),uWeight,uAccent,1.); }`;
 const FS_COL = `#version 300 es
 precision highp float; in vec2 uv; out vec4 o; uniform vec2 uView; uniform float uFront, uAlpha, uDpr; uniform vec4 uCol[5]; uniform int uN;
