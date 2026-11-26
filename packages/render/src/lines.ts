@@ -19,7 +19,7 @@ in vec2 p; out vec2 uv; void main(){ uv=p*0.5+0.5; gl_Position=vec4(p,0.,1.); }`
 
 const HEAD = `#version 300 es
 precision highp float; in vec2 uv; out vec4 o;
-uniform sampler2D uMask; uniform float uSpacing, uBloom, uBloomLod, uOrigin; uniform vec3 uInk, uBg; uniform vec3 uRamp[5];
+uniform sampler2D uMask; uniform float uSpacing, uBloom, uBloomLod, uOrigin, uMaxW; uniform vec3 uInk, uBg; uniform vec3 uRamp[5];
 vec3 ramp(float x){ x=clamp(x,0.,1.)*4.; int i=int(min(floor(x),3.)); return mix(uRamp[i],uRamp[i+1],smoothstep(0.,1.,x-float(i))); }
 uniform sampler2D uFlag; uniform int uHasFlag, uCaps; uniform vec4 uCapBox[3]; uniform float uCap[3], uCapSoft;
 vec3 limit(vec3 c){
@@ -40,7 +40,7 @@ void main(){ vec4 m=texture(uMask,uv);
   if(m.a<0.004){ o=vec4(bloom,max(bloom.r,max(bloom.g,bloom.b))); return; }
   float t=pow(clamp(m.r,0.,1.),0.9);
   float d=abs(fract((gl_FragCoord.x-uOrigin)/uSpacing)-0.5)*uSpacing;
-  float line=clamp(mix(0.14,0.44*uSpacing,t)-d+0.5,0.,1.)*mix(0.35,1.,t);
+  float line=clamp(mix(0.14,uMaxW*uSpacing,t)-d+0.5,0.,1.)*mix(0.35,1.,t);
   float glow=exp(-pow(d/(0.55*uSpacing),2.))*t*t*0.25;
   vec3 col=mix(uInk,ramp(m.g),m.b)*mix(0.95,1.2,t);
   float i=(line+glow)*m.a; vec3 c=col*i+bloom; o=vec4(limit(min(c,vec3(1.))),min(1.,max(i,max(bloom.r,max(bloom.g,bloom.b))))); }`;
@@ -50,7 +50,7 @@ void main(){ vec4 m=texture(uMask,uv);
   vec4 bl=textureLod(uMask,uv,uBloomLod); vec3 bloom=mix(uInk,ramp(bl.g),bl.b)*pow(bl.r,2.)*bl.a*uBloom*bl.b;
   if(m.a<0.004){ o=vec4(bloom,max(bloom.r,max(bloom.g,bloom.b))); return; }
   float t=pow(clamp(m.r,0.,1.),0.9), d=abs(fract((gl_FragCoord.x-uOrigin)/uSpacing)-0.5)*uSpacing;
-  float line=clamp(mix(0.14,0.44*uSpacing,t)-d+0.5,0.,1.)*mix(0.35,1.,t), glow=exp(-pow(d/(0.55*uSpacing),2.))*t*t*0.25;
+  float line=clamp(mix(0.14,uMaxW*uSpacing,t)-d+0.5,0.,1.)*mix(0.35,1.,t), glow=exp(-pow(d/(0.55*uSpacing),2.))*t*t*0.25;
   vec3 col=mix(uInk,ramp(m.g),m.b)*mix(0.95,1.2,t); float i=clamp(line+glow,0.,1.);
   vec3 c=mix(uBg,col,i)*m.a+bloom; float bm=max(bloom.r,max(bloom.g,bloom.b)); o=vec4(limit(min(c,vec3(1.))),min(1.,max(m.a,bm))); }`;
 
@@ -62,6 +62,8 @@ export type LinesParams = {
   bloomLod: number;
   /** Device-pixel x the line phase is measured from. */
   origin: number;
+  /** A line's half-width at full tone, as a share of the period (the line spans twice this). Default 0.44; the wordmark's bars (2 px of a 4 px period) are 0.25. */
+  maxWidth?: number;
   ink: readonly number[];
   /** Ground colour (variant "ground" only). */
   bg?: readonly number[];
@@ -110,6 +112,7 @@ export class LinesPass {
     gl.uniform1f(u.uBloom ?? null, params.bloom);
     gl.uniform1f(u.uBloomLod ?? null, params.bloomLod);
     gl.uniform1f(u.uOrigin ?? null, params.origin);
+    gl.uniform1f(u.uMaxW ?? null, params.maxWidth ?? 0.44);
     gl.uniform3fv(u.uInk ?? null, params.ink);
     if (params.bg) gl.uniform3fv(u.uBg ?? null, params.bg);
     gl.uniform3fv(u.uRamp ?? null, params.ramp);
