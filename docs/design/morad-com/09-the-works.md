@@ -1,24 +1,22 @@
 # 09 · The works
 
-Status: **v2 (prompt 08, 27 Nov 2026): spec, interactive prototype and captures, pending the founder's review and the 10-second cold test.** Nothing is built into the app. v1 (prompt 07) is kept where it still holds; what it replaced is in section 15.
-Direction: pinned (`docs/plans/`, `docs/design/`, `DESIGN.md`). `seed: none (pinned)`. Skills used: `impeccable shape` (no discovery round: prompt 08 is precise and the direction is pinned), `emil-design-eng`, `animate` and `choreograph` for the motion values, `impeccable critique` on the captures (section 18).
+Status: **v3 (prompt 09, 27 Nov 2026): spec, looping prototype and captures, pending the founder's review and the 10-second cold test.** Nothing is built into the app. v1 (prompt 07) and v2 (prompt 08) are kept where they still hold; what they replaced is in section 14.
+Direction: pinned (`docs/plans/`, `docs/design/`, `DESIGN.md`). `seed: none (pinned)`. Skills used: `impeccable shape` (no discovery round: prompt 09 is precise and the direction is pinned), `emil-design-eng`, `animate` and `choreograph` for the beats, `impeccable critique` on the captures (section 17).
 Numbering: 05–08 are the archived creature specs (`docs/archive/creatures/`), so this spec takes 09.
 
 ## 1. The idea
 
-> The lines that fall from the MORAD letters continue into each card and build that arm's work, in the same engraved line language. **One team:** the same person appears in all three cards, building three kinds of thing. **The cursor is that person's hand.**
+> The lines that fall from the MORAD letters continue into each card and build that arm's work, in the same engraved line language. **One team:** the same person appears in all three cards, building three kinds of thing.
 
-The hero says "One team. Three ways to *build*." The bars of light fall from the letters into each card and build a person at work and the thing they are making. It is the same person every time, with the same body, scale and gestures, so the three cards read as one team with three outputs. The film idea of an engineer handling floating work with their hands is used **for the gesture only**. Nothing here imitates a film's look: there are no blue glass HUDs, no glow, no costume, no character and no likeness. It is all the page's own engraved hairlines.
+The hero says "One team. Three ways to *build*." The first time a card comes into view, the bars of light fall from the letters and engrave a scene into it. From then on, each card plays **a short scripted scene on a loop**: the same vague human presence makes that arm's kind of thing. **Nothing answers the cursor** (the founder's decision after v2; section 14). The work carries the story; the person is a presence beside it.
 
-| Arm | The person | The work | The cursor (their hand) |
-| --- | --- | --- | --- |
-| **Labs** | Stands at a workbench, a drone floating over it | A **quadcopter** in exploded view: frame, four motors, four propellers (blades in rotor discs with guards), flight-controller board, battery, camera | The hand pulls it further apart and turns it. The two parts nearest the hand lift and name themselves: `motor`, `propeller`, `flight controller`, `battery`, `camera`, `frame` |
-| **Studio** | Stands in front of three floating screens | **A phone** with an app layout, **a dashboard** with a bar chart, **an AI chat panel** with message bubbles. Shapes and bars only, never words or numbers | The hand moves the screens. Panels near it lift; the one under it follows (rubber-banded) and settles back into the layout when the hand moves away. Touching the chat grows a new bubble in |
-| **Robotics** | Stands beside the wall, directing the robot | The concept finishing robot works the wall from rough to finished (v1, kept), labelled **Concept** | The person points; the robot plans its pad to the spot on the wall under the cursor and finishes a strip there |
+| Card | The scene (one loop) | The key beat (also the still and the reduced-motion frame) |
+| --- | --- | --- |
+| **Labs** (12.0 s) | Seated at a bench, the person plugs a jumper wire onto a small single-board computer's header. The board's LED comes on, and the laptop it's cabled to comes alive: a terminal scrolling, columns of 1s and 0s flipping, a progress bar filling to done. They lean back, then reach in to rewire | The laptop screen alive, the wire in hand (3.4 s) |
+| **Studio** (13.2 s) | Standing at a floating wireframe screen, with a gesture the person makes code appear out of thin air between their hands; a second gesture condenses it into a component (a card), which they place into the wireframe's next empty slot. Three components fill three slots, then the wireframe clears | The second component arriving in its slot, the person mid-push (7.22 s) |
+| **Robotics** (12.6 s) | Holding a tablet, the person taps it; the concept robot rolls one strip along the wall and sands it from rough to smooth, bottom to top, throwing dust; it retracts; the next tap. Labelled **Concept** | The robot mid-strip, dust falling, the tablet raised (7.1 s) |
 
-Robotics has two variants in the prototype, **with the person** (default; all three cards share one figure, which is the point) and **robot only** (v1's grammar: the cursor marks the spot). The founder chooses (section 19).
-
-What a visitor should name in two seconds, from a still at 1440 or 390 (prompt 08): Labs, "a drone being taken apart"; Studio, "someone arranging app screens"; Robotics, "a robot finishing a wall". The cold test (section 14) now checks this, plus what the person is doing.
+What a visitor should take from a still at 1440 or 390, in two seconds: Labs, "someone building and testing hardware"; Studio, "someone building an app screen from code"; Robotics, "a robot finishing a wall, directed by a person". The cold test (section 13) checks this.
 
 ## 2. Where the works live
 
@@ -35,7 +33,7 @@ What a visitor should name in two seconds, from a still at 1440 or 390 (prompt 0
   Scene layouts are authored for each frame width: the same parts, re-spaced, never scaled down (a scaled engraving changes its line period).
 - **The card stays one link** with the accessible name it has now ("Enter Labs, …, labs.morad.com"). The band, the canvas, every label and the Concept tag are `aria-hidden`, have no tab stop and never take pointer events away from the link (`pointer-events: none`; the pointer is read from the link).
 
-**The person's lane.** In every card the person stands on the left of the band, with their root inside a lane about 50 units wide (`home` at the band's left edge + 40–50 units). The work owns the middle and right. The person may lean and step inside the lane, never out of it, so they never stand in front of the work's key part (section 5).
+**The person's place.** In every card the person stands or sits on the left of the band. The work owns the middle and right: the laptop screen, the wireframe, the wall strip. The person is drawn a little lower in tone than the work.
 
 ## 3. The line language
 
@@ -56,12 +54,14 @@ The same bars, period and ink as the wordmark and the falling light. Every value
 
 **The geometry rule this language imposes** (found in the mockups): the hairlines are vertical, so a thin horizontal stroke breaks into a row of dots. Every stroke that must read as a line is vertical, at 45°, or at least 3.6 units thick. Studio's workflow edges are routed straight or at 45° for this reason, and Labs' traces at 45°.
 
-**v2 additions.**
+**Additions from v2 and v3**
 
-- **The person is solid, the floating work is projected.** The person (and the bench, the wall and the robot, which are real objects) draws at the normal line weight. The drone and the screens draw **thinner and brighter**: the mask's g channel now carries a line weight (`LinesParams.weight`, added to `@morad/render` in this prompt). 0.5 is the normal line; the floating work uses 0.22, which gives about 0.6 of the width and 1.2 times the brightness. "Projected" versus "solid" reads without any glow.
-- **The person's tone:** body 0.36 (ambient 0.72), plus a contour term `0.62 · (1 − |N·V|)^2.2`, so the silhouette has a stronger edge where it meets the ground and where an arm crosses the body. That is the "vague outline": a presence drawn in the same lines, with no face detail.
+- **Solid versus projected.** The bench, the board, the laptop, the wall and the robot draw at the normal line weight. Floating, "projected" things draw thinner and brighter: the wireframe, the code and the components. This uses `LinesParams.weight`; the mask's g channel carries the weight, 0.5 for normal and 0.22 for projected.
+- **The person** (v3) is filled at tone 0.40, a little below the work. The tone rises over 3.5 cm inside the edge, so the contour is softer than the fill.
+- **The knockout.** A 4 cm ring around the person has no mask coverage, so the card's ground shows through. It is a thin dark gap that separates the figure from anything engraved behind it, such as the Robotics wall. This is the classic engraver's device; without it the figure's lines and the wall's lines run together.
+- **Screens are texture, not content.** Terminal lines, code and interface parts are bars and blocks at least one line period wide (3.6–4.4 px). Finer detail breaks into noise. Binary is drawn as tall marks (1) and short pairs (0), because a glyph at 4 px per line would not read.
 
-## 4. How the lines enter the card and become the work
+## 4. How the lines enter the card
 
 The constraint from the founder's note in prompt 05: the light is never drawn over the card's text, and never over the built work at rest.
 
@@ -78,99 +78,103 @@ The constraint from the founder's note in prompt 05: the light is never drawn ov
 3. **They turn into the object.** Each part is revealed by its nearest column: its hairlines light one after another, outward from that column (sideways only, at the rate the schedule gives), and as each hairline crosses the part it takes the part's tone. The columns are drawn first and the parts overwrite them, so free light is never drawn over a part, even mid-build.
 4. **They leave.** Once the first structure (the board, the window frame, the wall) is engraved, the columns fade to nothing over 600 ms (Labs 1.4–2.0 s, Studio 1.6–2.2 s, Robotics 1.5–2.1 s). **At rest there is no free light in the band**: every bar left is the work's own engraving.
 
-In v2, the solid things (the person, the bench or wall) engrave first from the nearest column (0.4–1.3 s); the work arrives after (from 0.9 s).
+**In v3** this happens **once**, the first time each card is at least 20% in view. The columns fall (0–0.6 s), the scene's opening frame engraves outward from the nearest column (0.4–1.4 s), the light leaves (1.2–1.8 s), and then the loop runs from its start. It never replays.
 
-## 5. One interaction grammar, the same in every card
+## 5. The three scenes
 
-Every card runs the same hand controller (`scripts/mockups/the-works/v2/figure.js`) with the same constants. Only the work's answer differs.
+Each scene is a pure function of loop time: every frame is computed from t alone, with no state carried between frames. That is what makes the loops seamless (the first and last frames are the same), lets them be offset in phase, and lets Stop motion and reduced motion jump to the key beat. The three loops run 12.0, 13.2 and 12.6 s and start at phases 0, 4.4 and 10.1 s, so they never move in step. (At 8.1, Robotics' 4.2 s strip and Studio's 4.0 s component lined up and the two pushed in unison; section 17.)
 
-| | Behaviour | Value |
+### Labs: wiring a board (12.0 s)
+
+Props are 3D, at "hero scale" so they read at 240 px: the single-board computer is 2.4 times the size of a real one and sits forward of the person's torso, and the laptop has a 76 cm screen. Both are generic: no logos, no brand shapes, no port layout copied from a real product.
+
+| t (s) | The person | The board | The laptop screen |
+| --- | --- | --- | --- |
+| 0.0 | Seated, leaning in; the near hand holds the jumper wire over the header | LED off | Idle: a blinking cursor block |
+| 0.0–0.7 | The hand moves down: plugs the wire on | The wire's end meets the pin (0.65) | |
+| 0.75–1.05 | Holds | **LED on** (Labs Blue, with a halo); a Labs Blue pulse runs the cable to the laptop, so cause and effect read | |
+| 1.0–1.4 | Holds; the head lifts toward the screen (2.0) | | **Wakes** (fades up) |
+| 1.4–7.8 | Holds the wire to 4.4, then both hands rest on the bench, watching | | **Alive:** the terminal scrolls (34 lines; prompt marks in the accent; indentation in steps of 2.8 cm); four columns of bits flip at 6 Hz; the progress bar fills from 2.0 to 7.6 |
+| 7.6–8.1 | | | **Done:** the bar full, a short accent flash |
+| 8.6–9.8 | **Leans back** for a beat, hands to the lap | | Holds the done state |
+| 10.4–10.6 | Leans in; the hand takes the wire off (unplug) | **LED off** | Sleeps (10.4–11.0) |
+| 11.3–12.0 | Back to the opening pose, wire in hand | | Idle cursor |
+
+### Studio: from code to component (13.2 s)
+
+The wireframe (168 × 104 cm, floating, turned 10° toward the person) has a header bar and three empty slots, drawn as outlines; their horizontal edges break into dots, which reads as a wireframe. A component is a card with an image block (and a round mark), two text bars and a button. There are no words and no real product's layout.
+
+Each component takes 4.0 s; component c starts at 4c:
+
+| t in the cycle (s) | The person | The code and the component |
 | --- | --- | --- |
-| **No cursor** | The work builds once when the band is first ≥ 50% in view (≥ 60% on touch). The person performs **one demonstration** during the build, driven by a scripted cursor through the *same* controller, then holds a calm pose | Build ends ≤ 4.9 s; demo Labs 1.9–4.0 s, Studio 2.25–4.3 s (offset so the two don't move in unison), Robotics 1.3–2.3 s |
-| **Cursor arrives** | The person turns toward it, and their hand goes to it. The first visible change is on the first frame | measured: the band changes on the first 16.7 ms step in all three cards (`the-works-v2-perf.json`) |
-| **Hand follow** | Critically damped filter on the hand target, per axis, closed form (exact at any dt). A moving cursor is trailed by 2/ω | ω = 20 rad/s → **100 ms** lag, no overshoot (not floaty) |
-| **Turn** | Body yaw toward the cursor, kept 3/4 (40°–72° from the camera) so the body stays readable | ω = 12 rad/s |
-| **Reach** | Two-bone IK (shoulder, elbow, wrist), elbow pole down and out; the elbow never hyperextends; the reaching arm is the one nearer the camera | upper arm 30, forearm 26, hand 7 units (cm) |
-| **Out of reach** | First **lean** (only for what the arm can't reach standing), then **step** within the lane (one foot at a time, 0.3 s per step, 7 cm lift, a dead zone so small moves don't walk). Past that, the arm straightens toward the cursor and **points** (index finger out). Never stretched | lean ≤ 15°, ω 10; step ω 5.5; point when the target is ≥ 0.96 of reach |
-| **The work answers** | The filtered hand target, so the work and the hand share one lag (when the hand points, the work answers the point) | section 7 per card |
-| **Cursor leaves** | The arm lowers and the work settles | arm ω 8 (within 1% in 0.83 s); work ω 7 (Labs, Studio) or the planner's retract and park (Robotics, ≤ 1.1 s). **All under 1.2 s** |
-| **Over the card's text** | The cursor is over the card but above the band: the person turns toward it and raises the hand to the band's top edge (nothing is drawn above the band) | y clamped to 8 px inside the band |
-| **Reduced motion** | No build: the finished state, identical to the still. Hover is a single-frame cut to the "hand at the cursor" pose with the work's answer applied; leaving cuts back | no interpolation |
-| **Touch** | The build plays once, then holds. No hover. A tap navigates | |
-| **Clicks** | Always navigate. Nothing in the band is focusable; the canvas is `pointer-events: none` and the pointer is read from the link | unchanged |
+| 0.0 | At rest, arms down | |
+| 0.0–0.7 | **Gesture 1:** the hands rise and open, one above the other, in front of the chest | |
+| 0.75–1.9 | The hands spread a little | **Code appears** line by line between the hands: 7 lines, real structure (an opening line with a bracket mark, nested lines indented one and two levels, closing bracket lines), no readable words |
+| 1.9–2.35 | **Gesture 2:** the hands squeeze together | **Condenses** (2.0–2.5): the code shrinks and the component card forms in its place (2.2–2.6) |
+| 2.35–3.3 | **Places it:** the near arm pushes toward the slot | The card flies to the next empty slot on a slight arc (2.75–3.3); the slot fills with a short Studio Coral flash |
+| 3.3–4.0 | Back to rest | |
 
-**The person never covers the work's key part:** the lane keeps the body on the left; only the hand and forearm enter the work's area, and they are drawn in front of it as a person's hand would be.
+After the third component (12.0 s), the filled slots fade out from 12.1 to 12.9 and the wireframe is empty again at 13.2, so the loop closes.
+
+### Robotics: a strip at a time (12.6 s)
+
+The robot, its kinematics and its invariants are v1's (section 9). The wall's rough plaster repeats every 100 cm, which is three strips of 33.3 cm. The view travels with the robot, so the wall slides by as it rolls, and after three strips the picture is exactly the first frame again.
+
+Each strip takes 4.2 s; strip s starts at 4.2s:
+
+| t in the strip (s) | The person | The robot | The wall |
+| --- | --- | --- | --- |
+| 0.0–0.4 | **Taps the tablet** (the near hand), tablet raised at the chest, looking down at it | Parked | |
+| 0.4–1.6 | Looks up at the robot; takes a step as the view travels | **Rolls** one strip along (the wall slides by, the base bobs slightly) | The finished part moves right with the wall |
+| 1.6–2.0 | Watches | The arm reaches to the strip's foot | |
+| 2.0–3.7 | Watches, the tablet raised | **Sands the strip** bottom to top (30 → 152 cm), the pad vibrating ±1.4 cm at 7 Hz; dust is thrown off the pad and falls (68 motes per strip, each alive for 0.85 s, brightest at birth) | Under the pad, rough (hairlines broken into short dashes, never solid gaps) becomes finished (continuous, even hairlines at twice the wall's tone) |
+| 3.7–4.2 | Lowers the gaze to the tablet | Retracts 12 cm off the wall, then parks | The strip is done |
+
+The tablet is drawn at 1.8 times real size, like the other props. Its screen shows the wall as a row of cells: done ones filled, and the current one in Robotics Yellow, which lights fully on the tap, with a bar that pulses. The wall stops at 170 cm, so there is ground above it and the robot's upper arm reads against it. The person's knockout is 7 cm here (4 cm elsewhere), because the wall is engraved behind them. The **Concept** label stays.
 
 ## 6. The figure
 
-- **What it is:** a vague outline of a person, engraved: head, neck, chest, hips, upper arms, forearms, hands, thighs, shins, feet. Plain work clothes (straight trousers, a boxy jacket), no face detail, no hair styling, no gendered shape. 175 units (cm) tall, about 190 CSS px in the 240 px band.
-- **How it's made: in code, our own work, no asset.** Seventeen joints drive rigid, tapered capsules and ellipsoids (lathe meshes) that overlap at the joints. No CC0 mannequin and no Blender export is needed, so there is no licence question (`docs/archive/creatures/08-creature-assets.md` rules are met by construction).
-- **Why no skinning:** at the band's scale the figure is about 10 hairlines wide at the shoulders and 2–3 across an arm. What skinning adds (the skin bending smoothly at elbow, shoulder and knee) spans less than one hairline, so overlapping rigid segments draw the same picture. See section 9.
-- **Motion:** procedural. IK for the reaching arm and both legs, the lean, the steps and the turn (section 5), plus the authored poses that matter at this scale: **rest** (arms hanging, 3/4 facing the work), **reach**, **point**, **lean**. Pinch, pull-apart and rotate are below the resolution of a 4 px line (a hand is about 7 px long), so the work carries them: the drone comes apart and turns, the screen follows. The cursor is one hand, so the demonstrations are one-handed.
-- **Readability test (silhouette alone, first):** `screens/the-works-v2-figure-silhouette-1440.png` and `-390.png`: rest, reach, point (out of reach), lean and step, reach low, turned to the other side. Each reads as a person at a glance at 1440 and on a 390 phone (3 px period). The reaching forearm, being near-horizontal, engraves as a row of short vertical dashes; it still reads as an arm because the hand and shoulder anchor it.
+- **A presence, not a character:** one soft-edged silhouette, filled by the striation lines and softer at its edge, with the knockout around it. The legs blend with each other more tightly (4.5 cm) than the body (9 cm), and stand slightly apart (hips ±5°), so a standing figure keeps two legs rather than one column.
+  - No joints, no limb segments and no anatomy.
+  - Mitten hands, the head a soft oval, no face, no clothing detail, no gendered styling.
+- **The same figure in all three cards.** It sits in Labs and stands in Studio and Robotics. Labs frames it a little closer (camera 455 units away instead of 568), so the bench and the laptop read; the shape is the same.
+- **It moves like a person.** Authored key poses with eased in-betweens (smootherstep), small idle breathing (a period dividing the loop, about 4.2 s; lean ±0.6°, head ±0.8°) and a slow weight shift (±0.8 cm over the loop). Both are periodic in the loop, so they never break the seam. A gesture is the whole silhouette changing shape.
+- **Never the focus.** It sits to one side, at tone 0.40, under the work's 0.5–0.95.
 
-## 7. The three works
+## 7. How the figure is built: the technique decision (and the engine)
 
-Times are seconds from the moment the build starts. Every schedule ends at **4.9 s or earlier**. Units are cm. All three cards use **one camera**: fov 22°, 568 units away, 8° elevation, −12° yaw, looking at y = 80. Robotics turns it to −28° yaw and 10° elevation, at the same distance, so the arm's reach toward the wall shows (the person stays the same size).
+**Decision: 2D authored silhouettes, morphing between key poses, drawn into the engraving's mask as a signed distance field. The props stay 3D.**
 
-### Labs: the drone
+The figure is a smooth union (polynomial smooth-min, blend radius 9 cm) of 15 tapered capsules on a small 2D pose: torso, an oval head through the neck, two arms ending in mittens, two legs. The union is evaluated per pixel on a quad in the figure's plane inside the 3D scene, so the props occlude it and are occluded by it correctly. A pose is a handful of angles (lean, head, shoulders, elbows, hips, knees); where a hand must touch a prop (the header, the tablet), it is a hand target solved by two-bone IK in 2D. In-betweens interpolate the pose, never the drawn shape, so the silhouette stays continuous at every frame. Code: `scripts/mockups/the-works/v3/figure2d.js`.
 
-- **Model:** an X frame (centre plate and four arms on the diagonals), four motor bells, four two-blade propellers each inside a rotor disc with a thin guard ring, a flight-controller board with a chip, a battery on top, a camera with a lens at the front. Generic, with no markings or brand shape. Scale 1.0, floating just above the bench; tilted 80° toward the viewer, so the X and the four rotor circles (the shape everyone knows as "a drone") face the camera. (64° in the first pass read as "a molecule model or a desk fan"; section 18.)
-- **The bench:** a top at 86 cm and four legs with a stretcher, solid, tone 0.2.
-- **Exploded view:** each part moves along its own direction by `explode · dir` (propellers up 36 and out 4; motors up 17 and out 7; battery up 32; board up 14; camera forward 20). At rest `explode = 0.18`: the still says "drone" first and "taken apart" second (0.34 read as a cluster of paddles).
-- **Build:** the light falls 0–0.6; the bench and person engrave 0.4–1.3; the parts arrive in order (frame, motors, propellers, board, battery, camera) 0.9–2.5, each dropping 18 units on `--ease-out`; the light leaves 1.4–2.0; **demonstration** 1.9–4.0: the hand reaches in, pulls the drone apart (explode toward 1.0) and turns it, rests on a motor (its label shows), and lowers; the drone settles to the rest explode.
-- **Hover:** `explode = clamp(1.25 − d / 120 px, rest, 1)` where d is the hand's distance from the drone's centre; yaw follows the hand's horizontal offset (±38°). The two parts nearest the hand (Gaussian, σ 26 px) lift 9 units along their direction, brighten 25% and mix 35% toward Labs Blue (kept low so it never reads as a tinted hologram); each names itself in Geist Mono 11 px, Soft Ink, above the part (no duplicate names, labels at least 16 px apart). Springs ω 9 in, ω 7 out.
+**Evidence** (`screens/the-works-v3-technique.mp4` and `the-works-v3-technique-1440.png`: the same 4 s reach, at card size, three ways):
 
-### Studio: the screens
-
-- **Model:** three rounded panels, each an outline (tone 0.82), a dark screen (0.16), and content at two tones (0.48 and 0.86). They turn 10° toward the person.
-  - **Phone** (42 × 84): speaker slit, header block, three list rows (avatar circle and two bars), tab bar, home bar.
-  - **Dashboard** (118 × 78): sidebar, three tiles each with a bar, an eight-bar chart on a baseline. The bars are shapes, not data: no axis, no values.
-  - **Chat** (58 × 82): header, alternating left and right bubbles, the input with a send button.
-  - Nothing has words, numbers, logos or a real product's layout. They are line drawings of screens, not screenshots (section 16, issue 4).
-- **Build:** the light falls 0–0.6; the person engraves 0.4–1.2; the panels snap in from 22 units toward the viewer, 0.9 + 0.12·i over 260 ms; content 1.35 + 0.1·i over 300 ms; the light leaves 1.4–2.0; **demonstration** 2.25–4.3: the hand takes the phone, moves it (it follows, then settles), then touches the chat, and a new bubble grows in.
-- **Hover:** the panel under the hand (front first, +4 px) is held: it lifts 16 units toward the viewer, tilts 6°, brightens 20% and mixes 45% toward Studio Coral. It follows the hand rubber-banded to 40 units from its slot, and lets go past 70. Other panels lift up to 35% with the hand's proximity (40 px falloff). Leaving: everything springs home (ω 7). **Touching the chat** (the hand entering it, at most once per 0.7 s) adds a bubble at the foot that grows over 240 ms and pushes the others up; the oldest leave at the top.
-
-### Robotics: the robot and the wall (Concept)
-
-- **Model, kinematics and planner:** as v1 (the robot) and section 10 (its invariants). The wall is now **partial**: it ends just past the robot, so the robot's upper body reads against the card's own ground, and with the person it starts 56 units right of them, so there is floor between the person and the wall.
-- **Rough to finished (fixed per prompt 08):** rough plaster is now **patches**: world-space value noise at low frequency (0.08 × 0.045 and 0.19 × 0.1 per unit, weights 0.65 / 0.35). Below 0.36 the plaster is **absent** (the hairline breaks for a patch, not a pixel); above it the line's tone varies gently. (A 0.47 threshold read as stains or mould; section 18.) Finished wall is continuous, even hairlines at 1.9 times the wall's tone (0.2). At card size, rough reads as mottled patches and finished as clean strips (`the-works-v2-rest-*.png`).
-- **The person (variant "person"):** stands at the wall's left end (lane 30 units). Build demonstration 1.3–2.3: they point at the first strip's start, then lower the arm while the robot works.
-- **Build:** as v1: the light falls 0–0.6; the wall engraves 0.4–1.2; the robot 0.8–1.6; three passes 1.7–4.4; retract and park 4.4–4.9; the **Concept** label from 1.6.
-- **Hover (after the build):** the spot on the wall under the cursor, clamped to the worked area, is the target. **The worked area starts 96 units clear of the person**, so neither the robot nor the target mark ever comes near them, wherever the cursor is (the first pass let the pad reach the person's hip; section 18). The person's hand goes to the cursor, so within reach they indicate the spot and beyond it they point at it. A ring mark (5.5 units, 50% Robotics Yellow) shows the spot. After the cursor has rested 120 ms, the planner retracts 12 units along the wall normal (0.14 s), transits in joint space (0.22–0.8 s at the joint speed limits), approaches (0.16 s), and the finished strip grows under the pad over 0.6 s. Leaving: retract and park (≤ 1.1 s). Finished strips stay for the life of the page (the last nine).
-- **Robot only (variant "solo"):** the same, without the figure. The wall starts further left.
-
-## 8. Motion rules
-
-- **Builds once,** when the band is ≥ 50% in view (60% on touch), once per page load; never replays on scroll, hover or resize.
-- **The ready gate:** as v1: if the surface isn't ready within 600 ms of the threshold, the band shows the finished still and there is no late build.
-- **Within 5 s, then still:** every schedule ends by 4.9 s, including the demonstrations. Afterwards the loop stops; only hover draws, and the loop stops again once everything has settled (all springs within 0.1 px / 0.1°).
-- **Off screen mid-build:** pauses and resumes; never restarts.
-- **Hover is hover only:** `@media (hover: hover) and (pointer: fine)`. Keyboard focus moves nothing in the work.
-- **Curves:** `--ease-out` for every arrival; critically damped springs for everything the hand drives (no overshoot, so nothing wobbles); the planner's eased segments for the robot.
-- **Flashes:** nothing brightens more than 3 times a second.
-- **Reduced motion:** section 5.
-- **Stop motion (WCAG 2.2.2):** decided in v1 and unchanged: nothing moves on its own for more than 5 s, so no pause control is required once the works ship.
-
-## 9. Engine: decided again, with numbers (revisits v1 section 7)
-
-v1 chose raw WebGL2 and wrote down what would reverse it: "a work that needs skinned or deforming meshes". A rigged person looked like exactly that, so the decision was re-run with measurements.
-
-**Decision: stay on raw WebGL2 through `@morad/render`. The person is rigid segments on a skeleton, with no skinning, no three.js and no asset.**
-
-| | three.js feeding the lines pass | Raw WebGL2, GPU skinning | **Raw WebGL2, rigid segments (chosen)** |
+| | 2D silhouette, morphing (**chosen**) | v2: 3D rigid segments + IK | v2 softened (no contour, low tone) |
 | --- | --- | --- | --- |
-| JS on **touch** (the hero loads no WebGL there today) | **135.8 KB gz** minified for the skinning subset (`WebGLRenderer`, `SkinnedMesh`, `Skeleton`, `Bone`, `ShaderMaterial`, `WebGLRenderTarget`); **159.5 KB gz** with `GLTFLoader`. Measured with Vite 8 (Rolldown) from `three@0.187.0` | about 4 KB gz more than chosen (skinning shader and a small glTF reader), estimated | **5.4 KB gz** for the figure with its IK and meshes; **19.7 KB gz** for the whole prototype (`@morad/render`, the figure, all three scenes, the runner). Measured, minified |
-| Asset | a rigged mannequin glb: about 20–50 KB with meshopt (estimate), plus the licence check | the same asset | **none** |
-| JS on desktop | three is already in the hero's WebGL chunk (242.5 KB gz); the works would add the loader and asset (about 25 KB + asset), *if* they share the chunk | as chosen + asset | as touch: 19.7 KB gz |
-| GL state | each card needs a three renderer and `resetState()` around every `LinesPass` draw; three renderers for three cards, plus the hero's | one owner | one owner |
-| What the picture gains | smooth skin at the joints | the same | nothing visible: a joint's bend is under one hairline at 190 px tall (section 6) |
-| Per-frame CPU (three cards at once, real time, 1440 @2× on this laptop's Intel Arc 140T, real mouse input) | | | **p50 0.6 ms, p95 1.1 ms** at 1× CPU; **p50 5.4 ms, p95 11.6 ms** at 4× CPU throttle (a mid-range-phone stand-in). The prototype allocates matrices every frame and rebuilds its label DOM every frame; the build removes both, and the budget (section 12) stays |
+| Reads as | one soft human form | a jointed figure: a shoulder ball, knee and hip bumps, a band at every joint | still jointed: the segments show through the fill |
+| Joints visible | no (the 9 cm blend is larger than any joint) | yes | yes |
+| A gesture is | the whole shape flowing | limbs rotating at joints | limbs rotating at joints |
+| Cost | one quad per figure; about 3 KB of code | 15 meshes per figure | the same |
 
-- **The robot keeps its analytic IK, planner and invariants** (section 10); none of it ever depended on the engine.
-- **What would reverse this now:** a figure drawn large enough (about 400 px or more) that skin at the joints spans several hairlines, or a figure that needs clothing folds or a face. Then GPU skinning in raw WebGL2 comes first (it keeps one GL owner); three.js only if the asset pipeline (glTF, morph targets, animation clips) becomes the main cost.
+A rigged 3D body with skinning (three.js or raw WebGL2) was not built for this test. Its silhouette at this size would be the v2 figure with smoother joints, but it would still be a modelled, anatomical body, which is exactly what the founder rejected, and it would cost v2 section 9's numbers (135.8 KB gzipped for three.js's skinning subset on touch). The 2D silhouette is the simplest technique that gives a continuous form.
 
-## 10. The robot: kinematics, planning and its invariants
+**The engine is unchanged:** raw WebGL2 through `@morad/render` (v2's decision and numbers, section 14). v3 adds a second program to the mask pass (the silhouette field). The whole v3 prototype runs on it.
+
+## 8. Running rules
+
+- **No cursor interaction in the band.** The card keeps its own hover feedback (the grid border and the card's light), and a click navigates. Nothing in the band is focusable; the canvas is `pointer-events: none`.
+- **What plays when:**
+  - A scene loops while its band is at least 20% in view.
+  - It pauses off screen and in a background tab, and resumes where it was (time only advances while it plays).
+  - Measured: 0 draws in 2 s with the bands off screen (`the-works-v3-perf.json`).
+  - Cards not hovered draw at 30 fps; the hovered card draws at 60. Time advances at the real rate either way.
+- **Stop motion** (WCAG 2.2.2) covers the loops, because they run longer than 5 s. **The control stays** (v1 had decided it could go; that is reversed). When stopped, each scene **settles to its key beat**: it moves the short way round its loop to that frame over 0.8 s on `--ease-out`, then draws nothing more. Playing again continues from the key beat. In the build the scenes join `@morad/render/motion` (`joinMotion`, with `stopping()` true while settling); the prototype follows the page's own button through its `data-motion` attribute.
+- **Reduced motion:** the key-beat frame only, drawn once. No entrance, no loop.
+- **Touch:** the same loops while in view, with the same pausing.
+- **The entrance** (section 4) plays once per card; scrolling away and back resumes the loop, never the entrance.
+
+## 9. The robot: kinematics, planning and its invariants
 
 Units are scene units ("u", the robot's concept scale; nothing on the page states a size).
 
@@ -179,7 +183,7 @@ Units are scene units ("u", the robot's concept scale; nothing on the page state
 - **IK:** closed form. Turret yaw points the arm plane at the wrist centre. Shoulder and elbow solve the planar two-link problem, elbow up preferred, then the least joint travel. Wrist pitch and yaw lay the pad flat to the wall (normal within 2°). Unreachable targets are clamped to the nearest reachable point inside the wall's worked area.
 - **Collision model:** an oriented box for the base; capsules for the mast (r 7), upper arm (6), forearm (5) and wrist (4); a box for the pad. Planes for the wall and the floor.
 - **Planner:** retract 12 u along the normal, then a synchronised trapezoidal joint-space transit to a pre-contact pose 12 u off the wall, then approach. The path is checked every 0.5° of the fastest joint (and at least every 1 ms of motion). If a segment fails, insert the park pose as a via-point and re-plan once. If that also fails, or 2 ms of compute is spent, the robot does not move and the target mark dims to 40%.
-- **Invariants** (`node:test`, no GL; 10,000 seeded random targets and 1,000 seeded pointer paths, plus every schedule of section 7):
+- **Invariants** (`node:test`, no GL; 10,000 seeded random targets and 1,000 seeded pointer paths, plus the Robotics script of section 5):
   1. No link other than the pad is ever closer than 2 u to the wall; the wrist no closer than 1 u. The pad reaches 0 only in contact, and never goes past the wall.
   2. No non-adjacent pair of links is ever closer than 1.5 u. Nothing goes below the floor.
   3. Every joint stays inside its limits, speeds and accelerations, sampled at 1 ms.
@@ -187,18 +191,18 @@ Units are scene units ("u", the robot's concept scale; nothing on the page state
   5. The finished area only ever grows, and only where the pad has touched.
   6. The schedule's three passes and the park end by 4.9 s.
 
-The prototype's planner (`v2/robotics.js`) implements retract, transit and approach only. It has no collision checks and no invariant tests; those are the build's (above).
+In v3 the robot's motions are scripted (roll, approach, a vertical pass, retract, park). The invariants above still apply to that script, and the build tests it.
 
-## 11. First paint, stills and failure
+## 10. First paint, stills and failure
 
 - **Stills:** the rest frame of each work, rendered by the live renderer itself (a `scripts/works-stills.mjs`, like the creatures' was), for each frame width × line period: 360 at 1× and 2×, 288 at 1× and 2×, 312 at 2× and 3× (the 3 px period). AVIF and WebP, picked by `<picture>` media queries, never resampled. Expect 10–25 KB each, with one per card loaded. They are regenerated whenever a work, a token it reads or the band changes, and never drawn by hand.
 - **Boot:** an inline script before first paint sets `data-works="build"` on `#arms` when a build can play (no reduced motion, WebGL2, no Save-Data). That hides the stills, so the band starts as the card's surface and the build has something to build into. Without script, with reduced motion or without WebGL2, the still shows: the finished work.
 - **Failure:** a lost context, a failed program or a missed ready gate removes `data-works` and shows the still. There is no error state.
 - **Loading:** the works chunk is fetched after the hero's entrance (1200 ms) and idle, on every device. On touch, the GL context is created only once a band is within 200 px of the viewport, so the first load does no WebGL work (the creatures' TBT lesson, archived 06 §9).
 
-In v2 the stills include the person in their rest pose.
+In v3 **the still is the key beat**, the same frame reduced motion draws.
 
-## 12. Budgets
+## 11. Budgets
 
 | | Budget |
 | --- | --- |
@@ -209,141 +213,154 @@ In v2 the stills include the person in their rest pose.
 | At rest | zero rAF, zero timers |
 | GL contexts | at most 3 for the works, plus the hero's 1 |
 
-Measured in the prototype (section 9): three cards at once at p95 1.1 ms at 1×, inside the 4 ms budget; at 4× CPU, p95 11.6 ms, outside it (and 349 frames over 20 ms in a 25 s run). The build must reach the budget on a throttled run before it ships: no per-frame allocation, the camera's inverse cached per resize, labels diffed instead of rebuilt, and the loop stopped at rest.
+**Measured in the v3 prototype** (`screens/the-works-v3-perf.json`; three loops in view, 1440 @2×, real time; Intel Arc 140T via ANGLE; the mouse resting on Studio for the middle 4 s):
 
-## 13. Accessibility
+| | normal CPU | 4× CPU throttle |
+| --- | --- | --- |
+| Main thread per frame, p95 | **0.6 ms** (inside the 4 ms budget) | **4.7 ms** (just outside it; 8.1 ms before the critique fixes) |
+| Main thread per frame, max | 1.4 ms | 10.1 ms |
+| Draws in 2 s, bands off screen | 0 | 0 |
+
+The prototype rebuilds its draw lists and matrices every frame. The build must meet the budget on a throttled run and on a real mid-range phone before it ships.
+
+## 12. Accessibility
 
 The work is decoration of a link whose name already says everything, so it is `aria-hidden` and not focusable. All three cards keep their accessible names. Labels and the Concept tag are visual only (Soft Ink on Shell Black is about 9:1). Hover never moves anything the keyboard can reach. Reduced motion: sections 5 and 8. Forced colors: the band hides, as the world did.
 
-The person is decoration like the rest of the band: `aria-hidden`, never focusable, never named.
+v3 adds no interaction. The loops obey Stop motion and reduced motion (section 8).
 
-## 14. The 10-second cold test
+## 13. The 10-second cold test
 
-The kit is in `docs/design/morad-com/09-the-works-cold-test.md`, with the one-page sheet `the-works-cold-test-sheet.html`. v2 adds question 3, "What is the person in each card doing?", and uses the v2 stimulus (`screens/the-works-v2-rest-1440.png`, video `the-works-v2-all-build.mp4`).
+The kit is `docs/design/morad-com/09-the-works-cold-test.md` with the one-page sheet `the-works-cold-test-sheet.html`. The v3 stimulus is `screens/the-works-v3-key-1440.png` (the key beats), or the video `the-works-v3-all.mp4`. It asks "What does each part of the company do?" and "What is the person doing in each card?"
 
-## 15. Replaced (v1, prompt 07)
+## 14. Replaced
 
-The founder reviewed v1's mockups and replaced two of its works, for two reasons:
+### v2: the person answering the cursor (prompt 08)
 
-1. **Consistency.** "All three cards must be interactive the same way, or none. In what he saw, only Robotics answered the cursor." (v1 gave each card a different cursor: a probe, the visitor's own pointer, a target mark.)
-2. **Readability.** "The Labs board and the Studio workflow graph beside the interface are hard to identify. A cold visitor can't tell what they are."
+The founder reviewed v2's captures and replaced it:
 
-The v1 designs, kept for the record (section numbers inside them are v1’s):
+1. **"The figure is too literal.** Its visible joints, segments and body parts make it read as a mannequin. It should be a vague human presence: a soft, continuous silhouette with no joints, no limb segments and no anatomy." (v2's critique also found it "leans mannequin or crash-test dummy".)
+2. **"Drop the cursor interactions.** They did more harm than good. Each card plays a scripted scene: what the person does is authored, not driven by the pointer." (v2's critique: the hand was at the cursor for under half of any real hover, so the idea was really "a person who gestures at your cursor", and Robotics answered later than the others.)
 
-#### v1 Labs: the board
+What v2 was, for the record. Its prototype is still runnable with `WORKS=v2 node scripts/mockups/the-works/preview.mjs`, and its captures are `screens/the-works-v2-*`.
 
-- **Model:** a two-layer board with four plated mounting holes (dark, tone 0.05), and on it a QFP microcontroller (body tone 0.62, 36 gull-wing pins), a crystal, a regulator with its tab, an electrolytic capacitor, two resistors, a ceramic capacitor and a 5-pin header. All are generic, with no markings, logos or part numbers. Hard surfaces have 0.4-unit edge bevels, so each face catches the light differently (the mockups use plain boxes). Nine traces with pads, routed at 45°.
-- **Camera:** elevation 56°, yaw −17°, fov 22°, so the board reads as a board at a glance and the chip's pins read as pins.
-- **Build schedule (a real dependency graph, played as a paused GSAP timeline seeked by the surface's clock):**
+- **The idea:** the cursor is the person's hand. Labs, a drone pulled apart, its parts naming themselves. Studio, a phone, a dashboard and a chat panel moved by the hand. Robotics, the person points and the robot plans its pad there (with a robot-only variant).
+- **The grammar:**
+  - A critically damped hand follow (ω 20 rad/s, 100 ms lag).
+  - Two-bone IK in 3D, a lean of up to 15°, steps within a lane, and pointing past reach.
+  - The arm lowers on leave (ω 8); reduced motion cut to the "hand at the cursor" pose.
+- **The figure:** 17 joints driving rigid tapered capsules and ellipsoids in 3D, with a contour term.
+- **The engine decision, with numbers** (still standing):
 
-  | When | What | Depends on |
+  | Option | On touch | Notes |
   | --- | --- | --- |
-  | 0–0.6 | the light falls | |
-  | 0.4–1.3 | the board engraves outward from its nearest column | the light at the board's top edge |
-  | 1.1 + 0.16·i, for length / 120 u/s | trace i routes from its source pad; its pads appear first | the board; its source part's pad |
-  | max(2.4 + 0.3·order, last trace into its pads) + 0.42 | each part seats: drops 26 units onto its pads on `--ease-out` | **every trace to its pads is complete** |
-  | 1.4–2.0 | the light leaves | the board |
-  | ≤ 4.7 | done | |
+  | three.js, skinning subset | 135.8 KB gz | 159.5 KB gz with `GLTFLoader` |
+  | v2's figure in raw WebGL2 | 5.4 KB gz | v2's whole prototype: 19.7 KB gz |
 
-- **Hover (the probe):** over the band, a fine pointer becomes a probe: `cursor: none`, and a probe needle is drawn with its tip at the pointer (shaft rising up and to the right, tone 0.95). The part under the tip lights (hit test against its projected hull plus 6 px; topmost wins): tone ×1.3, lines 50% toward Labs Blue, 160 ms in, 200 ms out. Its label appears 22 px above its projected top, clamped 8 px inside the band: Geist Mono 400, 11 px, Soft Ink, lower case (`microcontroller`, `crystal`, `regulator`, `capacitor`, `resistor`, `header`), fading 160 / 200 ms. Each trace joined to that part carries a pulse out from it: a Gaussian brightening (sigma 9 units, +0.9 tone) at 220 units/s, repeating each `length / 220 + 0.18` s. After 5 s without pointer movement the pulse stops and the part stays lit. Leaving the band restores the normal cursor.
+  So: raw WebGL2 through `@morad/render`, with no skinning, no three.js and no asset.
+- **v2's critique:** 14/24. Its P0 (the robot's pad reaching the person) was fixed in v2. It's recorded in `.impeccable/critique/` and in git (`667b410`).
 
-#### v1 Studio: the interface, then the workflow
+### v1: three different cursors (prompt 07)
 
-- **Model:** a window plate standing upright, with a title bar, a sidebar of four bars, a header block, two cards each with three bars of "text" (bars, never letters), and one button. To its right, a five-node workflow: `in → model → out` and the branch `model → tool → check → out`. The `model` node is larger, with two concentric rings. Nothing has words, logos, icons or a real product's layout: it is clearly a line drawing of an interface, not a screenshot (see section 13, issue 3).
-- **Camera:** elevation 6°, yaw −11°: nearly frontal, like looking at a screen.
-- **Build schedule:**
+The founder replaced v1's Labs and Studio for two reasons:
 
-  | When | What |
-  | --- | --- |
-  | 0–0.6 | the light falls |
-  | 0.4–1.1 | the window frame engraves outward from its column |
-  | 1.0 + 0.09·i, 260 ms each, `--ease-out` | the six panels snap in, each from 22 units toward the viewer |
-  | 1.9–2.2 | the text bars come up |
-  | 2.1 + 0.08·i, 300 ms each | the five nodes snap in from 14 units toward the viewer |
-  | 2.4 + 0.1·i, at 140 u/s | the edges draw from their source |
-  | 3.3–4.5 | one run: a token travels `in → model → tool → check → out`, and each node brightens for 120 ms as it arrives |
-  | 1.6–2.2 | the light leaves |
+1. "All three cards must be interactive the same way, or none."
+2. "The Labs board and the Studio workflow graph beside the interface are hard to identify."
 
-- **Hover (the pointer is the visitor's):** the system pointer stays. Over the button, it presses (1.6 units back, tone ×0.8, `--dur-press` 120 ms) and releases on leaving. Over a card panel, the panel opens (height ×1.45 from its top edge, 240 ms `--ease-out`), and closes in 200 ms. Over a node, the workflow re-routes through it: the route's edges go to tone 0.72 with 40% Studio Coral, and the token runs the new route once (1.2 s), then holds at `out`. Over `model`, the route is the direct one.
+v1 was a circuit board with a probe cursor, an interface plus an AI workflow graph, and the robot with a target mark. Its full text is in git (`a524496`), and its screenshots are `screens/the-works-*` without a version tag.
 
-v1's screenshots stay in `screens/the-works-*` (without `v2`).
+## 15. Issues
 
-## 16. Issues
+### With prompts 07 and 08, still open
 
-### With prompt 07 (v1, still open)
+1. At 1440 × 900 the band sits below the fold, so the stimulus is scrolled to the cards. Whether the first screen should show the works is the founder's call.
+2. The Robotics **Concept** label is required by `PRODUCT.md`; DESIGN.md makes the exception explicit.
 
-1. At 1440 × 900 the band sits below the fold, so the stimulus is scrolled until the three cards are whole. Whether the first screen should show the works is the founder's decision.
-2. Stop motion: decided (section 8).
-3. The Robotics **Concept** label is required by `PRODUCT.md`; DESIGN.md makes the exception explicit.
+### With prompt 09
 
-### With prompt 08
+1. **"Hacker activity" and "columns of ones and zeros" at 240 px.** A glyph needs at least 3–4 line periods, and the laptop screen is about 60 px tall at 1440, so literal 1s and 0s would turn into noise. The bits are drawn as tall marks (1) and short pairs (0) in columns. The prompt allows this ("simplify until it does"); the prompt's wording suggests literal digits.
+2. **"Columns of ones and zeros"** next to a terminal is very close to the falling green code of a well-known film. The columns here **don't fall**: the cells flip in place. They are in ink and Labs Blue, never green.
+3. **"Seamless" plus "moves on" in Robotics.** A robot that finishes strip after strip can't return to its opening frame unless something resets. Here the view travels with the robot and the wall's texture repeats every three strips, so the picture loops exactly. The cost: the person walks a step with the view while the wall slides behind them, which reads as tracking. The alternative (the robot rolls back, the wall turns rough again) would be a visible cheat.
+4. **Stop motion.** v1 decided the control could go once nothing ran longer than 5 s. v3's loops do, so the control stays (prompt 09 says the same).
+5. **"Readable on a 390 px phone"** is met by scale, not by the line period: the props are drawn at "hero scale" (the board at 1.6 times real size, a 76 cm laptop screen). A literal-scale board would be about 16 px across.
+6. **"60 fps captures from real hardware."** As in v2, the videos are frame-exact renders on this machine's GPU (the Intel Arc 140T, via ANGLE), not screen recordings; real-time timing is measured separately. No phone was tested.
+7. **The prompt's "09 section 10" (budgets) and "section 7" (technique)** referred to the old numbering. In this revision they are sections 11 and 7.
 
-1. **"Their hand is where the cursor is" cannot hold everywhere.** The prompt also says "they never stretch" and "the person never covers the work's key part". In a 240 px band with a full-height person on the left, a human reach (63 cm, about 70 px) plus a 15° lean and a lane-limited step covers only the left half or so of the band. Resolution, in priority order: never cover the work > never stretch > hand at the cursor. Within reach the hand is at the cursor; beyond it the person points at it, and the work answers the cursor either way. (Alternative: crop the person at the waist and draw them twice as big. That doubles the reach in pixels, but it is a different picture and would need its own silhouette test.)
-2. **The cursor over the card's text** (above the band): the hand can't follow it there without drawing over the text, which v1's founder note forbids. The person turns toward it and reaches to the band's top edge.
-3. **"Pinch", "pull apart" and "rotate" as authored gestures** are below the band's resolution (a hand is about 7 px, under two hairlines). The work carries them instead; the cursor is one hand, so the gestures are one-handed. "Reach", "point", "lean" and "rest" are what reads.
-4. **"No fake UI" (`PRODUCT.md`).** The phone, dashboard and chat are drawn interfaces, which the rule forbids if they could pass for screenshots. They stay on the right side of it by having no words, numbers, logos or real layout, and by being line drawings. The cold test's last question should catch anyone who reads them as a real product.
-5. **"A CC0 base mannequin or one modelled in Blender"** is unnecessary at this scale (section 9); the figure is modelled in code. The Blender MCP was not available in this session in any case.
-6. **"60 fps captures from real hardware."** The videos are rendered on this machine's GPU (ANGLE on the Intel Arc 140T; Chrome chose it over the RTX 5080) with the prototype's clock stepped at exactly 1/60 s per frame, so each frame of the 60 fps file is a real 16.7 ms step. They are not screen recordings of a live run, because a recorder drops and doubles frames. Real-time frame timing is measured separately (section 9, `the-works-v2-perf.json`). No phone was tested; 4× CPU throttling stands in for one.
+## 16. The prototype and the captures
 
-## 17. The prototype and the captures
+**Run it:** `sh scripts/review/serve.sh`, then `node scripts/mockups/the-works/preview.mjs`, then open http://localhost:4320. It injects `scripts/mockups/the-works/v3/` into the running app's cards (dev only; nothing in the app changes). The three cards are at real size, side by side, looping. The page's own **Stop motion** button settles them to their key beats. Keys: **M** reduced motion, **P** stop/play, **T** the technique test. Query: `?reduced`, `?technique`.
 
-**Run it:** `sh scripts/review/serve.sh`, then `node scripts/mockups/the-works/preview.mjs`, then open http://localhost:4320. It injects `scripts/mockups/the-works/v2/` into the running app's cards (dev only, nothing in the app changes). All three cards are at real size, side by side, built on `@morad/render`, and answer the cursor. Keys: **R** replay the builds, **M** reduced motion, **T** touch (no hover), **V** Robotics with or without the person, **S** the silhouette test. Query: `?robotics=solo`, `?reduced`, `?touch`.
-
-**Captures** (`node scripts/mockups/the-works/capture-v2.mjs`), all in `docs/design/morad-com/screens/`:
+**Captures** (`node scripts/mockups/the-works/capture-v3.mjs`), all in `docs/design/morad-com/screens/`, 60 fps at 1440 @2×:
 
 | What | Files |
 | --- | --- |
-| Each card, 60 fps, 1440 @2×: the build (6 s), idle (3 s), hover (6.4 s: enter over the text, reach, wander over the work, rest, move near the person, then out of reach so they point, leave, settle), reduced motion (3.4 s: finished state, two hover cuts, leave) | `the-works-v2-{labs,studio,robotics,robotics-solo}-{build,idle,hover,reduced}.mp4` |
-| All three cards side by side: build, idle, and the same hover script in each card in turn | `the-works-v2-all-build.mp4`, `-all-idle.mp4`, `-all-hover-{labs,studio,robotics}.mp4` |
-| Stills at rest, 1440 and 390 (with full-page versions); Robotics robot-only | `the-works-v2-rest-{1440,390}.png`, `-full.png`, `-robotics-solo.png` |
-| The silhouette test | `the-works-v2-figure-silhouette-{1440,390}.png` |
-| Real-time timing and the first-frame check | `the-works-v2-perf.json` |
+| Two full loops of each card (26.4 s, each from the start of its loop) | `the-works-v3-labs-loops.mp4`, `-studio-loops.mp4`, `-robotics-loops.mp4` |
+| The three together | `the-works-v3-all.mp4` |
+| Reduced motion (the key beats, drawn once) | `the-works-v3-reduced.mp4` |
+| Stop motion settling (playing 3 s, then the page's button pressed) | `the-works-v3-stop.mp4` |
+| The technique test | `the-works-v3-technique.mp4`, `the-works-v3-technique-1440.png` |
+| Stills of the key beats, 1440 and 390 (with full pages) | `the-works-v3-key-1440.png`, `-key-390.png`, `-full.png` |
+| Real-time timing and the off-screen check | `the-works-v3-perf.json` |
 
-**What the prototype is not:** the build. It has no planner collision checks, no stills pipeline, no ready gate and no `Surface` host, it doesn't stop its loop at rest, and it allocates every frame. It is laid out to the band's width rather than to section 2's fixed frames.
+**What the prototype is not:** the build. There is no `Surface` host, no stills pipeline and no ready gate; it rebuilds draw lists every frame; and it is laid out to the band's width rather than to section 2's fixed frames.
 
-## 18. Critique of the captures
+## 17. Critique of the captures
 
-Method: dual-agent `/impeccable critique` (A: design review of the stills, the silhouette sheets and frames sampled from every video; B: the detector on the live prototype at 1440 × 900 and 390 × 844 and on `apps/morad/app/_hero`, plus browser checks). It ran on the first captures; the fixes below were then made and everything was recaptured.
+Method: dual-agent `/impeccable critique`.
 
-**Score (first pass):** 14/24 (58%, Acceptable). Four heuristics were n/a for a decorative band inside link cards (3 user control, 7 flexibility, 9 error recovery, 10 help). The scores: status 3, real world 2, consistency 2, error prevention 2, recognition 3, aesthetic 2.
+- **A (design review):** looked at the key-beat stills and at frames sampled every 0.4–0.5 s through each loop and the Stop and reduced-motion videos. It also compared each loop's last frame with its first.
+- **B (automated checks):** ran the detector on the live prototype at 1440 × 900 and 390 × 844 and on `apps/morad/app/_hero`, then checked the browser.
+
+The review ran on the first v3 captures. The fixes listed below were then made, and everything was recaptured.
+
+**Score (first pass): 15/24 (63%, Acceptable).** Four heuristics are n/a for a decorative band with no input: 5 (error prevention), 7 (flexibility), 9 (error recovery) and 10 (help). The scores: status 3, real world 2, user control 3, consistency 3, recognition 2, aesthetic 2.
 
 **The founder's four checks**
 
 | Check | Verdict (first pass) | After the fixes |
 | --- | --- | --- |
-| All three cards behave alike | **Partial.** The person behaves identically: the same hover-in, the first-frame response, the arm down about 0.6 s after leave, the same reduced-motion cut. But Robotics' *work* answers later than the other two (120 ms rest, then the planner, then a 0.6 s strip), and Labs and Studio performed the identical reach at the same moment in the build, which read as cloned | Studio's demonstration now runs 0.35 s after Labs'. Robotics' later answer stays: a robot planning is slower than a hand moving a screen, and the person's own response is the same in all three. **Open for the founder** |
-| Each work nameable at a glance | **Fail for 2 of 3.** Labs read as "a molecule model or a desk fan"; Studio passed as screens but the person didn't look like they were *arranging* them; Robotics' rough patches read as stains or mould, and at 390 the person merged into the wall | Labs now tilted 80° with rest explode 0.18: four rotor circles around a body, which reads as a quadcopter (`the-works-v2-rest-1440.png`). The wall's gaps were cut back (threshold 0.47 → 0.36) and there is floor between the person and the wall. Studio's rest pose is unchanged. **The cold test decides** |
-| The figure reads as a person | **Pass, with a caveat.** Every pose in the silhouette sheets reads as a person, not a robot or a glitch. It leans towards a mannequin or crash-test dummy (ball head, capsule limbs, a slightly sway-backed rest pose) | Unchanged. A softer neck and torso join and a straighter rest stance are the next refinement |
-| Nothing imitates a film's look | **Pass, one risk.** No glass HUD, glow or costume. The closest thing to a "hologram workshop" was the floating drone tinted 50% Labs Blue with mono labels | The tint was cut to 35% |
+| The figure reads as a person, never as a mannequin | **Partial pass.** It never reads as a mannequin or a robot: the technique test shows the 2D form has no joints, unlike v2. It drifted toward a ghost in three places. In Studio the standing legs merged into one column ("a post"). In Labs the lean-back is briefly a headless crescent. In Robotics the figure dissolved into the wall, and the wall's black blotches around the knockout read as a glitch halo | The legs blend with each other more tightly (4.5 cm) and stand apart, so two legs survive. The Robotics wall no longer has blotches: rough plaster is broken hairlines. The figure's knockout there is 7 cm. The lean-back is unchanged |
+| Each scene's story reads within one loop | **Studio passes:** "someone conjures code into cards and slots them into a web page". **Labs is partial:** "someone at a desk; their laptop runs a job"; the plug-in and LED were lost inside the torso. **Robotics is partial:** "a robot arm scrubs a wall, next to a person"; rough versus finished didn't separate, and nothing showed that the person directs it | **Labs:** the board is 2.4 times real size and forward of the torso, with a larger LED halo and a Labs Blue pulse running the cable to the laptop as it wakes. **Robotics:** finished is now twice the wall's tone, against broken rough lines. The tablet is 1.8 times real size, and its current cell lights in Robotics Yellow on the tap. **The cold test decides** |
+| Screens busy and purposeful, not noise | **Labs passes** (terminal, flipping bits, a progress bar). **Studio passes** (structured code lines, though small at about 40 px). **Robotics failed:** the tablet was a 6 px blip | The tablet is fixed as above |
+| Nothing imitates a specific film's look | **Pass.** The bits flip in place in ink and Labs Blue; nothing falls, nothing is green and there is no blue HUD. "Code between the hands" is conceptually near a well-known film's gesture interface, but nothing visual imitates it. Low risk | Unchanged |
 
-**Priority issues and what happened**
+**Other checks**
 
-1. **[P0] The robot reached into the person.** With the cursor resting on the person, the clamp let the pad reach their hip (in `robotics-reduced.mp4` at 2.0 s). For a construction-robotics company this is the worst possible picture. **Fixed:** the worked area now starts 96 units clear of the person, and the target mark stays there too. Verified with the cursor on the person.
-2. **[P1] Labs did not read as a drone.** **Fixed** as above, and labels can no longer stack (16 px minimum gap).
-3. **[P1] The Robotics wall and person didn't read.** **Partly fixed** (fewer gaps, floor between the person and the wall). The reviewer found the robot-only variant cleaner. That is the founder's choice (section 19).
-4. **[P1] Studio against "no fake UI" (`PRODUCT.md`).** The reviewer does not accept section 16 issue 4's reasoning without an explicit, recorded waiver from the founder. **Open for the founder.**
-5. **[P2] The cursor is "the hand" only within reach.** Over the hover script the hand is at the cursor for under half of the time (over the card text it reaches to the band's top; far right it points). The reviewer asks to prototype the waist-up, twice-as-large figure before the cold test, not after. **Open for the founder** (section 16, issue 1).
+- **Seamless loops: pass.** The PSNR between each loop's last and first frame is 64, 47 and 39 dB (Labs, Studio, Robotics). Ordinary frame-to-frame steps are 51, 43 and 33 dB, so the seams are invisible.
+- **The cards never in unison: failed, now fixed.** Studio's 4.0 s and Robotics' 4.2 s beats lined up (their phases were 3.7 s apart). Robotics' phase moved from 8.1 to 10.1 s.
+- **The person as focus:** in Labs the figure's mass shared focus with the laptop. The board is now larger and forward. In Studio and Robotics the work wins.
+- **Key stills alone:** Studio passed at both widths. Labs read as "a person at a laptop" (fixed as above). Robotics failed at 390 as stripes and blotches (fixed: `the-works-v3-key-390.png`).
+- **Capture bug:** the per-card loop videos started at each card's phase, not at the start of its loop. They are now recorded from each loop's start, and `-all.mp4` is recorded separately with the phases.
+- **Documentation:** DESIGN.md still said the works "build once… then hold still". Corrected, along with its Stop motion note.
 
-**Detector and browser evidence (B)**
+**Automated checks and browser (B)**
 
-- **Detector on the live page:** 4 findings at 1440 and 3 at 390. All are false positives for the band: `tiny-text` on the prototype's dev panel; `overused-font` and `italic-serif-display` on fonts pinned by the plans; `repeating-stripes-gradient` on `body`. On the hero markup: 9 design-system advisories in `Hero.module.css`, none in the band.
-- **Browser checks, at both viewports:**
-  - No console errors.
-  - Each canvas has `pointer-events: none`, sits under `aria-hidden`, and is not focusable.
-  - The card link is the only focus stop in each card.
-  - The band starts 8 px below the subdomain row in every card, and nothing drawn overlaps the card text.
-  - Labels are 9.42:1 at full opacity. They dip below 4.5:1 only while fading in or out, which is acceptable for `aria-hidden` decoration.
-- **Not run:** the live-server overlay (read-only run).
+- **Detector, live page:** 4 findings at 1440 and 3 at 390. All are false positives for the band: `tiny-text` on the prototype's dev panel; `overused-font` and `italic-serif-display` on the plans' pinned faces; `repeating-stripes-gradient` on `body`.
+- **Detector, hero markup:** 9 design-system advisories in `Hero.module.css`, none in the band.
+- **Band isolation:** no console errors at either width, nor with `?reduced`. Every canvas has `pointer-events: none`, sits under `aria-hidden`, and contains nothing focusable. Each card link is one tab stop, and the band never overlaps the card text (an 8 px gap at both widths).
+- **Running rules, all pass:**
+  - Off screen: 0 draws in 2 s.
+  - In view: about 30 fps per card.
+  - Stop motion: draws stop about 0.86 s after the press, which is the 0.8 s settle.
+  - Play: they resume.
+  - `?reduced`: 3 draws in total, one per card.
+- **Concept label:** 9.42:1 contrast.
+- **Note:** the settle runs at 60 fps rather than the 30 fps throttle. That's harmless (it lasts 0.8 s) and is left as is.
 
-**Other notes from the review**
+**Still open**
 
-- 4× CPU throttling is not a phone. `perf.json` at 4× shows frame-time spikes (the p99 and max values), so the build has to be measured on a real mid-range phone.
-- In the hover script the robot sometimes chases a wandering cursor without catching it before it moves on.
-- The silhouette sheet's "turned, other side" label overlaps the head. This is a harness-only issue.
+- The Labs lean-back crescent.
+- Studio's flying card crosses the filled first slot at about 2.6 s.
+- Labs holds almost still for its last 0.7 s.
+- Persona notes:
+  - **Sam (vestibular):** a dense striped field that slides, plus a pad vibrating at 7 Hz. Stop motion and reduced motion cover it, but the control sits far from the cards.
+  - **Casey (390, scrolling):** catches random phases. The key-beat still matters most for Casey.
+- The review asked whether one loop on first view, then settling to the key beat, would be better: it removes the WCAG 2.2.2 burden and loop fatigue. That is a founder decision (section 18).
 
-## 19. Open for the founder
+## 18. Open for the founder
 
-- **Robotics with or without the person** (section 1). Recommendation: with. The shared figure is what makes the three cards one idea, and pointing is the clearest gesture of the three.
 - The cold test's result decides whether the works are built.
-- Section 16, issue 1: hand-at-the-cursor-or-point (as built) versus a waist-up person drawn twice as large.
+- Whether the Robotics view should travel with the robot (as built) or stay fixed and let the robot leave the frame and come back.
+- Whether the props' "hero scale" (a board 1.6 times real size, a 76 cm laptop screen) is acceptable.
 - Whether the works should be in the first screen at 1440.
+- Whether each card should play one loop when first seen and then settle to its key beat. That would remove the WCAG 2.2.2 burden and loop fatigue (from the critique).
