@@ -30,7 +30,10 @@ The cards' new idea is "the works": the lines from the MORAD letters build each 
 | Prompts 03–06 | `prompts/archive/` |
 | Review captures (306 files: refs, parity, text, edges, stop, founder notes 04–05) | `docs/archive/creatures/screens/` |
 | Creature review scripts and the stills script | `archive/creatures/scripts/` (they import shared helpers such as `stepper.mjs` and `browser.mjs` from `scripts/review/`; fix those paths if you run them from here) |
-| `packages/creatures`, the stills in `apps/morad/public/creatures/`, the app wiring (`CreatureSlots`) | Removed from the app in prompt 07, part 2: the package moves to `archive/creatures/packages/creatures`, the stills to `archive/creatures/stills/` |
+| `packages/creatures` (the three creatures, the dev parity harness, the text governor `engine/text.ts` and the creature host `engine/host.ts`) | `archive/creatures/packages/creatures` (prompt 07) |
+| The generic engine files `gl.ts`, `lines.ts`, `math.ts`, `types.ts` | Live in `packages/render` (`@morad/render`), the engraving renderer; `types.ts` there keeps only the generic types. Its new `host.ts` (`Surface`) and `motion.ts` are written from the generic parts of the creature host |
+| The stills (`apps/morad/public/creatures/`) | `archive/creatures/stills/` |
+| The app wiring (`CreatureSlots.tsx`, the per-letter name, the world and still markup and CSS) | Removed in prompt 07; restore from the tag `archive/creature-polish` |
 
 ## Tags (the full history, restorable)
 
@@ -47,7 +50,7 @@ The branches `feat/creatures`, `feat/creature-worlds` and `feat/creature-polish`
 
 - **Everything as it was:** `git checkout archive/creature-polish` (or any tag above).
 - **The creatures back in the current app:**
-  1. Move `archive/creatures/packages/creatures` to `packages/creatures`.
+  1. Move `archive/creatures/packages/creatures` to `packages/creatures`, and put back its `src/engine/gl.ts`, `lines.ts`, `math.ts` and `types.ts` from `archive/creature-polish` (the copies in `packages/render` have been made generic).
   2. Move the stills back to `apps/morad/public/creatures/`.
   3. Restore `CreatureSlots` and the band styles from `archive/creature-polish`.
 - **One prototype to look at:** open `archive/creatures/experiments/worlds/<creature>/index.html` in a browser (no build step).

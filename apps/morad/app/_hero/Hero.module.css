@@ -313,7 +313,7 @@
 }
 
 /*
-  Stop motion / Play motion (06, changed after founder review): the subline's last line, in the
+  Stop motion / Play motion (prompt 05, founder review): the subline's last line, in the
   hero's mono at its 1.6 rhythm, so it reads as one more line of the statement at every width and
   moves with it. Its hit area is 44 px tall; the negative margin keeps the visual line at 20.8 px.
   Its mark is a small square (stop) or triangle (play), the size of the cards' dots. Hidden until
@@ -456,18 +456,6 @@
   overflow-wrap: anywhere;
 }
 
-/*
-  Each letter of the name is its own box, so a creature can nudge it (at most 3 px and 4 deg,
-  springing back) or light it (06, section 3). The engine sets the transform and --lit (0 to 1).
-  Lit: the letter brightens to paper and a soft glow of the arm's accent rises behind it. The
-  letter itself never takes the accent (DESIGN: no accent as a text color).
-*/
-.letter {
-  display: inline-block;
-  color: color-mix(in srgb, var(--ink) calc(100% - var(--lit, 0) * 100%), var(--paper));
-  text-shadow: 0 0 12px rgb(from var(--accent) r g b / calc(var(--lit, 0) * 0.45));
-}
-
 .about {
   max-width: 34ch;
   margin-top: var(--space-12);
@@ -477,55 +465,17 @@
 }
 
 /*
-  The creature's band (06-creature-worlds.md, section 1): the card's foot, 240 px at every width,
-  bled to its left, right and bottom edges. It draws nothing; the camera is framed in it.
+  The works band: the card's foot, bled to its left, right and bottom edges, where the arm's
+  work will be drawn (09-the-works.md). Until the works land it shows the card's surface only.
 */
-.slot {
+.band {
   display: block;
-  height: 240px;
+  height: var(--band-h, 240px);
   margin: var(--space-8) calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad));
   pointer-events: none;
 }
 
-/*
-  The arm's world fills the card, under everything else in it: the type is printed over the
-  plate. It is opaque to the card's edges (no fades): the world's darkest value is the card's
-  surface, and it darkens under the text by its own light.
-*/
-.world {
-  position: absolute;
-  z-index: -2;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-/* The still: wider and taller than any card, anchored to the card's foot and centred, so the
-   card crops it the way the live canvas frames the world (from the band's height only). */
-.still {
-  position: absolute;
-  bottom: 0;
-  /* Centred, on a whole pixel (an odd-width card would put the dense lines half a pixel off the
-     live canvas, which phases them from the same rounded centre). */
-  left: round(down, 50% - 512px, 1px);
-  width: 1024px;
-  height: 512px;
-}
-
-.still img {
-  display: block;
-  width: 1024px;
-  height: 512px;
-  -webkit-user-select: none;
-  user-select: none;
-}
-
-/* The live canvas has drawn its first frame, in the still's state: the still steps aside. */
-.world[data-live] .still {
-  visibility: hidden;
-}
-
-/* The top edge of each card catches the falling light, and the press ring: over the world. */
+/* The top edge of each card catches the falling light, and the press ring. */
 .card::after {
   content: "";
   position: absolute;
@@ -539,8 +489,8 @@
   The light that falls from the name, below each card: the same bars, under the same letter
   stems (--stems is the gradient the shafts on the wall use), shifted to this card's place under
   the name, as a short tail under the card's foot, like light under a door. Nothing of the hero's
-  light is drawn over a card's content: the card is opaque to it, the world inside is lit only by
-  its own light (06, changed after founder review). It does not brighten on hover or focus: the
+  light is drawn over a card's content: the card is opaque to it, and what the card shows is lit
+  only by its own light (prompt 05, founder review). It does not brighten on hover or focus: the
   grid border is the hover frame. It has no box.
 */
 .card::before {
@@ -646,10 +596,6 @@
 
 /* Windows high contrast: a masked background would vanish, so the name is drawn solid. */
 @media (forced-colors: active) {
-  .world {
-    display: none;
-  }
-
   .glyphs {
     forced-color-adjust: none;
     background: CanvasText;
@@ -725,7 +671,7 @@
 }
 
 /*
-  Below the desktop layout the doors stack: each is a full-width row, its creature slot
+  Below the desktop layout the doors stack: each is a full-width row, its works band
   under its text. Three columns would be too narrow to hold a subdomain on one line.
 */
 @media (max-width: 1023.98px) {

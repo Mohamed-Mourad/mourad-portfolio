@@ -1,17 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { onMotionChange, setMotion, type MotionState } from "@morad/creatures";
+import { onMotionChange, setMotion, type MotionState } from "@morad/render/motion";
 import styles from "./Hero.module.css";
 
 /*
   Stop motion / Play motion: the page's one control for motion that starts by itself and lasts
-  more than five seconds (WCAG 2.2.2). Spec: docs/design/morad-com/06-creature-worlds.md, changed
-  after founder review. Stopping sends each creature to the centre of its card by its own
-  locomotion, then everything stops; pressing again while it is stopping plays at once.
+  more than five seconds (WCAG 2.2.2). The state lives in @morad/render/motion; every live
+  surface joins it. Stopping lets each one finish and come to rest, then everything holds;
+  pressing again while it is stopping plays at once. Kept through prompt 07 with nothing yet
+  joined to it; whether the works need it is decided in docs/design/morad-com/09-the-works.md.
 
   The choice is remembered (localStorage morad:motion) and applied here, at hydration, before any
-  creature mounts. With prefers-reduced-motion and no stored choice the page starts stopped.
+  surface mounts. With prefers-reduced-motion and no stored choice the page starts stopped.
   The boot script right after it sets the stored or reduced-motion state before first paint, so
   the label is right from the start, and reveals the control (without script nothing moves, so
   there is nothing to stop). A polite status line says when motion has stopped or plays again.

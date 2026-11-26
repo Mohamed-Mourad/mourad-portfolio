@@ -1,18 +1,16 @@
 /*
   The striation-lines pass: the mask is engraved into vertical hairlines whose width follows
   tone, coloured from a five-stop ramp, with a soft bloom sampled from the mask's mip chain.
-  Two variants, exactly as the prototypes have them:
-  - "glow"   (butterfly): lines and bloom over a transparent ground.
-  - "ground" (spider, octopus): the engraving is opaque over a ground colour (uBg) where the mask
-             has coverage, so solids hide what is drawn behind them; the bloom is weighted by
-             saturation.
-  One addition (05-creatures-in-cards.md): uOrigin, the device-pixel x the line phase is
-  measured from. 0 in stage mode (as in the prototypes); the canvas centre in card mode, so the
-  still and the live canvas put every line in the same place at any width.
-  And one more (06-creature-worlds.md, section 1): the text limiter. Up to three boxes (the
-  card's name, line and subdomain row, in device px) each carry a luminance cap; world pixels
-  under a box (plus a soft 8 px edge) are brought under the cap with a soft knee. Pixels the
-  creature drew (the mask's flag attachment) are exempt. With no boxes it does nothing.
+  Two variants:
+  - "glow":   lines and bloom over a transparent ground.
+  - "ground": the engraving is opaque over a ground colour (uBg) where the mask has coverage, so
+              solids hide what is drawn behind them; the bloom is weighted by saturation.
+  uOrigin is the device-pixel x the line phase is measured from: 0 for a free-standing canvas,
+  the canvas centre in a card, so a still and the live canvas put every line in the same place at
+  any width.
+  The text limiter: up to three boxes (in device px) each carry a luminance cap; pixels under a
+  box (plus a soft edge) are brought under the cap with a soft knee. Pixels the subject drew (the
+  mask's flag attachment) are exempt. With no boxes it does nothing.
 */
 import { fullScreenTriangle, program, type MaskTarget, type Program } from "./gl";
 
@@ -69,7 +67,7 @@ export type LinesParams = {
   bg?: readonly number[];
   /** Five RGB stops, flattened (15 numbers). */
   ramp: Float32Array;
-  /** The text limiter's boxes (06, section 1), from Specimen.textCaps(); omit in stage mode. */
+  /** The text limiter's boxes; omit when no text sits over the canvas. */
   caps?: TextCaps | null;
 };
 

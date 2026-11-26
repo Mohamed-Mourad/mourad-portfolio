@@ -1,7 +1,7 @@
 /*
-  WebGL2 helpers that are identical in all three prototypes: compiling a program with its uniform
-  table, the full-screen triangle, and the mask target (an RGBA8 colour buffer with a full mip
-  chain for the bloom, plus a 16-bit depth buffer).
+  WebGL2 helpers for the engraving: compiling a program with its uniform table, the full-screen
+  triangle, and the mask target (an RGBA8 colour buffer with a full mip chain for the bloom, plus
+  a 16-bit depth buffer).
 */
 
 export type Program = {
@@ -20,7 +20,7 @@ const pending = new Set<Pending>();
  * linking. Nothing here waits for the driver: compile and link status are checked in
  * programsReady(), which the host awaits (in small slices, with KHR_parallel_shader_compile where
  * the browser has it) before the first frame. A synchronous status query would block the main
- * thread for the whole compile: hundreds of ms on a phone (06, budgets).
+ * thread for the whole compile: hundreds of ms on a phone.
  */
 export function program(gl: WebGL2RenderingContext, vs: string, fs: string, attribs?: readonly string[]): Program {
   const make = (type: number, src: string) => {
@@ -94,9 +94,9 @@ export function fullScreenTriangle(gl: WebGL2RenderingContext, location = 0): We
 }
 
 /**
- * The off-screen mask the creature is drawn into before it is engraved. Re-created on resize.
- * With `flag` it has a second colour attachment (R8, location 1): 1 where the creature (not the
- * world) is drawn, so the lines pass can keep the text limiter off the creature (06, section 1).
+ * The off-screen mask the subject is drawn into before it is engraved. Re-created on resize.
+ * With `flag` it has a second colour attachment (R8, location 1): 1 where the subject (not its
+ * surroundings) is drawn, so the lines pass can keep the text limiter off the subject.
  * Every program drawing into a flagged mask writes `layout(location=1) out vec4`.
  */
 export class MaskTarget {
@@ -165,5 +165,5 @@ export class MaskTarget {
   }
 }
 
-/** Parses "#rrggbb" into 0–1 RGB, as the prototypes' ramps do. */
+/** Parses "#rrggbb" into 0–1 RGB. */
 export const hex = (h: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(h.substring(i, i + 2), 16) / 255) as [number, number, number];

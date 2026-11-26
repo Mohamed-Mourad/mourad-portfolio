@@ -1,6 +1,6 @@
 /*
-  Math shared by every creature, ported from the prototypes in experiments/creatures/. Only what
-  is identical across all three lives here. Matrices are column-major Float32Array(16), as GL wants.
+  Small, allocation-light math for the engraving renderer. Matrices are column-major
+  Float32Array(16), as GL wants.
 */
 
 export type Vec2 = [number, number];
@@ -20,7 +20,7 @@ export const sstep = (a: number, b: number, x: number) => {
 };
 
 /**
- * Frame-rate independence. A prototype that blended by a fraction `f` per frame (tuned at
+ * Frame-rate independence. A blend by a fraction `f` per frame (tuned at
  * 60 Hz) blends by `follow60(f, dt)` per step: identical at 60 Hz, the same speed at 30 or 120.
  */
 export const follow60 = (f: number, dt: number) => 1 - Math.pow(1 - f, 60 * dt);
@@ -84,7 +84,7 @@ export const M4 = {
     const c = Math.cos(a), s = Math.sin(a);
     return m([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]);
   },
-  /** A point through the matrix with w = 1, returning all four components (the butterfly's apply). */
+  /** A point through the matrix with w = 1, returning all four components. */
   apply(a: Mat4, p: readonly number[]): Vec4 {
     const x = p[0]!, y = p[1]!, z = p[2]!;
     return [
@@ -94,7 +94,7 @@ export const M4 = {
       a[3]! * x + a[7]! * y + a[11]! * z + a[15]!,
     ];
   },
-  /** A point through the matrix with w = 1, returning x, y, z (the spider's and octopus's apply). */
+  /** A point through the matrix with w = 1, returning x, y, z. */
   apply3(a: Mat4, p: readonly number[]): Vec3 {
     const x = p[0]!, y = p[1]!, z = p[2]!;
     return [a[0]! * x + a[4]! * y + a[8]! * z + a[12]!, a[1]! * x + a[5]! * y + a[9]! * z + a[13]!, a[2]! * x + a[6]! * y + a[10]! * z + a[14]!];
@@ -131,7 +131,7 @@ export const M4 = {
   },
 };
 
-/** The prototypes' Park–Miller generator. Each creature seeds its own, so stills are repeatable. */
+/** A Park–Miller generator. Each scene seeds its own, so stills are repeatable. */
 export function prng(seed: number) {
   let s = seed;
   return () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -174,14 +174,13 @@ export class Spring {
 }
 
 /**
- * The card's band projection (06, section 1). A creature frames its camera for the band (the
- * card's bottom `bandH` px, full width), exactly as its prototype framed the card slot. The canvas
+ * The band projection. A scene frames its camera for a band (the canvas's bottom `bandH` px,
+ * full width), as if the band were the whole canvas. The canvas
  * is the whole card, `h` tall: this remaps clip-space y so the band sits at the canvas foot and
  * the same frustum continues up behind the text (y' = a·y + (a − 1)·w, a = bandH / h). With
  * bandH = h (stage mode) it is the identity.
- * `pan` (canvas CSS px, `w` the canvas width) is the frame follow of 06's founder review: a lens
- * shift, so the picture slides under the card without changing the view, the way a camera
- * operator's frame follows the animal (x right, y down). Returns bandProjection · vp.
+ * `pan` (canvas CSS px, `w` the canvas width) is a lens shift, so the picture slides under the
+ * canvas without changing the view (x right, y down). Returns bandProjection · vp.
  */
 export function bandProjection(vp: Mat4, h: number, bandH: number, pan: { x: number; y: number } = { x: 0, y: 0 }, w = 1): Mat4 {
   const a = bandH / Math.max(1, h);
