@@ -41,8 +41,8 @@ export function labs(band) {
   band.upload("bench", bench);
   const parts = droneParts();
   for (const p of parts) band.upload(`d:${p.key}`, p.mesh);
-  const D = [bx0 + (bx1 - bx0) * 0.55, 128, 4];
-  const SCALE = 1.12, TILT = 64 * DEG;
+  const D = [bx0 + (bx1 - bx0) * 0.55, 136, 4];
+  const SCALE = 1.0, TILT = 80 * DEG;
   const state = { explode: cs(0), yaw: cs(24 * DEG), lift: parts.map(() => cs(0)), restExplode: 0 };
   const droneM = (yaw) => mul(M4.T(...D), M4.rx(TILT), M4.ry(yaw), S(SCALE));
   const centre = band.toScreen(vp, D);
@@ -70,7 +70,7 @@ export function labs(band) {
       const H = target ? fig.hand.map((s) => s.x) : null;
       const hs = H ? band.toScreen(vp, H) : null;
       const near = hs ? Math.hypot(hs[0] - centre[0], hs[1] - centre[1]) : 1e9;
-      if (t > 3.0) state.restExplode = 0.34;
+      if (t > 3.0) state.restExplode = 0.18;
       const exT = hs ? clamp(1.25 - near / 120, state.restExplode, 1) : state.restExplode;
       const yawT = 24 * DEG + (hs ? clamp((hs[0] - centre[0]) / 60, -1, 1) * 38 * DEG : 0);
       const w = hs ? 14 : 7;
@@ -111,9 +111,9 @@ export function labs(band) {
         const arrive = (1 - k) * 18;
         const m = mul(M, M4.T(off[0], off[1] + arrive, off[2]));
         const tone = { frame: 0.62, battery: 0.66, fc: 0.8, camera: 0.74 }[p.key] ?? (p.key.startsWith("disc") ? 0.4 : p.kind === "propeller" ? 0.92 : 0.8);
-        draws.push({ mesh: `d:${p.key}`, m, tone: tone * Math.min(1, k * 1.6) * (1 + L * 0.25), accent: L * 0.5, ...PROJECTED });
-        if (L > 0.35 && labels.length < 2 && !labels.some((l) => l.text === p.kind)) {
-          const c = band.toScreen(vp, M4.apply3(m, partCentre(p)));
+        draws.push({ mesh: `d:${p.key}`, m, tone: tone * Math.min(1, k * 1.6) * (1 + L * 0.25), accent: L * 0.35, ...PROJECTED });
+        const c = band.toScreen(vp, M4.apply3(m, partCentre(p)));
+        if (L > 0.35 && labels.length < 2 && !labels.some((l) => l.text === p.kind || Math.abs(l.y - (c[1] - 14)) < 16)) {
           labels.push({ text: p.kind, x: c[0], y: c[1] - 14, alpha: clamp((L - 0.35) / 0.4, 0, 1) });
         }
       });

@@ -19,7 +19,7 @@ export function robotics(band, { variant = "person" } = {}) {
   const { vp, eye } = camera(W, BAND_H, { yaw: -28 * DEG, el: 10 * DEG, target: [0, 80, 0] });
   const wallZ = -70;
   const cx = -hw + (withPerson ? 0.7 : 0.62) * 2 * hw;
-  const wl = withPerson ? -hw + 66 : -hw + 18, wr = cx + 26;
+  const wl = withPerson ? -hw + 96 : -hw + 18, wr = cx + 26;
   band.upload("wall", new Mesh().box((wl + wr) / 2, 100, wallZ - 4, wr - wl, 200, 8));
   band.upload("unit", new Mesh().box(0, 0, 0, 1, 1, 1));
   band.upload("cylY", new Mesh().cyl(0, 0, 0, 1, 1, 24));
@@ -54,7 +54,7 @@ export function robotics(band, { variant = "person" } = {}) {
   ];
   const parkPt = [base[0] - 34, 122, 22];
   const park = ik(...parkPt);
-  const worked = { x0: wl + (withPerson ? 30 : 22), x1: wr - 16, y0: 30, y1: 180 };
+  const worked = { x0: wl + (withPerson ? 40 : 22), x1: wr - 16, y0: 30, y1: 180 };
   // Planner state (hover): a queue of moves from the current pose.
   const P = { q: park, cart: { x: parkPt[0], y: parkPt[1], s: parkPt[2] }, queue: [], target: null, pending: null, rest: 0, contact: 0, hoverFin: [] };
   const plan = (to) => {
@@ -199,7 +199,7 @@ export function robotics(band, { variant = "person" } = {}) {
         link(Pp.w, [Pp.tool[0], Pp.tool[1], Pp.tool[2] + PAD], 5, 0.8);
         D("unit", mul(M4.T(Pp.tool[0], Pp.tool[1], Pp.tool[2] + PAD / 2), S(stripW, 26, PAD)), contact ? 0.95 : 0.8);
       }
-      if (mark) draws.push({ mesh: "ring", tone: 1, amb: 1, m: mul(M4.T(mark[0], mark[1], wallZ + 0.8), S(3.2, 3.2, 0.6)), accent: 0.5 });
+      if (mark) draws.push({ mesh: "ring", tone: 1, amb: 1, m: mul(M4.T(mark[0], mark[1], wallZ + 0.8), S(5.5, 5.5, 0.6)), accent: 0.5 });
       const labels = t > 1.6 ? [{ text: "Concept", x: W - (W < 700 ? 16 : 24), y: BAND_H - 16, align: "right" }] : [];
       last = { vp, eye, draws, labels, columns: { front, alpha: 1 - seg(t, 1.5, 2.1) }, light: [0.55, 0.7, 0.6] };
     },

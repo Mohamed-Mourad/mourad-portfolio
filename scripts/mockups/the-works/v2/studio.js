@@ -76,13 +76,14 @@ export function studio(band) {
   };
   const P0 = band.toScreen(vp, panels[0].slot), P2 = band.toScreen(vp, panels[2].slot);
   const demo = [
-    [1.9, null],
-    [1.95, band.toScreen(vp, [home + 40, 112, handZ])],
-    [2.4, [P0[0], P0[1] + 4]],
-    [2.95, [P0[0] - 10, P0[1] - 16]],
-    [3.35, [P2[0] - 4, P2[1] + 8]],
-    [3.95, [P2[0] - 2, P2[1] + 10]],
-    [4.0, null],
+    // 0.35 s after Labs' demo, so the two cards don't move in unison.
+    [2.25, null],
+    [2.3, band.toScreen(vp, [home + 40, 112, handZ])],
+    [2.75, [P0[0], P0[1] + 4]],
+    [3.25, [P0[0] - 10, P0[1] - 16]],
+    [3.65, [P2[0] - 4, P2[1] + 8]],
+    [4.25, [P2[0] - 2, P2[1] + 10]],
+    [4.3, null],
   ];
   let last = { draws: [] };
 
