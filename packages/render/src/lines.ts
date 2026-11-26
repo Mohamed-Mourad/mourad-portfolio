@@ -8,6 +8,10 @@
   uOrigin is the device-pixel x the line phase is measured from: 0 for a free-standing canvas,
   the canvas centre in a card, so a still and the live canvas put every line in the same place at
   any width.
+  Line weight (LinesParams.weight): the mask's g channel carries a weight instead of a ramp
+  position. 0.5 is the normal line; lower is thinner and brighter (a projected, "lighter" subject
+  beside a solid one), down to 0.45 of the width and 1.4 of the brightness at 0. The ramp is then
+  read at its middle stop.
   The text limiter: up to three boxes (in device px) each carry a luminance cap; pixels under a
   box (plus a soft edge) are brought under the cap with a soft knee. Pixels the subject drew (the
   mask's flag attachment) are exempt. With no boxes it does nothing.
@@ -19,7 +23,10 @@ in vec2 p; out vec2 uv; void main(){ uv=p*0.5+0.5; gl_Position=vec4(p,0.,1.); }`
 
 const HEAD = `#version 300 es
 precision highp float; in vec2 uv; out vec4 o;
-uniform sampler2D uMask; uniform float uSpacing, uBloom, uBloomLod, uOrigin, uMaxW; uniform vec3 uInk, uBg; uniform vec3 uRamp[5];
+uniform sampler2D uMask; uniform float uSpacing, uBloom, uBloomLod, uOrigin, uMaxW; uniform int uWeight; uniform vec3 uInk, uBg; uniform vec3 uRamp[5];
+float wW(float g){ return uWeight==1 ? mix(0.45,1.,clamp(g*2.,0.,1.)) : 1.; }
+float wB(float g){ return uWeight==1 ? mix(1.4,1.,clamp(g*2.,0.,1.)) : 1.; }
+float rp(float g){ return uWeight==1 ? 0.5 : g; }
 vec3 ramp(float x){ x=clamp(x,0.,1.)*4.; int i=int(min(floor(x),3.)); return mix(uRamp[i],uRamp[i+1],smoothstep(0.,1.,x-float(i))); }
 uniform sampler2D uFlag; uniform int uHasFlag, uCaps; uniform vec4 uCapBox[3]; uniform float uCap[3], uCapSoft;
 vec3 limit(vec3 c){
@@ -36,22 +43,22 @@ vec3 limit(vec3 c){
 
 const FS_GLOW = `${HEAD}
 void main(){ vec4 m=texture(uMask,uv);
-  vec4 bl=textureLod(uMask,uv,uBloomLod); vec3 bloom=mix(uInk,ramp(bl.g),bl.b)*pow(bl.r,2.)*bl.a*uBloom;
+  vec4 bl=textureLod(uMask,uv,uBloomLod); vec3 bloom=mix(uInk,ramp(rp(bl.g)),bl.b)*pow(bl.r,2.)*bl.a*uBloom;
   if(m.a<0.004){ o=vec4(bloom,max(bloom.r,max(bloom.g,bloom.b))); return; }
   float t=pow(clamp(m.r,0.,1.),0.9);
   float d=abs(fract((gl_FragCoord.x-uOrigin)/uSpacing)-0.5)*uSpacing;
-  float line=clamp(mix(0.14,uMaxW*uSpacing,t)-d+0.5,0.,1.)*mix(0.35,1.,t);
+  float line=clamp(mix(0.14,uMaxW*uSpacing,t)*wW(m.g)-d+0.5,0.,1.)*min(1.,mix(0.35,1.,t)*wB(m.g));
   float glow=exp(-pow(d/(0.55*uSpacing),2.))*t*t*0.25;
-  vec3 col=mix(uInk,ramp(m.g),m.b)*mix(0.95,1.2,t);
+  vec3 col=mix(uInk,ramp(rp(m.g)),m.b)*mix(0.95,1.2,t);
   float i=(line+glow)*m.a; vec3 c=col*i+bloom; o=vec4(limit(min(c,vec3(1.))),min(1.,max(i,max(bloom.r,max(bloom.g,bloom.b))))); }`;
 
 const FS_GROUND = `${HEAD}
 void main(){ vec4 m=texture(uMask,uv);
-  vec4 bl=textureLod(uMask,uv,uBloomLod); vec3 bloom=mix(uInk,ramp(bl.g),bl.b)*pow(bl.r,2.)*bl.a*uBloom*bl.b;
+  vec4 bl=textureLod(uMask,uv,uBloomLod); vec3 bloom=mix(uInk,ramp(rp(bl.g)),bl.b)*pow(bl.r,2.)*bl.a*uBloom*bl.b;
   if(m.a<0.004){ o=vec4(bloom,max(bloom.r,max(bloom.g,bloom.b))); return; }
   float t=pow(clamp(m.r,0.,1.),0.9), d=abs(fract((gl_FragCoord.x-uOrigin)/uSpacing)-0.5)*uSpacing;
-  float line=clamp(mix(0.14,uMaxW*uSpacing,t)-d+0.5,0.,1.)*mix(0.35,1.,t), glow=exp(-pow(d/(0.55*uSpacing),2.))*t*t*0.25;
-  vec3 col=mix(uInk,ramp(m.g),m.b)*mix(0.95,1.2,t); float i=clamp(line+glow,0.,1.);
+  float line=clamp(mix(0.14,uMaxW*uSpacing,t)*wW(m.g)-d+0.5,0.,1.)*min(1.,mix(0.35,1.,t)*wB(m.g)), glow=exp(-pow(d/(0.55*uSpacing),2.))*t*t*0.25;
+  vec3 col=mix(uInk,ramp(rp(m.g)),m.b)*mix(0.95,1.2,t); float i=clamp(line+glow,0.,1.);
   vec3 c=mix(uBg,col,i)*m.a+bloom; float bm=max(bloom.r,max(bloom.g,bloom.b)); o=vec4(limit(min(c,vec3(1.))),min(1.,max(m.a,bm))); }`;
 
 export type LinesVariant = "glow" | "ground";
@@ -67,6 +74,8 @@ export type LinesParams = {
   ink: readonly number[];
   /** Ground colour (variant "ground" only). */
   bg?: readonly number[];
+  /** The mask's g channel is a line weight (0.5 normal, lower thinner and brighter), not a ramp position. Default false. */
+  weight?: boolean;
   /** Five RGB stops, flattened (15 numbers). */
   ramp: Float32Array;
   /** The text limiter's boxes; omit when no text sits over the canvas. */
@@ -113,6 +122,7 @@ export class LinesPass {
     gl.uniform1f(u.uBloomLod ?? null, params.bloomLod);
     gl.uniform1f(u.uOrigin ?? null, params.origin);
     gl.uniform1f(u.uMaxW ?? null, params.maxWidth ?? 0.44);
+    gl.uniform1i(u.uWeight ?? null, params.weight ? 1 : 0);
     gl.uniform3fv(u.uInk ?? null, params.ink);
     if (params.bg) gl.uniform3fv(u.uBg ?? null, params.bg);
     gl.uniform3fv(u.uRamp ?? null, params.ramp);
