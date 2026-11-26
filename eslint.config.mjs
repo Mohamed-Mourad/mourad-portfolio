@@ -11,5 +11,5 @@ export default defineConfig([
     // App Router only: there is no pages directory for this rule to read.
     rules: { "@next/next/no-html-link-for-pages": "off" },
   },
-  globalIgnores(["**/.next/**", "**/next-env.d.ts", "**/node_modules/**", ".claude/**", ".impeccable/**"]),
+  globalIgnores(["**/.next/**", "**/next-env.d.ts", "**/node_modules/**", ".claude/**", ".impeccable/**", "archive/**", "docs/archive/**", "prompts/archive/**"]),
 ]);
