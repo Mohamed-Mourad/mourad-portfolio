@@ -466,11 +466,13 @@
 
 /*
   The works band: the card's foot, bled to its left, right and bottom edges, where the arm's
-  work will be drawn (09-the-works.md). Until the works land it shows the card's surface only.
+  work will be drawn (09-the-works.md), 240 px tall then. Until the works land it shows the card's
+  surface only, so it is only as tall as the card's bottom padding needs (24 px: the subdomain row
+  then sits 32 px above the card's foot), not an empty 240 px hole (prompt 07, part 2).
 */
 .band {
   display: block;
-  height: var(--band-h, 240px);
+  height: var(--band-h, var(--space-24));
   margin: var(--space-8) calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad));
   pointer-events: none;
 }
