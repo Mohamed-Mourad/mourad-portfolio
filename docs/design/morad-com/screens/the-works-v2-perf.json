@@ -1,0 +1,41 @@
+{
+  "cpu1x": {
+    "frames": 4475,
+    "frameGapMs": {
+      "p50": 4.199999999998909,
+      "p95": 4.300000000001091,
+      "p99": 12.5,
+      "max": 79.09999999999991
+    },
+    "over20ms": 16,
+    "worksJsMsPerFrame_allThreeCards": {
+      "p50": 0.7999999523162842,
+      "p95": 2,
+      "max": 28.899999976158142
+    },
+    "refresh": 238.09523809529998
+  },
+  "cpu4x": {
+    "frames": 1539,
+    "frameGapMs": {
+      "p50": 12.5,
+      "p95": 20.899999999999636,
+      "p99": 50.099999999999454,
+      "max": 225
+    },
+    "over20ms": 125,
+    "worksJsMsPerFrame_allThreeCards": {
+      "p50": 4.200000047683716,
+      "p95": 11.099999964237213,
+      "max": 175.30000001192093
+    },
+    "refresh": 80
+  },
+  "bandChangesOnFirstFrameAfterHover": {
+    "labs": true,
+    "studio": true,
+    "robotics": true
+  },
+  "gl": "ANGLE (Intel, Intel(R) Arc(TM) 140T GPU (32GB) (0x00007D51) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "viewport": "1440x900 @2x, three cards drawing every frame (the prototype does not idle; the build stops its loop at rest)"
+}
