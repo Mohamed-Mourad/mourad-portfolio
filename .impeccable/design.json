@@ -413,36 +413,6 @@
         "name": "reduced-settle",
         "value": "300ms",
         "purpose": "Reduced motion: headline, subline and cards fade together from 0.6 opacity, with no movement."
-      },
-      {
-        "name": "creature-roam-frame",
-        "value": "31ms (30 fps)",
-        "purpose": "Creature worlds: a roaming creature draws a frame only when 31 ms or more have passed, while at least 20% of its card is in view (60% on touch). Every rate is per second, so the motion is the same in fewer frames. Hovered or focused, it runs at the display rate."
-      },
-      {
-        "name": "creature-ease-in",
-        "value": "1000ms smoothstep",
-        "purpose": "Creature worlds: the simulation's time scale rises from 0 to 1 when a world first goes live. Resuming after a pause does not ease."
-      },
-      {
-        "name": "creature-wake-hold",
-        "value": "140ms",
-        "purpose": "Creature worlds: the grid ripple leads; a hovered card's creature receives its input this long after the pointer enters. Keyboard focus has no hold."
-      },
-      {
-        "name": "creature-focus-window",
-        "value": "5000ms",
-        "purpose": "Creature worlds: keyboard focus keeps a creature awake at its focus point this long, then it roams again."
-      },
-      {
-        "name": "creature-touch-sleep",
-        "value": "20000ms",
-        "purpose": "Creature worlds, touch only: without a scroll, touch or pointer event for this long, each creature settles (6 s at most) and stops on its last frame."
-      },
-      {
-        "name": "letter-light",
-        "value": "1 - exp(-10 * t)",
-        "purpose": "Creature worlds: a lit letter brightens to Lamp Paper with the accent glowing behind it (text-shadow 0 0 12px, at most 0.45), in and out, about 0.3 s."
       }
     ],
     "breakpoints": [
@@ -512,7 +482,7 @@
       "name": "Arm card",
       "kind": "card",
       "refersTo": "arm-card",
-      "description": "A type-led door, one link per arm: name, one line (placeholder copy) and the subdomain row, printed over the arm's engraved world, which fills the card to its edges and darkens under the text by its own light (left empty in this sample; in the build it is a generated still first, then the live world, whose creature roams in the card's 240 px band). The card's light runs over it, faint until the card's foot, and 28px past its foot. Hover, focus and press here show the CSS states; in the build they also wake the canvas grid border and the creature. In the build the light is masked by the wordmark's letter-stem gradient (--stems); where that is not available, as here, the bars run the full width. Shown for Labs; set --accent to var(--studio) or var(--robotics) for the others.",
+      "description": "A type-led door, one link per arm: name, one line (placeholder copy) and the subdomain row on a flat Shell Black card. Its foot is the works band, 24 px of the card's own surface until the works land (docs/design/morad-com/09-the-works.md), then 240 px. The card's light falls only under its foot, 28px past it. Hover, focus and press here show the CSS states; in the build they also wake the canvas grid border. In the build the light is masked by the wordmark's letter-stem gradient (--stems); where that is not available, as here, the bars run the full width. Shown for Labs; set --accent to var(--studio) or var(--robotics) for the others.",
       "html": "<a class=\"ds-door\" href=\"#\" style=\"--accent: var(--labs)\"><span class=\"ds-door-name\">Labs</span><span class=\"ds-door-line\">Open-source work, design and product explorations, hardware experiments.</span><span class=\"ds-door-meta\"><span class=\"ds-door-dot\" aria-hidden=\"true\"></span><span class=\"ds-door-host\">labs.morad.com</span><span class=\"ds-door-arrow\" aria-hidden=\"true\">↗</span></span><span class=\"ds-door-slot\" aria-hidden=\"true\"></span></a>",
       "css": ".ds-door { position: relative; isolation: isolate; display: grid; width: 405px; max-width: 100%; margin-bottom: 28px; padding: var(--space-24); background: var(--bg-1); color: var(--ink); text-decoration: none; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--paper) 10%, transparent); } .ds-door::before { --ds-light: var(--paper); content: ''; position: absolute; z-index: -1; inset: 0 0 -28px; opacity: 0.22; background: repeating-linear-gradient(90deg, var(--ds-light) 0 2px, transparent 2px 4px); -webkit-mask-image: var(--stems, linear-gradient(#000, #000)), linear-gradient(180deg, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.16) 42%, #000 calc(100% - 28px), transparent); mask-image: var(--stems, linear-gradient(#000, #000)), linear-gradient(180deg, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.16) 42%, #000 calc(100% - 28px), transparent); -webkit-mask-composite: source-in; mask-composite: intersect; pointer-events: none; transition: opacity var(--dur-exit) var(--ease-out); } .ds-door-name { font: 400 3.5rem/1 var(--serif); letter-spacing: -0.02em; } .ds-door-line { max-width: 34ch; margin-top: var(--space-12); color: var(--ink-soft); font: 400 0.9375rem/1.45 var(--sans); text-wrap: balance; } .ds-door-meta { display: flex; align-items: flex-start; gap: var(--space-8); min-height: 1.25rem; margin-top: var(--space-16); } .ds-door-dot { flex: none; width: 6px; height: 6px; margin-top: calc((1.25rem - 6px) / 2); border-radius: 50%; background: var(--accent); } .ds-door-host { min-width: 0; overflow-wrap: anywhere; font: 400 0.8125rem/1.25rem var(--mono); } .ds-door-arrow { flex: none; font: 500 0.875rem/1.25rem var(--sans); transition: translate var(--dur-exit) var(--ease-out); } .ds-door-slot { height: 240px; margin: var(--space-8) calc(-1 * var(--space-24)) calc(-1 * var(--space-24)); } @media (hover: hover) and (pointer: fine) { .ds-door:hover::before { --ds-light: color-mix(in srgb, var(--paper) 70%, var(--accent)); opacity: 0.4; transition-duration: var(--dur-base); } .ds-door:hover .ds-door-arrow { translate: 2px -2px; transition-duration: var(--dur-fast); } } .ds-door:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--paper) 10%, transparent); } .ds-door:focus-visible::before { --ds-light: color-mix(in srgb, var(--paper) 70%, var(--accent)); opacity: 0.4; transition: none; } .ds-door:active { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--paper) 10%, transparent), inset 0 0 0 1px var(--accent); } .ds-door:active::before { --ds-light: color-mix(in srgb, var(--paper) 70%, var(--accent)); opacity: 0.46; } @media (prefers-reduced-motion: reduce) { .ds-door::before, .ds-door:hover::before { transition-duration: var(--dur-fast); } .ds-door-arrow, .ds-door:hover .ds-door-arrow { translate: none; } }"
     },
@@ -542,20 +512,20 @@
   ],
   "narrative": {
     "northStar": "The Name Is the Window",
-    "overview": "The page is a near-black wall. The name \"Morad\" is cut through it at the scale of a newspaper masthead, as wide as the content column, and the only light on the page is what comes through its five letters: fine vertical bars of paper-white light inside the letters, and columns of the same light falling straight down from their stems onto everything below. Under the name sits one dateline row (a sentence of links, the live time in Cairo, a Contact pill) closed by a single hairline, then one statement, then three doors standing in the falling light, one per arm.\n\nThe system is dark only (`color-scheme: dark`, no theme toggle) and deliberately sparse: one material, one hairline, three families of type. The doors are made of type: an arm's name, one line on what it does, and where the link goes. The type is printed over the arm's world, like letterpress over an engraving: an octopus's seabed for Labs, a butterfly's clearing for Studio, a spider's workbench for Robotics, engraved in the same striated light and filling the card to its edges. The creature lives in the card's foot; above it the world carries on behind the text and darkens there by its own light (the dark water, the canopy's shade, the bench lamp's falloff), never by a pasted gradient. The light that falls from the name passes through the card over the world and a little way beyond. Color is almost absent. At rest the page carries three 6 px dots of color and, as the one stated exception, the three worlds in their own palettes. An arm's color wakes only while that arm is pointed at, focused or pressed, as a border of small grid cells around its card and a warmer light inside it. The light in the name is paper-white at every moment.\n\nThe page is finished at first paint. The server-rendered HTML and CSS draw the complete lit hero, a still made of gradients and a mask, with no script; the only images are the three world stills, one per card. On desktop pointers a WebGL layer later draws the same picture in the same place and adds one thing: near the pointer, the bars of light in the name brighten and thicken. Each card's world replaces its still in the same state, in one frame, and from then on its creature roams while the card is on screen: quietly, at 30 fps, and at full rate only while its card is hovered or focused. Off screen, in a hidden tab, and on touch after 20 s without a gesture, nothing runs. Apart from the roaming creatures, when nothing is being pointed at, nothing on the page is animating.",
+    "overview": "The page is a near-black wall. The name \"Morad\" is cut through it at the scale of a newspaper masthead, as wide as the content column, and the only light on the page is what comes through its five letters: fine vertical bars of paper-white light inside the letters, and columns of the same light falling straight down from their stems onto everything below. Under the name sits one dateline row (a sentence of links, the live time in Cairo, a Contact pill) closed by a single hairline, then one statement, then three doors standing in the falling light, one per arm.\n\nThe system is dark only (`color-scheme: dark`, no theme toggle) and deliberately sparse: one material, one hairline, three families of type. The doors are made of type: an arm's name, one line on what it does, and where the link goes, on a flat Shell Black card. The light that falls from the name passes behind the cards and shows again only as a short tail under each card's foot. Color is almost absent. At rest the page carries three 6 px dots of color. An arm's color wakes only while that arm is pointed at, focused or pressed, as a border of small grid cells around its card and a warmer light under it. The light in the name is paper-white at every moment. (The creatures that once lived in the cards are archived: `archive/creatures/README.md`. Their replacement, the works, will draw each arm's work in the cards in the same striated light: `09-the-works.md`.)\n\nThe page is finished at first paint. The server-rendered HTML and CSS draw the complete lit hero, a still made of gradients and a mask, with no script and no image file. On desktop pointers a WebGL layer later draws the same picture in the same place and adds one thing: near the pointer, the bars of light in the name brighten and thicken. When nothing is being pointed at, nothing on the page is animating.",
     "keyCharacteristics": [
-      "One light source, one material: vertical bars of paper-white light, in the letters, falling from them, and passing through each card.",
+      "One light source, one material: vertical bars of paper-white light, in the letters and falling from them.",
       "A masthead, not a centered hero: name, dateline, statement, three ways in, all on one left edge.",
-      "Doors, not screens: the cards are type printed over their arm's world, and they show nothing they do not have.",
-      "Color has one job: three dots (and the worlds' own palettes) at rest, one arm awake at a time.",
+      "Doors, not screens: the cards are type, and they show nothing they do not have.",
+      "Color has one job: three dots at rest, one arm awake at a time.",
       "Serif for the name, the statement and the arm names; mono for facts; sans for the sentence nav, the card lines and actions.",
-      "Light changes; objects do not move. Nothing lifts, tilts, fills or scales except the Contact pill under a press. The creatures are the one thing alive: they roam while their card is on screen, and they answer the text only with light.",
+      "Light changes; objects do not move. Nothing lifts, tilts, fills or scales except the Contact pill under a press.",
       "Complete without JavaScript, without WebGL, and with reduced motion. Nothing runs off screen or in a hidden tab."
     ],
     "rules": [
       {
         "name": "The Three Dots Rule",
-        "body": "At rest, on a device with a hovering pointer, the only color on the page is three 6 px dots, one before each arm's subdomain, with one stated exception: each card's world carries its own palette (the octopus and its water in blue, the butterfly and its flowers in coral, the spider and its arm in yellow, each creature's ramp ending in its arm's accent). On touch there is no hover, so after a card has first come into view its grid border stays as a faint, still frame at its two lowest levels; that is the only other color a resting page may carry.",
+        "body": "At rest, on a device with a hovering pointer, the only color on the page is three 6 px dots, one before each arm's subdomain. On touch there is no hover, so after a card has first come into view its grid border stays as a faint, still frame at its two lowest levels; that is the only other color a resting page may carry.",
         "section": "colors"
       },
       {
@@ -570,7 +540,7 @@
       },
       {
         "name": "The No Text on Accent Rule",
-        "body": "No text is set on an accent ground, and no accent is used as a text color. Text is Warm Paper Ink or Soft Ink on Wall Black, Shell Black or a world held under its caps in every state; a lit letter brightens to Lamp Paper, with the accent only as the glow behind it.",
+        "body": "No text is set on an accent ground, and no accent is used as a text color. Text is Warm Paper Ink or Soft Ink on Wall Black or Shell Black in every state.",
         "section": "colors"
       },
       {
@@ -580,7 +550,7 @@
       },
       {
         "name": "The Field Cap Rule",
-        "body": "Light that falls behind text is limited so the text stays readable. In the shader the falling light is clamped to 0.17 of Lamp Paper over Wall Black; in the still the shafts are a layer at 0.13 opacity (0.2 below 1024 px). Inside a card the light is held to 16% of its strength through the upper 42% of the card, where the text sits. Under each card's text the world itself is capped, by its own light model and, as a hard ceiling, a soft-kneed limiter in its lines pass, at a luminance of 0.20 under the name, 0.05 under the line and 0.09 under the subdomain row (measured at the brightest pixel within 4 px of what the text draws); at the cap the text keeps at least 3.5:1, 5.3:1 and 6.3:1, with headroom left for the card's light drawn over the world. No text is ever placed over the lit letters of the name.",
+        "body": "Light that falls behind text is limited so the text stays readable. In the shader the falling light is clamped to 0.17 of Lamp Paper over Wall Black; in the still the shafts are a layer at 0.13 opacity (0.2 below 1024 px). No hero light is drawn inside a card. No text is ever placed over the lit letters of the name.",
         "section": "colors"
       },
       {
@@ -595,7 +565,7 @@
       },
       {
         "name": "The Mono Is for Facts Rule",
-        "body": "Mono carries the clock, the subline and the subdomains, in sentence case or lower case as written. There is no uppercase tracked label anywhere in the page's own type; the one upper-case mono word is a creature's state readout, drawn inside its canvas only while it is awake. Mono is never used for the nav, an arm's name or a call to action.",
+        "body": "Mono carries the clock, the subline and the subdomains, in sentence case or lower case as written. There is no uppercase tracked label anywhere in the page's own type. Mono is never used for the nav, an arm's name or a call to action.",
         "section": "typography"
       },
       {
@@ -630,18 +600,14 @@
       },
       {
         "name": "The Doors Show Nothing They Do Not Have Rule",
-        "body": "A card contains only what is true today: the arm's name, one line on what it does, where the link goes, and the arm's world with its creature. There is no device frame, no drawn stand-in, no \"Sample\" or \"Concept\" tag and no image other than the world's own generated still.",
+        "body": "A card contains only what is true today: the arm's name, one line on what it does and where the link goes. There is no device frame, no drawn stand-in and no image. The works (`09-the-works.md`) will add each arm's own work, drawn in the card's lines and clearly an illustration; the Robotics work will carry a \"Concept\" label (`PRODUCT.md`).",
         "section": "components"
       }
     ],
     "dos": [
       "Do draw light as vertical bars: a 2 px line every 4 px at 1x, a 1.5 px line every 3.5 px on dense screens, and a 1 px line every 3 px below 480 px wide.",
       "Do keep the content column at `min(1312px, 50svh * 2.9372)` so every block ends on the name's right edge, and update 2.9372 if the wordmark outline is regenerated.",
-      "Do lead a card with its arm's name, then one line, then the subdomain row, then the 240 px creature band bled to the card's edges, all printed over the arm's world.",
-      "Do let the world fill the card to every edge and darken under the text by its own light, within the caps (0.20 under the name, 0.05 under the line, 0.09 under the subdomain row).",
-      "Do paint each world first with its generated still, and regenerate the stills (`scripts/creature-stills.mjs`) whenever a creature, its world or a token it reads changes.",
-      "Do let a creature answer the text only with light: the letter brightens to Lamp Paper and the accent glows behind it.",
-      "Do run a roaming creature at 30 fps, at full rate only while its card is hovered or focused, and pause it off screen and in a hidden tab; on touch, mount nothing before the first gesture and sleep after 20 s without one.",
+      "Do lead a card with its arm's name, then one line, then the subdomain row, then the works band bled to the card's edges.",
       "Do let a card's light run through the whole card and 28 px past its foot, masked by the letter stems that actually cross it.",
       "Do keep about 17 px of clear wall around every card for its grid border.",
       "Do give each arm its own opacity ramp in the grid border, and draw the faint Robotics levels in `--robotics-dim`.",
@@ -650,19 +616,18 @@
       "Do show the focused state at once: outline, light and grid with no transition, and no curtain on keyboard activation.",
       "Do give every motion a reduced-motion form that is a finished still: no translation or scale, color and opacity changes at 160 ms, one fixed grid.",
       "Do build the first paint from HTML and CSS only, and let WebGL take over from it in one frame on desktop pointers.",
-      "Do stop every loop when nothing is changing: draw on demand, rest the grid after 5 s, and draw nothing off screen. The roaming creatures are the one loop allowed on a resting page, and only while in view.",
+      "Do stop every loop when nothing is changing: draw on demand, rest the grid after 5 s, and draw nothing off screen.",
       "Do keep every target at least 44 px tall, extending the hit area invisibly when the control is smaller.",
       "Do mark anything that is not real with `data-placeholder` and a short label, and track it with the development-only badge.",
       "Do use the three curves and seven durations in `tokens.css`; exits use 200 ms."
     ],
     "donts": [
       "Don't set text on an accent ground or use an accent as a text color.",
-      "Don't color anything at rest beyond the three 6 px dots and the worlds' own palettes (and, on touch, the faint held grid).",
+      "Don't color anything at rest beyond the three 6 px dots (and, on touch, the faint held grid).",
       "Don't tint the light in the name or on the wall. It is paper-white at every moment.",
       "Don't wake more than one arm at a time, and don't dim the other two cards.",
-      "Don't put a frame, bezel, drawn stand-in, tag or other image in a card, don't box, fade or vignette the world, and don't draw or substitute a world still by hand.",
-      "Don't restyle or retime the creatures, show a creature's readout while it roams, or let more than one creature be awake.",
-      "Don't let the world draw in front of the text, let a creature cover the subdomain row or more than 15% of the name, or give a letter the accent color.",
+      "Don't put a frame, bezel, drawn stand-in, placeholder illustration or fake UI in a card. The works are the arm's own work in the card's lines, per `09-the-works.md`.",
+      "Don't draw anything in a card over its text, or give a letter the accent color.",
       "Don't lift, tilt, fill or scale a card, or swap its text, on hover, focus or press.",
       "Don't put a small labeled row above a card's name.",
       "Don't box the light: no rectangle of striations, and no bars that stop on a card's edge.",
@@ -672,8 +637,8 @@
       "Don't draw light as a smooth glow, a mesh gradient or a blur; and don't add drop shadows.",
       "Don't place text over the lit letters, and don't let the falling light behind text exceed the cap.",
       "Don't load the name's WebGL scene on touch devices, with Save-Data, or with reduced motion.",
-      "Don't add a library that runs a loop every frame. Apart from the roaming creatures in view, the page requests no animation frames at rest.",
-      "Don't let anything move on its own for more than 5 s. The roaming creatures are the one exception, and it is open: they have no pause or stop control (WCAG 2.2.2) until the founder decides (see Open exception).",
+      "Don't add a library that runs a loop every frame. The page requests no animation frames at rest.",
+      "Don't let anything move on its own for more than 5 s unless the page's Stop motion control stops it (WCAG 2.2.2).",
       "Don't delay or intercept a card's navigation for the sake of an animation.",
       "Don't outline or tag placeholder copy on the page.",
       "Don't add a second hairline or a second typeface per role.",

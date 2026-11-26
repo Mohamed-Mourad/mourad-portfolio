@@ -26,9 +26,9 @@ Later: `/writing` for essays, `/press` for a press kit, and Arabic.
    - A small "● Cairo 00:15" live local clock at top right gives a basement-style live detail that is always true.
 2. **The three arm cards.** Three cards peek up from the bottom edge of the hero, following FluxEdit's layout.
    - Each card is a type-led door: the arm's name, one line on what it does, and its subdomain, with the whole card as one link.
-   - Each card is its arm's small world, engraved in the same vertical striation lines as the name, filling the card edge to edge with the text printed over it: an octopus on the deep seabed for **Labs**, a butterfly in a forest clearing for **Studio**, a robot spider on a robotics workbench for **Robotics**. The first paint is a still; each creature then roams its world while its card is on screen, and now and then winks at the card's name.
-   - On hover, a contribution-grid border ripples around the card in its accent, the card's light warms, and the cursor becomes the creature's sun, laser or lantern. Nothing lifts or fills. The card stays one link.
-   - Specs: `docs/design/morad-com/04-hero-revision.md` (cards, grid), `docs/archive/creatures/05-creatures-in-cards.md` and `06-creature-worlds.md` (the creatures, archived on 26 Nov 2026; see `archive/creatures/README.md`). The cards' new idea, "the works", is specced by prompt 07.
+   - Each card shows its arm's work, built by the lines of light that fall from the MORAD letters, in the same engraved striation language ("the works"): a circuit board whose traces route themselves and whose parts seat into place for **Labs**; interface panels snapping into a layout and an abstract workflow running node to node for **Studio**; an interior-finishing robot working a wall from rough to finished for **Robotics**, labelled **Concept**. Each builds once, the first time its card is in view, within 5 s, then holds still; it answers the pointer on hover.
+   - On hover, a contribution-grid border ripples around the card in its accent, and the work answers the cursor (a part lights and is labelled; the interface responds; the robot turns to the spot and plans its arm there). Nothing lifts or fills. The card stays one link, and nothing in it is focusable.
+   - Specs: `docs/design/morad-com/04-hero-revision.md` (cards, grid) and `docs/design/morad-com/09-the-works.md` (the works, pending the founder's 10-second cold test). The creatures that were here before (an octopus, a butterfly and a robot spider) were archived on 26 Nov 2026: `archive/creatures/README.md`.
 3. **The statement.** One paragraph in the Anthropic style: a sans-bold claim running into a serif explanation of what Morad is and why the three arms belong together.
 4. **How the arms connect.** The LABS / STUDIO / ROBOTICS lockup drawn as a small diagram: Labs explorations feed Studio and Robotics, and Studio revenue funds Labs.
 5. **Latest from all three.** The three newest dated items from across the arm sites, pulled automatically at build time. They show the company is moving.
@@ -66,7 +66,7 @@ Every page with its sections in order. Fonts and icons follow the overview (Inst
 - [ ] Domain secured and DNS on Vercel
 - [ ] Monogram final, with the 3D model exported (GLB, compressed)
 - [ ] Hero headline chosen
-- [ ] Three arm cards with real visuals
+- [ ] Three arm cards with their works built (`09-the-works.md`), after the cold test passes
 - [ ] Statement paragraph written
 - [ ] Contact form routing tested
 - [ ] Open Graph image, favicon, `robots.txt`, sitemap

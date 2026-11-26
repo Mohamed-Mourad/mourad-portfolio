@@ -51,6 +51,7 @@ One senior team with three arms. Labs explorations feed Studio and Robotics; Stu
 - **No fake numbers.** Every stat, count, date or claim on a page must be real and checkable. Placeholder copy is marked in code and with a `data-placeholder` attribute, never on the page itself; in development a small badge counts and lists it. No placeholder illustrations and no fake UI: an empty slot stays empty or holds the site's own material.
 - A section stays hidden until it has real content behind it.
 - Client names, logos and screenshots need written permission. NDA work can't be shown, even anonymized, unless the client agrees.
+- **The creatures were tried and archived** (26 Nov 2026, founder): a creature per card as a metaphor for its arm was too indirect to pass the 10-second test. The cards now show each arm's work instead (`docs/design/morad-com/09-the-works.md`).
 - Robotics shows concepts clearly labeled as concepts. No specs or performance claims until a prototype has been measured.
 - Performance budget: LCP under 2.0 s on a mid-range phone over 4G; under 200 KB of JS before WebGL. First paint is static HTML and CSS with a still of the hero; WebGL enhances after. No loading screen longer than 1.5 s.
 - Fonts are self-hosted. No Google Fonts CDN at runtime. Each app loads only the fonts it uses.
