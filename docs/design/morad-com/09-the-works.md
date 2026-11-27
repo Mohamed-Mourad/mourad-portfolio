@@ -1,6 +1,6 @@
 # 09 · The works
 
-Status: **v4 figure (prompt 10, 27 Nov 2026): the person redrawn as the hero's own bars, with three distinct poses, pending the founder's approval. The full scenes are redone after that approval.** The scenes (section 5) are v3's (prompt 09); where the v4 poses change a scene, section 6 says so. Nothing is built into the app. v1 (prompt 07) and v2 (prompt 08) are kept where they still hold; what they replaced is in section 14.
+Status: **v5 figure (prompt 11, 27 Nov 2026): a crisp stencil silhouette filled with the hero's line at twice the density, in three distinct poses, pending the founder's approval. The full scenes are redone after that approval.** The scenes (section 5) are v3's (prompt 09); where the v4 poses change a scene, section 6 says so. Nothing is built into the app. v1 (prompt 07) and v2 (prompt 08) are kept where they still hold; what they replaced is in section 14.
 Direction: pinned (`docs/plans/`, `docs/design/`, `DESIGN.md`). `seed: none (pinned)`. Skills used: `impeccable shape` (no discovery round: prompt 09 is precise and the direction is pinned), `emil-design-eng`, `animate` and `choreograph` for the beats, `impeccable critique` on the captures (section 17).
 Numbering: 05–08 are the archived creature specs (`docs/archive/creatures/`), so this spec takes 09.
 
@@ -57,7 +57,7 @@ The same bars, period and ink as the wordmark and the falling light. Every value
 **Additions from v2 and v3**
 
 - **Solid versus projected.** The bench, the board, the laptop, the wall and the robot draw at the normal line weight. Floating, "projected" things draw thinner and brighter: the wireframe, the code and the components. This uses `LinesParams.weight`; the mask's g channel carries the weight, 0.5 for normal and 0.22 for projected.
-- **The person** (v4) is not engraved. It is drawn as the hero’s own bars over the engraving, on the same columns, crowding at the half-period in its core and peaking at 0.6 of the ink (section 6). v3’s filled silhouette and its knockout ring are replaced (section 14).
+- **The person** (v5) is not engraved. It is a flat silhouette drawn over the engraving and filled with the hero's line at twice the scene's density (a line every half period), at one tone, 0.62 of the ink (section 6).
 - **Screens are texture, not content.** Terminal lines, code and interface parts are bars and blocks at least one line period wide (3.6–4.4 px). Finer detail breaks into noise. Binary is drawn as tall marks (1) and short pairs (0), because a glyph at 4 px per line would not read.
 
 ## 4. How the lines enter the card
@@ -134,41 +134,35 @@ The tablet is drawn at 1.8 times real size, like the other props. Its screen sho
 
 ## 6. The figure
 
-**v4 (prompt 10): a person made only of the hero's own lines.** v3's silhouette was replaced (section 14).
+**v5 (prompt 11): a crisp, readable silhouette; the abstraction is in the fill, not the edge.** v4's dissolving bars and v3's soft silhouette are in section 14.
 
-- **What it is.** A cluster of the same vertical bars as the light falling from the MORAD letters: the same period, the same ink, and at most the wordmark's line (2 px of a 4 px period at 1×). There is nothing else: no outline, no shading, no 3D form, no head shape, no feet.
-- **Where the person is.** Only a region where the bars crowd together, brighten and run longer:
-  - A soft density field (a sum of five or six rotated Gaussian masses, in the figure's own cm) is read at the centre of each of the engraving's own line columns.
-  - A bar runs down a column wherever the field passes that column's threshold. The threshold is random per column and drifts slowly, so bars run longer where the field is dense and thin out toward the edges.
-  - Along each column the bar breaks into runs, longer where the field is denser, so it reads as bars, not a fill.
-  - A bar's width and brightness follow the field, like the falling light: thin and dim at the edges, up to the wordmark's line in the core.
-  - In the dense core, hairline extra bars appear at the half-period: the lines crowd.
-- **No silhouette.** The field fades toward the top (where a head would be) and toward the floor, and every edge dissolves. It reads as "someone is there, working", not "a body".
-- **Gestures are the lines moving.** An arm is three to five bars leaning out of the cluster toward the work, tapering at both ends. They stretch out and draw back. Posture is the cluster's lean and the masses' density. Everything is interpolated slowly (smootherstep between authored poses), with a slow breath (the masses swell about 1.5% and sway under a centimetre).
-- **Never the clearest thing.** Bars peak at 0.6 of the ink (field brightness 0.7 × tone 0.85), under the laptop screen, the component and the wall strip.
-- **How it's drawn.** After the engraving pass, straight into the card's canvas, as one full-screen pass per card. It is not engraved into the mask: it is the hero's line itself, so it never fights the engraving's line grid (its bars sit on the same columns). Code: `scripts/mockups/the-works/v4/figurebars.js`.
+- **The shape.** One simple, flat silhouette, like a pictogram or a stencil: head, shoulders, torso and limbs merged into one clean shape with a sharp edge. There is no outline stroke, no inner detail, no shading, no visible joints and no face. The head is a plain circle on a short neck, and the hands are simple mitten ends.
+- **The fill.** Dense, even vertical lines: the hero's own line, packed at twice the scene's density (a line every half period, each about 0.28 of a period wide). The figure reads as one solid mass against the engraving. The tone is the same across the whole shape: 0.62 of the ink, clearly readable on the card's ground and a step below the work (the laptop screen, the component, the wall strip).
+- **The edge.** Anti-aliased over one device pixel and computed exactly from the shape, so there is no noise, flicker or jitter. It moves only when the pose moves.
+- **Motion.** The shape changes smoothly between authored key poses (smootherstep): an arm out, an arm back, a lean. A slow breath tilts it about half a degree. It never breaks into parts, because the joints are blended (a 2.5 cm smooth union) and nothing is drawn per segment.
+- **How it's made.** A union of tapered capsules from a 2D pose (angles, or wrist targets solved by two-bone IK in 2D), evaluated per pixel as a signed distance field in screen space, after the engraving. Props in front of the person (the Labs chair back, the Robotics tablet) are cut out of it, so they read in front. Code: `scripts/mockups/the-works/v5/figsil.js`.
 
-**The poses: one per card, each distinct**
+**The poses**
 
-| Card | Pose | What the bars do |
-| --- | --- | --- |
-| **Labs** | **Seated, back to us, facing the laptop; we look over their shoulder.** Lower and wider than standing, leaning a little into the bench. The scene is recomposed: the person sits in the left foreground; the bench runs across behind them; the board sits on the bench to their right, in clear view; the laptop beyond faces us (turned 14° toward the person). The figure hides none of the hardware | The wiring beat is four bars stretching sideways from the right shoulder to the board's header. Watching, they fold back to a short stub. Leaning back, the cluster drops and widens |
-| **Studio** | **Unchanged in kind:** standing, side-on, facing the floating code and the wireframe | Gesture 1 opens two sets of bars toward the code; gesture 2 squeezes them together; placing it stretches the near set to about 74 cm toward the slot |
-| **Robotics** | **A three-quarter view from slightly behind**, turned toward the robot and the wall, the weight on one leg (one leg mass strong and upright, the other faint and angled). The tablet is held at chest height in both hands; the top of the cluster bends down to it and lifts to glance at the robot while it works. The figure stands clear of the wall and the robot: the wall starts 100 cm to its right | The tap is a small movement of bars at the hands (the near set tilts 12° and lengthens 3 cm for 0.2 s), not an outstretched arm. The bars crowd at the hands, where the tablet is |
+| Card | Pose |
+| --- | --- |
+| **Labs** | Seated with their back to us, facing the laptop; we look over their shoulder. The head and shoulders are clearly above the bench line, the chair back is under them (cut out of the figure, so it's in front), and the right arm reaches sideways to the board's header. The arms hang straight when they're not reaching. The laptop (facing us) and the board stay in full view |
+| **Studio** | Standing side-on, as in the previous round. One arm is stretched toward the code and the wireframe, the other lower. No radiating lines from the hands: the code carries that moment |
+| **Robotics** | Three-quarter from behind, turned toward the robot. The weight is on the near leg and the far knee is eased. The tablet is held at chest height in both hands, with the head bent to it; the head lifts to glance at the robot while it works. The tap is a small movement of the near hand. The figure stands clear of the wall (which starts 118 cm to its right) and of the robot |
 
-**For approval** (prompt 10 asks to stop here): `screens/the-works-v4-pose-{labs,studio,robotics}-{1440,390}.png` (each pose at card size) and `the-works-v4-pose-{labs,studio,robotics}-loop.mp4` (one 6 s loop of each figure's gesture at 60 fps, the props held at the key beat), plus `the-works-v4-poses-loop.mp4` (all three).
+**The tests, in the order prompt 11 set**
+
+1. **Each pose as a plain solid white silhouette, alone, at card size:** `screens/the-works-v5-solid-{labs,studio,robotics}-{1440,390}.png`. All three read as a person. Two shapes were fixed on this test before any lines were added. The Labs back view had a bulging shoulder bar and a winged resting arm; it now has a tapered back, a rounded shoulder line and straight hanging arms. The Robotics stance read as mid-stride; the far leg now eases instead of stepping.
+2. **The same poses with the line fill, in their scenes:** `the-works-v5-lines-{labs,studio,robotics}-{1440,390}.png`.
+3. **One 6 s loop of each card at 60 fps** (the figure's gesture, the props at the key beat): `the-works-v5-loop-{labs,studio,robotics}.mp4` and `the-works-v5-loop-all.mp4`.
 
 ## 7. How the figure is built: the technique decision (and the engine)
 
-**Decision (v4): the hero's own bars, drawn over the engraving from a soft density field and a few leaning arm bars (section 6). The props stay 3D and engraved.**
+**Decision (v5): a 2D stencil silhouette (a union of capsules, as a signed distance field), drawn over the engraving and filled with half-period lines. The props stay 3D and engraved.** This is v3's shape technique with a sharp edge and a flat, dense line fill in place of v3's soft, shaded, engraved fill, drawn by v4's overlay path so that the fill can be denser than the engraving's period.
 
-- **Why not v3's technique.** v3 drew a 2D silhouette as a smooth union of capsules, filled by the striation lines. It had no joints, but the founder judged it "still too literal: a filled 3D body with shading, a head and feet" (section 14). Any technique that fills a body-shaped region gives a body.
-- **Why the field.** A density field with per-column thresholds has no edge to read as an outline; the person is the crowding, not a shape.
-- **Why it isn't engraved.** Drawing the bars directly lets them sit on the engraving's own columns, crowd at the half-period and lean (which the vertical engraving can't), and stay dimmer than the work.
-- **Evidence:** the pose stills and loops listed in section 6, and v3's technique test (`the-works-v3-technique.mp4`), which shows why the jointed and the filled figures read as bodies.
-- **Cost.** One full-screen pass per card: about 6 Gaussians and up to 16 segments per pixel, with an early discard. It is cheap at band size; it will be measured with the full scenes.
+The evidence is the three test sets in section 6. The solid silhouettes prove the shape alone reads as a person, before any fill. The earlier techniques and why each failed are in section 14.
 
-**The engine is unchanged:** raw WebGL2 through `@morad/render`. v2's numbers are in section 14: three.js's skinning subset would add 135.8 KB gz on touch, against the 19.7 KB gz the whole v2 prototype took. v4 adds an overlay hook to the band renderer, drawn after `LinesPass`.
+**The engine is unchanged:** raw WebGL2 through `@morad/render`. v2's numbers are in section 14.
 
 ## 8. Running rules
 
@@ -244,6 +238,17 @@ The kit is `docs/design/morad-com/09-the-works-cold-test.md` with the one-page s
 
 ## 14. Replaced
 
+### v4's figure: the dissolving lines (prompt 10)
+
+**Why it failed.** The founder's verdict: "At card size you can't make out a person at all. That's my direction's fault, so reverse it. The figure needs a crisp, readable silhouette; the abstraction belongs in the fill, not the edge." The cause: a person is recognised by their outline. v4 removed the outline on purpose (thresholds that dissolved every edge, bars that broke into runs, fades at the top and the floor), so at 240 px nothing was left to recognise. A loose cluster of lines, with a few leaning bars for arms, was all there was.
+
+What it was:
+
+- Vertical bars on the engraving's columns, drawn over the engraving from a soft density field of rotated Gaussians.
+- Per-column drifting thresholds, half-period bars in the core, fades at the top and the floor.
+- Arms of three to five leaning bars.
+- Code: `scripts/mockups/the-works/v4/figurebars.js`. Captures: `screens/the-works-v4-*`. Its poses (Labs over the shoulder, Robotics three-quarter from behind) carry over into v5.
+
 ### v3's figure: the soft silhouette (prompt 09)
 
 The founder's review of v3: "The scenes are more interesting, but the figure is still too literal: a filled 3D body with shading, a head and feet. Make it far more abstract: a person made only of dense lines. Also change two of the poses, so the three cards don't look like one figure copied three times."
@@ -296,6 +301,17 @@ v1 was a circuit board with a probe cursor, an interface plus an AI workflow gra
 1. At 1440 × 900 the band sits below the fold, so the stimulus is scrolled to the cards. Whether the first screen should show the works is the founder's call.
 2. The Robotics **Concept** label is required by `PRODUCT.md`; DESIGN.md makes the exception explicit.
 
+### With prompt 11
+
+1. **"About twice the density" of the hero's line.** At half the period, lines as wide as the hero's (half a period) would merge into a solid fill. The figure's lines are therefore about 0.28 of a period wide, two per period, so they stay lines at 1× and at 3×.
+2. **Props in front of the person** (the chair back, the tablet) are engraved 3D, while the figure is drawn after the engraving. They are cut out of the figure so they still read in front. The build needs the same.
+3. **At 390 px, the Robotics tablet's edge just touches the wall's start.** The wall's start is a fixed distance from the figure in world units, and the band is narrower. It is fixed when the scenes are redone (the wall's start will be set in screen terms).
+4. **Still open from prompt 10:**
+   - The Robotics travelling view against a wall that starts beside the figure.
+   - The review's scene fixes: the Labs screen at the key beat, the Studio code bigger and denser, the rough wall calmer.
+
+   Both wait for the scene redo after the figure is approved.
+
 ### With prompt 10
 
 1. **"The same line, period and ink as the light falling from the MORAD letters" versus "the lines crowd together".** At one bar per period the figure could never be denser than the wall's engraving. The core therefore adds hairline bars at the half-period. That is the only place the figure breaks the period, and it is what lets it read against an engraved background.
@@ -318,7 +334,7 @@ v1 was a circuit board with a probe cursor, an interface plus an AI workflow gra
 
 **Run it:** `sh scripts/review/serve.sh`, then `node scripts/mockups/the-works/preview.mjs`, then open http://localhost:4320. It injects `scripts/mockups/the-works/v3/` into the running app's cards (dev only; nothing in the app changes). The three cards are at real size, side by side, looping. The page's own **Stop motion** button settles them to their key beats. Keys: **M** reduced motion, **P** stop/play, **T** the technique test. Query: `?reduced`, `?technique`.
 
-**v4** (the line figure): `node scripts/mockups/the-works/preview.mjs` serves v4 by default (`WORKS=v3` or `WORKS=v2` for the earlier ones); `?poses` (or key **O**) plays each figure's 6 s gesture loop with the props at the key beat. Captures: `node scripts/mockups/the-works/capture-v4.mjs` writes `the-works-v4-pose-*` (section 6).
+**v5** (the stencil figure): `node scripts/mockups/the-works/preview.mjs` serves v5 by default (`WORKS=v4`, `v3` or `v2` for the earlier ones). `?poses` (or key **O**) plays each figure's 6 s gesture loop with the props at the key beat, and `?solid` shows each pose as a plain white silhouette alone. Captures: `node scripts/mockups/the-works/capture-v5.mjs` writes `the-works-v5-*` (section 6). v4's are `capture-v4.mjs` and `the-works-v4-*`.
 
 **v3 captures** (`node scripts/mockups/the-works/capture-v3.mjs`), all in `docs/design/morad-com/screens/`, 60 fps at 1440 @2×:
 
@@ -389,7 +405,7 @@ The review ran on the first v3 captures. The fixes listed below were then made, 
 
 ## 18. Open for the founder
 
-- **Approve the v4 line figure and the three poses** (section 6) before the scenes are redone on it.
+- **Approve the v5 stencil figure and the three poses** (section 6) before the scenes are redone on it.
 
 - The cold test's result decides whether the works are built.
 - Whether the Robotics view should travel with the robot (as built) or stay fixed and let the robot leave the frame and come back.
