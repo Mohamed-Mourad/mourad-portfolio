@@ -25,7 +25,7 @@ export function buildLib() {
     js = js.replace(/from "\.\/(\w+)"/g, 'from "./$1.js"');
     writeFileSync(join(lib, "render", f.replace(/\.ts$/, ".js")), js);
   }
-  const v = process.env.WORKS === "v2" ? "v2" : "v3";
+  const v = ["v2", "v3"].includes(process.env.WORKS) ? process.env.WORKS : "v4";
   for (const f of readdirSync(join(here, v)).filter((x) => x.endsWith(".js"))) writeFileSync(join(lib, f), readFileSync(join(here, v, f)));
   // v2's modules under v2/ (the v3 technique test imports its figure).
   mkdirSync(join(lib, "v2"));
