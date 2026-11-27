@@ -1,6 +1,6 @@
 # 09 · The works
 
-Status: **v5 figure (prompt 11, 27 Nov 2026): a crisp stencil silhouette filled with the hero's line at twice the density, in three distinct poses, pending the founder's approval. The full scenes are redone after that approval.** The scenes (section 5) are v3's (prompt 09); where the v4 poses change a scene, section 6 says so. Nothing is built into the app. v1 (prompt 07) and v2 (prompt 08) are kept where they still hold; what they replaced is in section 14.
+Status: **v6 (prompt 12, 27 Nov 2026): every figure cropped at the waist; Labs and Robotics recomposed to Studio's craft; key-beat stills and loops pending the founder's review.** The scenes (section 5) are v3's (prompt 09); where the v4 poses change a scene, section 6 says so. Nothing is built into the app. v1 (prompt 07) and v2 (prompt 08) are kept where they still hold; what they replaced is in section 14.
 Direction: pinned (`docs/plans/`, `docs/design/`, `DESIGN.md`). `seed: none (pinned)`. Skills used: `impeccable shape` (no discovery round: prompt 09 is precise and the direction is pinned), `emil-design-eng`, `animate` and `choreograph` for the beats, `impeccable critique` on the captures (section 17).
 Numbering: 05–08 are the archived creature specs (`docs/archive/creatures/`), so this spec takes 09.
 
@@ -85,18 +85,29 @@ Each scene is a pure function of loop time: every frame is computed from t alone
 
 ### Labs: wiring a board (12.0 s)
 
-Props are 3D, at "hero scale" so they read at 240 px: the single-board computer is 2.4 times the size of a real one and sits forward of the person's torso, and the laptop has a 76 cm screen. Both are generic: no logos, no brand shapes, no port layout copied from a real product.
+**v6 composition (prompt 12).** The main subject is **the laptop's screen**: large, near the centre of the band, open and turned 16° toward the person, so we look at it past their shoulder.
+
+- **The screen** is drawn as crisp marks, not engraved, so it stays legible as activity at 240 px:
+  - A terminal block scrolls (a prompt mark and an indented line of code-shaped marks per row).
+  - Beside it runs a column of literal 0s and 1s, flipping.
+  - Under them, a progress bar fills to done in Labs Blue.
+- **The person** sits with their back to us at the left foreground, upper body only. Their head and shoulders are above the bench's edge, and the figure is cut by that edge, so there is no chair and no legs.
+- **The board** is a small single-board computer on the bench beside the laptop, nearer to us: a plate, a chip, a pin header (its pins engrave as a row of bright dots), ports, and a status LED (Labs Blue when on).
+- **Three jumper wires** run from the header to the laptop's side. They are clean curves drawn as crisp strokes; engraved, they would be dotted arcs. The third is the one the person plugs on.
+- **The bench** is one top surface with an edge, in perspective, running out of the frame on both sides. It has no legs.
+- **The accent** appears only on purpose: the LED and the progress bar.
+
+**The beats (unchanged from v3):**
 
 | t (s) | The person | The board | The laptop screen |
 | --- | --- | --- | --- |
-| 0.0 | Seated, leaning in; the near hand holds the jumper wire over the header | LED off | Idle: a blinking cursor block |
+| 0.0 | Leaning in; the right arm reaching sideways to the board, the third wire in hand | LED off | Idle: a blinking cursor block |
 | 0.0–0.7 | The hand moves down: plugs the wire on | The wire's end meets the pin (0.65) | |
-| 0.75–1.05 | Holds | **LED on** (Labs Blue, with a halo); a Labs Blue pulse runs the cable to the laptop, so cause and effect read | |
-| 1.0–1.4 | Holds; the head lifts toward the screen (2.0) | | **Wakes** (fades up) |
-| 1.4–7.8 | Holds the wire to 4.4, then both hands rest on the bench, watching | | **Alive:** the terminal scrolls (34 lines; prompt marks in the accent; indentation in steps of 2.8 cm); four columns of bits flip at 6 Hz; the progress bar fills from 2.0 to 7.6 |
-| 7.6–8.1 | | | **Done:** the bar full, a short accent flash |
-| 8.6–9.8 | **Leans back** for a beat, hands to the lap | | Holds the done state |
-| 10.4–10.6 | Leans in; the hand takes the wire off (unplug) | **LED off** | Sleeps (10.4–11.0) |
+| 0.75–0.9 | Holds | **LED on** | |
+| 1.0–1.4 | Holds | | **Wakes** |
+| 1.4–7.8 | Holds the wire to 4.4, then the arm comes back to rest, watching | | **Alive:** the terminal scrolls, the 0s and 1s flip at 5 Hz, the progress bar fills from 2.0 to 7.6 |
+| 7.6–10.4 | Leans back for a beat (8.6–9.8) | | **Done:** the bar full |
+| 10.4–10.6 | Leans in; unplugs | **LED off** | Sleeps (10.4–11.0) |
 | 11.3–12.0 | Back to the opening pose, wire in hand | | Idle cursor |
 
 ### Studio: from code to component (13.2 s)
@@ -118,21 +129,41 @@ After the third component (12.0 s), the filled slots fade out from 12.1 to 12.9 
 
 ### Robotics: a strip at a time (12.6 s)
 
-The robot, its kinematics and its invariants are v1's (section 9). The wall's rough plaster repeats every 100 cm, which is three strips of 33.3 cm. The view travels with the robot, so the wall slides by as it rolls, and after three strips the picture is exactly the first frame again.
+**v6 composition (prompt 12).** The main subject is **the robot finishing the wall**.
 
-Each strip takes 4.2 s; strip s starts at 4.2s:
+- **The robot** is a readable machine built from clean hard-surface planes, lit by face only (no contour term, so no swooshes): a wheeled base with a top plate, a vertical column, a two-segment arm, and a flat tool head pressed to the wall. A small status light on the column carries the Robotics accent on purpose.
+- **The camera** looks from the front-left (yaw −36°), so the arm reads in profile as it reaches the wall.
+- **The wall** is a calm, even surface:
+  - Rough plaster is a light, even broken-line texture: columns 2.5 cm wide, each broken at a steady 9 cm rhythm from its own offset. There are no blotches and no noise.
+  - The finished strip is continuous lines at twice the wall's tone, growing upward exactly where the tool has passed.
+  - The wall is dimmer than in v3 (tone 0.15), so the robot is the brightest thing.
+- **No dust.** The motes were stray marks; the growing strip shows the work.
+- **The person** stands at the left, three-quarter from behind, turned toward the robot, upper body only (cut by the band's foot), with the head bent to the tablet; they glance up while the robot works. The tablet is a crisp flat rectangle held in both hands at chest height, at an angle, with a small control layout and no text: three cells (the strips: two done, one current), a bar, and a round active control in the Robotics accent that swells on the tap.
+- **Concept** stays.
+
+**The beats (unchanged from v3):** each strip takes 4.2 s.
 
 | t in the strip (s) | The person | The robot | The wall |
 | --- | --- | --- | --- |
-| 0.0–0.4 | **Taps the tablet** (the near hand), tablet raised at the chest, looking down at it | Parked | |
-| 0.4–1.6 | Looks up at the robot; takes a step as the view travels | **Rolls** one strip along (the wall slides by, the base bobs slightly) | The finished part moves right with the wall |
-| 1.6–2.0 | Watches | The arm reaches to the strip's foot | |
-| 2.0–3.7 | Watches, the tablet raised | **Sands the strip** bottom to top (30 → 152 cm), the pad vibrating ±1.4 cm at 7 Hz; dust is thrown off the pad and falls (68 motes per strip, each alive for 0.85 s, brightest at birth) | Under the pad, rough (hairlines broken into short dashes, never solid gaps) becomes finished (continuous, even hairlines at twice the wall's tone) |
-| 3.7–4.2 | Lowers the gaze to the tablet | Retracts 12 cm off the wall, then parks | The strip is done |
+| 0.0–0.4 | Taps (the active control swells) | Parked | |
+| 0.4–1.6 | Watches | Rolls one strip along; the view travels with it, so the wall slides by | |
+| 1.6–2.0 | Glances up | The arm reaches the strip's foot | |
+| 2.0–3.7 | Watching | The tool works the strip bottom to top (34 → 150 cm) | The finished strip grows under the tool |
+| 3.7–4.2 | Back to the tablet | Retracts, parks | The strip is done |
 
-The tablet is drawn at 1.8 times real size, like the other props. Its screen shows the wall as a row of cells: done ones filled, and the current one in Robotics Yellow, which lights fully on the tap, with a bar that pulses. The wall stops at 170 cm, so there is ground above it and the robot's upper arm reads against it. The person's knockout is 7 cm here (4 cm elsewhere), because the wall is engraved behind them. The **Concept** label stays.
+The wall's texture repeats every three strips (100 cm), so the 12.6 s loop is seamless. The wall runs behind the person: the figure is opaque (section 6), so it reads as one mass in front of it.
 
 ## 6. The figure
+
+**v6 (prompt 12): upper body only.** No figure shows hips, knees, legs or feet. Each one is cut at the waist: by the band's foot (Studio and Robotics), or by the bench's front edge (Labs). Studio's figure is cropped the same way, so all three match. Every figure is now framed in screen terms: its waist sits on the cut line, at 1.5 px per cm in Studio, 1.45 in Robotics and 1.7 in Labs, nearer to us. Between its fill lines the figure paints the card's ground, so it is opaque and reads as one mass even in front of the engraved wall.
+
+**The craft rules every card now follows** (prompt 12, after Studio):
+
+- crisp edges and consistent line density;
+- props built from clean planes in correct perspective;
+- thin, curved or small things (screen content, wires, the tablet and its controls) drawn as crisp marks, never engraved into dots;
+- no stray marks, dots or noise textures;
+- few elements, generous negative space, and one obvious main subject per card.
 
 **v5 (prompt 11): a crisp, readable silhouette; the abstraction is in the fill, not the edge.** v4's dissolving bars and v3's soft silhouette are in section 14.
 
@@ -146,9 +177,9 @@ The tablet is drawn at 1.8 times real size, like the other props. Its screen sho
 
 | Card | Pose |
 | --- | --- |
-| **Labs** | Seated with their back to us, facing the laptop; we look over their shoulder. The head and shoulders are clearly above the bench line, the chair back is under them (cut out of the figure, so it's in front), and the right arm reaches sideways to the board's header. The arms hang straight when they're not reaching. The laptop (facing us) and the board stay in full view |
+| **Labs** | Seated with their back to us, facing the laptop; we look over their shoulder. Head and shoulders above the bench's edge, cut by it (v6: no chair). The right arm reaches sideways to the board's header; the arms hang straight, out of view below the edge, when not reaching. The laptop and the board stay in full view |
 | **Studio** | Standing side-on, as in the previous round. One arm is stretched toward the code and the wireframe, the other lower. No radiating lines from the hands: the code carries that moment |
-| **Robotics** | Three-quarter from behind, turned toward the robot. The weight is on the near leg and the far knee is eased. The tablet is held at chest height in both hands, with the head bent to it; the head lifts to glance at the robot while it works. The tap is a small movement of the near hand. The figure stands clear of the wall (which starts 118 cm to its right) and of the robot |
+| **Robotics** | Three-quarter from behind, turned toward the robot, upper body only. The tablet is held at chest height in both hands, with the head bent to it; the head lifts to glance at the robot while it works. The tap is a small movement of the near hand |
 
 **The tests, in the order prompt 11 set**
 
@@ -238,6 +269,19 @@ The kit is `docs/design/morad-com/09-the-works-cold-test.md` with the one-page s
 
 ## 14. Replaced
 
+### v5's full figures and the v3–v5 Labs and Robotics compositions (prompt 12)
+
+The founder's review of v5: "Better, and Studio is now the quality standard. Labs and Robotics need a major polish to match it, and no figure shows hips or knees."
+
+- **Full figures** (legs and feet; a chair under the Labs figure) became upper bodies cut at the waist.
+- **Labs** was replaced:
+  - What it was: a long bench on legs, a small laptop at the right, a board between, a sensor module, a USB cable, and engraved wires (which came out dotted).
+  - What it is now: the laptop as the large main subject, a bench top with an edge, and crisp wires.
+- **Robotics** was replaced:
+  - What it was: an engraved swoosh-lit arm, dust motes, a blotchy rough wall, and a small tablet with a yellow slash.
+  - What it is now: a machine of clean planes lit by face, a calm wall, no dust, and a crisp tablet with a simple control layout.
+- Code for the replaced version: `scripts/mockups/the-works/v5/`. Captures: `screens/the-works-v5-*`.
+
 ### v4's figure: the dissolving lines (prompt 10)
 
 **Why it failed.** The founder's verdict: "At card size you can't make out a person at all. That's my direction's fault, so reverse it. The figure needs a crisp, readable silhouette; the abstraction belongs in the fill, not the edge." The cause: a person is recognised by their outline. v4 removed the outline on purpose (thresholds that dissolved every edge, bars that broke into runs, fades at the top and the floor), so at 240 px nothing was left to recognise. A loose cluster of lines, with a few leaning bars for arms, was all there was.
@@ -301,6 +345,13 @@ v1 was a circuit board with a probe cursor, an interface plus an AI workflow gra
 1. At 1440 × 900 the band sits below the fold, so the stimulus is scrolled to the cards. Whether the first screen should show the works is the founder's call.
 2. The Robotics **Concept** label is required by `PRODUCT.md`; DESIGN.md makes the exception explicit.
 
+### With prompt 12
+
+1. **The jumper wires are short** in this composition. The board sits right beside the laptop and below the reaching arm, so most of each wire's length is behind the hand and arm. They are clean curves, and the third visibly leaves the hand in the wiring beat, but they're a small detail. Moving the board to the far side of the laptop would show them whole, but then the reach would cross the screen, the main subject. This is left as is.
+2. **The figure at 1×.** At 1440 @1× the half-period fill (a line every 2 px) reads as an even grey mass rather than visible lines. At 2× and 3× the lines resolve. That is the intended "one solid mass"; the lines are the texture up close.
+3. **The Robotics view still travels** (the wall slides as the robot rolls), as in v3. With the figure opaque in front of a full-width wall, the prompt 10 conflict (a fixed wall end) no longer arises.
+4. **Studio's code** now sits lower and larger (1.9×), at the cropped figure's hands. The founder's earlier "too small and too sparse" note is addressed by size; the line count (seven) is unchanged.
+
 ### With prompt 11
 
 1. **"About twice the density" of the hero's line.** At half the period, lines as wide as the hero's (half a period) would merge into a solid fill. The figure's lines are therefore about 0.28 of a period wide, two per period, so they stay lines at 1× and at 3×.
@@ -334,7 +385,13 @@ v1 was a circuit board with a probe cursor, an interface plus an AI workflow gra
 
 **Run it:** `sh scripts/review/serve.sh`, then `node scripts/mockups/the-works/preview.mjs`, then open http://localhost:4320. It injects `scripts/mockups/the-works/v3/` into the running app's cards (dev only; nothing in the app changes). The three cards are at real size, side by side, looping. The page's own **Stop motion** button settles them to their key beats. Keys: **M** reduced motion, **P** stop/play, **T** the technique test. Query: `?reduced`, `?technique`.
 
-**v5** (the stencil figure): `node scripts/mockups/the-works/preview.mjs` serves v5 by default (`WORKS=v4`, `v3` or `v2` for the earlier ones). `?poses` (or key **O**) plays each figure's 6 s gesture loop with the props at the key beat, and `?solid` shows each pose as a plain white silhouette alone. Captures: `node scripts/mockups/the-works/capture-v5.mjs` writes `the-works-v5-*` (section 6). v4's are `capture-v4.mjs` and `the-works-v4-*`.
+**v6** (prompt 12): `node scripts/mockups/the-works/preview.mjs` serves v6 by default (`WORKS=v5`, `v4`, `v3` or `v2` for the earlier ones). Captures (`node scripts/mockups/the-works/capture-v6.mjs`):
+
+- Key-beat stills: `the-works-v6-key-{1440,390}.png` (the three cards) and `the-works-v6-key-{labs,studio,robotics}-{1440,390}.png`.
+- One full loop of each card at 60 fps: `the-works-v6-loop-{labs,studio,robotics}.mp4`.
+- The three together: `the-works-v6-loop-all.mp4`.
+
+**v5** (the stencil figure): `?poses` (or key **O**) plays each figure's 6 s gesture loop with the props at the key beat, and `?solid` shows each pose as a plain white silhouette alone. Captures: `node scripts/mockups/the-works/capture-v5.mjs` writes `the-works-v5-*` (section 6). v4's are `capture-v4.mjs` and `the-works-v4-*`.
 
 **v3 captures** (`node scripts/mockups/the-works/capture-v3.mjs`), all in `docs/design/morad-com/screens/`, 60 fps at 1440 @2×:
 
