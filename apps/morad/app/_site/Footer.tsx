@@ -26,7 +26,7 @@ export function Footer({ home = false }: { home?: boolean }) {
       <span className={styles.shafts} aria-hidden="true" />
       <div className={site.wrap}>
         <div id="footer-contact" className={styles.contact} tabIndex={-1}>
-          <Pill href="/contact">Get in touch</Pill>
+          <Pill href="/contact" as={Link}>Get in touch</Pill>
           {/* PLACEHOLDER: the public contact email is not decided */}
           <a className={styles.email} href={`mailto:${CONTACT_EMAIL}`} data-placeholder="Contact email">
             {CONTACT_EMAIL}

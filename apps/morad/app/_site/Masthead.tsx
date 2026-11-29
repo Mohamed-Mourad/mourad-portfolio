@@ -25,7 +25,7 @@ export function Masthead() {
         <div className={styles.meta}>
           <CairoClock id="cairo-time-mast" />
           <script dangerouslySetInnerHTML={{ __html: clockBoot("cairo-time-mast") }} />
-          <Pill href="/contact">Contact</Pill>
+          <Pill href="/contact" as={Link}>Contact</Pill>
         </div>
       </header>
     </ViewTransition>

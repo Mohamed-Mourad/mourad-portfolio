@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import Link from "next/link";
 import { Pill } from "@morad/ui/Pill";
 import { WORDMARK_MASK, WORDMARK_STEMS } from "@morad/ui/wordmark";
 import { ARMS } from "./arms";
@@ -61,7 +62,7 @@ export function Hero() {
               <div className={styles.meta}>
                 <CairoClock />
                 <script dangerouslySetInnerHTML={{ __html: CLOCK_BOOT }} />
-                <Pill href="/contact">Contact</Pill>
+                <Pill href="/contact" as={Link}>Contact</Pill>
               </div>
             </div>
           </header>
