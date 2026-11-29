@@ -23,22 +23,9 @@ export function ContactForm({ email, booking }: { email: string; booking: string
   const errors = clientErrors ?? (state.status === "invalid" ? state.errors : {});
   const [route, setRoute] = useState<Route | null>(null);
   const form = useRef<HTMLFormElement>(null);
-  const [startedAt, setStartedAt] = useState(0);
+  const mountedAt = useRef(0);
+  const started = useRef<HTMLInputElement>(null);
   const status = useRef<HTMLParagraphElement>(null);
-
-  // the minimum time to submit counts from when the form is in front of the visitor
-  useEffect(() => {
-    setStartedAt(Date.now());
-  }, []);
-
-  // server answers: show its errors, focus the first; on success, move focus to the confirmation
-  useEffect(() => {
-    if (state.status === "invalid") {
-      setErrors(null);
-      focusFirst(state.errors);
-    }
-    if (state.status === "success") status.current?.focus();
-  }, [state]);
 
   const focusFirst = (errs: Partial<Record<Field, string>>) => {
     const first = FIELD_ORDER.find((f) => errs[f]);
@@ -47,11 +34,24 @@ export function ContactForm({ email, booking }: { email: string; booking: string
     el?.focus();
   };
 
+  // the minimum time to submit counts from when the form is in front of the visitor
+  useEffect(() => {
+    mountedAt.current = Date.now();
+  }, []);
+
+  // server answers: focus its first error; on success, move focus to the confirmation
+  useEffect(() => {
+    if (state.status === "invalid") focusFirst(state.errors);
+    if (state.status === "success") status.current?.focus();
+  }, [state]);
+
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     if (pending) {
       e.preventDefault();
       return;
     }
+    // written now, not rendered: React would reset a rendered value on every re-render
+    if (started.current) started.current.value = String(mountedAt.current);
     const parsed = ContactSchema.safeParse(fromForm(new FormData(e.currentTarget)));
     if (parsed.success) {
       setErrors(null);
@@ -173,7 +173,7 @@ export function ContactForm({ email, booking }: { email: string; booking: string
           <label htmlFor="website">Leave this empty</label>
           <input id="website" name="website" tabIndex={-1} autoComplete="off" />
         </div>
-        <input type="hidden" name="startedAt" value={startedAt} />
+        <input ref={started} type="hidden" name="startedAt" defaultValue="0" />
 
         <div className={cta.row}>
           <button className={cta.primary} type="submit" aria-disabled={pending || undefined}>
