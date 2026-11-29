@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, type CSSProperties, type FocusEvent, type FormEvent } from "react";
+import { useActionState, useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import cta from "../_site/cta.module.css";
 import { sendContact } from "./actions";
 import { BUDGETS, ContactSchema, FIELD_ORDER, fieldErrors, fromForm, ROUTE_LABEL, ROUTE_TEAM, ROUTES, TIMELINES, type ContactState, type Field, type Route } from "./schema";
@@ -17,21 +17,24 @@ const DOT: Record<Route, string> = { studio: "var(--studio)", labs: "var(--labs)
  */
 export function ContactForm({ email, booking }: { email: string; booking: string | null }) {
   const [state, action, pending] = useActionState<ContactState, FormData>(sendContact, { status: "idle" });
-  const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
+  // Errors shown: the browser's own check when it has run, else the server's answer. The server's
+  // are read straight from the action state, so they render without JavaScript too.
+  const [clientErrors, setErrors] = useState<Partial<Record<Field, string>> | null>(null);
+  const errors = clientErrors ?? (state.status === "invalid" ? state.errors : {});
   const [route, setRoute] = useState<Route | null>(null);
   const form = useRef<HTMLFormElement>(null);
-  const started = useRef<HTMLInputElement>(null);
+  const [startedAt, setStartedAt] = useState(0);
   const status = useRef<HTMLParagraphElement>(null);
 
   // the minimum time to submit counts from when the form is in front of the visitor
   useEffect(() => {
-    if (started.current) started.current.value = String(Date.now());
+    setStartedAt(Date.now());
   }, []);
 
   // server answers: show its errors, focus the first; on success, move focus to the confirmation
   useEffect(() => {
     if (state.status === "invalid") {
-      setErrors(state.errors);
+      setErrors(null);
       focusFirst(state.errors);
     }
     if (state.status === "success") status.current?.focus();
@@ -51,7 +54,7 @@ export function ContactForm({ email, booking }: { email: string; booking: string
     }
     const parsed = ContactSchema.safeParse(fromForm(new FormData(e.currentTarget)));
     if (parsed.success) {
-      setErrors({});
+      setErrors(null);
       return;
     }
     e.preventDefault();
@@ -60,13 +63,14 @@ export function ContactForm({ email, booking }: { email: string; booking: string
     focusFirst(errs);
   };
 
-  // once a field has shown an error, it is checked again as the visitor leaves it
-  const onBlur = (e: FocusEvent<HTMLFormElement>) => {
+  // once a field has shown an error, it is checked again as the visitor types: not on blur, where
+  // removing an error would move the button out from under a click on it
+  const onInput = (e: FormEvent<HTMLFormElement>) => {
     const name = (e.target as unknown as HTMLInputElement).name as Field;
     if (!name || !(name in errors) || !form.current) return;
     const parsed = ContactSchema.safeParse(fromForm(new FormData(form.current)));
     const now = parsed.success ? {} : fieldErrors(parsed.error);
-    setErrors((prev) => ({ ...prev, [name]: now[name] }));
+    setErrors({ ...errors, [name]: now[name] });
   };
 
   if (state.status === "success") {
@@ -88,7 +92,7 @@ export function ContactForm({ email, booking }: { email: string; booking: string
   const described = (f: Field) => (errors[f] ? { "aria-invalid": true as const, "aria-describedby": `${f}-error` } : {});
 
   return (
-    <form ref={form} className={styles.form} action={action} onSubmit={onSubmit} onBlur={onBlur} noValidate data-route={route ?? undefined}>
+    <form ref={form} className={styles.form} action={action} onSubmit={onSubmit} onInput={onInput} onChange={onInput} noValidate data-route={route ?? undefined}>
       <fieldset className={styles.chooser} {...(errors.route ? { "aria-describedby": "route-error" } : {})}>
         <legend className={styles.legend}>I want to…</legend>
         {ROUTES.map((r) => (
@@ -169,7 +173,7 @@ export function ContactForm({ email, booking }: { email: string; booking: string
           <label htmlFor="website">Leave this empty</label>
           <input id="website" name="website" tabIndex={-1} autoComplete="off" />
         </div>
-        <input ref={started} type="hidden" name="startedAt" defaultValue="0" />
+        <input type="hidden" name="startedAt" value={startedAt} />
 
         <div className={cta.row}>
           <button className={cta.primary} type="submit" aria-disabled={pending || undefined}>

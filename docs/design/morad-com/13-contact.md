@@ -25,7 +25,7 @@ Status: specced for prompt 10. Direction pinned; `seed: none (pinned)`. Layout: 
 ## Submission
 
 - A Next.js **server action** (progressive enhancement: the form posts without JavaScript; the server action's form `action` works without client JS). A **route handler** `POST /api/contact` exists as a fallback for clients that post directly (and for tests).
-- **Validation:** one zod schema (`app/contact/schema.ts`) used on the server and, with JavaScript, on blur and on submit in the browser.
+- **Validation:** one zod schema (`app/contact/schema.ts`) used on the server and, with JavaScript, on submit in the browser; a field that has shown an error is checked again as the visitor types (not on blur: removing an error on blur moves the button out from under a click on it).
 - **Spam:** the honeypot (any value: pretend success, send nothing); a minimum time to submit of 3 s from `started-at`; a per-IP rate limit of 5 per 10 minutes, in memory behind a `RateLimiter` interface so it can move to KV.
 - **Email:** Resend, to `CONTACT_TO_STUDIO`, `CONTACT_TO_LABS`, `CONTACT_TO_ROBOTICS` or `CONTACT_TO_GENERAL`, from `CONTACT_FROM`, with `RESEND_API_KEY`; reply-to is the visitor. All documented in `apps/morad/.env.example`. Without a key in development, the email is logged to the console instead.
 
