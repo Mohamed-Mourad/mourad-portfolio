@@ -119,6 +119,16 @@ importers:
         specifier: 6.0.3
         version: 6.0.3
 
+  packages/works:
+    dependencies:
+      '@morad/render':
+        specifier: workspace:*
+        version: link:../render
+    devDependencies:
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+
 packages:
 
   '@babel/code-frame@7.29.7':
