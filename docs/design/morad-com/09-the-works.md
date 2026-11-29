@@ -129,17 +129,20 @@ The first time a card is at least 20% in view, the light falls into the band bef
 
 ## 11. Budgets and measurements
 
-| | Budget | Measured |
+| | Budget | Measured (29 Nov 2026; Intel Arc 140T through ANGLE, Chrome; `scripts/works/perf.mjs`, `scripts/review/works.mjs`) |
 | --- | --- | --- |
-| Main thread per card per frame, 4× CPU throttle, 390 px | ≤ 4 ms | see `screens/the-works-v7-perf.json` |
-| GPU per lines pass | ≤ 2 ms | see `screens/the-works-v7-perf.json` |
-| Draws in 2 s with the bands off screen | 0 | see `screens/the-works-v7-perf.json` |
-| Works chunk, gzipped | ≤ 40 KB, after first paint, never blocking LCP | see `screens/the-works-v7-perf.json` |
+| Main thread per card per frame, no throttle | (≤ 1 ms implied) | p50 Labs 1.0–1.5 ms, Studio 0.2 ms, Robotics 1.2–1.4 ms (342 and 405 px, 1× and 2×). The prototype: Robotics 107–174 ms, Labs 3–7 ms |
+| Main thread per card per frame, 4× CPU throttle, 390 px | ≤ 4 ms | **Not met.** p50 Labs 6–14 ms, Studio 4.1–4.7 ms, Robotics 6–15 ms. In the app all three cards fall back to their stills under 4× throttle (the gate below working as designed) |
+| Draws in 2 s, bands off screen / tab hidden | 0 | 0 / 0 |
+| Frame rate | 30 unhovered, 60 hovered | 29.3 / 59 |
+| Works chunk, gzipped | ≤ 40 KB, after first paint | 19.5 KB (49.6 KB raw), requested after the entrance and idle |
 | JS before WebGL (the page) | < 200 KB | `scripts/review/jsbudget.mjs` |
 
-**Parity with the prototype** (`scripts/works/parity.mjs`, 108 frames: three arms × three widths × twelve times): Labs and Studio match to the pixel (within 2/255 with cached layers). Robotics differs on about 0.3% of pixels, at glint edges only, because its plaster cells are filled in batches by tone (the anti-aliased edge where a glint meets a darker cell blends in a different order). Invisible at 1×; the gate fails above 0.5%.
+**Why the throttled budget is missed, and what would meet it.** Under DevTools' 4× throttle even Studio, whose scene code costs 0.2 ms unthrottled, reads 4–5 ms: the fixed cost of a frame (two Canvas 2D passes flushed into WebGL textures, the pack and lines passes, the mipmap) is synchronous work the throttle multiplies. Moving the 2D passes to a software canvas, or uploading through `ImageBitmap`, was tried and measured: the first is slower (the figures' raster moves to the CPU), the second differs across browsers in how it flips and premultiplies. Meeting 4 ms at 4× means drawing the scenes as WebGL geometry instead of Canvas 2D, a rewrite of every scene against the approved look; it is a decision for the founder, not a default. Until then the budget gate keeps slow devices on the stills, without telling the visitor. A real mid-range phone has not been measured yet (no device here); that measurement decides whether the rewrite is needed.
 
-**What made it cheap** (none of it changes a pixel beyond the above): the source canvases are resized only when the band changes (the prototype reallocated them every frame); runs of draws that do not change under the current light are baked into cached layers (Labs' desk, laptop body and board; Studio's panel frame and unchanged rows); Robotics' plaster cells keep their projected corners until the tracking moves them, the colour pass fills each 8-bit tone as one path, the coverage and weight passes fill each panel once, the crisp pass skips the cells, and cells outside the band are not drawn.
+**Parity with the prototype** (`scripts/works/parity.mjs`, 108 frames: three arms × three widths × twelve times): Studio matches to the pixel (within 2/255). Labs differs on at most 0.09% of pixels (its screen is mapped in 11 strips, within 0.16 px of the prototype's 44). Robotics differs on at most 0.53%: its plaster wall is drawn in the pack shader with 4 × 4 samples a pixel where the prototype filled each cell, so glint edges shift slightly. Invisible at 1×; the gate fails above 0.6%. Seams: `scripts/works/seams.mjs` (each loop's last frame to its first changes no more than an ordinary frame step; all three pass).
+
+**What made it cheap** (all measured by the parity check): Robotics' wall became a backdrop in the pack shader (one texel per cell, the camera's exact homography, a separable lamp falloff) instead of 13,000 fills a frame; coverage rides in the colour pass's alpha, and the weight pass, which no v7 scene varies, is drawn once per size, so one 2D pass is uploaded a frame instead of three; textures are allocated per size and refilled with `texSubImage2D`; runs of unchanging draws are baked into cached layers (Labs' desk, laptop body and board; Studio's panel frame and rows); Labs' screen is mapped in 11 strips; the hovered card is capped at 60 fps on high-refresh displays.
 
 ## 12. Reviews
 

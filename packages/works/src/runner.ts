@@ -231,7 +231,8 @@ function step(c: Card, dt: number): boolean {
   }
   c.t += dt;
   c.acc += dt;
-  if (!c.hover && !c.dirty && c.acc < 1 / 30 - 1e-4) return true;
+  // 30 fps unhovered, 60 hovered, whatever the display's refresh rate (120 Hz screens included)
+  if (!c.dirty && c.acc < (c.hover ? 1 / 60 : 1 / 30) - 1e-4) return true;
   c.acc = 0;
   draw(c, c.t);
   return true;

@@ -1,0 +1,116 @@
+{
+  "date": "2026-11-29T07:54:22.601Z",
+  "base": "http://localhost:4310",
+  "checks": {
+    "off screen: no band draws in 2 s": {
+      "ok": true,
+      "frames": 0
+    },
+    "build mode: stills step aside before the entrance": {
+      "ok": true,
+      "visibility": "hidden"
+    },
+    "entrance: every band live after 2.5 s in view": {
+      "ok": true,
+      "bands": [
+        [
+          "labs",
+          true,
+          null
+        ],
+        [
+          "studio",
+          true,
+          null
+        ],
+        [
+          "robotics",
+          true,
+          null
+        ]
+      ]
+    },
+    "frame rate: unhovered cards ~30 fps": {
+      "ok": true,
+      "fps": {
+        "labs": 29.3,
+        "studio": 29.3,
+        "robotics": 29.3
+      }
+    },
+    "frame rate: hovered card ~60 fps": {
+      "ok": true,
+      "fps": 59
+    },
+    "hidden tab: no band draws in 2 s": {
+      "ok": true,
+      "frames": 0
+    },
+    "Stop motion: settles within 1 s, then nothing": {
+      "ok": true,
+      "settleFrames": 222,
+      "framesAfter": 0,
+      "label": "Play motion"
+    },
+    "Play motion: resumes": {
+      "ok": true,
+      "frames": 90
+    },
+    "works chunk ≤ 40 KB gzipped": {
+      "ok": true,
+      "chunk": {
+        "url": "static/chunks/3lgkok7rge1c6.js",
+        "raw": 49597,
+        "gzip": 19943
+      }
+    },
+    "cost labs 390 1x": {
+      "frames": 118,
+      "msPerFrame": 5.1,
+      "failed": null
+    },
+    "cost studio 390 1x": {
+      "frames": 118,
+      "msPerFrame": 5.04,
+      "failed": null
+    },
+    "cost robotics 390 1x": {
+      "frames": 118,
+      "msPerFrame": 4.5,
+      "failed": null
+    },
+    "cost labs 390 4x": {
+      "frames": 24,
+      "msPerFrame": 52.32,
+      "failed": "over budget: median 4.1 ms"
+    },
+    "cost studio 390 4x": {
+      "frames": 0,
+      "msPerFrame": 945.89,
+      "failed": "over budget: median 4.7 ms"
+    },
+    "cost robotics 390 4x": {
+      "frames": 0,
+      "msPerFrame": 4.23,
+      "failed": "over budget: median 6.0 ms"
+    },
+    "reduced motion: stills, no canvas, no works chunk": {
+      "ok": true,
+      "canvases": 0,
+      "stills": [
+        true,
+        true,
+        true
+      ],
+      "worksChunkLoaded": false
+    },
+    "no JavaScript: stills shown": {
+      "ok": true,
+      "stills": [
+        true,
+        true,
+        true
+      ]
+    }
+  }
+}
