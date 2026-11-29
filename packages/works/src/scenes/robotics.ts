@@ -17,8 +17,8 @@
   weight passes, where every cell is the same value, fill each panel once; the crisp pass, where
   the cells never drew, skips them; and cells outside the band are not drawn.
 */
-import type { Paint, Painter, WorksScene } from "../band";
-import { add, boxFaces, boxPts, camera, elbow3, frame, len3, lerp3, path3, project, sub, type Box, type V2, type V3 } from "../camera";
+import type { Backdrop, Paint, Painter, WorksScene } from "../band";
+import { add, boxFaces, boxPts, camera, dot, elbow3, frame, len3, lerp3, path3, project, sub, type Box, type V2, type V3 } from "../camera";
 import { clamp, contour, ease, handShape, lerp, limbPath, litForm, rimLight, seg, track } from "../figure";
 
 const LOOP = 11;
@@ -135,11 +135,17 @@ const NOISE = (() => {
     }
   return { n, n2 };
 })();
-/** A read from a per-cell array (NOISE's, or a panel's below): the loops keep i inside the NX × NY cells. */
-const at = (a: Float32Array, i: number): number => a[i]!;
+/** A read from a per-cell array: the loops keep i inside the NX × NY cells. */
+const at = (a: Float32Array | Float64Array, i: number): number => a[i]!;
 
-/** A panel slot's cells, projected: corners (8 per cell), centre in world space, and a flag for whether it can show. */
-type PanelGeo = { s0: number; quad: Float32Array; ctr: Float32Array; xmin: Float32Array; xmax: Float32Array; outline: V3[] };
+/*
+  The cells are not filled one by one (13,000 fills a frame cost 100+ ms). They are the band's
+  backdrop (Band2D, pack shader): every frame each cell's tone goes into one texel of a small
+  image (nine panel slots side by side, NX × NY each), and the shader lays it on the wall through
+  the camera's exact homography, nearest-neighbour, so cells keep hard edges. It sits under the 2D
+  passes exactly as if the wall had been drawn first, which is where the prototype drew it.
+*/
+type PanelGeo = { s0: number; xmin: Float64Array; xmax: Float64Array; ctr: Float64Array };
 let geoKey = NaN;
 let geo: Array<PanelGeo | null> = [];
 function panels(t: number): Array<PanelGeo | null> {
@@ -153,76 +159,87 @@ function panels(t: number): Array<PanelGeo | null> {
       geo.push(null);
       continue;
     }
-    const N = NX * NY;
-    const quad = new Float32Array(N * 8), ctr = new Float32Array(N * 3), xmin = new Float32Array(N), xmax = new Float32Array(N);
-    for (let yi = 0; yi < NY; yi++)
-      for (let xi = 0; xi < NX; xi++) {
-        const i = yi * NX + xi, s = s0 + xi * C, y = yi * C;
-        const q = [WALL(s, y, 0), WALL(s + C + 1, y, 0), WALL(s + C + 1, y + C + 1, 0), WALL(s, y + C + 1, 0)];
-        let lo = Infinity, hi = -Infinity;
-        q.forEach((p, j) => {
-          const pr = P(p);
-          quad[i * 8 + j * 2] = pr[0];
-          quad[i * 8 + j * 2 + 1] = pr[1];
-          lo = Math.min(lo, pr[0]);
-          hi = Math.max(hi, pr[0]);
-        });
-        xmin[i] = lo;
-        xmax[i] = hi;
-        ctr.set(WALL(s + C / 2, y + C / 2, 0), i * 3);
-      }
-    // the union of its cells (each cell runs 1 mm past its neighbour)
-    const outline = [WALL(s0, 0, 0), WALL(s0 + PANEL + 1, 0, 0), WALL(s0 + PANEL + 1, WALL_H + 1, 0), WALL(s0, WALL_H + 1, 0)];
-    geo.push({ s0, quad, ctr, xmin, xmax, outline });
+    const xmin = new Float64Array(NX), xmax = new Float64Array(NX), ctr = new Float64Array(NX * 3);
+    for (let xi = 0; xi < NX; xi++) {
+      const s = s0 + xi * C;
+      const xs = [P(WALL(s, 0, 0)), P(WALL(s + C + 1, 0, 0)), P(WALL(s, WALL_H, 0)), P(WALL(s + C + 1, WALL_H, 0))].map((q) => q[0]);
+      xmin[xi] = Math.min(...xs);
+      xmax[xi] = Math.max(...xs);
+      // a column's centre on the floor line: its x and z (y is the row's)
+      ctr.set(WALL(s + C / 2, 0, 0), xi * 3);
+    }
+    geo.push({ s0, xmin, xmax, ctr });
   }
   return geo;
 }
 
-function wall(g: Painter, t: number, L: Lamp, W: number) {
+/** The row half of the lamp's falloff, per frame. */
+const ROW_E = new Float64Array(NY);
+const TEX_W = NX * 9;
+const PIXELS = new Uint8Array(TEX_W * NY * 4);
+
+/** The homography from the wall's plane (s along it, y up, homogeneous) to band space, and its inverse. */
+const WALL_O = WALL(0, 0, 0), WALL_ES = sub(WALL(1, 0, 0), WALL_O);
+const WALL_H3 = (() => {
+  const d0 = sub(WALL_O, CAM.eye);
+  const ey: V3 = [0, 1, 0];
+  const row = (v: V3) => [dot(v, WALL_ES), dot(v, ey), dot(v, d0)];
+  const X = row(CAM.r).map((x) => x * CAM.focal), Z = row(CAM.f), U = row(CAM.u);
+  const Y = Z.map((z, i) => CAM.cy * z - CAM.focal * U[i]!);
+  return invert3([X, Y, Z].flat());
+})();
+
+function invert3(m: number[]): number[] {
+  const [a, b, c, d, e, f, g, h, i] = m as [number, number, number, number, number, number, number, number, number];
+  const A = e * i - f * h, B = -(d * i - f * g), Cc = d * h - e * g;
+  const det = a * A + b * B + c * Cc;
+  return [A, -(b * i - c * h), b * f - c * e, B, a * i - c * g, -(a * f - c * d), Cc, -(a * h - b * g), a * e - b * d].map((x) => x / det);
+}
+
+function backdrop(t: number, W: number, L: Lamp): Backdrop {
   const G = panels(t);
   const half = W / 2 + 2;
-  if (g.mode === "cov" || g.mode === "wt") {
-    // every cell is the same value here: the panel, once
-    for (const pg of G) if (pg) fillPts(g, pg.outline, 0);
-  } else if (g.mode === "col") {
-    // one path per 8-bit tone, filled in the order the prototype would have reached that tone last
-    const buckets = new Map<number, Path2D>();
-    const lp = L.p, I = L.I, R2 = 950 * 950;
-    for (let k = 0; k <= 8; k++) {
-      const pg = G[k];
-      if (!pg) continue;
-      const state = k > WORKED ? "smooth" : k < WORKED ? "rough" : "work";
-      const { quad, ctr, xmin, xmax } = pg;
-      for (let yi = 0; yi < NY; yi++)
-        for (let xi = 0; xi < NX; xi++) {
-          const i = yi * NX + xi;
-          if (at(xmax, i) < -half || at(xmin, i) > half) continue;
-          const dx = at(ctr, i * 3) - lp[0], dy = at(ctr, i * 3 + 1) - lp[1], dz = at(ctr, i * 3 + 2) - lp[2];
-          const f = I * Math.exp(-(dx * dx + dy * dy + dz * dz) / R2) + 0.035;
-          const x = xi * C, y = yi * C;
-          const sm = state === "smooth" || (state === "work" && smoothAt(k * PANEL + x + C / 2, y + C / 2, t));
-          // rough plaster under raking light: the texture (same on every panel) flares where the lamp is
-          const tone = sm ? clamp(0.8 * f + 0.02) : clamp(f * (0.16 + 0.12 * at(NOISE.n2, i)) + Math.min(1, f * 1.6) ** 2 * 1.3 * at(NOISE.n, i));
-          const v = Math.round(tone * 255);
-          let path = buckets.get(v);
-          if (!path) buckets.set(v, (path = new Path2D()));
-          const o = i * 8;
-          path.moveTo(at(quad, o), at(quad, o + 1));
-          path.lineTo(at(quad, o + 2), at(quad, o + 3));
-          path.lineTo(at(quad, o + 4), at(quad, o + 5));
-          path.lineTo(at(quad, o + 6), at(quad, o + 7));
-          path.closePath();
-        }
-    }
-    const c = g.ctx;
-    c.save();
-    c.globalAlpha = g.alpha;
-    for (const v of [...buckets.keys()].sort((a, b) => a - b)) {
-      c.fillStyle = `rgb(${v},${v},${v})`;
-      c.fill(buckets.get(v) as Path2D);
-    }
-    c.restore();
+  PIXELS.fill(0);
+  const lp = L.p, I = L.I, R2 = 950 * 950;
+  // The lamp's Gaussian falloff is separable on the wall: a cell's x and z depend only on its
+  // column, its y only on its row. So exp(-(dx² + dy² + dz²) / R²) is a column term times a row term.
+  for (let yi = 0; yi < NY; yi++) {
+    const dy = yi * C + C / 2 - lp[1];
+    ROW_E[yi] = Math.exp(-(dy * dy) / R2);
   }
+  for (let k = 0; k <= 8; k++) {
+    const pg = G[k];
+    if (!pg) continue;
+    const state = k > WORKED ? "smooth" : k < WORKED ? "rough" : "work";
+    for (let xi = 0; xi < NX; xi++) {
+      if (at(pg.xmax, xi) < -half || at(pg.xmin, xi) > half) continue;
+      const dx = at(pg.ctr, xi * 3) - lp[0], dz = at(pg.ctr, xi * 3 + 2) - lp[2];
+      const colE = I * Math.exp(-(dx * dx + dz * dz) / R2);
+      for (let yi = 0; yi < NY; yi++) {
+        const i = yi * NX + xi;
+        const f = colE * at(ROW_E, yi) + 0.035;
+        const x = xi * C, y = yi * C;
+        const sm = state === "smooth" || (state === "work" && smoothAt(k * PANEL + x + C / 2, y + C / 2, t));
+        // rough plaster under raking light: the texture (same on every panel) flares where the lamp is
+        const tone = sm ? clamp(0.8 * f + 0.02) : clamp(f * (0.16 + 0.12 * at(NOISE.n2, i)) + Math.min(1, f * 1.6) ** 2 * 1.3 * at(NOISE.n, i));
+        const v = Math.round(tone * 255);
+        const o = (yi * TEX_W + k * NX + xi) * 4;
+        PIXELS[o] = PIXELS[o + 1] = PIXELS[o + 2] = v;
+        PIXELS[o + 3] = 255;
+      }
+    }
+  }
+  // band space → wall (s, y) → texture: u across the nine slots from slot 0's start, v up the wall
+  const sFirst = panelS(0, t);
+  const N = WALL_H3;
+  const su = 1 / (9 * PANEL), sv = 1 / WALL_H;
+  const T = [su * N[0]! - sFirst * su * N[6]!, su * N[1]! - sFirst * su * N[7]!, su * N[2]! - sFirst * su * N[8]!, sv * N[3]!, sv * N[4]!, sv * N[5]!, N[6]!, N[7]!, N[8]!];
+  // column-major for GLSL: columns are (x, y, 1)'s coefficients
+  return { pixels: PIXELS, w: TEX_W, h: NY, H: new Float32Array([T[0]!, T[3]!, T[6]!, T[1]!, T[4]!, T[7]!, T[2]!, T[5]!, T[8]!]) };
+}
+
+function wall(g: Painter, t: number, L: Lamp) {
+  const G = panels(t);
   for (const pg of G) {
     if (!pg) continue;
     const s0 = pg.s0;
@@ -398,10 +415,13 @@ function person(g: Painter, t: number, L: Lamp) {
 export const robotics: WorksScene = {
   loop: LOOP,
   key: 4.4,
-  draw(g, t, { W }) {
+  backdrop(t, { W }) {
+    return backdrop(t, W, lampWorld(t));
+  },
+  draw(g, t) {
     const L = lampWorld(t);
     floor(g, L);
-    wall(g, t, L, W);
+    wall(g, t, L);
     robot(g, t, L);
     g.occlude(() => person(g, t, L));
   },

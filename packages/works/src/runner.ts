@@ -167,7 +167,7 @@ function draw(c: Card, t: number, entrance: Entrance | null = null) {
 function fail(c: Card, reason: string) {
   if (c.failed) return;
   c.failed = true;
-  c.host.setAttribute("data-works-failed", "");
+  c.host.setAttribute("data-works-failed", reason);
   c.host.removeAttribute("data-works-live");
   c.opts.onFail?.(reason);
   teardown(c);

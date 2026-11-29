@@ -57,7 +57,7 @@ console.table(rows.filter((r) => r.over24pct > 0.01 || r.t === KEYS[r.arm]));
 console.log(`frames: ${rows.length} · cache ${cache ? "on" : "off"} · worst share of pixels off by >24/255: ${worst.toFixed(3)}%`);
 await browser.close();
 h.close();
-// The gate: Labs and Studio are exact. Robotics batches its plaster cells by tone, so where a glint
-// meets a darker cell the anti-aliased edge blends in a different order: about 0.3% of pixels,
+// The gate: Labs and Studio are exact. Robotics draws its plaster cells in the pack shader (4 x 4 samples a pixel), so where a glint
+// meets a darker cell the edge is supersampled, not filled: about 0.5% of pixels at worst,
 // glint edges only, invisible at 1x (docs/design/morad-com/09-the-works.md, section 11).
-process.exit(worst > 0.5 ? 1 : 0);
+process.exit(worst > 0.6 ? 1 : 0);

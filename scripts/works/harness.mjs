@@ -70,6 +70,30 @@ window.render = async ({ impl = "build", arm, t, W, dpr = 1, period = 4, cache =
   host.remove();
   return out.toDataURL("image/" + format);
 };
+// Times band.draw over one loop at 30 fps steps (the unhovered rate), after a warm-up.
+window.timeLoop = async ({ arm, W, dpr = 1, period = 4 }) => {
+  await document.fonts.ready;
+  const host = document.createElement("div");
+  host.style.cssText = "position:relative;width:" + W + "px;height:240px";
+  document.body.append(host);
+  const canvas = document.createElement("canvas"), overlay = document.createElement("canvas");
+  host.append(canvas, overlay);
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.substring(i, i + 2), 16) / 255);
+  const acc = { labs: "#2f6bff", studio: "#ff6a4d", robotics: "#ffd21f" }[arm];
+  const b = new Band2D(canvas, overlay, { paper: hex("#f4f4f1"), bg: hex("#121212"), accent: hex(acc), period, mono: '"Geist Mono", monospace' }, { dpr });
+  await b.ready();
+  const L = SCENES[arm].loop, ms = [];
+  for (let i = 0; i < 10; i++) b.draw(SCENES[arm], i / 30, W);
+  for (let t = 0; t < L; t += 1 / 30) {
+    const t0 = performance.now();
+    b.draw(SCENES[arm], t, W);
+    ms.push(performance.now() - t0);
+    if (ms.length % 15 === 0) await new Promise((r) => requestAnimationFrame(r));
+  }
+  b.dispose();
+  host.remove();
+  return ms;
+};
 window.ready = true;
 </script>`;
 

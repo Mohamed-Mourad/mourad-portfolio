@@ -132,7 +132,8 @@ function laptop(g: Painter, t: number) {
 
 /** The terminal, drawn in the screen's own 120 × 80 space and mapped onto the lid in thin strips. */
 const SW = 120, SH = 80;
-const STRIPS = 44, BEZ = 0.035;
+// 11 strips map the screen within 0.16 band px of the prototype's 44 (measured), at a quarter of the cost.
+const STRIPS = 11, BEZ = 0.035;
 function onScreen(g: Painter, t: number) {
   const ctx = g.ctx;
   const S = (u: number, v: number) => P(lidPt(lerp(BEZ, 1 - BEZ, u), lerp(0.05, 0.96, v)));

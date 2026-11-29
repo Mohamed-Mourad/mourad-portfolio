@@ -1,19 +1,22 @@
 /*
-  A works band drawn in 2D. The scene paints with Canvas 2D in three passes: colour (tone as grey,
-  the arm's accent as red-shifted grey), coverage and line weight. A small pack shader turns them
-  into @morad/render's mask (r tone, g line weight, b accent share, a coverage), and the real
-  LinesPass ("ground" variant, weight mode) engraves it, exactly as the hero does. A fourth pass,
-  "crisp", draws hairlines, dashed outlines and the 0/1 glyphs onto an overlay canvas, so they
-  stay sharp.
+  A works band. The scene paints with Canvas 2D: a colour pass (tone as grey, the arm's accent as
+  red-shifted grey) on a transparent canvas, whose alpha is the coverage, and, only for scenes that
+  vary it, a line-weight pass. A pack shader turns them into @morad/render's mask (r tone, g line
+  weight, b accent share, a coverage), and the real LinesPass ("ground" variant, weight mode)
+  engraves it, exactly as the hero does. A "crisp" pass draws hairlines, dashed outlines and the
+  0/1 glyphs onto an overlay canvas, so they stay sharp. A scene may also hand the pack shader a
+  backdrop: a plane of thousands of cells, drawn as a texture under the 2D passes (Robotics' wall).
 
   Scene space: 240 units tall, x = 0 at the band's centre. Fit height, crop width: any band width
   just shows more or less of each side.
 
-  Ported from the v7 prototype (scripts/mockups/the-works/v7/band2d.js). Changes, none of which
-  changes a pixel: colours come from the page's tokens; the source canvases are resized only
-  when the band changes size (the prototype reallocated them every frame); a scene can bake a
-  run of draws that do not change into a cached layer (Painter.cached); and the entrance (the
-  light falling into the band, 09-the-works.md section 4) is drawn here, around the scene.
+  Ported from the v7 prototype (scripts/mockups/the-works/v7/band2d.js), which drew three full
+  passes (colour, coverage, weight) every frame. Changes, measured against it by
+  scripts/works/parity.mjs: colours come from the page's tokens; coverage rides in the colour
+  pass's alpha (exact); the weight pass, which no v7 scene varies, is drawn once (exact); the
+  source canvases are resized only when the band changes size; runs of draws that do not change
+  are baked into cached layers (within 2/255); the backdrop; and the entrance (the light falling
+  into the band, 09-the-works.md section 6) is drawn here, around the scene.
 */
 import { fullScreenTriangle, LinesPass, MaskTarget, program, programsReady, type Program } from "@morad/render";
 import type { V2 } from "./camera";
@@ -43,15 +46,26 @@ export type Paint =
   | { grad: readonly [number, number, number, number]; stops: readonly Stop[]; acc?: number }
   | { radial: readonly [number, number, number]; stops: readonly Stop[]; acc?: number };
 export type Build = (ctx: CanvasRenderingContext2D) => unknown;
-export type Mode = "col" | "cov" | "wt" | "crisp";
+export type Mode = "col" | "wt" | "crisp";
 
 export type SceneSize = { W: number; H: number };
+
+/**
+ * A plane drawn under the scene's 2D passes, in the pack shader: its tones (RGBA8, grey with
+ * alpha as coverage), and the homography (column-major 3 × 3) from scene space (x from the band's
+ * centre, y down) to its texture's 0–1 coordinates. For surfaces with thousands of cells.
+ */
+export type Backdrop = { pixels: Uint8Array; w: number; h: number; H: Float32Array };
 export type WorksScene = {
   /** Loop length in seconds. */
   loop: number;
   /** The key beat: the still, the reduced-motion frame and where Stop motion settles. */
   key: number;
   draw(g: Painter, t: number, size: SceneSize): void;
+  /** The scene's backdrop at t, if it has one. */
+  backdrop?(t: number, size: SceneSize): Backdrop | null;
+  /** True if the scene draws with Painter.withWeight. Otherwise the weight pass is skipped: every line is the normal weight. */
+  weighted?: boolean;
 };
 
 /** The entrance, as the band draws it: columns of light falling, and the scene revealed sideways from them. */
@@ -66,9 +80,29 @@ export type Entrance = {
   reveal: number;
 };
 
+// The pack: the passes into the mask (colour with coverage as its alpha, and weight). Under them, optionally, a backdrop: a plane whose
+// tones are a small texture mapped by a homography from band (scene) space, sampled
+// nearest-neighbour, composited source-over beneath the 2D passes exactly as if it had been drawn
+// first (the colour pass is premultiplied over black, the coverage pass is its alpha).
 const FS_PACK = `#version 300 es
-precision highp float; in vec2 uv; out vec4 o; uniform sampler2D uCol, uCov, uWt;
-void main(){ vec3 c=texture(uCol,uv).rgb; float a=texture(uCov,uv).r; float w=texture(uWt,uv).r;
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D uCol, uWt, uBack;
+uniform int uHasBack; uniform mat3 uBackH; uniform vec2 uScene; uniform vec2 uBackSize;
+uniform int uRevN; uniform vec2 uRev[16]; uniform float uPx;
+void main(){ vec4 cc=texture(uCol,uv); vec3 c=cc.rgb; float a=cc.a; float w=texture(uWt,uv).r;
+  if(uHasBack==1){
+    float sx=uv.x*uScene.x-uScene.x*0.5; bool shown=uRevN<0;
+    for(int i=0;i<16;i++){ if(i>=uRevN) break; if(sx>=uRev[i].x&&sx<=uRev[i].y) shown=true; }
+    // 4 × 4 samples across the pixel: a cell smaller than a pixel still counts for its area, as an anti-aliased fill would
+    vec4 b=vec4(0.);
+    if(shown) for(int j=0;j<4;j++) for(int i=0;i<4;i++){
+      vec2 o=(vec2(float(i),float(j))+0.5)/4.-0.5;
+      vec3 q=uBackH*vec3(sx+o.x*uPx,(1.-uv.y)*uScene.y+o.y*uPx,1.);
+      vec2 t=q.xy/q.z;
+      if(q.z>0.&&t.x>=0.&&t.x<1.&&t.y>=0.&&t.y<1.){ vec4 s=texelFetch(uBack,ivec2(t*uBackSize),0); b+=vec4(s.rgb*s.a,s.a); }
+    }
+    b/=16.;
+    c+=b.rgb*(1.-a); a+=b.a*(1.-a);
+  }
   if(a<0.002){ o=vec4(0.); return; }
   float mx=max(c.r,max(c.g,c.b)), mn=min(c.r,min(c.g,c.b));
   float tone=clamp(mx/a,0.,1.), sat=mx>0.004?clamp((mx-mn)/mx,0.,1.):0.;
@@ -110,8 +144,8 @@ export class Painter {
     // a paint whose stops carry a third value fades its coverage too (light falling off into the dark)
     const stops = typeof paint === "object" && "stops" in paint ? paint.stops : null;
     const fades = !!stops && stops.some((st) => st.length > 2);
-    if (this.mode === "cov" || this.mode === "wt") {
-      const v = this.mode === "cov" ? 255 : Math.round(this.weight * 255);
+    if (this.mode === "wt") {
+      const v = Math.round(this.weight * 255);
       if (!fades || typeof paint !== "object" || !stops) return `rgb(${v},${v},${v})`;
       const g =
         "radial" in paint
@@ -310,6 +344,9 @@ export class Band2D {
   private src: HTMLCanvasElement[];
   private tex: WebGLTexture[];
   private layers: Map<string, Layer> | null;
+  private wtFresh = false;
+  private back: WebGLTexture | null = null;
+  private backSize = [0, 0];
   private ramp = new Float32Array(15);
   private size = { cw: 0, ch: 0, W: 0 };
   lost = false;
@@ -389,6 +426,24 @@ export class Band2D {
       cv.width = cw;
       cv.height = ch;
     }
+    // the pass textures: storage allocated once per size, refilled with texSubImage2D each frame
+    const gl = this.gl;
+    this.tex = this.tex.map((old) => {
+      gl.deleteTexture(old);
+      const t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, cw, ch);
+      for (const [k, v] of [
+        [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+        [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+        [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+        [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+      ] as const)
+        gl.texParameteri(gl.TEXTURE_2D, k, v);
+      return t;
+    });
+    // an unweighted scene's weight pass is all zero: one upload, kept
+    this.wtFresh = false;
     this.mask.ensure(cw, ch);
     this.layers?.clear();
   }
@@ -400,14 +455,24 @@ export class Band2D {
     const { dpr } = this.opts;
     this.resize(W);
     const { cw, ch } = this.size;
-    const passes: Mode[] = ["col", "cov", "wt"];
-    passes.forEach((mode, i) => {
+    // An unweighted scene's weight pass is empty (zero weight reads as the normal 0.5 in the pack
+    // shader, exactly what a uniform 0.5 pass gives), so it is drawn and uploaded once per size.
+    const weighted = !!scene.weighted;
+    // The colour pass is drawn on a transparent canvas: its premultiplied colour is the colour pass
+    // over black, and its alpha is exactly what a separate coverage pass would hold (the same fills,
+    // the same alphas, the same source-over). So one pass and one upload carry both.
+    const passes: Array<[Mode, number]> = weighted || !this.wtFresh ? [["col", 0], ["wt", 2]] : [["col", 0]];
+    passes.forEach(([mode, i]) => {
       const ctx = this.src[i]!.getContext("2d") as CanvasRenderingContext2D;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
-      ctx.fillStyle = "#000";
-      ctx.fillRect(0, 0, cw, ch);
+      if (mode === "col") ctx.clearRect(0, 0, cw, ch);
+      else {
+        ctx.fillStyle = "#000";
+        ctx.fillRect(0, 0, cw, ch);
+      }
+      if (mode === "wt" && !weighted) return;
       ctx.setTransform(dpr, 0, 0, dpr, (W / 2) * dpr, 0);
       this.paint(scene, new Painter(ctx, mode, this.palette, this.layers), t, W, entrance);
     });
@@ -419,19 +484,51 @@ export class Band2D {
       this.paint(scene, new Painter(ctx, "crisp", this.palette, this.layers), t, W, entrance);
     }
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-    this.src.forEach((cv, i) => {
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    for (const [, i] of passes) {
       gl.activeTexture(gl.TEXTURE0 + i);
       gl.bindTexture(gl.TEXTURE_2D, this.tex[i]!);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
-    });
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.src[i]!);
+    }
+    for (const i of [0, 2]) {
+      gl.activeTexture(gl.TEXTURE0 + i);
+      gl.bindTexture(gl.TEXTURE_2D, this.tex[i]!);
+    }
+    if (!weighted) this.wtFresh = true;
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     this.mask.begin();
     gl.disable(gl.DEPTH_TEST);
     gl.disable(gl.BLEND);
     gl.useProgram(this.pack.p);
     gl.uniform1i(this.pack.u.uCol ?? null, 0);
-    gl.uniform1i(this.pack.u.uCov ?? null, 1);
     gl.uniform1i(this.pack.u.uWt ?? null, 2);
+    const bd = entrance && entrance.reveal <= 0 ? null : (scene.backdrop?.(t, { W, H: BAND_H }) ?? null);
+    gl.uniform1i(this.pack.u.uHasBack ?? null, bd ? 1 : 0);
+    if (bd) {
+      gl.activeTexture(gl.TEXTURE3);
+      if (!this.back || this.backSize[0] !== bd.w || this.backSize[1] !== bd.h) {
+        if (this.back) gl.deleteTexture(this.back);
+        this.back = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, this.back);
+        gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, bd.w, bd.h);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        this.backSize = [bd.w, bd.h];
+      } else gl.bindTexture(gl.TEXTURE_2D, this.back);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, bd.w, bd.h, gl.RGBA, gl.UNSIGNED_BYTE, bd.pixels);
+      gl.uniform1i(this.pack.u.uBack ?? null, 3);
+      gl.uniformMatrix3fv(this.pack.u.uBackH ?? null, false, bd.H);
+      gl.uniform2f(this.pack.u.uScene ?? null, W, BAND_H);
+      gl.uniform2f(this.pack.u.uBackSize ?? null, bd.w, bd.h);
+      gl.uniform1f(this.pack.u.uPx ?? null, 1 / dpr);
+      // the entrance's reveal (Band2D.paint's clip), as x ranges in scene space
+      const rev = new Float32Array(32);
+      const cols = entrance ? entrance.columns.slice(0, 16) : [];
+      cols.forEach(([x0, x1], i) => rev.set([x0 - (entrance?.reveal ?? 0), x1 + (entrance?.reveal ?? 0)], i * 2));
+      gl.uniform1i(this.pack.u.uRevN ?? null, entrance ? cols.length : -1);
+      gl.uniform2fv(this.pack.u.uRev ?? null, rev);
+    }
     gl.bindVertexArray(this.tri);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindVertexArray(null);
@@ -485,6 +582,7 @@ export class Band2D {
     this.mask.dispose();
     gl.deleteProgram(this.pack.p);
     for (const t of this.tex) gl.deleteTexture(t);
+    if (this.back) gl.deleteTexture(this.back);
     this.layers?.clear();
     gl.getExtension("WEBGL_lose_context")?.loseContext();
   }
