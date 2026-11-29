@@ -24,6 +24,7 @@
   color: var(--ink);
   font: 400 2.5rem/1.1 var(--serif);
   letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .arms {

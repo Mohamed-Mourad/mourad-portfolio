@@ -1,9 +1,9 @@
 import type { CSSProperties } from "react";
-import Link from "next/link";
 import { Pill } from "@morad/ui/Pill";
 import { WORDMARK_MASK, WORDMARK_STEMS } from "@morad/ui/wordmark";
 import { hasRoles } from "@morad/content";
 import { CITY, CONTACT_EMAIL } from "./contact";
+import { CurrentLink } from "./CurrentLink";
 import site from "./site.module.css";
 import styles from "./Footer.module.css";
 
@@ -18,7 +18,7 @@ const ARMS = [
  * bars of light, its stems' columns rising into the footer, so the page closes on the name.
  * Server-rendered CSS; nothing moves. Spec: docs/design/morad-com/11-footer-and-site-layout.md.
  */
-export function Footer({ home = false }: { home?: boolean }) {
+export function Footer() {
   const careers = hasRoles();
   return (
     <footer className={styles.footer} style={{ "--wm": WORDMARK_MASK, "--stems": WORDMARK_STEMS } as CSSProperties}>
@@ -26,7 +26,7 @@ export function Footer({ home = false }: { home?: boolean }) {
       <span className={styles.shafts} aria-hidden="true" />
       <div className={site.wrap}>
         <div id="footer-contact" className={styles.contact} tabIndex={-1}>
-          <Pill href="/contact" as={Link}>Get in touch</Pill>
+          <Pill href="/contact" as={CurrentLink}>Get in touch</Pill>
           {/* PLACEHOLDER: the public contact email is not decided */}
           <a className={styles.email} href={`mailto:${CONTACT_EMAIL}`} data-placeholder="Contact email">
             {CONTACT_EMAIL}
@@ -39,9 +39,9 @@ export function Footer({ home = false }: { home?: boolean }) {
           <nav className={styles.switcher} aria-label="Morad and its arms">
             <ul role="list">
               <li>
-                <Link href="/" aria-current={home ? "page" : undefined}>
+                <CurrentLink href="/" translate="no">
                   Morad <span aria-hidden="true">→</span>
-                </Link>
+                </CurrentLink>
               </li>
               {ARMS.map((a) => (
                 <li key={a.label}>
@@ -52,15 +52,15 @@ export function Footer({ home = false }: { home?: boolean }) {
               ))}
               {careers ? (
                 <li>
-                  <Link href="/careers">
+                  <CurrentLink href="/careers">
                     Careers <span aria-hidden="true">→</span>
-                  </Link>
+                  </CurrentLink>
                 </li>
               ) : null}
               <li>
-                <Link href="/privacy">
+                <CurrentLink href="/privacy">
                   Privacy <span aria-hidden="true">→</span>
-                </Link>
+                </CurrentLink>
               </li>
             </ul>
           </nav>

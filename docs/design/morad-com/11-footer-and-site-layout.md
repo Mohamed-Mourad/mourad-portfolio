@@ -9,6 +9,7 @@ The page opens on the name and closes on it.
 **Top row** (`id="footer-contact"`, the second skip link's target):
 - "Get in touch" (the secondary pill → `/contact`) and the contact email as a text link (`mailto:`), Geist 1rem, underline on hover. The email is a **placeholder** (`hello@morad.com`) until the founder decides it.
 - Layout: one row, 24 px apart, left edge of the measure; wraps on a phone.
+- On `/contact` the pill would point at the page itself, so it hides there (it is marked `aria-current`); the email stays.
 
 **Middle row:**
 - Left: "Cairo" in Geist Mono 0.8125rem, Soft Ink. (No clock here; the clock is the masthead's.)
@@ -29,7 +30,8 @@ The page opens on the name and closes on it.
 ## The compact masthead (every page but the home page)
 
 - The hero's masthead at reduced size: the wordmark at 160 px wide (120 px below 700 px), with its bars of light (the CSS still; no WebGL on inner pages), as the home link "Morad, home".
-- Beside it, on the same row, the dateline: the sentence nav (Labs, Studio, Robotics, About), the Cairo clock, the Contact pill. Below 700 px: the wordmark and the Contact pill on the first row, the nav and the clock on the second.
+- Beside it, on the same row, the dateline: the sentence nav (Labs, Studio, Robotics, About), the Cairo clock, the Contact pill. Below 700 px: the wordmark, the clock and the Contact pill on the first row; the nav alone across the second (it would not fit beside the clock at 342 px).
+- The Contact pill and the footer links carry `aria-current="page"` on their own page (`CurrentLink`); the current pill has a Warm Paper Ink border.
 - A hairline under it (the one hairline, as on the hero). `<header>` (banner).
 - The current page's nav link has `aria-current="page"` and keeps its underline.
 - No shafts falling from the small wordmark: the light lives on the home page.

@@ -28,6 +28,11 @@
   display: block;
 }
 
+/* On its own page the pill is marked: a brighter border, no fill. */
+.pill[aria-current="page"] {
+  border-color: var(--ink);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .pill:hover {
     background-color: var(--paper);

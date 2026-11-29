@@ -1,6 +1,6 @@
 /* How the arms connect (10-home-below-the-cards.md, section 2). */
 .figure {
-  max-width: 720px;
+  max-width: 880px;
   margin-top: var(--space-48);
   /* room for Labs' name above its dot and the others' below theirs */
   padding-block: 3.25rem 3.5rem;

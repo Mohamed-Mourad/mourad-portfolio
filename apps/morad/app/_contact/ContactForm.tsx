@@ -110,14 +110,14 @@ export function ContactForm({ email, booking }: { email: string; booking: string
           <label htmlFor="name">
             Name <span className={styles.req}>(required)</span>
           </label>
-          <input id="name" name="name" autoComplete="name" defaultValue={values.name} required {...described("name")} />
+          <input id="name" name="name" autoComplete="name" spellCheck={false} defaultValue={values.name} required {...described("name")} />
           {err("name")}
         </div>
         <div className={styles.field}>
           <label htmlFor="email">
             Email <span className={styles.req}>(required)</span>
           </label>
-          <input id="email" name="email" type="email" autoComplete="email" inputMode="email" defaultValue={values.email} required {...described("email")} />
+          <input id="email" name="email" type="email" autoComplete="email" spellCheck={false} inputMode="email" defaultValue={values.email} required {...described("email")} />
           {err("email")}
         </div>
 

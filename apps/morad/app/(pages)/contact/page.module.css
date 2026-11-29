@@ -7,6 +7,7 @@
   color: var(--ink);
   font: 400 clamp(2.5rem, 1.6rem + 3vw, 4rem) / 1.02 var(--serif);
   letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .direct {
@@ -20,8 +21,16 @@
   align-items: center;
   min-height: 44px;
   color: var(--ink);
-  text-decoration: underline 1px;
+  text-decoration: underline 1px var(--ink-quiet);
   text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--dur-exit) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .direct a:hover {
+    text-decoration-color: currentcolor;
+    transition-duration: var(--dur-fast);
+  }
 }
 
 @media (max-width: 699.98px) {

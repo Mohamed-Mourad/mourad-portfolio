@@ -6,6 +6,7 @@ import { WORDMARK_MASK } from "@morad/ui/wordmark";
 import { CairoClock } from "../_hero/CairoClock";
 import { clockBoot } from "../_hero/clock-boot";
 import { MastNav } from "./MastNav";
+import { CurrentLink } from "./CurrentLink";
 import styles from "./Masthead.module.css";
 
 /**
@@ -25,7 +26,7 @@ export function Masthead() {
         <div className={styles.meta}>
           <CairoClock id="cairo-time-mast" />
           <script dangerouslySetInnerHTML={{ __html: clockBoot("cairo-time-mast") }} />
-          <Pill href="/contact" as={Link}>Contact</Pill>
+          <Pill href="/contact" as={CurrentLink}>Contact</Pill>
         </div>
       </header>
     </ViewTransition>

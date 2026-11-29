@@ -86,26 +86,15 @@
     width: 120px;
   }
 
+  /* the name, then the clock and the Contact pill on the first row; the nav alone across the second */
   .nav {
     grid-row: 2;
+    grid-column: 1 / -1;
     margin-inline-start: -5px;
   }
 
   .meta {
-    display: contents;
-  }
-
-  /* the Contact pill beside the name; the clock beside the nav */
-  .meta > :last-child {
-    grid-row: 1;
-    grid-column: 2;
-    justify-self: end;
-  }
-
-  .meta > p:first-child {
-    grid-row: 2;
-    grid-column: 2;
-    justify-self: end;
+    gap: var(--space-16);
   }
 }
 

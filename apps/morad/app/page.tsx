@@ -29,7 +29,7 @@ export default function HomePage() {
           <FounderNote />
         </div>
       </main>
-      <Footer home />
+      <Footer />
     </>
   );
 }

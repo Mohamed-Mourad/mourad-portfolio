@@ -66,7 +66,7 @@ export function ArmCard({ arm, index }: { arm: Arm; index: number }) {
             <source media="(max-width: 479.98px)" type="image/avif" srcSet={`${STILL(arm.id, "1x", "avif")} 1x, ${STILL(arm.id, "2x-n", "avif")} 2x`} />
             <source media="(max-width: 479.98px)" type="image/webp" srcSet={`${STILL(arm.id, "1x", "webp")} 1x, ${STILL(arm.id, "2x-n", "webp")} 2x`} />
             <source type="image/avif" srcSet={`${STILL(arm.id, "1x", "avif")} 1x, ${STILL(arm.id, "2x", "avif")} 2x`} />
-            <img src={STILL(arm.id, "1x", "webp")} srcSet={`${STILL(arm.id, "1x", "webp")} 1x, ${STILL(arm.id, "2x", "webp")} 2x`} width={960} height={240} alt="" loading="lazy" decoding="async" />
+            <img src={STILL(arm.id, "1x", "webp")} srcSet={`${STILL(arm.id, "1x", "webp")} 1x, ${STILL(arm.id, "2x", "webp")} 2x`} width={960} height={240} alt="" loading={index === 0 ? "eager" : "lazy"} decoding="async" />
           </picture>
           {arm.concept ? <span className={styles.concept}>Concept</span> : null}
         </span>

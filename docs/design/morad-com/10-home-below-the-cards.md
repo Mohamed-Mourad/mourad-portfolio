@@ -29,7 +29,7 @@ Each section has an `h2` (visually hidden where the design has no visible headin
   - Labs → Studio, "explorations feed"
   - Labs → Robotics, "explorations feed"
   - Studio → Labs, "revenue funds"
-- **Geometry:** a triangle in a 720 × 300 viewBox scaled uniformly (so 45° stays 45°), max 720 px wide, left-aligned: Labs' dot at the top centre, Studio's bottom left, Robotics' bottom right. Every edge is a 45° line (the line-language rule, `09-the-works.md` section 3). Studio → Labs runs parallel to Labs → Studio, 20 units outside it. Arrowheads are two 6-unit strokes. Lines 1 px (non-scaling) in Quiet Ink.
+- **Geometry:** a triangle in a 720 × 300 viewBox scaled uniformly (so 45° stays 45°), max 720 px wide, left-aligned: Labs' dot at the top centre, Studio's bottom left, Robotics' bottom right. Every edge is a 45° line (the line-language rule, `09-the-works.md` section 3). The Labs–Studio pair runs either side of the line between their dots, 18 units off it, so both edges meet their nodes and read as two directions (impeccable critique, prompt 10). Max 880 px wide. Arrowheads are two 6-unit strokes. Lines 1 px (non-scaling) in Quiet Ink.
 - **Light:** each node carries its arm's accent as a 6 px dot only, at rest and always. Nothing else is coloured.
 - **Behaviour:** a static SVG, server-rendered; the labels are HTML placed over it by percentage. On first view (the page reveal, below), light travels each edge once: a 40-unit segment of Lamp Paper moves along the line (`stroke-dashoffset`, CSS). Labs → Studio and Labs → Robotics 0–700 ms; Studio → Labs 500–1200 ms; `--ease-in-out`. Then the lines are as at rest.
 - **Stop motion / reduced motion:** no travel. A stop pressed mid-travel ends it at once.

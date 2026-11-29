@@ -40,7 +40,7 @@ export function Hero() {
           <span className={styles.shafts} aria-hidden="true" />
 
           <header className={styles.mast} data-fade>
-            <a className={styles.wordmark} href="/" aria-label="Morad, home" data-wordmark>
+            <a className={styles.wordmark} href="/" aria-label="Morad, home" aria-current="page" data-wordmark>
               <span className={styles.glyphs} aria-hidden="true" />
             </a>
 
@@ -48,9 +48,15 @@ export function Hero() {
               <nav className={styles.nav} aria-label="Primary">
                 {NAV.map((item, index) => (
                   <span key={item.label} className={styles.navItem}>
-                    <a href={item.href} translate="no">
-                      {item.label}
-                    </a>
+                    {item.href.startsWith("/") ? (
+                      <Link href={item.href} translate="no">
+                        {item.label}
+                      </Link>
+                    ) : (
+                      <a href={item.href} translate="no">
+                        {item.label}
+                      </a>
+                    )}
                     {index < NAV.length - 1 ? (
                       <span className={styles.comma} aria-hidden="true">
                         ,

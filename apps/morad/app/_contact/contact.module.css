@@ -188,8 +188,17 @@
 .live a,
 .success a {
   padding-block: 11px;
-  text-decoration: underline 1px;
+  text-decoration: underline 1px var(--ink-quiet);
   text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--dur-exit) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .live a:hover,
+  .success a:hover {
+    text-decoration-color: currentcolor;
+    transition-duration: var(--dur-fast);
+  }
 }
 
 .success {

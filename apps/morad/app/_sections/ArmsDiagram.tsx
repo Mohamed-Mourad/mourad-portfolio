@@ -20,10 +20,11 @@ const NODES = {
 type Edge = { from: P; to: P; caption: string; side: "left" | "right"; cap: P; delay: number };
 const EDGES: Edge[] = [
   // Labs → Studio and Labs → Robotics: explorations feed (light 0–700 ms)
-  { from: [348, 34], to: [122, 260], caption: "explorations feed", side: "right", cap: [262, 147], delay: 0 },
+  // the Labs–Studio pair sits either side of the line between their dots, 18 units off it, so both meet their nodes
+  { from: [364, 44], to: [133, 275], caption: "explorations feed", side: "right", cap: [262, 160], delay: 0 },
   { from: [372, 34], to: [598, 260], caption: "explorations feed", side: "right", cap: [500, 147], delay: 0 },
-  // Studio → Labs: revenue funds, parallel to Labs → Studio, 20 units outside it (light 500–1200 ms)
-  { from: [108, 246], to: [334, 20], caption: "revenue funds", side: "left", cap: [206, 133], delay: 500 },
+  // Studio → Labs: revenue funds, the other side of that line (light 500–1200 ms)
+  { from: [107, 249], to: [337, 19], caption: "revenue funds", side: "left", cap: [206, 134], delay: 500 },
 ];
 
 /** Two 6-unit strokes at ±45° behind the tip: one horizontal, one vertical, for a 45° edge. */
