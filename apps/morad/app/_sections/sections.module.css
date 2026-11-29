@@ -74,6 +74,7 @@
 .latestSummary {
   color: var(--ink-soft);
   font: 400 1rem/1.5 var(--sans);
+  text-wrap: pretty;
 }
 
 .latestHost {

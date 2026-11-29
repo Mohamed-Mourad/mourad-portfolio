@@ -36,7 +36,7 @@ Status: specced for prompt 10. Direction pinned; `seed: none (pinned)`. Layout: 
 | Idle | The form |
 | Submitting | The button reads "Sending…" and is `aria-disabled`; fields stay editable |
 | Field errors | Inline under each field (Geist 0.875rem, Warm Paper Ink, preceded by "Error:" for screen readers), the field `aria-invalid` and `aria-describedby` its message; focus moves to the first invalid field |
-| Success | The form is replaced by an inline confirmation in a polite live region: "Thanks, {name}. Your message is with {Studio / Labs / Robotics / us}. We read every message and reply by email." No reply-time promise. |
+| Success | The form is replaced by an inline confirmation in a polite live region: "Thanks, {name}. Your message is with {Studio / Labs / Robotics / us}. We’ll reply by email." No reply-time promise, and no claim about reading every message. |
 | Error | "Your message didn't send. Please try again, or write to hello@morad.com." in an assertive live region; the form keeps its values |
 | Rate-limited | The error state's wording, with "You've sent several messages in a few minutes." first |
 
