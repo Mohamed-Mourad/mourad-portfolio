@@ -7,6 +7,7 @@ import { CairoClock, CLOCK_BOOT } from "./CairoClock";
 import styles from "./Hero.module.css";
 import { HeroIslands } from "./HeroIslands";
 import { MotionControl } from "./MotionControl";
+import { WORKS_BOOT } from "./works-boot";
 
 const NAV = [
   { label: "Labs", href: "https://labs.morad.com" },
@@ -91,6 +92,7 @@ export function Hero() {
             <ArmCard key={arm.id} arm={arm} index={index} />
           ))}
         </ul>
+        <script dangerouslySetInnerHTML={{ __html: WORKS_BOOT }} />
       </div>
 
       <div className={styles.curtain} data-curtain aria-hidden="true" />

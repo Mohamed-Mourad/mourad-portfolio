@@ -144,7 +144,7 @@ export class Painter {
     const tone = typeof paint === "number" ? paint : "tone" in paint ? paint.tone : 1;
     const acc = typeof paint === "number" ? 0 : (paint.acc ?? 0);
     const P = this.pal.paper, B = this.pal.bg, A = this.pal.accent;
-    const c = [0, 1, 2].map((i) => {
+    const c = ([0, 1, 2] as const).map((i) => {
       const p = P[i] * 255, b = B[i] * 255, a = A[i] * 255;
       return Math.round(b + (p * (1 - acc) + a * acc - b) * tone);
     });
@@ -402,7 +402,7 @@ export class Band2D {
     const { cw, ch } = this.size;
     const passes: Mode[] = ["col", "cov", "wt"];
     passes.forEach((mode, i) => {
-      const ctx = this.src[i].getContext("2d") as CanvasRenderingContext2D;
+      const ctx = this.src[i]!.getContext("2d") as CanvasRenderingContext2D;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
@@ -421,7 +421,7 @@ export class Band2D {
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     this.src.forEach((cv, i) => {
       gl.activeTexture(gl.TEXTURE0 + i);
-      gl.bindTexture(gl.TEXTURE_2D, this.tex[i]);
+      gl.bindTexture(gl.TEXTURE_2D, this.tex[i]!);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
     });
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);

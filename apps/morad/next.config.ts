@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 import path from "node:path";
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@morad/ui", "@morad/three", "@morad/render"],
+  transpilePackages: ["@morad/ui", "@morad/three", "@morad/render", "@morad/works"],
   turbopack: { root: path.join(__dirname, "../..") },
   outputFileTracingRoot: path.join(__dirname, "../.."),
   poweredByHeader: false,

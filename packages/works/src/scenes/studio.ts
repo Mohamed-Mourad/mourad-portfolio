@@ -229,7 +229,7 @@ function landing(g: Painter, t: number) {
 const WARP: ReadonlyArray<readonly [number, number]> = [[0, 0.6], [7, 7.6], [8.4, 10.8], [10, 12.6]];
 function warp(t: number): number {
   for (let i = 0; i + 1 < WARP.length; i++) {
-    const [a, sa] = WARP[i], [b, sb] = WARP[i + 1];
+    const [a, sa] = WARP[i]!, [b, sb] = WARP[i + 1]!;
     if (t <= b) return (sa + ((t - a) / (b - a)) * (sb - sa)) % 12;
   }
   return 0.6;

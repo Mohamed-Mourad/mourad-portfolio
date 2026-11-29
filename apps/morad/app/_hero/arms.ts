@@ -7,6 +7,10 @@ export type Arm = {
   href: string;
   /** PLACEHOLDER copy: one line on what the arm does, from CLAUDE.md and PRODUCT.md. */
   line: string;
+  /** What the card's name says in place of the line, when it must say more than the line shows (Robotics: "(concept)"). */
+  spoken?: string;
+  /** The works' still has a label of its own drawn over it (Robotics: CONCEPT). */
+  concept?: boolean;
 };
 
 export const ARMS: readonly Arm[] = [
@@ -30,5 +34,7 @@ export const ARMS: readonly Arm[] = [
     host: "robotics.morad.com",
     href: "https://robotics.morad.com",
     line: "Construction robotics for interior finishing, after the building skeleton is complete.",
+    spoken: "construction robotics for interior finishing (concept)",
+    concept: true,
   },
 ];

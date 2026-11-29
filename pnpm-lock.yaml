@@ -44,6 +44,9 @@ importers:
       '@morad/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@morad/works':
+        specifier: workspace:*
+        version: link:../../packages/works
       geist:
         specifier: 1.9.2
         version: 1.9.2(next@16.4.6(@babel/core@7.29.13)(@playwright/test@1.65.1)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))

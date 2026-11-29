@@ -4,11 +4,14 @@ import styles from "./Hero.module.css";
 
 const DELAYS = ["380ms", "440ms", "480ms"];
 
+/** The works' stills: the key beat of each scene, rendered by scripts/works/stills.mjs (960 × 240). */
+const STILL = (id: string, v: string, ext: string) => `/works/${id}-${v}.${ext}`;
+
 /**
  * One arm card: a type-led door. The whole card is a single link. It leads with the arm's
- * name, says what the arm does and where the link goes. Its foot is the band where the arm's
- * work will be drawn ("the works", docs/design/morad-com/09-the-works.md); until then the band
- * shows the card's surface only. It shows nothing it does not have.
+ * name, says what the arm does and where the link goes. Its foot is the works band, where the
+ * arm's work is drawn ("the works", docs/design/morad-com/09-the-works.md): server-rendered as
+ * the key beat's still, then played live by @morad/works.
  * Spec: docs/design/morad-com/04-hero-revision.md, section A.
  */
 export function ArmCard({ arm, index }: { arm: Arm; index: number }) {
@@ -31,7 +34,14 @@ export function ArmCard({ arm, index }: { arm: Arm; index: number }) {
         </span>
         {/* PLACEHOLDER: one line on what the arm does. Built only from CLAUDE.md and PRODUCT.md. */}
         <span className={styles.about} data-text="line" data-placeholder={`${arm.name} card line`}>
-          {arm.line}
+          {arm.spoken ? (
+            <>
+              <span className={styles.srOnly}>{arm.spoken}</span>
+              <span aria-hidden="true">{arm.line}</span>
+            </>
+          ) : (
+            arm.line
+          )}
         </span>
         <span className={styles.cardMeta} data-text="host">
           <span className={styles.srOnly}>, </span>
@@ -50,8 +60,16 @@ export function ArmCard({ arm, index }: { arm: Arm; index: number }) {
             ↗
           </span>
         </span>
-        {/* The works band: the card's foot, where the arm's work will be drawn. Empty for now. */}
-        <span className={styles.band} data-works-band={arm.id} aria-hidden="true" />
+        {/* The works band: the still first; the live scene (WorksMount) takes over when it can play. */}
+        <span className={styles.band} data-works-band={arm.id} aria-hidden="true">
+          <picture className={styles.still}>
+            <source media="(max-width: 479.98px)" type="image/avif" srcSet={`${STILL(arm.id, "1x", "avif")} 1x, ${STILL(arm.id, "2x-n", "avif")} 2x`} />
+            <source media="(max-width: 479.98px)" type="image/webp" srcSet={`${STILL(arm.id, "1x", "webp")} 1x, ${STILL(arm.id, "2x-n", "webp")} 2x`} />
+            <source type="image/avif" srcSet={`${STILL(arm.id, "1x", "avif")} 1x, ${STILL(arm.id, "2x", "avif")} 2x`} />
+            <img src={STILL(arm.id, "1x", "webp")} srcSet={`${STILL(arm.id, "1x", "webp")} 1x, ${STILL(arm.id, "2x", "webp")} 2x`} width={960} height={240} alt="" loading="lazy" decoding="async" />
+          </picture>
+          {arm.concept ? <span className={styles.concept}>Concept</span> : null}
+        </span>
       </a>
     </li>
   );

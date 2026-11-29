@@ -12,7 +12,7 @@
   Ported from the v7 prototype (scripts/mockups/the-works/v7/labs.js). Founder-approved 29 Nov 2026.
 */
 import type { Paint, Painter, WorksScene } from "../band";
-import { add, boxFaces, boxPts, camera, frame, lerp3, path3, project, sub, len3, type V2, type V3 } from "../camera";
+import { add, boxFaces, boxPts, camera, frame, lerp3, mapT, path3, project, sub, len3, type Box, type Quad, type V2, type V3 } from "../camera";
 import { clamp, contour, dirOf, easeOut, handPose, lerp, limbPath, litForm, seg, track } from "../figure";
 
 const LOOP = 11;
@@ -84,7 +84,7 @@ const centre4 = (q: V3[]): V3 => q.reduce<V3>((s, p) => add(s, [p[0] / 4, p[1] /
 
 type SolidOpts = { edge?: number; acc?: number; top?: number; side?: number; lines?: number };
 /** A box drawn face by face, each face shaded by how it faces the screen and how near it is. */
-function solid(g: Painter, pts: V3[], base: number, I: number, { edge = 0, acc = 0, top = 1, side = 0.62, lines = 0 }: SolidOpts = {}) {
+function solid(g: Painter, pts: Box, base: number, I: number, { edge = 0, acc = 0, top = 1, side = 0.62, lines = 0 }: SolidOpts = {}) {
   const faces = boxFaces(CAM, pts);
   for (const [name, q] of faces) {
     const k = name === "top" ? top : side;
@@ -179,7 +179,7 @@ function screen(g: Painter, t: number) {
     const y = 5 + i * lh - scroll;
     if (y < -6) continue;
     g.rrect(x, y, 3.2, 3.2, 1, i === 0 || i === 3 ? { tone: 0.95, acc: 1 } : 0.55);
-    g.rrect(x + 6, y, TERM[i % TERM.length] * 0.92, 3.2, 1.5, i === lines - 1 && run >= 1 ? { tone: 1, acc: 1 } : 0.88);
+    g.rrect(x + 6, y, TERM[i % TERM.length]! * 0.92, 3.2, 1.5, i === lines - 1 && run >= 1 ? { tone: 1, acc: 1 } : 0.88);
   }
   const cy = 5 + Math.min(lines, 9) * lh - (lines > 8 ? lh : 0);
   if (Math.floor(t * 2.2) % 2 === 0 && cy < SH - 20) g.rrect(x, cy, 4, 4.6, 0.5, 0.95);
@@ -216,9 +216,9 @@ const TRACES: Array<[V2, V2]> = [[[40, -40], [60, -66]], [[52, -30], [80, -66]],
 /** The board and everything on it that does not change under a given light. */
 function board(g: Painter, I: number) {
   // the USB cable from the board's ports to the laptop, lying on the desk
-  const cab = [B(-112, 4, -40), B(-150, 0.5, -60), LAP(160, 0.5, -10), LAP(125, 6, -20)];
+  const cab: Quad = [B(-112, 4, -40), B(-150, 0.5, -60), LAP(160, 0.5, -10), LAP(125, 6, -20)];
   g.stroke((c) => {
-    const p = cab.map(P);
+    const p = mapT(cab, P);
     c.moveTo(p[0][0], p[0][1]);
     c.bezierCurveTo(p[1][0], p[1][1], p[2][0], p[2][1], p[3][0], p[3][1]);
   }, shade(cab[1], 0.38, I), 2.2);
@@ -227,7 +227,7 @@ function board(g: Painter, I: number) {
   for (const [x, z] of HOLES) solid(g, boxPts(BENCH, SBC.x + x, SBC.z + z, 7, 8, 7), 0.6, I);
   solid(g, boxPts(BENCH, SBC.x, SBC.z, SBC.w, 2, SBC.d, 8), 0.5, I, { top: 0.9, side: 0.5, lines: 0.62 });
   // ports along the left edge, toward the laptop: two USB stacks, Ethernet, a barrel jack (bright metal)
-  for (const [z, w, h, d] of [[-56, 30, 26, 24], [-26, 30, 26, 24], [8, 34, 24, 30], [46, 20, 16, 16]]) solid(g, boxPts(BENCH, SBC.x - SBC.w / 2 + 14, SBC.z + z, w, h, d, 10), 1.1, I, { top: 1.0, side: 0.6, lines: 0.75 });
+  for (const [z, w, h, d] of [[-56, 30, 26, 24], [-26, 30, 26, 24], [8, 34, 24, 30], [46, 20, 16, 16]] as const) solid(g, boxPts(BENCH, SBC.x - SBC.w / 2 + 14, SBC.z + z, w, h, d, 10), 1.1, I, { top: 1.0, side: 0.6, lines: 0.75 });
   // the 40-pin header's black housing along the back edge
   solid(g, boxPts(BENCH, SBC.x + (HEADER.x0 + HEADER.x1) / 2, HEADER.z + 2.5, HEADER.x1 - HEADER.x0 + 10, 4, 11, 10), 0.05, I, { lines: 0.4 });
   // chips: dark, flat
@@ -276,7 +276,8 @@ function bench(g: Painter, t: number) {
 function wire(g: Painter, a: V3, b: V3, tone: number, acc: number, w = 1.2) {
   const m1 = lerp3(a, b, 0.3), m2 = lerp3(a, b, 0.7);
   const lift = 26;
-  const p = [a, add(m1, [0, lift, 0]), add(m2, [0, lift, 0]), b].map(P);
+  const ctl: Quad = [a, add(m1, [0, lift, 0]), add(m2, [0, lift, 0]), b];
+  const p = mapT(ctl, P);
   g.crisp(() => g.stroke((c) => { c.moveTo(p[0][0], p[0][1]); c.bezierCurveTo(p[1][0], p[1][1], p[2][0], p[2][1], p[3][0], p[3][1]); }, { tone, acc }, w));
 }
 

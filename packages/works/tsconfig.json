@@ -1,7 +1,4 @@
 {
   "extends": "../../tsconfig.base.json",
-  // Strict. Index checks are off here only: the scenes index fixed tables of landmarks and
-  // keyframes, and a `!` on every lookup would bury the art direction.
-  "compilerOptions": { "noUncheckedIndexedAccess": false },
   "include": ["src", "test"]
 }

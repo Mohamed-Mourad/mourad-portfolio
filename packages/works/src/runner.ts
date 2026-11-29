@@ -81,7 +81,8 @@ function cubicOut(x: number) {
 export function bezier(css: string): ((x: number) => number) | null {
   const m = css.match(/cubic-bezier\(([^)]+)\)/);
   if (!m?.[1]) return null;
-  const [x1, y1, x2, y2] = m[1].split(",").map(Number);
+  // a missing value reads NaN, which the finite check below turns away
+  const [x1 = NaN, y1 = NaN, x2 = NaN, y2 = NaN] = m[1].split(",").map(Number);
   if ([x1, y1, x2, y2].some((v) => !Number.isFinite(v))) return null;
   const at = (a: number, b: number, s: number) => 3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3;
   return (x) => {
@@ -117,10 +118,10 @@ function palette(card: HTMLElement, arm: WorksArm): WorksPalette {
 
 /** The letter-stem columns that cross this band, in its scene units (x from the band's centre). */
 export function stemColumns(stems: string, wordmark: DOMRect, band: DOMRect): V2[] {
-  const pcts = [...stems.matchAll(/(transparent|#000)\s+([\d.]+)%/g)].map((m) => [m[1] === "#000" ? 1 : 0, parseFloat(m[2])] as const);
+  const pcts = [...stems.matchAll(/(transparent|#000)\s+([\d.]+)%/g)].map((m) => [m[1] === "#000" ? 1 : 0, parseFloat(m[2]!)] as const);
   const cols: V2[] = [];
   for (let i = 0; i + 3 < pcts.length; i++) {
-    const [a, b, c, d] = [pcts[i], pcts[i + 1], pcts[i + 2], pcts[i + 3]];
+    const [a, b, c, d] = [pcts[i]!, pcts[i + 1]!, pcts[i + 2]!, pcts[i + 3]!];
     if (a[0] === 0 && b[0] === 1 && c[0] === 1 && d[0] === 0) {
       // the column's edge at half its feather, as the eye reads it
       const x0 = wordmark.left + (((a[1] + b[1]) / 2) * wordmark.width) / 100;
@@ -155,10 +156,11 @@ function draw(c: Card, t: number, entrance: Entrance | null = null) {
   // the budget: a 2 s run of frames whose median misses it puts the still back
   const now = t0 / 1000;
   c.samples.push([now, ms]);
-  while (c.samples.length && now - c.samples[0][0] > BUDGET_WINDOW_S) c.samples.shift();
-  if (c.samples.length > 20 && now - c.samples[0][0] > BUDGET_WINDOW_S * 0.95) {
+  while (c.samples.length && now - c.samples[0]![0] > BUDGET_WINDOW_S) c.samples.shift();
+  if (c.samples.length > 20 && now - c.samples[0]![0] > BUDGET_WINDOW_S * 0.95) {
     const sorted = c.samples.map((s) => s[1]).sort((a, b) => a - b);
-    if (sorted[Math.floor(sorted.length / 2)] > BUDGET_MS) fail(c, `over budget: median ${sorted[Math.floor(sorted.length / 2)].toFixed(1)} ms`);
+    const median = sorted[Math.floor(sorted.length / 2)]!;
+    if (median > BUDGET_MS) fail(c, `over budget: median ${median.toFixed(1)} ms`);
   }
 }
 

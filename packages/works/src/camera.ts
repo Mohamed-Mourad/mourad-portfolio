@@ -8,6 +8,13 @@ export type V3 = [number, number, number];
 export type V2 = [number, number];
 /** A projected point: band x, band y, and the scale there (px per mm). */
 export type Proj = [number, number, number];
+/** Four corners of a face, in order round it. */
+export type Quad = [V3, V3, V3, V3];
+/** The eight corners of a box: the base four, then the top four, each round in the same order. */
+export type Box = [V3, V3, V3, V3, V3, V3, V3, V3];
+
+/** Array.map over a fixed-length tuple, keeping its length in the type. */
+export const mapT = <T extends readonly unknown[], U>(xs: T, f: (x: T[number]) => U) => xs.map((x) => f(x)) as { -readonly [K in keyof T]: U };
 
 export type Camera = { eye: V3; f: V3; r: V3; u: V3; focal: number; cy: number };
 
@@ -48,17 +55,17 @@ export function frame(c: V3, a: number): Frame {
 }
 
 /** The eight corners of a box in a frame (centre cx, cz; base y0; size w × h × d). */
-export function boxPts(F: Frame, cx: number, cz: number, w: number, h: number, d: number, y0 = 0): V3[] {
+export function boxPts(F: Frame, cx: number, cz: number, w: number, h: number, d: number, y0 = 0): Box {
   const P: V3[] = [];
   for (const y of [y0, y0 + h])
     for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) P.push(F(cx + (sx * w) / 2, y, cz + (sz * d) / 2));
-  return P;
+  return P as Box; // 2 levels × 4 corners
 }
 
-export type Face = [name: "top" | "back" | "right" | "front" | "left", quad: V3[]];
+export type Face = [name: "top" | "back" | "right" | "front" | "left", quad: Quad];
 
 /** The faces of a box that face the camera, far to near. */
-export function boxFaces(cam: Camera, P: V3[]): Face[] {
+export function boxFaces(cam: Camera, P: Box): Face[] {
   const faces: Face[] = [
     ["top", [P[4], P[5], P[6], P[7]]],
     ["back", [P[0], P[1], P[5], P[4]]],

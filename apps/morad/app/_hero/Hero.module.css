@@ -7,31 +7,11 @@
 .hero {
   --gutter: var(--space-64);
   --peek: 184px;
-  /* One bright line per period. Whole pixels at 1x, finer on dense screens, so it never beats. */
-  --bar-line: 2px;
-  --bar-period: 4px;
+  /* The bars' line and period (--bar-line, --bar-period) are page tokens now: app/globals.css. */
   position: relative;
   isolation: isolate;
   overflow-x: clip;
   padding-bottom: var(--space-64);
-}
-
-@media (min-resolution: 2dppx) {
-  .hero {
-    --bar-line: 1.5px;
-    --bar-period: 3.5px;
-  }
-}
-
-/*
-  Phones: the name is small, so its thin strokes need finer bars to hold at least three,
-  and the period must be a whole number of device pixels at both 2x and 3x or it beats.
-*/
-@media (max-width: 479.98px) {
-  .hero {
-    --bar-line: 1px;
-    --bar-period: 3px;
-  }
 }
 
 /* The bars of light, shared by the letters and the shafts. Paper-white, always. */
@@ -466,15 +446,55 @@
 
 /*
   The works band: the card's foot, bled to its left, right and bottom edges, where the arm's
-  work will be drawn (09-the-works.md), 240 px tall then. Until the works land it shows the card's
-  surface only, so it is only as tall as the card's bottom padding needs (24 px: the subdomain row
-  then sits 32 px above the card's foot), not an empty 240 px hole (prompt 07, part 2).
+  work is drawn (09-the-works.md). 240 px tall at every width; the scene is laid out from the
+  band's centre (fit height, crop width). First paint is the still, the key beat, cropped from
+  the centre the same way. When the works can play, a boot script marks the list
+  data-works="build" and the still steps aside, so the light can fall into the bare band; once a
+  card's canvas has a frame (data-works-live) it covers the band; if it fails, the still returns.
 */
 .band {
+  position: relative;
   display: block;
-  height: var(--band-h, var(--space-24));
+  height: var(--band-h, 240px);
   margin: var(--space-8) calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad));
+  overflow: hidden;
   pointer-events: none;
+}
+
+.still,
+.still img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.still img {
+  object-fit: cover;
+  object-position: center;
+}
+
+[data-works="build"] .band:not([data-works-failed]) .still,
+.band[data-works-live] .still {
+  visibility: hidden;
+}
+
+.band canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+}
+
+/* Robotics shows concepts, always labelled (PRODUCT.md). Read once in the card's name instead. */
+.concept {
+  position: absolute;
+  z-index: 1;
+  top: var(--space-12);
+  left: var(--space-12);
+  color: var(--ink-quiet);
+  font: 400 0.75rem/1 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 /* The top edge of each card catches the falling light, and the press ring. */
@@ -605,6 +625,11 @@
 
   .card {
     border: 1px solid CanvasText;
+  }
+
+  /* The works are pictures of light: in high contrast the band hides and the text remains. */
+  .band {
+    display: none;
   }
 }
 

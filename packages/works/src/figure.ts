@@ -29,14 +29,14 @@ export function track<T extends number | readonly number[]>(keys: ReadonlyArray<
   return (t) => {
     t = ((t % loop) + loop) % loop;
     let i = keys.length - 1;
-    for (let k = 0; k < keys.length; k++) if (keys[k][0] <= t) i = k;
-    const a = keys[i], b = keys[(i + 1) % keys.length];
+    for (let k = 0; k < keys.length; k++) if (keys[k]![0] <= t) i = k;
+    const a = keys[i]!, b = keys[(i + 1) % keys.length]!;
     const tb = b[0] <= a[0] ? b[0] + loop : b[0];
     const ta = a[0] > t ? a[0] - loop : a[0];
     const k = ease((t - ta) / (tb - ta || 1));
     const va = a[1], vb = b[1];
     if (typeof va === "number") return lerp(va, vb as number, k) as T;
-    return (va as readonly number[]).map((v, j) => lerp(v, (vb as readonly number[])[j], k)) as unknown as T;
+    return (va as readonly number[]).map((v, j) => lerp(v, (vb as readonly number[])[j]!, k)) as unknown as T;
   };
 }
 
@@ -49,8 +49,8 @@ export const dirOf = (p: V2, q: V2): V2 => {
 /** A smooth closed (or open) contour through landmark points (Catmull-Rom as cubic Béziers). */
 export function contour(ctx: CanvasRenderingContext2D, pts: V2[], closed = true, tension = 0.5): void {
   const n = pts.length;
-  const P = (i: number) => (closed ? pts[(i + n) % n] : pts[Math.max(0, Math.min(n - 1, i))]);
-  ctx.moveTo(pts[0][0], pts[0][1]);
+  const P = (i: number) => (closed ? pts[(i + n) % n]! : pts[Math.max(0, Math.min(n - 1, i))]!);
+  ctx.moveTo(pts[0]![0], pts[0]![1]);
   const last = closed ? n : n - 1;
   for (let i = 0; i < last; i++) {
     const p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2);
@@ -76,7 +76,7 @@ export function limbPath(ctx: CanvasRenderingContext2D, s: V2, e: V2, w: V2, ws:
   const pts: V2[] = [];
   const ctl = [s, s, e, w, w];
   for (let sg = 1; sg <= 2; sg++) {
-    const p0 = ctl[sg - 1], p1 = ctl[sg], p2 = ctl[sg + 1], p3 = ctl[sg + 2];
+    const p0 = ctl[sg - 1]!, p1 = ctl[sg]!, p2 = ctl[sg + 1]!, p3 = ctl[sg + 2]!;
     for (let i = sg === 1 ? 0 : 1; i <= 10; i++) {
       const t = i / 10, t2 = t * t, t3 = t2 * t;
       const f = (a: number, b: number, c: number, d: number) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
@@ -85,22 +85,25 @@ export function limbPath(ctx: CanvasRenderingContext2D, s: V2, e: V2, w: V2, ws:
   }
   const n = pts.length, L: V2[] = [], R: V2[] = [];
   for (let i = 0; i < n; i++) {
-    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+    const a = pts[Math.max(0, i - 1)]!, b = pts[Math.min(n - 1, i + 1)]!;
     let dx = b[0] - a[0], dy = b[1] - a[1];
     const d = Math.hypot(dx, dy) || 1;
     dx /= d;
     dy /= d;
     const u = i / (n - 1);
     const wd = (u < 0.5 ? ws + (we - ws) * (u / 0.5) : we + (ww - we) * ((u - 0.5) / 0.5)) / 2;
-    L.push([pts[i][0] - dy * wd, pts[i][1] + dx * wd]);
-    R.push([pts[i][0] + dy * wd, pts[i][1] - dx * wd]);
+    const p = pts[i]!;
+    L.push([p[0] - dy * wd, p[1] + dx * wd]);
+    R.push([p[0] + dy * wd, p[1] - dx * wd]);
   }
-  ctx.moveTo(L[0][0], L[0][1]);
+  // n is 21 (two spans of samples), so L, R and pts all have first and last points
+  const L0 = L[0]!, Ln = L[n - 1]!, R0 = R[0]!;
+  ctx.moveTo(L0[0], L0[1]);
   for (const p of L) ctx.lineTo(p[0], p[1]);
-  const end = pts[n - 1], a1 = Math.atan2(L[n - 1][1] - end[1], L[n - 1][0] - end[0]);
+  const end = pts[n - 1]!, a1 = Math.atan2(Ln[1] - end[1], Ln[0] - end[0]);
   ctx.arc(end[0], end[1], ww / 2, a1, a1 + Math.PI, true);
-  for (let i = n - 1; i >= 0; i--) ctx.lineTo(R[i][0], R[i][1]);
-  const st = pts[0], a0 = Math.atan2(R[0][1] - st[1], R[0][0] - st[0]);
+  for (let i = n - 1; i >= 0; i--) ctx.lineTo(R[i]![0], R[i]![1]);
+  const st = pts[0]!, a0 = Math.atan2(R0[1] - st[1], R0[0] - st[0]);
   ctx.arc(st[0], st[1], ws / 2, a0, a0 + Math.PI, true);
   ctx.closePath();
   return pts;

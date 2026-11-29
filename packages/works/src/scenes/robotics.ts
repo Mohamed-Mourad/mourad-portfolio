@@ -18,7 +18,7 @@
   the cells never drew, skips them; and cells outside the band are not drawn.
 */
 import type { Paint, Painter, WorksScene } from "../band";
-import { add, boxFaces, boxPts, camera, elbow3, frame, len3, lerp3, path3, project, sub, type V2, type V3 } from "../camera";
+import { add, boxFaces, boxPts, camera, elbow3, frame, len3, lerp3, path3, project, sub, type Box, type V2, type V3 } from "../camera";
 import { clamp, contour, ease, handShape, lerp, limbPath, litForm, rimLight, seg, track } from "../figure";
 
 const LOOP = 11;
@@ -97,7 +97,7 @@ const strokePts = (g: Painter, pts: V3[], paint: Paint, w: number, close = true)
 const centre4 = (q: V3[]): V3 => q.reduce<V3>((s, p) => add(s, [p[0] / 4, p[1] / 4, p[2] / 4]), [0, 0, 0]);
 
 type SolidOpts = { top?: number; side?: number; lines?: number; acc?: number; amb?: number };
-function solid(g: Painter, pts: V3[], base: number, L: Lamp, { top = 1, side = 0.6, lines = 0, acc = 0, amb = 0.24 }: SolidOpts = {}) {
+function solid(g: Painter, pts: Box, base: number, L: Lamp, { top = 1, side = 0.6, lines = 0, acc = 0, amb = 0.24 }: SolidOpts = {}) {
   const faces = boxFaces(CAM, pts);
   for (const [name, q] of faces) {
     const k = name === "top" ? top : side;
@@ -135,6 +135,8 @@ const NOISE = (() => {
     }
   return { n, n2 };
 })();
+/** A read from a per-cell array (NOISE's, or a panel's below): the loops keep i inside the NX × NY cells. */
+const at = (a: Float32Array, i: number): number => a[i]!;
 
 /** A panel slot's cells, projected: corners (8 per cell), centre in world space, and a flag for whether it can show. */
 type PanelGeo = { s0: number; quad: Float32Array; ctr: Float32Array; xmin: Float32Array; xmax: Float32Array; outline: V3[] };
@@ -194,21 +196,21 @@ function wall(g: Painter, t: number, L: Lamp, W: number) {
       for (let yi = 0; yi < NY; yi++)
         for (let xi = 0; xi < NX; xi++) {
           const i = yi * NX + xi;
-          if (xmax[i] < -half || xmin[i] > half) continue;
-          const dx = ctr[i * 3] - lp[0], dy = ctr[i * 3 + 1] - lp[1], dz = ctr[i * 3 + 2] - lp[2];
+          if (at(xmax, i) < -half || at(xmin, i) > half) continue;
+          const dx = at(ctr, i * 3) - lp[0], dy = at(ctr, i * 3 + 1) - lp[1], dz = at(ctr, i * 3 + 2) - lp[2];
           const f = I * Math.exp(-(dx * dx + dy * dy + dz * dz) / R2) + 0.035;
           const x = xi * C, y = yi * C;
           const sm = state === "smooth" || (state === "work" && smoothAt(k * PANEL + x + C / 2, y + C / 2, t));
           // rough plaster under raking light: the texture (same on every panel) flares where the lamp is
-          const tone = sm ? clamp(0.8 * f + 0.02) : clamp(f * (0.16 + 0.12 * NOISE.n2[i]) + Math.min(1, f * 1.6) ** 2 * 1.3 * NOISE.n[i]);
+          const tone = sm ? clamp(0.8 * f + 0.02) : clamp(f * (0.16 + 0.12 * at(NOISE.n2, i)) + Math.min(1, f * 1.6) ** 2 * 1.3 * at(NOISE.n, i));
           const v = Math.round(tone * 255);
           let path = buckets.get(v);
           if (!path) buckets.set(v, (path = new Path2D()));
           const o = i * 8;
-          path.moveTo(quad[o], quad[o + 1]);
-          path.lineTo(quad[o + 2], quad[o + 3]);
-          path.lineTo(quad[o + 4], quad[o + 5]);
-          path.lineTo(quad[o + 6], quad[o + 7]);
+          path.moveTo(at(quad, o), at(quad, o + 1));
+          path.lineTo(at(quad, o + 2), at(quad, o + 3));
+          path.lineTo(at(quad, o + 4), at(quad, o + 5));
+          path.lineTo(at(quad, o + 6), at(quad, o + 7));
           path.closePath();
         }
     }
@@ -282,7 +284,7 @@ function robot(g: Painter, t: number, L: Lamp) {
   const box = (s: number, y: number, d: number, ws: number, hy: number, dd: number) => {
     const P8: V3[] = [];
     for (const yy of [y, y + hy]) for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) P8.push(WALL(s + (a * ws) / 2, yy, d + (b * dd) / 2));
-    return P8;
+    return P8 as Box; // 2 levels × 4 corners
   };
   solid(g, box(ts, ty - 80, T.w[2] + 30, 420, 160, 50), 1.0, L, { top: 1, side: 0.7, lines: 0.6 });
   solid(g, box(ts, ty - 40, T.w[2] + 120, 120, 80, 160), 0.8, L, { lines: 0.5 });
@@ -298,7 +300,7 @@ function robot(g: Painter, t: number, L: Lamp) {
 const LOOKUP = track<number>([[0, 0.55], [0.6, 0.2], [1.4, 0], [7.6, 0], [8.3, 0.85], [10.6, 0.85], [11, 0.55]], LOOP);
 const TAP = (t: number) => Math.max(0, Math.sin(seg(t, 0.75, 1.15) * Math.PI)) + Math.max(0, Math.sin(seg(t, 8.35, 8.75) * Math.PI));
 const WALK = (t: number) => (t > DRIVE.t0 && t < DRIVE.t1 ? Math.sin(seg(t, DRIVE.t0, DRIVE.t1) * Math.PI * 4) : 0);
-const TB: V2[] = [[-60, 114], [8, 122], [12, 144], [-56, 136]];
+const TB: [V2, V2, V2, V2] = [[-60, 114], [8, 122], [12, 144], [-56, 136]];
 
 function person(g: Painter, t: number, L: Lamp) {
   const up = LOOKUP(t), tap = TAP(t);
