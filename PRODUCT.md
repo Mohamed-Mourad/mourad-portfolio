@@ -61,11 +61,13 @@ One senior team with three arms. Labs explorations feed Studio and Robotics; Stu
 
 **Open decisions**
 
-- Wordmark typeface: the logo is the name "Morad" set in type (founder, 22 Nov 2026). The hero sets it in Instrument Serif, which is provisional until the founder signs off.
-- Hero headline: not chosen. Drafts are in `docs/plans/01-morad.com.md`.
+- Wordmark typeface: the logo is the name "Morad" set in type (founder, 22 Nov 2026). The hero sets it in Instrument Serif, which stays provisional (founder, 29 Nov 2026).
+- Hero headline: **decided** (founder, 29 Nov 2026): "One team. Three ways to *build*."
 - Language: English first; whether and when Arabic ships is undecided. Right-to-left support is planned in the design system.
-- Accent colors: starting values are not confirmed.
-- Public contact email: not decided.
+- Accent colors: **confirmed** (founder, 29 Nov 2026): Labs #2f6bff, Studio #ff6a4d, Robotics #ffd21f.
+- Public contact email and the per-route inboxes: not decided. The site shows a marked placeholder (hello@morad.com); the routes read `CONTACT_TO_*` from the environment.
+- Studio booking: the founder will build a custom booking page later (29 Nov 2026). "Book a call" stays hidden until `NEXT_PUBLIC_CALCOM_STUDIO` holds its link.
+- Copy waiting for approval: the statement paragraph, the founder note, the About statement and principles (drafted from true facts only, marked as placeholders).
 - Studio visibility at launch (public, unlisted or private): undecided.
 
 ## Brand Commitments
