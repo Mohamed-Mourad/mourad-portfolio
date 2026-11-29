@@ -1,0 +1,31 @@
+.page {
+  padding-top: var(--space-96);
+}
+
+.heading {
+  margin-bottom: var(--space-48);
+  color: var(--ink);
+  font: 400 clamp(2.5rem, 1.6rem + 3vw, 4rem) / 1.02 var(--serif);
+  letter-spacing: -0.02em;
+}
+
+.direct {
+  margin-top: var(--space-64);
+  color: var(--ink-soft);
+  font: 400 1rem/1.5 var(--sans);
+}
+
+.direct a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: underline 1px;
+  text-underline-offset: 0.2em;
+}
+
+@media (max-width: 699.98px) {
+  .page {
+    padding-top: var(--space-64);
+  }
+}

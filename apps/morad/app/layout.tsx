@@ -7,11 +7,15 @@ import { fontVariables } from "./fonts";
 import dynamic from "next/dynamic";
 import { SITE_BOOT } from "./_site/boot";
 import { Reveals } from "./_site/Reveals";
+import { pageMeta, SITE_URL } from "./_site/meta";
 
 export const metadata: Metadata = {
-  title: "Morad",
-  description:
-    "Morad is one senior team with three arms: Labs, Studio and Robotics. Based in Cairo.",
+  metadataBase: new URL(SITE_URL),
+  ...pageMeta({
+    title: "Morad",
+    description: "Morad is one senior team in Cairo with three arms: Labs, Studio and Robotics.",
+    path: "/",
+  }),
 };
 
 export const viewport: Viewport = {

@@ -1,0 +1,74 @@
+/*
+  The CTA system's pills (docs/plans/00-overview.md, CTA system): primary is solid Lamp Paper
+  with Wall Black text, secondary is a ghost pill with a 1 px border. 44 px tall; press scales to
+  0.97 (none with reduced motion); hover only on fine pointers.
+*/
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16);
+  margin-top: var(--space-32);
+}
+
+.primary,
+.secondary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  min-height: 2.75rem;
+  padding-inline: var(--space-24);
+  border: 1px solid var(--paper);
+  border-radius: 999px;
+  font: 500 0.9375rem/1 var(--sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-exit) ease,
+    border-color var(--dur-exit) ease,
+    color var(--dur-exit) ease,
+    scale var(--dur-press) var(--ease-out);
+}
+
+.primary {
+  background: var(--paper);
+  color: var(--black);
+}
+
+.secondary {
+  border-color: var(--border-control);
+  background: transparent;
+  color: var(--ink);
+}
+
+.primary:active,
+.secondary:active {
+  scale: 0.97;
+}
+
+.primary[aria-disabled="true"] {
+  cursor: progress;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    transition-duration: var(--dur-fast);
+  }
+
+  .secondary:hover {
+    background: var(--paper);
+    border-color: var(--paper);
+    color: var(--black);
+    transition-duration: var(--dur-fast);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary:active,
+  .secondary:active {
+    scale: 1;
+  }
+}

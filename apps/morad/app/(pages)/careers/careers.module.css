@@ -1,0 +1,77 @@
+.opening {
+  padding-top: var(--space-96);
+}
+
+.heading {
+  color: var(--ink);
+  font: 400 clamp(2.5rem, 1.6rem + 3vw, 4rem) / 1.02 var(--serif);
+  letter-spacing: -0.02em;
+}
+
+.lede {
+  max-width: 34em;
+  margin-top: var(--space-24);
+  color: var(--ink-soft);
+  font: 400 1.25rem/1.4 var(--serif);
+}
+
+.arm {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  font: 400 2rem/1.1 var(--serif);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.roles {
+  display: grid;
+  gap: var(--space-48);
+  margin-top: var(--space-32);
+}
+
+.role {
+  display: grid;
+  gap: var(--space-8);
+  max-width: 40em;
+}
+
+.title {
+  font: 400 1.75rem/1.15 var(--serif);
+}
+
+.meta {
+  color: var(--ink-soft);
+  font: 400 0.8125rem/1.5 var(--mono);
+}
+
+.summary {
+  color: var(--ink-soft);
+  font: 400 1rem/1.5 var(--sans);
+}
+
+.apply {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  min-height: 44px;
+  font: 500 0.9375rem/1 var(--sans);
+  text-decoration: underline 1px;
+  text-underline-offset: 0.3em;
+}
+
+.steps {
+  display: grid;
+  gap: var(--space-12);
+  max-width: 34em;
+  margin-top: var(--space-24);
+  padding-left: 1.25em;
+  list-style: decimal;
+  color: var(--ink-soft);
+  font: 400 1.0625rem/1.5 var(--sans);
+}

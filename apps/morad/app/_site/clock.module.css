@@ -1,0 +1,43 @@
+/* The Cairo clock (DESIGN.md, Cairo clock): used in the hero, the compact masthead and /about. */
+.clock {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--ink-soft);
+  font: 400 0.8125rem/1.5 var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.clock time {
+  min-width: 5ch;
+  color: var(--ink);
+}
+
+/* Without JavaScript there is no time to show. The place is still true, so it stays. */
+.clock time:empty {
+  display: none;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.pulse {
+  animation: clock-pulse 600ms ease;
+}
+
+@keyframes clock-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+}
