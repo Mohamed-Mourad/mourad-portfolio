@@ -1,15 +1,15 @@
-# The works: 10-second cold test (v3)
+# The works: 10-second cold test (v7)
 
-For the founder to run before the works are built (`09-the-works.md`, v3: the same person in a scripted scene in each card). It takes about 5 minutes per person.
+For the founder to run on the built works (`09-the-works.md`, v7: one person per card, in a scene lit only by the work). It takes about 5 minutes per person.
 
 ## Who
 
-3–5 people who match `PRODUCT.md`'s users and **have never seen the site or its mockups** (v1, v2 or v3): senior hires, partners, large clients or investors, the kind of person who heard the name "Morad" and wants to know whether it is real. Not designers on the project, and not people who know what Morad does.
+3–5 people who match `PRODUCT.md`'s users and **have never seen the site or its mockups** (any version): senior hires, partners, large clients or investors, the kind of person who heard the name "Morad" and wants to know whether it is real. Not designers on the project, and not people who know what Morad does.
 
 ## What you need
 
 - A laptop or monitor at least 1440 px wide, browser full screen, zoom 100%.
-- The stimulus: **the video** `docs/design/morad-com/screens/the-works-v3-all.mp4` (the three loops playing, as a visitor sees them), full screen at 100%, from its start. Or the still `the-works-v3-key-1440-full.png` (the key beats), opened at 100% and scrolled so the headline and all three cards are whole; `the-works-v3-key-1440.png` is the three cards alone. Prefer the video: the scenes are stories, and the test is whether one loop's worth tells them.
+- The stimulus: **the video** `docs/design/morad-com/screens/the-works-v7-all-1440.mp4` (the three loops playing, as a visitor sees them), full screen at 100%, from its start. Or the still `the-works-v7-key-1440.png` (the three cards on their key beats), opened at 100%. Prefer the video: the scenes are stories, and the test is whether one loop's worth tells them.
 - One printed answer sheet per person: `the-works-cold-test-sheet.html` (print, one page).
 - A timer.
 
