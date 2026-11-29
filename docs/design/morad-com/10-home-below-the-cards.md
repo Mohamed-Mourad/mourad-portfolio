@@ -51,7 +51,7 @@ Each section has an `h2` (visually hidden where the design has no visible headin
 
 ## 5. Section reveals
 
-- **What:** each section's content fades in when it first enters, **from a visible state**: opacity 0.4 → 1 and 12 px → 0 over 700 ms on `--ease-out`. One IntersectionObserver for the whole page (threshold 0.15), no scroll library. It plays once per element.
+- **What:** each section's content fades in when it first enters, **from a visible state**: opacity 0.7 → 1 (Soft Ink stays at 5.25:1 throughout, so text never drops below AA) and 12 px → 0 over 700 ms on `--ease-out`. One IntersectionObserver for the whole page (threshold 0.15), no scroll library. It plays once per element.
 - **Only with script:** an inline boot script sets `data-reveal` on `<html>` before paint. Without script, or if the observer has not started 4 s later, everything shows in place.
 - **Reduced motion and Stop motion:** everything in place at once. The page's motion state is mirrored on `<html data-page-motion>` (set before paint from the stored choice, and live by the Stop motion control), and CSS turns reveals and the diagram's travel off when it is not "playing".
 

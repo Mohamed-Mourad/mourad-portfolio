@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+// No eval: the site's CSP forbids it, and zod would otherwise probe for it (a logged violation).
+z.config({ jitless: true });
+
 /*
   The contact form's one schema, used by the server action, the route handler and, with
   JavaScript, the browser (13-contact.md). Every route asks for name, email and message; Studio

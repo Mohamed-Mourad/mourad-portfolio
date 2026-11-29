@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-29T08:33:02.700Z",
+  "tool": "lighthouse 13.6.0, mobile, simulated throttling, production build on localhost",
+  "pages": {
+    "home": {
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seoIndexingOff": 66,
+      "seoIndexingOn": 100,
+      "lcp": "0.9 s",
+      "cls": "0",
+      "tbt": "30 ms",
+      "fcp": "0.9 s"
+    },
+    "about": {
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seoIndexingOff": 66,
+      "seoIndexingOn": 100,
+      "lcp": "0.9 s",
+      "cls": "0",
+      "tbt": "50 ms",
+      "fcp": "0.9 s"
+    },
+    "contact": {
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seoIndexingOff": 66,
+      "seoIndexingOn": 100,
+      "lcp": "0.9 s",
+      "cls": "0",
+      "tbt": "40 ms",
+      "fcp": "0.9 s"
+    }
+  }
+}
