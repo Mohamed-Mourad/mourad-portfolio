@@ -1,0 +1,161 @@
+/* How the arms connect (10-home-below-the-cards.md, section 2). */
+.figure {
+  max-width: 720px;
+  margin-top: var(--space-48);
+  /* room for Labs' name above its dot and the others' below theirs */
+  padding-block: 3.25rem 3.5rem;
+}
+
+.box {
+  position: relative;
+  aspect-ratio: 720 / 300;
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.edge,
+.travel {
+  fill: none;
+  stroke-linecap: square;
+  vector-effect: non-scaling-stroke;
+}
+
+.edge {
+  stroke: var(--ink-quiet);
+  stroke-width: 1px;
+}
+
+/* The light travels each edge once, the first time the diagram is in view. */
+.travel {
+  stroke: var(--paper);
+  stroke-width: 1.5px;
+  stroke-dasharray: 14 200;
+  stroke-dashoffset: 14;
+  opacity: 0;
+}
+
+:root[data-page-motion="playing"] [data-lit] .travel {
+  animation: travel 700ms var(--ease-in-out) var(--delay, 0ms) both;
+}
+
+@keyframes travel {
+  from {
+    stroke-dashoffset: 14;
+    opacity: 1;
+  }
+
+  92% {
+    opacity: 1;
+  }
+
+  to {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .travel {
+    display: none;
+  }
+}
+
+.node {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.dot {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.name {
+  position: absolute;
+  left: 0;
+  top: 14px;
+  translate: -50% 0;
+  color: var(--ink);
+  font: 400 2.5rem/1 var(--serif);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.node[data-arm="labs"] .name {
+  top: auto;
+  bottom: 14px;
+}
+
+.caption {
+  position: absolute;
+  max-width: 10ch;
+  translate: 0 -50%;
+  color: var(--ink-soft);
+  font: 400 0.8125rem/1.35 var(--mono);
+}
+
+.caption[data-side="left"] {
+  text-align: end;
+}
+
+@media (max-width: 699.98px) {
+  .name {
+    font-size: 2rem;
+  }
+
+  .figure {
+    padding-block: 2.75rem 3rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .edge {
+    stroke: CanvasText;
+  }
+
+  .dot {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+
+/* The legend: screen-reader text at desktop widths, visible on a phone in place of the captions. */
+.legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 699.98px) {
+  .caption {
+    display: none;
+  }
+
+  .legend {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    display: grid;
+    gap: var(--space-4);
+    color: var(--ink-soft);
+    font: 400 0.8125rem/1.5 var(--mono);
+  }
+}

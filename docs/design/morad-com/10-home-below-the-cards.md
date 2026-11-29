@@ -20,7 +20,7 @@ Each section has an `h2` (visually hidden where the design has no visible headin
 
 - **Says:** one paragraph. A Geist 600 claim running straight into an Instrument Serif explanation of what Morad is and why the three arms belong together, built only from `PRODUCT.md`'s facts. **Placeholder** until the founder approves the words.
   > **Morad is one senior team in Cairo, with three arms.** Labs explores in the open: software, design and hardware. What it learns feeds Studio, which builds for clients, and Robotics, our concept work on machines that finish building interiors. Studio's client work pays for Labs, so the exploring keeps going.
-- **Type:** one size for both voices, `clamp(1.75rem, 1.1rem + 2.2vw, 2.75rem)`, line-height 1.18, tracking -0.01em; the claim Geist 600 Warm Paper Ink, the explanation Instrument Serif 400 Soft Ink. Max width 30em (the serif sets narrower than the sans). `text-wrap: pretty`.
+- **Type:** one size for both voices, `clamp(1.75rem, 1.1rem + 2.2vw, 2.75rem)`, line-height 1.18, tracking -0.01em; the claim Geist 600 Warm Paper Ink, the explanation Instrument Serif 400 Soft Ink. Max width 22em (about two thirds of the measure at the largest size). `text-wrap: pretty`.
 - **Layout:** left edge of the measure at every width; heading "What Morad is" visually hidden.
 
 ## 2. How the arms connect
@@ -34,7 +34,7 @@ Each section has an `h2` (visually hidden where the design has no visible headin
 - **Behaviour:** a static SVG, server-rendered; the labels are HTML placed over it by percentage. On first view (the page reveal, below), light travels each edge once: a 40-unit segment of Lamp Paper moves along the line (`stroke-dashoffset`, CSS). Labs → Studio and Labs → Robotics 0–700 ms; Studio → Labs 500–1200 ms; `--ease-in-out`. Then the lines are as at rest.
 - **Stop motion / reduced motion:** no travel. A stop pressed mid-travel ends it at once.
 - **Accessibility:** the SVG is `aria-hidden`; the relations are a real list for assistive technology (`<ul class="srOnly">`: "Labs explorations feed Studio." …).
-- **390:** the same triangle at 342 px (scale 0.475); captions wrap to two lines (max 10ch), placed outside the triangle so they never cross a line.
+- **Below 700 px:** the same triangle at full width (342 px at 390, scale 0.475). The captions would cross the lines there, so they hide and the relations list (screen-reader text at wider widths) shows under the figure as a legend in Geist Mono, Soft Ink.
 
 ## 3. Latest from all three (hidden)
 
@@ -53,7 +53,7 @@ Each section has an `h2` (visually hidden where the design has no visible headin
 
 - **What:** each section's content fades in when it first enters, **from a visible state**: opacity 0.4 → 1 and 12 px → 0 over 700 ms on `--ease-out`. One IntersectionObserver for the whole page (threshold 0.15), no scroll library. It plays once per element.
 - **Only with script:** an inline boot script sets `data-reveal` on `<html>` before paint. Without script, or if the observer has not started 4 s later, everything shows in place.
-- **Reduced motion and Stop motion:** everything in place at once. The page's motion state is mirrored on `<html data-motion>` (set before paint from the stored choice, and live by the Stop motion control), and CSS turns reveals and the diagram's travel off when it is not "playing".
+- **Reduced motion and Stop motion:** everything in place at once. The page's motion state is mirrored on `<html data-page-motion>` (set before paint from the stored choice, and live by the Stop motion control), and CSS turns reveals and the diagram's travel off when it is not "playing".
 
 ## 6. Skip links and landmarks
 

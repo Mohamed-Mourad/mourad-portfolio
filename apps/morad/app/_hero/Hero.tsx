@@ -87,7 +87,8 @@ export function Hero() {
           </div>
         </div>
 
-        <ul id="arms" className={styles.cards} role="list" aria-label="The three arms" data-fade tabIndex={-1}>
+        {/* The boot script below may mark the list data-works="build" before hydration: let it stand. */}
+        <ul id="arms" className={styles.cards} role="list" aria-label="The three arms" data-fade tabIndex={-1} suppressHydrationWarning>
           {ARMS.map((arm, index) => (
             <ArmCard key={arm.id} arm={arm} index={index} />
           ))}

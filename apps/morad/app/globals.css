@@ -29,3 +29,67 @@
   Placeholder copy carries a data-placeholder attribute and is never outlined on the page.
   In development a fixed badge counts and lists it (PlaceholderBadge.tsx; CLAUDE.md, rule 1).
 */
+
+/* Text for assistive technology only. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*
+  Section reveals (10-home-below-the-cards.md, section 5): content enters from a visible state,
+  0.4 opacity and 12 px low, over 700 ms on --ease-out, the first time it is in view. Only when the
+  boot script has marked the page (script runs) and motion is playing; otherwise everything is in
+  place. One IntersectionObserver for the page (Reveals.tsx) sets data-revealed.
+*/
+:root[data-reveal][data-page-motion="playing"] [data-reveal-item]:not([data-revealed]) {
+  opacity: 0.4;
+  translate: 0 12px;
+}
+
+:root[data-reveal][data-page-motion="playing"] [data-reveal-item] {
+  transition:
+    opacity var(--dur-entrance) var(--ease-out),
+    translate var(--dur-entrance) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-reveal] [data-reveal-item] {
+    opacity: 1 !important;
+    translate: none !important;
+    transition: none !important;
+  }
+}
+
+/* Route transitions (11-footer-and-site-layout.md): the content cross-fades; the masthead holds. */
+::view-transition-old(root) {
+  animation: var(--dur-exit) ease both vt-out;
+}
+
+::view-transition-new(root) {
+  animation: var(--dur-base) ease both vt-in;
+}
+
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

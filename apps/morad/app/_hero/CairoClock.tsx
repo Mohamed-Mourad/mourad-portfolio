@@ -11,10 +11,12 @@ const format = new Intl.DateTimeFormat("en-GB", {
 });
 
 /** Written into the page before first paint, so the first frame already shows the real time. */
-export const CLOCK_BOOT = `(function(){try{var t=document.getElementById("cairo-time");t.textContent=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date())}catch(e){}})()`;
+export const clockBoot = (id: string) =>
+  `(function(){try{var t=document.getElementById("${id}");t.textContent=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date())}catch(e){}})()`;
+export const CLOCK_BOOT = clockBoot("cairo-time");
 
 /** The live local time in Cairo. Real, never a placeholder. */
-export function CairoClock() {
+export function CairoClock({ id = "cairo-time" }: { id?: string }) {
   const [time, setTime] = useState("");
   const [pulse, setPulse] = useState(0);
   const first = useRef(true);
@@ -46,7 +48,7 @@ export function CairoClock() {
         <span className={styles.srOnly}>Local time in </span>
         <span translate="no">Cairo</span>
       </span>
-      <time id="cairo-time" dateTime={time || undefined} suppressHydrationWarning>
+      <time id={id} dateTime={time || undefined} suppressHydrationWarning>
         {time}
       </time>
     </p>

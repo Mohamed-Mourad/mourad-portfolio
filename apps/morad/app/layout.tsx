@@ -5,6 +5,8 @@ import "@morad/ui/base.css";
 import "./globals.css";
 import { fontVariables } from "./fonts";
 import dynamic from "next/dynamic";
+import { SITE_BOOT } from "./_site/boot";
+import { Reveals } from "./_site/Reveals";
 
 export const metadata: Metadata = {
   title: "Morad",
@@ -25,12 +27,12 @@ const PlaceholderBadge =
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={fontVariables}>
+    <html lang="en" className={fontVariables} suppressHydrationWarning>
       <body>
-        <a className="skip" href="#arms">
-          Skip to the three arms
-        </a>
+        {/* Before first paint: the page's motion state and whether sections may reveal (_site/boot.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: SITE_BOOT }} />
         {children}
+        <Reveals />
         {PlaceholderBadge ? <PlaceholderBadge /> : null}
       </body>
     </html>
