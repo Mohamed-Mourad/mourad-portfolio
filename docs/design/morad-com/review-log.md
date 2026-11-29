@@ -32,4 +32,8 @@ The review gates from `CLAUDE.md`, what each found, and what was done. Automated
 - **`review-animations`:** not run. It can only be started by the user (`/review-animations`); it is the one open gate.
 - **`web-design-guidelines`** (no must-fix): fixed the current page not marked on the Contact pill and footer links; hero About doing a full page load; the first works still lazy inside a phone's first screen; spellcheck on name and email; unbalanced headings; inline links without a hover change. Not done: a leave-page warning on the contact form (a prompt on a short form costs more than it saves); the masthead nav's single focus ring (the same as the hero nav's, by design).
 - **`impeccable` critique and audit** (14/20 audit, 26/32 heuristics; "the first viewport passes the ten-second test, everything after the cards drops a level"): fixed the phone masthead wrapping the nav; the Labs–Studio edges crowding each other (now either side of the line between the dots, captions outside, the diagram up to 880 px); the footer pill pointing at /contact from /contact. Not done, because the brief pins them: /about reusing the diagram and the founder note; the 404 line "This page isn't built yet."; the content column on the left edge with open space to its right. These are questions for the founder.
-- **`impeccable polish`:** see the finish review below.
+- **`impeccable polish`:** five small CSS fixes: the privacy page's inline-link rule no longer underlines its pill; pretty wrapping on prose; a hover state on form fields. Copy and placeholders untouched.
+
+## Finish review
+
+`DESIGN.md` rewritten from the built code (impeccable `document`, scan mode, `seed: none (pinned)`), with the `.impeccable/design.json` sidecar. Stale statements removed (the card's light does not change on hover; the curtain's lines are 62% accent). Two rules renamed because their old wording no longer held: the Arm Dots Rule, and the Doors Show Only the Work Rule.
