@@ -7,6 +7,7 @@ import { fontVariables } from "./fonts";
 import dynamic from "next/dynamic";
 import { SITE_BOOT } from "./_site/boot";
 import { Reveals } from "./_site/Reveals";
+import { LateAnalytics } from "./_site/LateAnalytics";
 import { pageMeta, SITE_URL } from "./_site/meta";
 
 export const metadata: Metadata = {
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: SITE_BOOT }} />
         {children}
         <Reveals />
+        <LateAnalytics />
         {PlaceholderBadge ? <PlaceholderBadge /> : null}
       </body>
     </html>

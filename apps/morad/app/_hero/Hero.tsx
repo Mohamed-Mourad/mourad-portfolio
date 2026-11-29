@@ -67,8 +67,8 @@ export function Hero() {
           </header>
 
           <div className={styles.statement} data-statement data-fade>
-            {/* PLACEHOLDER: headline copy is not final. Drafts: docs/plans/01-morad.com.md */}
-            <h1 id="hero-headline" className={styles.headline} data-placeholder="Headline">
+            {/* The headline: chosen by the founder, 29 Nov 2026 */}
+            <h1 id="hero-headline" className={styles.headline}>
               <span className={styles.line} style={{ "--delay": "80ms", "--from-y": "12px" } as CSSProperties}>
                 One team.
               </span>{" "}
