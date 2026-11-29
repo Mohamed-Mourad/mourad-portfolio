@@ -51,6 +51,9 @@ a {
 /* Skip link: off screen until it takes keyboard focus. */
 .skip {
   position: absolute;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   left: var(--space-16);
   top: var(--space-16);
   z-index: 20;

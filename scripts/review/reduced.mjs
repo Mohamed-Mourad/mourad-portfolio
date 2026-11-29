@@ -58,3 +58,30 @@ const inspect = (page, arm) =>
   await context.close();
 }
 await browser.close();
+
+// ---- Every page (prompt 10): with reduced motion nothing runs, every revealed section is in
+// place, and the works load no canvas. Pass/fail; exits non-zero on a failure.
+{
+  const { launch } = await import("./browser.mjs");
+  const b2 = await launch();
+  let bad = 0;
+  for (const path of ["/", "/about", "/contact", "/privacy"]) {
+    const context = await b2.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await page.goto(base + path, { waitUntil: "load" });
+    await page.waitForTimeout(1500);
+    for (let y = 0; y < 6000; y += 600) await page.evaluate((v) => scrollTo(0, v), y), await page.waitForTimeout(120);
+    await page.waitForTimeout(400);
+    const r = await page.evaluate(() => ({
+      running: document.getAnimations().filter((a) => a.playState === "running").map((a) => a.animationName ?? a.constructor.name),
+      dimmed: [...document.querySelectorAll("[data-reveal-item]")].filter((e) => getComputedStyle(e).opacity !== "1").length,
+      canvases: document.querySelectorAll("[data-works-band] canvas").length,
+    }));
+    const ok = r.running.length === 0 && r.dimmed === 0 && r.canvases === 0;
+    if (!ok) bad++;
+    console.log(`${ok ? "pass" : "FAIL"}  reduced motion ${path}: running ${r.running.length ? r.running.join(",") : "none"}, dimmed sections ${r.dimmed}, works canvases ${r.canvases}`);
+    await context.close();
+  }
+  await b2.close();
+  if (bad) process.exitCode = 1;
+}

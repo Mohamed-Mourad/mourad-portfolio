@@ -187,6 +187,7 @@
 
 .live a,
 .success a {
+  padding-block: 11px;
   text-decoration: underline 1px;
   text-underline-offset: 0.2em;
 }

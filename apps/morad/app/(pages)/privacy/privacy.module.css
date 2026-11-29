@@ -28,7 +28,9 @@
   font-weight: 600;
 }
 
+/* An inline link: vertical padding grows its hit area to 44 px without moving the line. */
 .page a {
+  padding-block: 11px;
   color: var(--ink);
   text-decoration: underline 1px;
   text-underline-offset: 0.2em;
