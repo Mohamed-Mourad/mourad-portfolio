@@ -1,4 +1,4 @@
-// Route transitions (11-footer-and-site-layout.md): moving between morad.com pages is a client
+// Route transitions (11-footer-and-site-layout.md): moving between mourad.com pages is a client
 // navigation run through a view transition, with the masthead named so it holds.
 // Usage: node scripts/review/transitions.mjs [baseUrl]
 import { launch } from "./browser.mjs";

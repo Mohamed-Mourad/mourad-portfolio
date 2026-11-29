@@ -1,6 +1,6 @@
-# Morad creatures
+# Mourad creatures
 
-Living specimens, one per arm, drawn in the same vertical striation lines as the MORAD wordmark. This folder holds standalone prototypes. Once the engine settles, it moves into `packages/creatures` and the creatures go into the arm cards' `data-creature-slot`.
+Living specimens, one per arm, drawn in the same vertical striation lines as the MOURAD wordmark. This folder holds standalone prototypes. Once the engine settles, it moves into `packages/creatures` and the creatures go into the arm cards' `data-creature-slot`.
 
 | Arm | Creature | Status |
 | --- | --- | --- |
@@ -12,9 +12,9 @@ Open either `index.html` directly in a browser. It has no build step. Fonts load
 
 **Prototype set 2, the worlds (22 Nov 2026):** `worlds/` holds the founder-approved second set: each creature in its own world (a forest clearing, a robotics workbench, the deep seabed), roaming on its own, with more cursor interactions. They are the spec for `prompts/04-creature-worlds-in-cards.md`; see `worlds/README.md`.
 
-**The creatures now live in `packages/creatures`** (TypeScript, raw WebGL2, `mountCreature()`), ported from these prototypes and running in the morad.com arm cards; see `docs/design/morad-com/05-creatures-in-cards.md`. These pages stay as the reference: the package's parity harness (`pnpm --filter @morad/creatures dev`) shows each one beside its port. All three accept `?fixed` (one 1/60 s step per drawn frame) for judging timing on slow renderers.
+**The creatures now live in `packages/creatures`** (TypeScript, raw WebGL2, `mountCreature()`), ported from these prototypes and running in the mourad.com arm cards; see `docs/design/mourad-com/05-creatures-in-cards.md`. These pages stay as the reference: the package's parity harness (`pnpm --filter @mourad/creatures dev`) shows each one beside its port. All three accept `?fixed` (one 1/60 s step per drawn frame) for judging timing on slow renderers.
 
-**The worlds (`worlds/`, prototype set 2) are ported too:** `packages/creatures` now runs the world prototypes in the arm cards (see `docs/design/morad-com/06-creature-worlds.md`); the parity harness compares the port with `worlds/` (`?set=1` opens this first set, kept as history). Both sets stay here.
+**The worlds (`worlds/`, prototype set 2) are ported too:** `packages/creatures` now runs the world prototypes in the arm cards (see `docs/design/mourad-com/06-creature-worlds.md`); the parity harness compares the port with `worlds/` (`?set=1` opens this first set, kept as history). Both sets stay here.
 
 ## Clean-room rules
 
@@ -109,7 +109,7 @@ The octopus lives in a lab tank drawn as apparatus, at the mouth of a glass jar 
 2. **Arms that flow (free chains, not drawn shapes):** each arm is a 30-point Verlet chain under water drag and slight weight. Each segment is only nudged toward a direction for the current pose: firmly at the root, almost not at all at the tip. Everything else comes from the body's motion, so tips lag, trail and swing through. Waves ripple from base to tip. A reaching arm's tip is drawn to its target (a nut, a spot on the glass). The sand, the head, neck and mantle, the glass and other arms all push back, so arms slide past each other instead of passing through.
    - **Calm, frame-rate-independent timing:** every pull on the arms is a rate per second (not a fraction per frame), so motion is the same at 30, 60 or 120 Hz. Strokes come every 2.4 s while travelling and 3.4 s while hovering; ripples move at under 1 rad/s; a reaching tip takes about half a second to arrive. Only the escape jet is fast, on purpose (0.9 s). Test with `?fixed` (one 60 Hz step per rendered frame) to judge true speed on slow renderers.
    - **Poses (directions, not positions):** at home, arms leave the crown downward, then run out along the sand with coils that slowly tighten and relax, each arm differently; swimming, an open umbrella blended toward a closed stroke; jetting, all arms trail; in the den, arms spill out of the jar mouth onto the sand.
-3. **Where it goes:** home at the den by default. When your fingertip is on the glass it swims over and hovers behind it, facing you (lower in the morad.com card so it stays in frame). It swims to dropped nuts, carries them home and places them. Startled, it jets into the jar, squeezes in with its mantle inside and its arms at the mouth, then swims out again; the jar's near wall is drawn over it while it is inside.
+3. **Where it goes:** home at the den by default. When your fingertip is on the glass it swims over and hovers behind it, facing you (lower in the mourad.com card so it stays in frame). It swims to dropped nuts, carries them home and places them. Startled, it jets into the jar, squeezes in with its mantle inside and its arms at the mouth, then swims out again; the jar's near wall is drawn over it while it is inside.
 4. **Geometry:** arms are dynamic tube meshes (8 × 30 rings × 12 sides) rebuilt each frame, thick at the root and tapering fast, flattened on the sucker side, with the sucker side carried along each arm by parallel transport (no twisting); a membrane (the interbrachial web) joins neighbouring arm roots; head, neck and mantle are three blended ellipsoids, the eyes have ridges above them, and the siphon pulses with breathing; the nuts are hex prisms.
 5. **Skin:** a pale animal whose blue lives in its patterns: a loose reticulated net of grooves, large colour patches, fine chromatophore speckle and passing-cloud bands, driven by mottle, dark, pale and cloud levels that the behaviour sets. Papillae, the net and the suckers are bump-mapped (screen-space derivatives) so the light catches real relief. Suckers are two rows of rings on each arm's underside. Eyes carry a lidded iris and a level slit pupil aimed at your fingertip.
 6. **Lighting (the AAA pass):** a shadow-mapped aquarium key light from above (1024² depth pass, 5×5 PCF, wider on the sand so contact shadows pool under the animal), the cursor as a soft fill, and a cool rim light from behind that outlines the silhouette. Skin uses wrap lighting so light bleeds into the flesh, plus sharp wet highlights over a soft sheen. Because the engraving turns brightness into line width, better light is better engraving.
@@ -119,7 +119,7 @@ The octopus lives in a lab tank drawn as apparatus, at the mouth of a glass jar 
 7. **Water:** caustics (two drifting noise fields) play over the sand, rocks and the animal's upper surfaces; soft light shafts fall from the surface; motes drift through the water.
 8. **Rendering:** the shared two-pass striation renderer, with a deep-navy-to-Labs-blue ramp; glass, jar, water line and drafting are drawn as apparatus on canvases behind and in front of the engraving.
 
-Measured on software GL: about 3–3.5 ms per frame on average (including the shadow pass and the arm simulation), about 10 ms at most; no console errors. Unlike the butterfly and spider it never sleeps while visible: it runs at full rate while something is happening and about 30 fps while it only breathes, and stops when off-screen or in a background tab. On morad.com only the hovered card's creature should run at all.
+Measured on software GL: about 3–3.5 ms per frame on average (including the shadow pass and the arm simulation), about 10 ms at most; no console errors. Unlike the butterfly and spider it never sleeps while visible: it runs at full rate while something is happening and about 30 fps while it only breathes, and stops when off-screen or in a background tab. On mourad.com only the hovered card's creature should run at all.
 
 ## Next
 
@@ -128,4 +128,4 @@ Measured on software GL: about 3–3.5 ms per frame on average (including the sh
 - [ ] Put the butterfly in the Studio card slot. Hovering the card is the sun.
 - [ ] Octopus: put it in the Labs card slot; tune the arm ripple and reach speed on a real screen.
 - [ ] Spider: put it in the Robotics card slot; consider a first-visit build animation.
-- [ ] Write the `morad-creature` Claude skill against the definition format, plus a Labs log entry.
+- [ ] Write the `mourad-creature` Claude skill against the definition format, plus a Labs log entry.

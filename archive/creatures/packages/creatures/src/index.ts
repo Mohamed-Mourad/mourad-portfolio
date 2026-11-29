@@ -1,8 +1,8 @@
 /*
-  @morad/creatures. One small world per arm, engraved in the striation lines of the MORAD name,
+  @mourad/creatures. One small world per arm, engraved in the striation lines of the MOURAD name,
   each with its creature roaming it. This entry is deliberately tiny: the engine and each
   creature are their own dynamic chunks, fetched only when a card is about to be seen.
-  Spec: docs/design/morad-com/06-creature-worlds.md (and 05 where 06 says it still holds).
+  Spec: docs/design/mourad-com/06-creature-worlds.md (and 05 where 06 says it still holds).
 
     const creature = mountCreature(world, "labs", { mode: "card", host: card, band: slot });
     // From here the engine runs it: roaming at 30 fps while the card is in view, paused off

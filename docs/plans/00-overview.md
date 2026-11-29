@@ -1,19 +1,19 @@
-# Morad websites: four site plans
+# Mourad websites: four site plans
 
-As of 22 Nov 2026. Exported from the "Morad websites — four site plans" doc.
+As of 22 Nov 2026. Exported from the "Mourad websites — four site plans" doc.
 
-Four sites, one brand: **morad.com** proves who we are, then sends each visitor to the arm that fits them. Each arm site does one job and has one primary action. The per-site plans are in the other files in this folder.
+Four sites, one brand: **mourad.com** proves who we are, then sends each visitor to the arm that fits them. Each arm site does one job and has one primary action. The per-site plans are in the other files in this folder.
 
 ## How the four sites fit together
 
 | Site | Its one job | Main audience | Primary action | Proof it leads with |
 | --- | --- | --- | --- | --- |
-| morad.com | Make people think "these people are serious" and route them | Partners, senior hires, large clients, investors | Click into an arm | The three arms working together, plus the latest from each |
-| labs.morad.com | Show range and depth through things we actually built | Developers, designers, possible co-founders and hires | Explore a live experiment or repo | Dated build log, working demos, open-source repos |
-| studio.morad.com | Win client work and filter for good clients | Founders, enterprises in Egypt and the Gulf, international startups | Send a project brief | Case studies with real outcomes, client logos when permitted |
-| robotics.morad.com | Make a pre-product vision feel credible | Contractors and developers (pilot sites), robotics engineers, investors | Apply as a pilot site, or join the team | Honest progress log, prototype footage when it exists |
+| mourad.com | Make people think "these people are serious" and route them | Partners, senior hires, large clients, investors | Click into an arm | The three arms working together, plus the latest from each |
+| labs.mourad.com | Show range and depth through things we actually built | Developers, designers, possible co-founders and hires | Explore a live experiment or repo | Dated build log, working demos, open-source repos |
+| studio.mourad.com | Win client work and filter for good clients | Founders, enterprises in Egypt and the Gulf, international startups | Send a project brief | Case studies with real outcomes, client logos when permitted |
+| robotics.mourad.com | Make a pre-product vision feel credible | Contractors and developers (pilot sites), robotics engineers, investors | Apply as a pilot site, or join the team | Honest progress log, prototype footage when it exists |
 
-The homepage at morad.com is the only page that has to impress everyone. Each arm site can be more opinionated because it serves one audience.
+The homepage at mourad.com is the only page that has to impress everyone. Each arm site can be more opinionated because it serves one audience.
 
 ## Shared foundation
 
@@ -21,14 +21,14 @@ All four sites use one design system and one codebase, so the brand stays consis
 
 **Brand system**
 
-- **One mark:** the Morad monogram, built as both a flat logo and a 3D object (it is the hero on morad.com, following Vercel, Raycast and Active Theory in the inspo board).
+- **One mark:** the Mourad monogram, built as both a flat logo and a 3D object (it is the hero on mourad.com, following Vercel, Raycast and Active Theory in the inspo board).
 - **Lockup:** a small LABS / STUDIO / ROBOTICS matrix next to the wordmark (from Locomotive's OPS / DES / DEV box). Each arm site highlights its own cell.
 - **Typography:** one editorial serif for statements, one monospace for labels and data, one grotesk for UI. The picks are in Typefaces below.
 - **Color:** one shared neutral pair (near-black and warm paper), plus one accent per arm. The parent site uses all three accents together and only there.
 
 | Site | Accent (starting point) | Signature material / texture | Inspo source |
 | --- | --- | --- | --- |
-| morad.com | All three accents, used sparingly | Backlit monogram, vertical light striations | FluxEdit, Vercel |
+| mourad.com | All three accents, used sparingly | Backlit monogram, vertical light striations | FluxEdit, Vercel |
 | Labs | Electric blue | Live code, line art, wireframes | Ink & Switch, Teenage Engineering |
 | Studio | Warm coral / peach | Glass, rendered 3D scenes, dithered shaders | basement, Unseen, Pelmatech |
 | Robotics | Hi-vis yellow on concrete grey | Raw concrete, plaster, fluted glass that reads as stud walls | Bedrock, Immersive Garden, Pelmatech |
@@ -53,7 +53,7 @@ Starting accent values used in the type specimen: Labs `#2f6bff`, Studio `#ff6a4
 
 ## Typefaces
 
-Every pick is free under the SIL Open Font License, so there is no license cost. The Geist family covers UI, data and pixel accents. On top of it sit one display serif, one wide grotesk for Robotics and one Arabic family. See them all live in `docs/type/morad-type-specimen.html`.
+Every pick is free under the SIL Open Font License, so there is no license cost. The Geist family covers UI, data and pixel accents. On top of it sit one display serif, one wide grotesk for Robotics and one Arabic family. See them all live in `docs/type/mourad-type-specimen.html`.
 
 | Role | Typeface | Why this one | License and source |
 | --- | --- | --- | --- |
@@ -86,7 +86,7 @@ Every pick is free under the SIL Open Font License, so there is no license cost.
 
 | Site | Display | Headings and body | Labels and data | Signature touch |
 | --- | --- | --- | --- | --- |
-| morad.com | Instrument Serif, one italic word per headline | Geist Sans | Geist Mono | Serif plus mono, the FluxEdit pairing |
+| mourad.com | Instrument Serif, one italic word per headline | Geist Sans | Geist Mono | Serif plus mono, the FluxEdit pairing |
 | Labs | Geist Mono at display sizes | Geist Sans | Geist Mono | Geist Pixel for counters and playground labels |
 | Studio | Instrument Serif | Geist Sans | Geist Mono | Serif italic and grotesk mixed in one headline (Unseen style) |
 | Robotics | Archivo Expanded, bold | Geist Sans | Geist Mono for specs and dates | Giant wide wordmark across the bottom of the hero |
@@ -94,7 +94,7 @@ Every pick is free under the SIL Open Font License, so there is no license cost.
 
 ## Icons
 
-Use Phosphor for all standard UI icons, plus a small custom set drawn to match it for anything that carries the Morad identity.
+Use Phosphor for all standard UI icons, plus a small custom set drawn to match it for anything that carries the Mourad identity.
 
 **Library: Phosphor**
 
@@ -107,7 +107,7 @@ Use Phosphor for all standard UI icons, plus a small custom set drawn to match i
 
 | Set | Icons | Where they appear | Style |
 | --- | --- | --- | --- |
-| Arm glyphs | Morad monogram, Labs, Studio, Robotics | Lockup matrix, nav, footer switcher, arm cards | Geometric, built from the monogram's shapes |
+| Arm glyphs | Mourad monogram, Labs, Studio, Robotics | Lockup matrix, nav, footer switcher, arm cards | Geometric, built from the monogram's shapes |
 | Labs pictograms | Software, Design, Hardware, Open source; status glyphs for Exploring, Active, Spun out, Archived | Log tags, project cards, filters | Single-line pictograms in the Teenage Engineering spirit |
 | Studio services | Unified presence, Products, AI systems, Internal systems | Services page, home "What we do" | Matches Phosphor Light |
 | Robotics trades and steps | Drywall, plaster, paint, tile, ceiling; scan, plan, finish, check | Approach page, concept diagram, progress tags | Matches Phosphor Light |
@@ -144,19 +144,19 @@ Each screen has one primary CTA. Labels start with a verb and say exactly what h
 
 | Site | Nav button (top right) | Footer CTA | Shared footer |
 | --- | --- | --- | --- |
-| morad.com | "Contact" | "Get in touch" | Arm switcher (Morad, Labs, Studio, Robotics) and the contact email |
+| mourad.com | "Contact" | "Get in touch" | Arm switcher (Mourad, Labs, Studio, Robotics) and the contact email |
 | Labs | "GitHub ↗" | "Subscribe via RSS" | Same |
 | Studio | "Start a project" | "Book a call" | Same |
 | Robotics | "Become a pilot site" | "Get updates" | Same |
 
 ## Build order
 
-Build Studio and morad.com first: Studio can bring in paid work now, and every other site links back to the parent. Labs and Robotics follow once they have real content to show.
+Build Studio and mourad.com first: Studio can bring in paid work now, and every other site links back to the parent. Labs and Robotics follow once they have real content to show.
 
 | Phase | Weeks (rough, part-time) | Scope | Gate before the next phase |
 | --- | --- | --- | --- |
 | 0 · Foundations | 1 to 3 | Secure the domain, monogram and wordmark, tokens/fonts/repo, four skeleton deploys | Domain owned and mark approved |
-| 1 · morad.com + Studio | 4 to 9 | Parent hero and three arm cards, Studio case studies, brief form and Cal.com, Studio goes unlisted | 3 case studies cleared to publish |
+| 1 · mourad.com + Studio | 4 to 9 | Parent hero and three arm cards, Studio case studies, brief form and Cal.com, Studio goes unlisted | 3 case studies cleared to publish |
 | 2 · Labs | 10 to 14 | Build log engine, letter playground, repos and live demos, public launch | 3 posts, 2 repos, 5 working letters |
 | 3 · Robotics | 15 to 18 | Concept room scene, progress log, pilot-site form, hiring page | Concepts clearly labeled, every statistic sourced |
 
@@ -178,9 +178,9 @@ The fastest way to lose the "these people are good" reaction is one fake-looking
 
 **Open decisions**
 
-- [x] **Domain:** buying `morad.com`. Decided.
-- [ ] **Monogram and wordmark:** the 3D hero on morad.com depends on the mark, so design it before any hero work is final.
+- [x] **Domain:** buying `mourad.com`. Decided.
+- [ ] **Monogram and wordmark:** the 3D hero on mourad.com depends on the mark, so design it before any hero work is final.
 - [ ] **Language:** English first? Arabic for Studio probably matters for Egyptian enterprise clients. Plan right-to-left support in the design system now even if Arabic ships later.
-- [ ] **Studio visibility:** decide whether studio.morad.com launches public, unlisted (noindex, shared by link only) or private.
+- [ ] **Studio visibility:** decide whether studio.mourad.com launches public, unlisted (noindex, shared by link only) or private.
 - [ ] **Accent colors:** confirm or replace the starting accents above.
 - [x] **Fonts:** picked, all free and open-licensed. See Typefaces.

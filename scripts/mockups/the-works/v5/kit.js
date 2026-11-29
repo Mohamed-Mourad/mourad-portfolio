@@ -1,7 +1,7 @@
 // The works v4 prototype (prompt 10): shared kit, from v3's. Adds overlays: drawn after the
-// engraving, straight into the canvas (the line figure is the hero's own bars, not an engraved form). NOT production code (docs/design/morad-com/09-the-works.md).
+// engraving, straight into the canvas (the line figure is the hero's own bars, not an engraved form). NOT production code (docs/design/mourad-com/09-the-works.md).
 // Meshes authored in code, the shared camera, and the band renderer: one canvas per card's works
-// band, drawn into @morad/render's MaskTarget and engraved by its LinesPass.
+// band, drawn into @mourad/render's MaskTarget and engraved by its LinesPass.
 import { LinesPass, MaskTarget, M4, program, project, ray, clamp } from "./render/index.js";
 
 export const BAND_H = 240;

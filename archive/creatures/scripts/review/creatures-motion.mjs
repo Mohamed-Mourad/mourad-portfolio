@@ -8,7 +8,7 @@ import { pathAt } from "./creature-capture.mjs";
 import { STEPPER, encode, step } from "./stepper.mjs";
 
 const app = process.argv[2] ?? "http://localhost:4310/";
-const out = process.argv[3] ?? "docs/design/morad-com/screens";
+const out = process.argv[3] ?? "docs/design/mourad-com/screens";
 mkdirSync(out, { recursive: true });
 const browser = await launch();
 

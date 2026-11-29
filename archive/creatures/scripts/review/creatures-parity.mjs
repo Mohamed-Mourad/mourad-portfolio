@@ -11,7 +11,7 @@ import { captureCreature } from "./creature-capture.mjs";
 import { STEPPER, step } from "./stepper.mjs";
 
 const app = process.argv[2] ?? "http://localhost:4310/";
-const out = process.argv[3] ?? "docs/design/morad-com/screens";
+const out = process.argv[3] ?? "docs/design/mourad-com/screens";
 const tmp = `${out}/_parity`;
 mkdirSync(tmp, { recursive: true });
 const ARM = { butterfly: "studio", spider: "robotics", octopus: "labs" };

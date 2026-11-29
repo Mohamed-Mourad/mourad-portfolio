@@ -2,7 +2,7 @@
   Specimen 03, the octopus (Labs), on the deep seabed. A port of the world prototype
   experiments/creatures/worlds/octopus/index.html: the Specimen class's camera, lantern, input
   and drawing, split into step() and draw(). Stage mode is the prototype's #stage; card mode its
-  compact #slot, with the changes in docs/design/morad-com/06-creature-worlds.md:
+  compact #slot, with the changes in docs/design/mourad-com/06-creature-worlds.md:
   - the camera is framed in the band (S = band height / 1.2, elevation 14°, the compact follow
     clamps) and continues up behind the text through the band projection;
   - the world is opaque to the card's edges and dark under the text (draw2d.ts, renderer.ts);

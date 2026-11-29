@@ -1,6 +1,6 @@
-// The works, mockup renderer (docs/design/morad-com/09-the-works.md). NOT production code.
+// The works, mockup renderer (docs/design/mourad-com/09-the-works.md). NOT production code.
 // It mounts one canvas in each card's works band of the running app and draws one frame of a
-// work at time t (and an optional hover), through the real engraving pipeline of @morad/render:
+// work at time t (and an optional hover), through the real engraving pipeline of @mourad/render:
 // the subject is drawn into a MaskTarget (tone, accent mix, coverage), then LinesPass engraves it
 // in the wordmark's bars. The geometry is procedural stand-in geometry for the mockups only; the
 // build models it as the spec says. Usage (from the capture script):

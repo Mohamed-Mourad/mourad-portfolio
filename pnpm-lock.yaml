@@ -30,24 +30,24 @@ importers:
         specifier: 6.0.3
         version: 6.0.3
 
-  apps/morad:
+  apps/mourad:
     dependencies:
       '@gsap/react':
         specifier: 2.1.2
         version: 2.1.2(gsap@3.15.1)(react@19.3.1)
-      '@morad/content':
+      '@mourad/content':
         specifier: workspace:*
         version: link:../../packages/content
-      '@morad/render':
+      '@mourad/render':
         specifier: workspace:*
         version: link:../../packages/render
-      '@morad/three':
+      '@mourad/three':
         specifier: workspace:*
         version: link:../../packages/three
-      '@morad/ui':
+      '@mourad/ui':
         specifier: workspace:*
         version: link:../../packages/ui
-      '@morad/works':
+      '@mourad/works':
         specifier: workspace:*
         version: link:../../packages/works
       '@vercel/analytics':
@@ -149,7 +149,7 @@ importers:
 
   packages/works:
     dependencies:
-      '@morad/render':
+      '@mourad/render':
         specifier: workspace:*
         version: link:../render
     devDependencies:

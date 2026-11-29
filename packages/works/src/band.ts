@@ -1,7 +1,7 @@
 /*
   A works band. The scene paints with Canvas 2D: a colour pass (tone as grey, the arm's accent as
   red-shifted grey) on a transparent canvas, whose alpha is the coverage, and, only for scenes that
-  vary it, a line-weight pass. A pack shader turns them into @morad/render's mask (r tone, g line
+  vary it, a line-weight pass. A pack shader turns them into @mourad/render's mask (r tone, g line
   weight, b accent share, a coverage), and the real LinesPass ("ground" variant, weight mode)
   engraves it, exactly as the hero does. A "crisp" pass draws hairlines, dashed outlines and the
   0/1 glyphs onto an overlay canvas, so they stay sharp. A scene may also hand the pack shader a
@@ -18,7 +18,7 @@
   are baked into cached layers (within 2/255); the backdrop; and the entrance (the light falling
   into the band, 09-the-works.md section 6) is drawn here, around the scene.
 */
-import { fullScreenTriangle, LinesPass, MaskTarget, program, programsReady, type Program } from "@morad/render";
+import { fullScreenTriangle, LinesPass, MaskTarget, program, programsReady, type Program } from "@mourad/render";
 import type { V2 } from "./camera";
 
 export const BAND_H = 240;

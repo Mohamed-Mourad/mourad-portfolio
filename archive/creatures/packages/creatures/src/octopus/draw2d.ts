@@ -236,7 +236,7 @@ function labels(A: AnnotateArgs, P: (p: readonly number[]) => Vec3, ink: (a: num
   });
   // ---- caption and readouts
   o.fillStyle = ink(0.92); o.font = `italic 400 ${clamp(w * 0.03, 20, 28)}px ${fonts.serif}`; o.fillText("Fig. 03, Octopus artifex", 30, h - 46);
-  o.fillStyle = ink(0.5); o.font = mono(10.5); o.fillText(w >= 480 ? "MORAD LABS · SPECIMEN 03 · DEPTH 340 M" : "MORAD LABS · SPECIMEN 03", 30, h - 26);
+  o.fillStyle = ink(0.5); o.font = mono(10.5); o.fillText(w >= 480 ? "MOURAD LABS · SPECIMEN 03 · DEPTH 340 M" : "MOURAD LABS · SPECIMEN 03", 30, h - 26);
   const chroma = Math.round((oc.mottle.x * 0.5 + oc.cloud.x * 0.3 + oc.dark.x * 0.2) * 100), out = oc.arms.filter((a) => a.mode !== "rest").length, n = oc.collection;
   const rows: [string, number, number][] = [[oc.state, 0.88, 500], [`CHROMA ${chroma}% · ${out} ARM${out === 1 ? "" : "S"} OUT`, 0.55, 400], [`GARDEN ${n} SHELL${n === 1 ? "" : "S"}`, 0.55, 400]];
   o.textAlign = "right";

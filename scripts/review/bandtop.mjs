@@ -10,7 +10,7 @@ let bad = 0;
 for (const w of [1440, 1280, 1024, 768, 390, 360])
   for (const zoom of [100, 200]) {
     const page = await browser.newPage({ viewport: { width: w, height: 900 } });
-    await page.addInitScript(() => localStorage.setItem("morad:motion", "stopped"));
+    await page.addInitScript(() => localStorage.setItem("mourad:motion", "stopped"));
     await page.goto(base, { waitUntil: "load" });
     await page.evaluate((z) => (document.documentElement.style.fontSize = `${z}%`), zoom);
     await page.waitForTimeout(400);

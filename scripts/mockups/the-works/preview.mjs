@@ -15,7 +15,7 @@ const root = join(here, "../../..");
 const upstream = { host: "localhost", port: Number(process.env.APP_PORT ?? 4310) };
 const port = Number(process.env.PORT ?? 4320);
 
-/** @morad/render as browser ES modules, next to the prototype's own modules. Rebuilt per request in dev. */
+/** @mourad/render as browser ES modules, next to the prototype's own modules. Rebuilt per request in dev. */
 export function buildLib() {
   const lib = mkdtempSync(join(tmpdir(), "works-"));
   mkdirSync(join(lib, "render"));

@@ -10,7 +10,7 @@ import { execFileSync } from "node:child_process";
 import { launch, glRenderer } from "../../review/browser.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const out = join(here, "../../../docs/design/morad-com/screens");
+const out = join(here, "../../../docs/design/mourad-com/screens");
 mkdirSync(out, { recursive: true });
 const ARMS = ["labs", "studio", "robotics"];
 const browser = await launch();

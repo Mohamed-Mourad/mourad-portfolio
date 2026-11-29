@@ -1,20 +1,20 @@
-# Morad — websites monorepo
+# Mourad — websites monorepo
 
-Morad is a parent company with three arms. This repo will hold all four websites:
+Mourad is a parent company with three arms. This repo will hold all four websites:
 
 | Site | App folder (planned) | One job |
 | --- | --- | --- |
-| morad.com | `apps/morad` | Prove the team is serious and route visitors to an arm |
-| labs.morad.com | `apps/labs` | Open-source work, design and product explorations, hardware experiments |
-| studio.morad.com | `apps/studio` | Win client work |
-| robotics.morad.com | `apps/robotics` | Construction robotics for interior finishing, after the building skeleton is complete (pre-product) |
+| mourad.com | `apps/mourad` | Prove the team is serious and route visitors to an arm |
+| labs.mourad.com | `apps/labs` | Open-source work, design and product explorations, hardware experiments |
+| studio.mourad.com | `apps/studio` | Win client work |
+| robotics.mourad.com | `apps/robotics` | Construction robotics for interior finishing, after the building skeleton is complete (pre-product) |
 
 ## Read before designing or building
 
 - `docs/plans/00-overview.md` covers the shared design system: typefaces, type scale, colors, icons, CTA system, tech stack, performance and motion rules, content rules.
-- `docs/plans/01-morad.com.md` through `04-robotics.morad.com.md` are the per-site plans: pages, sections in order, and CTAs.
+- `docs/plans/01-mourad.com.md` through `04-robotics.mourad.com.md` are the per-site plans: pages, sections in order, and CTAs.
 - `docs/inspo/inspo.md` is the inspiration board, with screenshots in `docs/inspo/screenshots/`. Entries 01 (FluxEdit) and 02 (Pelmatech) are the founder's primary hero references.
-- `docs/type/morad-type-specimen.html` is a live specimen of every chosen typeface. Open it in a browser.
+- `docs/type/mourad-type-specimen.html` is a live specimen of every chosen typeface. Open it in a browser.
 
 ## Stack (planned)
 

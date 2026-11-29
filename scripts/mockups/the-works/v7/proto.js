@@ -1,4 +1,4 @@
-// The works v7 prototype runner: the three scenes drawn in 2D (Canvas 2D → mask → @morad/render's
+// The works v7 prototype runner: the three scenes drawn in 2D (Canvas 2D → mask → @mourad/render's
 // LinesPass, plus a crisp layer for hairlines and glyphs). Dev only, injected into the running app by
 // ../preview.mjs; never part of the app. No cursor interaction: each card plays its scripted loop.
 //   A scene loops while its card is at least 20% in view; it pauses off screen and in a hidden tab.

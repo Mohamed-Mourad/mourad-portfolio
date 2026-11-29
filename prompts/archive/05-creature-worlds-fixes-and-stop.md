@@ -4,13 +4,13 @@ How to run: open Claude Code at the repo root and paste everything below the lin
 
 ---
 
-Prompt 04 is built: the three worlds roam in the arm cards (`docs/design/morad-com/06-creature-worlds.md`). The founder has reviewed it. Fix what is below, then update 06. Add a section "Changed after founder review (prompt 05)" with every change and its reason, and point 06's superseded lines at it.
+Prompt 04 is built: the three worlds roam in the arm cards (`docs/design/mourad-com/06-creature-worlds.md`). The founder has reviewed it. Fix what is below, then update 06. Add a section "Changed after founder review (prompt 05)" with every change and its reason, and point 06's superseded lines at it.
 
-The founder's screenshot is `docs/design/morad-com/screens/founder-note-05-cards.png`, the three cards at about 2040 px wide.
+The founder's screenshot is `docs/design/mourad-com/screens/founder-note-05-cards.png`, the three cards at about 2040 px wide.
 
 ## 1. The falling light must not cover the cards
 
-The light columns that fall from the MORAD letters cross the cards on top of the worlds: bright vertical bars over the creatures and the ground. They make the cards' content harder to see. This is `.card::before` in `apps/morad/app/_hero/Hero.module.css`. It sits at z −1 inside the card, over the world at z −2, and its mask gathers it to full strength at the card's foot, exactly where the creatures live. On hover it rises to 0.4.
+The light columns that fall from the MOURAD letters cross the cards on top of the worlds: bright vertical bars over the creatures and the ground. They make the cards' content harder to see. This is `.card::before` in `apps/mourad/app/_hero/Hero.module.css`. It sits at z −1 inside the card, over the world at z −2, and its mask gathers it to full strength at the card's foot, exactly where the creatures live. On hover it rises to 0.4.
 
 - **Nothing from the hero's light is composited over a card's content**: not the world, not the creature, not the text. The light belongs below and around the cards. It still falls on the wall (`.shafts`), through the gaps between the cards, and in the short "light under a door" tail below each card's foot.
 - **Inside a card, choose one option and record why in 06:**
@@ -63,7 +63,7 @@ The creatures now move on their own indefinitely, beside other content. WCAG 2.2
   - While it is stopping, the button reads "Stopping" and stays operable: pressing it again plays at once.
 - **Playing** eases back into roaming from the centre pose, with the 1.0 s ease-in of 06.
 - **While stopped:** no creature moves, including on hover or focus. The grid border still answers the pointer.
-- **Remember the choice.** Store it in `localStorage` (`morad:motion = stopped | playing`) and apply it before any creature mounts.
+- **Remember the choice.** Store it in `localStorage` (`mourad:motion = stopped | playing`) and apply it before any creature mounts.
 - **Reduced motion:**
   - With `prefers-reduced-motion: reduce` and no stored choice, the page starts stopped.
   - Stopping under reduced motion is one cut to the centre pose, one frame, with no walk or flight.

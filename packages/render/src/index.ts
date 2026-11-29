@@ -1,7 +1,7 @@
 /*
-  @morad/render: the engraving renderer. A scene draws its subject into a mask (MaskTarget); the
+  @mourad/render: the engraving renderer. A scene draws its subject into a mask (MaskTarget); the
   lines pass (LinesPass) engraves the mask into vertical hairlines whose width follows tone, in
-  the same bars, period and ink as the MORAD wordmark. A Surface hosts the scene: canvases, DPR,
+  the same bars, period and ink as the MOURAD wordmark. A Surface hosts the scene: canvases, DPR,
   visibility, reduced motion, the run and sleep loop, and the page's Stop motion control.
   Framework-free; no scene lives here.
 */

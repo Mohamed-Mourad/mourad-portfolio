@@ -1,0 +1,873 @@
+/*
+  mourad.com hero. Spec: docs/design/mourad-com/01-design-spec.md (layout, color, type)
+  and 02-motion-spec.md (every duration and curve below comes from its tokens). The arm cards
+  follow 04-hero-revision.md.
+*/
+
+.hero {
+  --gutter: var(--space-64);
+  --peek: 184px;
+  /* The bars' line and period (--bar-line, --bar-period) are page tokens now: app/globals.css. */
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  padding-bottom: var(--space-64);
+}
+
+/* The bars of light, shared by the letters and the shafts. Paper-white, always. */
+.glyphs,
+.shafts {
+  --bars: repeating-linear-gradient(
+    90deg,
+    var(--lamp) 0 var(--bar-line),
+    color-mix(in srgb, var(--lamp) 50%, transparent) var(--bar-line) var(--bar-period)
+  );
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+
+/* ---------- The light, behind everything ---------- */
+
+.stage {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.live {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+
+/* The canvas arrives in one frame, not as a fade (see .glyphs below). It fades only on the way out. */
+.hero[data-live] .live {
+  opacity: 1;
+  transition: none;
+}
+
+/* Once the live scene is up, the still steps back. */
+.hero[data-live] .shafts {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--dur-slow) var(--ease-out),
+    visibility 0s linear var(--dur-slow);
+}
+
+/*
+  The name does not crossfade. Two half-faded layers of light are darker or brighter than
+  either alone, which showed as a dip, then a bump, in the load recording. The still and the
+  canvas are matched in brightness and swap in a single frame, so nothing is seen to change.
+*/
+.hero[data-live] .glyphs {
+  visibility: hidden;
+  transition: none;
+}
+
+/* ---------- Layout ---------- */
+
+/*
+  The measure follows the name. On a short screen the name is capped at half the height, so
+  the whole column narrows with it: the dateline, the statement and the cards always share
+  the name's right edge.
+*/
+.wrap {
+  max-width: calc(min(1312px, 50svh * 3.5434) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.top {
+  /* Wordmark width: the full measure, unless that would make it taller than half the screen. */
+  --wm-w: min(100cqw, 50svh * 3.5434);
+  --wm-h: calc(var(--wm-w) / 3.5434);
+  --top-pad: var(--space-24);
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - var(--peek));
+  padding-top: var(--top-pad);
+  /* The headline's descenders hang into this gap, so it is a step wider than the card gutter. */
+  padding-bottom: var(--space-32);
+}
+
+/* ---------- Masthead ---------- */
+
+.wordmark {
+  position: relative;
+  display: block;
+  width: var(--wm-w);
+  height: var(--wm-h);
+}
+
+.glyphs {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--bg-0) 18%, transparent), transparent 88%),
+    var(--bars);
+  -webkit-mask: var(--wm) 0 0 / 100% 100% no-repeat;
+  mask: var(--wm) 0 0 / 100% 100% no-repeat;
+  animation: ignite var(--dur-ignite) var(--ease-soft) backwards;
+}
+
+/*
+  The falling light: columns under the stems of the letters. --stems is a gradient generated
+  from the wordmark's outline, so the columns sit exactly under the strokes.
+*/
+.shafts {
+  --ignite-from: 0.03;
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: calc(var(--top-pad) + var(--wm-h));
+  width: var(--wm-w);
+  height: 62svh;
+  opacity: 0.13;
+  background: var(--bars);
+  -webkit-mask-image: var(--stems), linear-gradient(180deg, transparent, #000 20px, rgb(0 0 0 / 0.5) 35%, transparent);
+  mask-image: var(--stems), linear-gradient(180deg, transparent, #000 20px, rgb(0 0 0 / 0.5) 35%, transparent);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  animation: ignite var(--dur-ignite) var(--ease-soft) backwards;
+}
+
+.dateline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8) var(--space-24);
+  /* Equal air above and below the row: the nav sits midway between the name and the hairline. */
+  margin-top: var(--space-8);
+  padding-bottom: var(--space-8);
+  border-bottom: 1px solid var(--rule);
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-inline-start: -5px;
+  font: 400 1rem/1.5 var(--sans);
+}
+
+.navItem {
+  display: inline-flex;
+  align-items: center;
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 5px 4px;
+  /* The links sit close together: a single ring, clear of the word and of its neighbors. */
+  outline-offset: 1px;
+  box-shadow: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.32em;
+  text-decoration-color: transparent;
+  transition: text-decoration-color var(--dur-exit) ease;
+}
+
+/* While a link shows its focus ring, its comma steps out of the ring's way. Nothing shifts. */
+.navItem:has(a:focus-visible) .comma {
+  opacity: 0;
+}
+
+.comma {
+  /*
+    Tucked into the link's own padding, so the link is 44px wide and the sentence is still set
+    as a sentence: the comma touches its word, and the next word follows at a word space.
+  */
+  margin-inline: -4px 0;
+  color: var(--ink-quiet);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-24);
+}
+
+/* The clock's own styles: app/_site/clock.module.css. */
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Statement ---------- */
+
+.statement {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-24) var(--space-48);
+  /* Sits just above the cards. On tall screens the open space above it is where the light falls. */
+  margin-top: auto;
+  padding-top: var(--space-48);
+  /* The headline size, shared with the subline so the two can sit on one baseline. */
+  /* Sized from the measure, not the viewport: when the measure narrows, the line still fits. */
+  --headline: clamp(3.75rem, 6.7cqw, 5.5rem);
+  /*
+    How far the subline is lifted when it sits beside the headline. The serif's baseline is
+    0.168em above the foot of its line box and the mono's is 0.523em above its own.
+  */
+  --baseline-lift: max(0px, var(--headline) * 0.168 - 0.523em);
+}
+
+.headline {
+  font: 400 var(--headline) / 1 var(--serif);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.headline em {
+  font-style: italic;
+}
+
+.line {
+  display: inline-block;
+  animation: rise var(--dur-entrance) var(--ease-out) var(--delay, 0ms) backwards;
+}
+
+/* The statement's right column: the subline, then the motion control as its last line. */
+.aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  max-width: 30ch;
+  /* Its last line shares the headline's baseline at every headline size. */
+  padding-bottom: var(--baseline-lift);
+  /* Set against the right edge of the measure, in line with the Contact pill above it. */
+  text-align: end;
+}
+
+.subline {
+  --from-opacity: 0;
+  --from-y: 6px;
+  color: var(--ink-soft);
+  font: 400 0.8125rem/1.6 var(--mono);
+  text-wrap: balance;
+  animation: rise 600ms var(--ease-out) 300ms backwards;
+}
+
+/*
+  Stop motion / Play motion (prompt 05, founder review): the subline's last line, in the
+  hero's mono at its 1.6 rhythm, so it reads as one more line of the statement at every width and
+  moves with it. Its hit area is 44 px tall; the negative margin keeps the visual line at 20.8 px.
+  Its mark is a small square (stop) or triangle (play), the size of the cards' dots. Hidden until
+  script has run (without script nothing moves).
+*/
+.motion {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 44px;
+  margin: calc((1.3rem - 44px) / 2) calc(-1 * var(--space-12));
+  padding: 0 var(--space-12);
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: 400 0.8125rem/1.6 var(--mono);
+  white-space: nowrap;
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  touch-action: manipulation;
+  animation: rise 600ms var(--ease-out) 340ms backwards;
+  --from-opacity: 0;
+  --from-y: 6px;
+  transition:
+    color var(--dur-fast) ease,
+    text-decoration-color var(--dur-fast) ease;
+}
+
+.motion:not([data-ready]) {
+  visibility: hidden;
+}
+
+.motion:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: -6px;
+  border-radius: 4px;
+}
+
+.motionMark {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background: currentcolor;
+}
+
+.motion[data-motion="stopped"] .motionMark {
+  width: 7px;
+  height: 8px;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.motion[data-motion="stopping"] {
+  color: var(--ink-quiet, var(--ink-soft));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .motion:hover {
+    color: var(--ink);
+    text-decoration-color: currentcolor;
+  }
+}
+
+/* ---------- Arm cards: type-led doors (04-hero-revision.md, section A) ---------- */
+
+.cards {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Four shared rows (name, line, host, slot), so the three cards align whatever their copy. */
+  grid-template-rows: repeat(4, auto);
+  /* Wide, because each card's hover border lives in the gap. */
+  --card-gap: var(--space-48);
+  column-gap: var(--card-gap);
+}
+
+.item {
+  --from-opacity: 0.4;
+  --from-y: 28px;
+  position: relative;
+  display: grid;
+  /* The column never grows past its track, whatever the text size. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  animation: rise var(--dur-entrance) var(--ease-out) var(--delay, 0ms) backwards;
+}
+
+.card {
+  --card-pad: var(--space-24);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+  position: relative;
+  isolation: isolate;
+  padding: var(--card-pad);
+  background: var(--bg-1);
+  /* Room for the grid border when the browser scrolls a focused card into view. */
+  scroll-margin-block: var(--space-32);
+}
+
+/* Where the door leads: the last line of text, after the name and what the arm does. */
+.cardMeta {
+  display: flex;
+  /* If the subdomain wraps at large text sizes, the dot and the arrow stay on its first line. */
+  align-items: flex-start;
+  gap: var(--space-8);
+  min-height: 1.25rem;
+  margin-top: var(--space-16);
+}
+
+.host {
+  min-width: 0;
+  /* At large text sizes a subdomain wraps at its dots (ArmCard), then anywhere, never overflowing. */
+  overflow-wrap: anywhere;
+  font: 400 0.8125rem/1.25rem var(--mono);
+}
+
+.cardDot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  /* Centered on the first line of the subdomain. */
+  margin-top: calc((1.25rem - 6px) / 2);
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.arrow {
+  flex: none;
+  font: 500 0.875rem/1.25rem var(--sans);
+  transition: translate var(--dur-exit) var(--ease-out);
+}
+
+.name {
+  font: 400 3.5rem/1 var(--serif);
+  letter-spacing: -0.02em;
+  /* Last resort at very large text sizes: the name breaks rather than leaving its card. */
+  overflow-wrap: anywhere;
+}
+
+.about {
+  max-width: 34ch;
+  margin-top: var(--space-12);
+  color: var(--ink-soft);
+  font: 400 0.9375rem/1.45 var(--sans);
+  text-wrap: balance;
+}
+
+/*
+  The works band: the card's foot, bled to its left, right and bottom edges, where the arm's
+  work is drawn (09-the-works.md). 240 px tall at every width; the scene is laid out from the
+  band's centre (fit height, crop width). First paint is the still, the key beat, cropped from
+  the centre the same way. When the works can play, a boot script marks the list
+  data-works="build" and the still steps aside, so the light can fall into the bare band; once a
+  card's canvas has a frame (data-works-live) it covers the band; if it fails, the still returns.
+*/
+.band {
+  position: relative;
+  display: block;
+  height: var(--band-h, 240px);
+  margin: var(--space-8) calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad));
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.still,
+.still img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.still img {
+  object-fit: cover;
+  object-position: center;
+}
+
+[data-works="build"] .band:not([data-works-failed]) .still,
+.band[data-works-live] .still {
+  visibility: hidden;
+}
+
+.band canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+}
+
+/* Robotics shows concepts, always labelled (PRODUCT.md). Read once in the card's name instead. */
+.concept {
+  position: absolute;
+  z-index: 1;
+  top: var(--space-12);
+  left: var(--space-12);
+  color: var(--ink-quiet);
+  font: 400 0.75rem/1 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* The top edge of each card catches the falling light, and the press ring. */
+.card::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--paper) 10%, transparent);
+  pointer-events: none;
+}
+
+/*
+  The light that falls from the name, below each card: the same bars, under the same letter
+  stems (--stems is the gradient the shafts on the wall use), shifted to this card's place under
+  the name, as a short tail under the card's foot, like light under a door. Nothing of the hero's
+  light is drawn over a card's content: the card is opaque to it, and what the card shows is lit
+  only by its own light (prompt 05, founder review). It does not brighten on hover or focus: the
+  grid border is the hover frame. It has no box.
+*/
+.card::before {
+  --light: var(--paper);
+  --below: 28px;
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 100% 0 calc(-1 * var(--below));
+  opacity: var(--light-rest, 0.22);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--light) 0 var(--bar-line),
+    transparent var(--bar-line) var(--bar-period)
+  );
+  /* The stems mask is as wide as the whole card row and shifted to this card's place in it. */
+  -webkit-mask-image:
+    var(--stems),
+    linear-gradient(180deg, #000, transparent);
+  mask-image:
+    var(--stems),
+    linear-gradient(180deg, #000, transparent);
+  -webkit-mask-size: calc(300% + 2 * var(--card-gap)) 100%, 100% 100%;
+  mask-size: calc(300% + 2 * var(--card-gap)) 100%, 100% 100%;
+  -webkit-mask-position: calc(var(--i, 0) * 50%) 0, 0 0;
+  mask-position: calc(var(--i, 0) * 50%) 0, 0 0;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  pointer-events: none;
+}
+
+/* The contribution-grid border (section B). Drawn by GridBorders.tsx; placed and sized there. */
+.grid {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Reduced motion: one fixed grid, faded in and out. */
+.grid[data-mode="static"] {
+  opacity: 0;
+  transition: opacity var(--dur-fast) ease;
+}
+
+.item:has(.card:focus-visible) .grid[data-mode="static"] {
+  opacity: 1;
+  transition: none;
+}
+
+/*
+  The arm's own site takes over the screen. Driven by HeroMotion, which sets --arm.
+  Not a field of color: the bare wall, and on it the name's columns of light, now in the
+  arm's color. The same stems, the same bars.
+*/
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  visibility: hidden;
+  background: var(--bg-0);
+  pointer-events: none;
+}
+
+.curtain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--arm, var(--paper)) 62%, var(--bg-0)) 0 var(--bar-line),
+    transparent var(--bar-line) var(--bar-period)
+  );
+  -webkit-mask-image: var(--stems), linear-gradient(180deg, rgb(0 0 0 / 0.35), #000);
+  mask-image: var(--stems), linear-gradient(180deg, rgb(0 0 0 / 0.35), #000);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* ---------- States ---------- */
+
+/*
+  Keyboard focus: the grid border, plus a solid outline in the arm's color at the card's own
+  edge, so focus is unmistakable even before the grid script has loaded. Nothing animates.
+*/
+.card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+
+/* Press: the one piece of feedback that needs no script, so touch always gets an answer. */
+.card:active::after {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--paper) 10%, transparent),
+    inset 0 0 0 1px var(--accent);
+}
+
+.nav a:active {
+  text-decoration-color: currentcolor;
+}
+
+/* Windows high contrast: a masked background would vanish, so the name is drawn solid. */
+@media (forced-colors: active) {
+  .glyphs {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .card {
+    border: 1px solid CanvasText;
+  }
+
+  /* The works are pictures of light: in high contrast the band hides and the text remains. */
+  .band {
+    display: none;
+  }
+}
+
+/* Hover is read from the list item, which holds the link and its grid canvas. */
+@media (hover: hover) and (pointer: fine) {
+  .nav a:hover {
+    text-decoration-color: currentcolor;
+    transition-duration: var(--dur-fast);
+  }
+
+  .item:hover .arrow {
+    translate: 2px -2px;
+    transition-duration: var(--dur-fast);
+  }
+
+  .item:hover .grid[data-mode="static"] {
+    opacity: 1;
+  }
+}
+
+/* ---------- Keyframes ---------- */
+
+/* Each layer comes up from about a quarter of its own resting brightness. */
+@keyframes ignite {
+  from {
+    opacity: var(--ignite-from, 0.22);
+  }
+}
+
+/* From an already-visible state: the headline is readable in the very first frame. */
+@keyframes rise {
+  from {
+    opacity: var(--from-opacity, 0.45);
+    transform: translateY(var(--from-y, 12px));
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0.6;
+  }
+}
+
+/* ---------- Breakpoints ---------- */
+
+@media (max-width: 1279.98px) {
+  .hero {
+    --gutter: 40px;
+    /* The fold falls just under the subdomain row, even where the line above runs to three lines. */
+    --peek: 196px;
+  }
+
+  .cards {
+    --card-gap: 40px;
+  }
+
+  .name {
+    font-size: 2.75rem;
+  }
+}
+
+/*
+  Below the desktop layout the doors stack: each is a full-width row, its works band
+  under its text. Three columns would be too narrow to hold a subdomain on one line.
+*/
+@media (max-width: 1023.98px) {
+  .hero {
+    --gutter: var(--space-32);
+    /*
+      Enough of the cards on the first screen that "three ways" shows more than one: the first
+      door whole, and the second cut cleanly between its subdomain and its name.
+    */
+    --peek: 328px;
+  }
+
+  .statement {
+    --headline: clamp(2.5rem, 11.2vw, 4.5rem);
+    flex-direction: column;
+    align-items: flex-start;
+    /* The subline belongs to the headline: closer to it than to the cards below. */
+    gap: var(--space-16);
+    padding-top: var(--space-32);
+  }
+
+  .line {
+    display: block;
+  }
+
+  .aside {
+    align-items: flex-start;
+    padding-bottom: 0;
+    text-align: start;
+  }
+
+  /* Below the desktop layout the gap under the name is tall: more light falls through it. */
+  .shafts {
+    opacity: 0.2;
+  }
+
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    /*
+      Each row's border needs about 17px above and below, and on touch all three are lit at
+      once: this leaves clear wall between two neighbors. In px, like the border itself.
+    */
+    row-gap: var(--card-gap);
+  }
+
+  .item {
+    display: block;
+    grid-row: auto;
+  }
+
+  .card {
+    grid-row: auto;
+    grid-template-rows: none;
+  }
+
+  .name {
+    font-size: 2.5rem;
+  }
+
+  /*
+    Stacked, each card spans the whole name, so the light under it is all of the name's columns:
+    quieter.
+  */
+  .card {
+    --light-rest: 0.14;
+  }
+
+  .card::before {
+    -webkit-mask-size: 100% 100%, 100% 100%;
+    mask-size: 100% 100%, 100% 100%;
+    -webkit-mask-position: 0 0, 0 0;
+    mask-position: 0 0, 0 0;
+  }
+}
+
+@media (max-width: 699.98px) {
+  .hero {
+    /* Wide enough that a card's grid border clears the screen edge. */
+    --gutter: var(--space-24);
+    /* The second door is cut just under its name. */
+    --peek: 316px;
+    padding-bottom: var(--space-48);
+  }
+
+  /* With every touch border lit at once, the rings need clear wall between them. */
+  .cards {
+    --card-gap: var(--space-48);
+  }
+
+  .top {
+    --top-pad: var(--space-16);
+    padding-bottom: var(--space-24);
+  }
+
+  .dateline {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    margin-top: var(--space-4);
+  }
+
+  .meta {
+    /* At large text sizes the pill drops under the clock instead of leaving the screen. */
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-8) var(--space-24);
+    min-height: 44px;
+  }
+
+  .statement {
+    padding-top: var(--space-24);
+  }
+
+  .card {
+    --card-pad: var(--space-16);
+  }
+
+  .name {
+    font-size: 2.25rem;
+  }
+
+  .cardMeta {
+    margin-top: var(--space-12);
+  }
+
+  .about {
+    margin-top: var(--space-8);
+    font-size: 0.875rem;
+  }
+}
+
+/*
+  Short and wide, a phone on its side: the name gives up height so the whole statement
+  and the top of the cards are on the first screen. There is width to spare, so the
+  dateline and the statement keep their one-row desktop form.
+*/
+@media (max-height: 499.98px) and (orientation: landscape) {
+  /* The name is capped low here, so the measure does not follow it: the page keeps its width. */
+  .wrap {
+    max-width: calc(1312px + 2 * var(--gutter));
+  }
+
+  .top {
+    --top-pad: var(--space-16);
+    --wm-w: min(100cqw, 36svh * 3.5434);
+    padding-bottom: var(--space-24);
+  }
+
+  .dateline {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-8) var(--space-24);
+    margin-top: var(--space-8);
+  }
+
+  .meta {
+    justify-content: flex-start;
+    min-height: 0;
+  }
+
+  .statement {
+    --headline: clamp(2rem, 5vw, 2.75rem);
+    flex-direction: row;
+    align-items: flex-end;
+    /* Below about 40px the lift runs out, so the browser aligns the two baselines itself. */
+    align-items: last baseline;
+    gap: var(--space-24) var(--space-32);
+    padding-top: var(--space-24);
+  }
+
+  .line {
+    display: inline-block;
+  }
+
+  .aside {
+    align-items: flex-end;
+    padding-bottom: var(--baseline-lift);
+    text-align: end;
+  }
+}
+
+/* ---------- Reduced motion: a designed still page ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .glyphs,
+  .shafts {
+    animation: none;
+  }
+
+  .line,
+  .subline,
+  .motion,
+  .item {
+    animation: settle 300ms ease backwards;
+  }
+
+  .glyphs,
+  .shafts {
+    transition-duration: var(--dur-fast);
+  }
+
+  .arrow,
+  .item:hover .arrow {
+    translate: none;
+  }
+}

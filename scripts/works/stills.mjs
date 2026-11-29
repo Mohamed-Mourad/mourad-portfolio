@@ -1,7 +1,7 @@
 // The works' first-paint stills: the key beat of each scene, rendered by the real scenes
-// (@morad/works through the harness) in headless Chrome, never by hand. 960 × 240, the widest
+// (@mourad/works through the harness) in headless Chrome, never by hand. 960 × 240, the widest
 // band (stacked cards at 1023 px), so every narrower band is a centre crop of it.
-// Three densities per card, each AVIF and WebP, in apps/morad/public/works/:
+// Three densities per card, each AVIF and WebP, in apps/mourad/public/works/:
 //   {arm}-1x      960 × 240,  period 4 px
 //   {arm}-2x      1920 × 480, period 3.5 px (dense screens 480 px and wider)
 //   {arm}-2x-n    1920 × 480, period 3 px   (dense screens narrower than 480 px)
@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import { launch } from "../review/browser.mjs";
 import { startHarness } from "./harness.mjs";
 
-const out = join(dirname(fileURLToPath(import.meta.url)), "../../apps/morad/public/works");
+const out = join(dirname(fileURLToPath(import.meta.url)), "../../apps/mourad/public/works");
 mkdirSync(out, { recursive: true });
 const W = 960;
 const KEYS = { labs: 4.6, studio: 4.9, robotics: 4.4 };

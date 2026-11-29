@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Morad creature: robot spider</title>
+<title>Mourad creature: robot spider</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -11,7 +11,7 @@
 /*
 VOICE: an engineer's unit drawing of a small machine with a personality; precise, playful, proud of its work.
 IDEA: a cybernetic spider on a robotics bench that builds circuits, plays with the lab's machines and chases your laser pointer.
-PICTURE: a workbench drawn as a construction sheet: cutting mat, breadboard, charging dock, a DC motor, a desk robot arm; the spider in industrial yellow, engraved in the MORAD striation lines.
+PICTURE: a workbench drawn as a construction sheet: cutting mat, breadboard, charging dock, a DC motor, a desk robot arm; the spider in industrial yellow, engraved in the MOURAD striation lines.
 COLOUR and TYPE: near-black sheet, paper-ink lines, Robotics yellow for paint, LEDs and the laser. Instrument Serif italic labels, Geist Mono readouts.
 LAYOUT: one full stage, then the Robotics card beside the behaviour notes. Stacks on phones.
 */
@@ -46,7 +46,7 @@ header h1 i{font-style:italic}
 <div class="wrap">
   <header>
     <h1>Unit 02 · <i>the robot spider</i></h1>
-    <span class="label">Morad creatures · prototype 4 · Robotics</span>
+    <span class="label">Mourad creatures · prototype 4 · Robotics</span>
   </header>
 
   <div class="stage" id="stage" role="img" aria-label="A small yellow robot spider on a robotics workbench with a breadboard, a charging dock, a DC motor and a desk robot arm. It builds a circuit by plugging LEDs into the breadboard, scans the machines, plays with the motor and recharges. Your cursor is a laser pointer it chases."></div>
@@ -54,7 +54,7 @@ header h1 i{font-style:italic}
   <div class="row">
     <a class="card" id="card" href="#card">
       <div>
-        <div class="card-head"><h2>Robotics</h2><span class="sub"><span class="dot"></span><b>robotics</b>.morad.com ↗</span></div>
+        <div class="card-head"><h2>Robotics</h2><span class="sub"><span class="dot"></span><b>robotics</b>.mourad.com ↗</span></div>
         <p>Construction robotics for interior finishing, once the frame is up.</p>
       </div>
       <div class="slot" id="slot" data-creature-slot="robotics"></div>
@@ -909,7 +909,7 @@ class Specimen {
       o.textAlign = 'left'; o.globalAlpha = 1; });
     // ---- caption and readouts
     o.fillStyle = ink(0.92); o.font = `italic 400 ${clamp(w * 0.03, 20, 28)}px "Instrument Serif", Georgia, serif`; o.fillText('Fig. 02, Arachne machina', 30, h - 46);
-    o.fillStyle = ink(0.5); o.font = mono(10.5); o.fillText(w >= 480 ? 'MORAD ROBOTICS · UNIT 02 · BENCH R-2' : 'MORAD ROBOTICS · UNIT 02', 30, h - 26);
+    o.fillStyle = ink(0.5); o.font = mono(10.5); o.fillText(w >= 480 ? 'MOURAD ROBOTICS · UNIT 02 · BENCH R-2' : 'MOURAD ROBOTICS · UNIT 02', 30, h - 26);
     const lit = lab.board.filter(Boolean).length;
     const rows = [[sp.say ? `${sp.state} · ${sp.say.toUpperCase()}` : sp.state, 0.88, 500], [`BATTERY ${Math.round(sp.battery * 100)}% · BOARD ${lit}/5 LIT · BIN ${lab.leds.filter(l => l.state === 'bin').length}`, 0.55, 400], [`ARM A-1 ${lab.arm.state}${lab.arm.say ? ' · ' + lab.arm.say : ''}`, 0.55, 400]];
     o.textAlign = 'right';

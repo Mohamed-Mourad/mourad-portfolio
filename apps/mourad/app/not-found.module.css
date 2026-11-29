@@ -1,0 +1,67 @@
+.page {
+  padding-top: var(--space-64);
+}
+
+.wordmark {
+  position: relative;
+  display: block;
+  width: 320px;
+  aspect-ratio: 3.5434;
+}
+
+.glyphs {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--bg-0) 18%, transparent), transparent 88%),
+    repeating-linear-gradient(90deg, var(--lamp) 0 var(--bar-line), color-mix(in srgb, var(--lamp) 50%, transparent) var(--bar-line) var(--bar-period));
+  -webkit-mask: var(--wm) 0 0 / 100% 100% no-repeat;
+  mask: var(--wm) 0 0 / 100% 100% no-repeat;
+}
+
+.line {
+  margin-top: var(--space-48);
+  color: var(--ink);
+  font: 400 2.5rem/1.1 var(--serif);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.arms {
+  margin-top: var(--space-16);
+  font: 400 1rem/1.5 var(--sans);
+}
+
+.arms a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  min-height: 44px;
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 0.32em;
+  transition: text-decoration-color var(--dur-exit) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .arms a:hover {
+    text-decoration-color: currentcolor;
+    transition-duration: var(--dur-fast);
+  }
+}
+
+@media (max-width: 699.98px) {
+  .wordmark {
+    width: 200px;
+  }
+
+  .line {
+    font-size: 2rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .glyphs {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

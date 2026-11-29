@@ -1,7 +1,7 @@
 /*
   The page's motion state: the one Stop motion / Play motion control for motion that starts by
   itself and lasts more than five seconds (WCAG 2.2.2). Framework-free and tiny: the control
-  imports this module alone (`@morad/render/motion`), so it never pulls a renderer into the
+  imports this module alone (`@mourad/render/motion`), so it never pulls a renderer into the
   first load.
 
   "stopping" is reported while any registered participant is still finishing its motion on the

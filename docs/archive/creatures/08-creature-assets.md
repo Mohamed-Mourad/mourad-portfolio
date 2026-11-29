@@ -6,7 +6,7 @@ Status: **research done, purchases and confirmations pending** (23 Nov 2026). Ev
 
 These rules apply to every asset. They decide what can ship on a public website.
 
-| Licence | Usable on morad.com? | What it needs |
+| Licence | Usable on mourad.com? | What it needs |
 | --- | --- | --- |
 | **CC0 / public domain** | Yes | Nothing; credit anyway on the credits page |
 | **CC BY 4.0** | Yes | Attribution on the site's credits page (author, title, licence, link) |
@@ -103,7 +103,7 @@ The mantle and arms are simulated (soft body and rods), so what matters from the
 
 ## Robot spider (phase 5)
 
-The spider is a Morad Robotics machine, so it should be **our own design** made in Blender, not a bought model. It should look engineered, using real references:
+The spider is a Mourad Robotics machine, so it should be **our own design** made in Blender, not a bought model. It should look engineered, using real references:
 
 - **Open Dynamic Robot Initiative** (the Solo quadruped and its actuator modules): hardware drawings open-sourced under BSD 3-clause. Real actuator, belt and leg geometry for credible joints.
 - **SpiderBot hexapod** (MIT licence): structure and leg layout reference.
@@ -117,5 +117,5 @@ Each legged part becomes a rigid body with joint limits in the simulation, and t
 | --- | --- |
 | Buy a pinned *Aglais io* specimen (and a spare) from an entomology supplier; plan the macro shoot (turntable, polariser, focus stacking) | Founder |
 | Download the NHM × Adobe *Inachis io* model, inspect it in Blender, and email NHM to confirm CC0 covers the models | Claude, through the Blender MCP; the founder sends the email |
-| Download the CC BY references (C, D) with credit lines recorded in `apps/morad/content/credits` | Claude Code (phase 0) |
+| Download the CC BY references (C, D) with credit lines recorded in `apps/mourad/content/credits` | Claude Code (phase 0) |
 | Ask the Polygonal Miniatures seller about web real-time use, as a fallback | Founder (only if A slips) |

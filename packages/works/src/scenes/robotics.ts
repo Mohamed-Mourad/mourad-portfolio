@@ -272,7 +272,7 @@ function robot(g: Painter, t: number, L: Lamp) {
   }
   // base
   solid(g, boxPts(F, 0, 0, 900, 300, 620, 140), 0.9, L, { top: 1, side: 0.55, lines: 0.5 });
-  // a stripe of the accent on the base: it is a Morad machine
+  // a stripe of the accent on the base: it is a Mourad machine
   const stripe = [F(-450, 300, 311), F(450, 300, 311), F(450, 330, 311), F(-450, 330, 311)];
   fillPts(g, stripe, { tone: 0.9, acc: 1 });
   // mast to the shoulder

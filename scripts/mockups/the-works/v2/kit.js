@@ -1,6 +1,6 @@
-// The works v2 prototype: shared kit. NOT production code (docs/design/morad-com/09-the-works.md).
+// The works v2 prototype: shared kit. NOT production code (docs/design/mourad-com/09-the-works.md).
 // Meshes authored in code, the shared camera, and the band renderer: one canvas per card's works
-// band, drawn into @morad/render's MaskTarget and engraved by its LinesPass.
+// band, drawn into @mourad/render's MaskTarget and engraved by its LinesPass.
 import { LinesPass, MaskTarget, M4, program, project, ray, clamp } from "./render/index.js";
 
 export const BAND_H = 240;

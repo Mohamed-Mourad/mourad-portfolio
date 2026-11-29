@@ -1,0 +1,142 @@
+/* The footer (11-footer-and-site-layout.md). */
+.footer {
+  --mark-h: calc(100cqw / 3.5434);
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  margin-top: var(--space-128);
+  padding-top: var(--space-64);
+  overflow: hidden;
+}
+
+/* The bars of light, as in the masthead: Lamp Paper lines, half brightness between. */
+.glyphs,
+.shafts {
+  --bars: repeating-linear-gradient(
+    90deg,
+    var(--lamp) 0 var(--bar-line),
+    color-mix(in srgb, var(--lamp) 50%, transparent) var(--bar-line) var(--bar-period)
+  );
+}
+
+/* The stems' columns rise from the letters to the footer's top edge, fading upward. */
+.shafts {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 var(--mark-h);
+  opacity: 0.13;
+  background: var(--bars);
+  -webkit-mask-image: var(--stems), linear-gradient(0deg, #000, transparent);
+  mask-image: var(--stems), linear-gradient(0deg, #000, transparent);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  pointer-events: none;
+}
+
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16) var(--space-24);
+}
+
+/* On /contact the pill would point at the page you are on: the email stays, the pill steps out. */
+.contact > [aria-current="page"] {
+  display: none;
+}
+
+.email {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font: 400 1rem/1.5 var(--sans);
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 0.32em;
+  transition: text-decoration-color var(--dur-exit) ease;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16) var(--space-48);
+  padding-block: var(--space-48);
+}
+
+.city {
+  color: var(--ink-soft);
+  font: 400 0.8125rem/1.5 var(--mono);
+}
+
+.switcher ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-24);
+}
+
+.switcher a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  min-height: 44px;
+  color: var(--ink);
+  font: 400 1rem/1.5 var(--sans);
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 0.32em;
+  transition: text-decoration-color var(--dur-exit) ease;
+}
+
+.switcher a[aria-current="page"] {
+  text-decoration-color: currentcolor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .email:hover,
+  .switcher a:hover {
+    text-decoration-color: currentcolor;
+    transition-duration: var(--dur-fast);
+  }
+}
+
+/* The name, edge to edge; its baseline on the page's foot. */
+.mark {
+  position: relative;
+  width: 100%;
+  height: var(--mark-h);
+}
+
+.mark .glyphs {
+  position: absolute;
+  inset: 0;
+  background: var(--bars);
+  -webkit-mask: var(--wm) 0 0 / 100% 100% no-repeat;
+  mask: var(--wm) 0 0 / 100% 100% no-repeat;
+}
+
+@media (max-width: 699.98px) {
+  .footer {
+    margin-top: var(--space-96);
+    padding-top: var(--space-48);
+  }
+
+  .row {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-block: var(--space-32);
+  }
+}
+
+@media (forced-colors: active) {
+  .mark .glyphs {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .shafts {
+    display: none;
+  }
+}

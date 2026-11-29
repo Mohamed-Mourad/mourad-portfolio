@@ -9,7 +9,7 @@ import { STEPPER, encode, step } from "./stepper.mjs";
 import { SCENARIOS } from "./worlds-scenarios.mjs";
 
 const app = process.argv[2] ?? "http://localhost:4310/";
-const out = process.argv[3] ?? "docs/design/morad-com/screens";
+const out = process.argv[3] ?? "docs/design/mourad-com/screens";
 mkdirSync(out, { recursive: true });
 const ARMS = { octopus: "labs", butterfly: "studio", spider: "robotics" };
 /** Which two interactions each video shows (the second is the startle). */

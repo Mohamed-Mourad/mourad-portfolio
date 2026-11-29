@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Morad creature: octopus</title>
+<title>Mourad creature: octopus</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -11,7 +11,7 @@
 /*
 VOICE: a naturalist's specimen plate drawn on a laboratory sheet; curious, clever, a little mischievous.
 IDEA: an octopus in a lab tank that reaches for your fingertip on the glass and collects the hardware you drop in.
-PICTURE: a tank drawn as apparatus, a glass jar lying on its side as the den, the octopus at its mouth, engraved in the MORAD striation lines.
+PICTURE: a tank drawn as apparatus, a glass jar lying on its side as the den, the octopus at its mouth, engraved in the MOURAD striation lines.
 COLOUR and TYPE: near-black sheet, paper-ink lines, Labs blue for the skin's chromatophores and the readouts. Instrument Serif italic labels, Geist Mono readouts.
 LAYOUT: one full stage, then the Labs card beside the behaviour notes. Stacks on phones.
 */
@@ -46,7 +46,7 @@ header h1 i{font-style:italic}
 <div class="wrap">
   <header>
     <h1>Specimen 03 · <i>the octopus</i></h1>
-    <span class="label">Morad creatures · prototype 5 · Labs</span>
+    <span class="label">Mourad creatures · prototype 5 · Labs</span>
   </header>
 
   <div class="stage" id="stage" role="img" aria-label="An octopus in a laboratory tank, living at the mouth of a glass jar. Its eyes follow your fingertip on the glass; hold still and an arm reaches up to touch it. Tap the water to drop a hex nut and it fetches it for its collection. Swipe at it and it jets back into the jar."></div>
@@ -54,7 +54,7 @@ header h1 i{font-style:italic}
   <div class="row">
     <a class="card" id="card" href="#card">
       <div>
-        <div class="card-head"><h2>Labs</h2><span class="sub"><span class="dot"></span><b>labs</b>.morad.com ↗</span></div>
+        <div class="card-head"><h2>Labs</h2><span class="sub"><span class="dot"></span><b>labs</b>.mourad.com ↗</span></div>
         <p>Open-source tools, product experiments and hardware.</p>
       </div>
       <div class="slot" id="slot" data-creature-slot="labs"></div>
@@ -677,7 +677,7 @@ class Specimen {
       o.textAlign = 'left'; o.globalAlpha = 1; });
     // ---- caption and readouts
     o.fillStyle = ink(0.92); o.font = `italic 400 ${clamp(w * 0.03, 20, 28)}px "Instrument Serif", Georgia, serif`; o.fillText('Fig. 03, Octopus artifex', 30, h - 46);
-    o.fillStyle = ink(0.5); o.font = mono(10.5); o.fillText(w >= 480 ? 'MORAD LABS · SPECIMEN 03 · TANK T-1' : 'MORAD LABS · SPECIMEN 03', 30, h - 26);
+    o.fillStyle = ink(0.5); o.font = mono(10.5); o.fillText(w >= 480 ? 'MOURAD LABS · SPECIMEN 03 · TANK T-1' : 'MOURAD LABS · SPECIMEN 03', 30, h - 26);
     const chroma = Math.round((oc.mottle.x * 0.5 + oc.cloud.x * 0.3 + oc.dark.x * 0.2) * 100);
     const rows = [[oc.state, 0.88, 500], [`CHROMA ${chroma}% · ${oc.arms.filter(a => a.mode !== 'rest').length} ARM${oc.arms.filter(a => a.mode !== 'rest').length === 1 ? '' : 'S'} OUT`, 0.55, 400], [`COLLECTION ${oc.collection} PART${oc.collection === 1 ? '' : 'S'}`, 0.55, 400]];
     o.textAlign = 'right';

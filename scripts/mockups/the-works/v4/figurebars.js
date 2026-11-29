@@ -1,5 +1,5 @@
 // The person, v4 (prompt 10): made only of the hero's own vertical bars, the same line (2 px of a
-// 4 px period at 1x), period and ink as the light falling from the MORAD letters. Nothing else:
+// 4 px period at 1x), period and ink as the light falling from the MOURAD letters. Nothing else:
 // no outline, no shading, no 3D form, no head shape, no feet.
 //
 // The person exists only as a region where the bars crowd together, brighten and run longer:

@@ -6,7 +6,7 @@ How to run: open Claude Code at the repo root, on branch `feat/the-works`, and p
 
 The founder has decided to stop the creatures. Each creature was a metaphor for its arm, and most visitors would not get it. A card that needs a caption to explain its picture fails the 10-second test in `PRODUCT.md`. The work is **archived, not deleted**. The cards get a new idea, "the works":
 
-> The lines that fall from the MORAD letters continue into each card and build that arm's work, in the same engraved line language.
+> The lines that fall from the MOURAD letters continue into each card and build that arm's work, in the same engraved line language.
 
 This prompt has three parts:
 
@@ -28,13 +28,13 @@ You are on `feat/the-works`, branched from `feat/creature-polish`. Read `archive
   - 306 creature captures to `docs/archive/creatures/screens/`
   - the creature review scripts and `creature-stills.mjs` to `archive/creatures/scripts/`
 - **Excluded:** `archive/**`, `docs/archive/**` and `prompts/archive/**` are in ESLint's `globalIgnores`. The workspace, Turbo and Prettier already cover only `apps/` and `packages/`.
-- **Links:** the creature line in `docs/plans/01-morad.com.md` points at the archive.
+- **Links:** the creature line in `docs/plans/01-mourad.com.md` points at the archive.
 
 **Left for you, as the first steps of Part 2:**
 
 1. **The v2 engine from prompt 06.** It is not in this folder (no `feat/creatures-v2` branch, no `packages/sim` or `packages/render`). Find where it was built: a worktree, another clone, or an unpushed branch. Then tag it `archive/creatures-v2` and bring `packages/render` (and `packages/sim`, if the robot will use it) onto this branch. If it can't be found, tell me before going on.
 2. **`packages/creatures`** moves to `archive/creatures/packages/creatures` once the app no longer imports it.
-3. **The stills** (`apps/morad/public/creatures/`) move to `archive/creatures/stills/`.
+3. **The stills** (`apps/mourad/public/creatures/`) move to `archive/creatures/stills/`.
 4. **Remaining links:** `DESIGN.md`, `.impeccable/design.json` and the app's comments still describe the creatures and point at the old spec paths. Rewrite them as part of Part 2, since they describe code you are removing.
 
 ## Part 2: the app without creatures
@@ -51,7 +51,7 @@ You are on `feat/the-works`, branched from `feat/creature-polish`. Read `archive
   - Each card stays one link with an unchanged accessible name.
   - Check that the cards still read as complete, with no empty-looking hole. If they don't, shrink the band to what the layout needs until the works arrive, and say so.
 - **Update the docs:**
-  - `docs/plans/01-morad.com.md` and `DESIGN.md`: the arm-card lines now describe the works (Part 3), and the creatures are archived.
+  - `docs/plans/01-mourad.com.md` and `DESIGN.md`: the arm-card lines now describe the works (Part 3), and the creatures are archived.
   - `PRODUCT.md`: note that the creatures were tried and archived (date and reason, one line).
 - **Gates for Part 2:**
   - typecheck, lint and build pass
@@ -63,7 +63,7 @@ You are on `feat/the-works`, branched from `feat/creature-polish`. Read `archive
 
 ### The idea
 
-The hero says "One team. Three ways to build." The bars of light already fall from the stems of the MORAD letters. In each card, those same lines arrive and **build the arm's work**, in the same striation language. One system, three outputs, and nothing to decode: the card shows what the arm does.
+The hero says "One team. Three ways to build." The bars of light already fall from the stems of the MOURAD letters. In each card, those same lines arrive and **build the arm's work**, in the same striation language. One system, three outputs, and nothing to decode: the card shows what the arm does.
 
 | Arm | What the lines build | The cursor is | On hover |
 | --- | --- | --- | --- |
@@ -100,11 +100,11 @@ The hero says "One team. Three ways to build." The bars of light already fall fr
 
 ### Deliverables, then stop
 
-1. **The spec:** `docs/design/morad-com/` at the next free number, `NN-the-works.md`, with exact values.
+1. **The spec:** `docs/design/mourad-com/` at the next free number, `NN-the-works.md`, with exact values.
 2. **Mockups:**
    - **Stills of the three cards at rest,** at 1440 and 390 px.
    - **A storyboard per card** (key frames of the build and of one hover), drawn in the real engraving look. Render them with the existing engraving pass where you can, not as generic illustrations.
-   - Save them to `docs/design/morad-com/screens/the-works-*`.
+   - Save them to `docs/design/mourad-com/screens/the-works-*`.
 3. **The 10-second cold test kit** for the founder to run with 3–5 people who match `PRODUCT.md`'s users and have never seen the site:
    - **Procedure:** show the hero at 1440 for 10 seconds, then hide it.
    - **Questions:**

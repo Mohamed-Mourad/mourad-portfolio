@@ -1,5 +1,5 @@
 // A works band drawn in 2D: the scene paints with Canvas 2D (tone in grey, the arm's accent in red),
-// once for colour and once for coverage; a small pass packs that into @morad/render's mask
+// once for colour and once for coverage; a small pass packs that into @mourad/render's mask
 // (r tone, g line weight, b accent, a coverage) and the LinesPass engraves it, exactly as the site does.
 // Scene space: 240 units tall, x = 0 at the band's centre (fit height, crop width).
 import { LinesPass, MaskTarget, program, programsReady, fullScreenTriangle, hex } from "./render/index.js";

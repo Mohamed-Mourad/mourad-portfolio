@@ -2,7 +2,7 @@
  * The hero's one material: a dark wall with the wordmark cut through it, striated light
  * inside the letters, and shafts of the same light falling from them. Near the pointer the
  * bars brighten and thicken slightly, like light through reeds.
- * See docs/design/morad-com/01-design-spec.md section 5 and 04-hero-revision.md section C.
+ * See docs/design/mourad-com/01-design-spec.md section 5 and 04-hero-revision.md section C.
  */
 export const vertexShader = /* glsl */ `
 void main() {

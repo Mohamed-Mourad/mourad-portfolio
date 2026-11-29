@@ -6,7 +6,7 @@
   - Cards not hovered draw at 30 fps, the hovered card at 60. Time runs at the real rate.
   - The first time a card is in view, the light falls into the band before its loop starts
     (the entrance, section 4.3). It never replays.
-  - Stop motion: each card joins @morad/render/motion; it settles the short way round its loop to
+  - Stop motion: each card joins @mourad/render/motion; it settles the short way round its loop to
     its key beat over 0.8 s on --ease-out, then draws nothing more. Play continues from there.
   - Reduced motion: the key beat, drawn once, and again on resize. No entrance.
   - A card that misses the frame budget for 2 s straight falls back to its still and stops,
@@ -14,7 +14,7 @@
   The shared loop requests frames only while some card is entering, playing or settling in view;
   at rest it requests none.
 */
-import { parseColor, readFonts, type MotionParticipant, type MotionWish } from "@morad/render";
+import { parseColor, readFonts, type MotionParticipant, type MotionWish } from "@mourad/render";
 import { BAND_H, Band2D, type Entrance, type WorksPalette, type WorksScene } from "./band";
 import type { V2 } from "./camera";
 import { PHASE, SCENES, type WorksArm } from "./scenes";

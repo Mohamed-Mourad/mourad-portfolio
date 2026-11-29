@@ -7,7 +7,7 @@ export default defineConfig([
   ...nextVitals,
   ...nextTs,
   {
-    settings: { next: { rootDir: path.join(import.meta.dirname, "apps/morad") } },
+    settings: { next: { rootDir: path.join(import.meta.dirname, "apps/mourad") } },
     // App Router only: there is no pages directory for this rule to read.
     rules: { "@next/next/no-html-link-for-pages": "off" },
   },

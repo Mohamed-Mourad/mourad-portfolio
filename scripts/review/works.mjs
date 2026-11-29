@@ -1,5 +1,5 @@
 // Review gate for the works (09-the-works.md, sections 6–11), against the production server.
-// Checks, and writes docs/design/morad-com/screens/the-works-v7-perf.json:
+// Checks, and writes docs/design/mourad-com/screens/the-works-v7-perf.json:
 //   - entrance: each band goes live once in view; stills step aside
 //   - frame rate: ~30 fps per unhovered card; main-thread cost per band frame (1x and 4x CPU throttle, 390 px)
 //   - off screen: 0 band draws in 2 s; hidden tab: 0 band draws in 2 s
@@ -160,7 +160,7 @@ for (const rate of [1, 4]) {
   await context.close();
 }
 
-writeFileSync("docs/design/morad-com/screens/the-works-v7-perf.json", JSON.stringify(result, null, 2));
+writeFileSync("docs/design/mourad-com/screens/the-works-v7-perf.json", JSON.stringify(result, null, 2));
 await browser.close();
 console.log(fail.length ? `\n${fail.length} failed: ${fail.join(", ")}` : "\nall works checks pass");
 process.exit(fail.length ? 1 : 0);

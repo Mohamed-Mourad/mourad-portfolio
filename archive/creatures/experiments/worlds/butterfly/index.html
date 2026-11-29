@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Morad creature: butterfly</title>
+<title>Mourad creature: butterfly</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
 /*
 VOICE: a naturalist's field plate that has come alive; exact, luminous, unhurried.
-IDEA: a butterfly living in a small forest clearing, drawn in the MORAD striation lines: it feeds, basks and explores, and lands on your fingertip if you hold still.
+IDEA: a butterfly living in a small forest clearing, drawn in the MOURAD striation lines: it feeds, basks and explores, and lands on your fingertip if you hold still.
 PICTURE: a clearing with flowers on swaying stems, a mossy log, a twig in the light, ferns, tree trunks and light shafts behind; the butterfly coloured by iridescence the way real scales are.
 COLOUR and TYPE: near-black plate, paper-ink lines, a wine-to-coral-to-gold iridescent ramp (Studio). Instrument Serif italic labels, Geist Mono readouts.
 LAYOUT: one full stage, then the card preview beside the behaviour notes. Stacks on phones.
@@ -46,7 +46,7 @@ header h1 i{font-style:italic}
 <div class="wrap">
   <header>
     <h1>Specimen 01 · <i>the butterfly</i></h1>
-    <span class="label">Morad creatures · prototype 4 · Studio</span>
+    <span class="label">Mourad creatures · prototype 4 · Studio</span>
   </header>
 
   <div class="stage" id="stage" role="img" aria-label="A butterfly in a forest clearing, engraved in vertical lines. It flies between flowers to feed, basks on a sunlit twig and explores. Your cursor is the sun and a fingertip: hold still and it lands on it; point at a flower and it goes there; swipe and it flees. Click the ground to grow a flower."></div>
@@ -54,7 +54,7 @@ header h1 i{font-style:italic}
   <div class="row">
     <a class="card" id="card" href="#card">
       <div>
-        <div class="card-head"><h2>Studio</h2><span class="sub"><span class="dot"></span><b>studio</b>.morad.com ↗</span></div>
+        <div class="card-head"><h2>Studio</h2><span class="sub"><span class="dot"></span><b>studio</b>.mourad.com ↗</span></div>
         <p>Products, platforms and AI systems, built for clients.</p>
       </div>
       <div class="slot" id="slot" data-creature-slot="studio"></div>
@@ -940,7 +940,7 @@ class Specimen {
       o.fillStyle = ink(0.5); o.font = mono(9.5); o.fillText(`NECTAR ${Math.round(pf.nectar * 100)}%`, x, q[1] + 12); }
     // ---- caption and readouts
     o.fillStyle = ink(0.92); o.font = `italic 400 ${clamp(w * 0.03, 20, 28)}px "Instrument Serif", Georgia, serif`; o.fillText('Fig. 01, Lepidoptera lineata', 30, h - 46);
-    o.fillStyle = ink(0.5); o.font = mono(10.5); o.fillText(w >= 480 ? 'MORAD STUDIO · SPECIMEN 01 · CLEARING C-1' : 'MORAD STUDIO · SPECIMEN 01', 30, h - 26);
+    o.fillStyle = ink(0.5); o.font = mono(10.5); o.fillText(w >= 480 ? 'MOURAD STUDIO · SPECIMEN 01 · CLEARING C-1' : 'MOURAD STUDIO · SPECIMEN 01', 30, h - 26);
     const where = b.flying ? (b.perch && b.perch.name ? `→ ${b.perch.name.toUpperCase()}` : '') : b.perch ? `ON ${b.perch.name.toUpperCase()}` : '';
     const rows = [[b.state, 0.88, 500], [where + (b.flying ? ` · FLAP ${b.freq.toFixed(1)} Hz` : ` · BODY ${b.temp.toFixed(1)} °C`), 0.55, 400], [`FLOWERS VISITED ${b.visits}`, 0.55, 400]];
     o.textAlign = 'right';

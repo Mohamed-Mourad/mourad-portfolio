@@ -1,5 +1,5 @@
 {
-  "name": "morad",
+  "name": "mourad",
   "private": true,
   "packageManager": "pnpm@10.24.0",
   "engines": {
@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
-    "start": "pnpm --filter @morad/web start",
+    "start": "pnpm --filter @mourad/web start",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "format": "prettier --write \"{apps,packages}/**/*.{ts,tsx,css,mjs,json}\""

@@ -1,4 +1,4 @@
-// Captures of the works for the review (09-the-works.md, section 15), in docs/design/morad-com/screens/:
+// Captures of the works for the review (09-the-works.md, section 15), in docs/design/mourad-com/screens/:
 //   the-works-v7-key-{1440,390}.png    the page, every card settled on its key beat (Stop motion)
 //   the-works-v7-loop-{arm}.mp4        one loop of each card at 400 px, 60 fps, frame-exact
 //   the-works-v7-all-1440.mp4          all three playing together at 1440, 11 s, 60 fps
@@ -14,7 +14,7 @@ import { launch } from "../review/browser.mjs";
 import { startHarness } from "./harness.mjs";
 
 const base = process.argv[2] ?? "http://localhost:4310";
-const out = "docs/design/morad-com/screens";
+const out = "docs/design/mourad-com/screens";
 mkdirSync(out, { recursive: true });
 const LOOPS = { labs: 11, studio: 10, robotics: 11 };
 const PHASE = { labs: 0, studio: 3.3, robotics: 6.6 };

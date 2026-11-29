@@ -1,10 +1,10 @@
 # Prompt 03: the creatures in the arm cards
 
-How to run: open Claude Code at the repo root and paste everything below the line. Branch `feat/creatures` from `feat/morad-hero`.
+How to run: open Claude Code at the repo root and paste everything below the line. Branch `feat/creatures` from `feat/mourad-hero`.
 
 ---
 
-Each arm card on morad.com has an empty creature slot (`data-creature-slot="labs|studio|robotics"`). The three creatures now exist as finished, founder-approved prototypes in `experiments/creatures/`:
+Each arm card on mourad.com has an empty creature slot (`data-creature-slot="labs|studio|robotics"`). The three creatures now exist as finished, founder-approved prototypes in `experiments/creatures/`:
 
 - Labs: an octopus
 - Studio: a butterfly
@@ -27,8 +27,8 @@ Move them into a shared package and bring them to life in the cards. They should
 
 ## Step 0: references
 
-1. Re-read `CLAUDE.md`, `docs/plans/00-overview.md`, `docs/plans/01-morad.com.md`, everything in `docs/design/morad-com/`, and the hero code in `apps/morad/app/_hero/`.
-2. Capture the prototypes' card mode at the card's real size, saved as `docs/design/morad-com/screens/creatures-ref-*`:
+1. Re-read `CLAUDE.md`, `docs/plans/00-overview.md`, `docs/plans/01-mourad.com.md`, everything in `docs/design/mourad-com/`, and the hero code in `apps/mourad/app/_hero/`.
+2. Capture the prototypes' card mode at the card's real size, saved as `docs/design/mourad-com/screens/creatures-ref-*`:
    - stills at rest
    - stills and a short video while the cursor moves over the card
    - a reduced-motion still
@@ -36,7 +36,7 @@ Move them into a shared package and bring them to life in the cards. They should
 
 ## Step 1: write the spec first
 
-Write `docs/design/morad-com/05-creatures-in-cards.md` with exact values. Use `frontend-design`, `/impeccable shape` (pinned direction), `emil-design-eng`, `animate` and `choreograph`. Update the arm-card lines in `docs/plans/01-morad.com.md`, which still describe the old card ideas. Then build without stopping, unless something conflicts with the plans and needs my decision.
+Write `docs/design/mourad-com/05-creatures-in-cards.md` with exact values. Use `frontend-design`, `/impeccable shape` (pinned direction), `emil-design-eng`, `animate` and `choreograph`. Update the arm-card lines in `docs/plans/01-mourad.com.md`, which still describe the old card ideas. Then build without stopping, unless something conflicts with the plans and needs my decision.
 
 The spec decides:
 

@@ -4,7 +4,7 @@ How to run: open Claude Code at the repo root and paste everything below the lin
 
 ---
 
-The founder rejected the quality of the shipped creatures: bodies pass through things, motion is scripted, and the cursor barely matters. `docs/design/morad-com/07-creatures-redo.md` analyses why and plans the redo. Read it first, end to end, together with `08-creature-assets.md`. They are the spec for this prompt. **The prototypes in `experiments/creatures/` are no longer the spec, and parity with them is not a gate.**
+The founder rejected the quality of the shipped creatures: bodies pass through things, motion is scripted, and the cursor barely matters. `docs/design/mourad-com/07-creatures-redo.md` analyses why and plans the redo. Read it first, end to end, together with `08-creature-assets.md`. They are the spec for this prompt. **The prototypes in `experiments/creatures/` are no longer the spec, and parity with them is not a gate.**
 
 This prompt builds the engine only: phases 0, 1 and 2 of 07. The first creature (the butterfly, phase 3) comes in a later prompt. Today's cards stay live and untouched until v2 replaces them.
 
@@ -24,13 +24,13 @@ If any requirement below can only be met by breaking one of these, stop and tell
    - Use a window capture (for example ffmpeg with `gdigrab` on Windows) driven by a Playwright script.
    - Prove the frame rate with an on-page frame-timing overlay that is recorded into the video. If 120 Hz is available, capture that too.
    - Software rendering (SwiftShader) is banned for any judgment of motion or quality. It may only run the headless invariant tests, which don't render.
-2. **Today's baseline.** Capture the current three cards (roaming, hover and every interaction, stop) at 60 fps into `docs/design/morad-com/screens/v1-baseline-*`. This is the "before".
-3. **The feel checklist.** Write `docs/design/morad-com/09-feel-checklist.md` from 07 sections 6 and 8: response within one frame, weight and follow-through, no floatiness, no repetition within a minute, every interaction discoverable. Each item needs a concrete way to judge it on video.
+2. **Today's baseline.** Capture the current three cards (roaming, hover and every interaction, stop) at 60 fps into `docs/design/mourad-com/screens/v1-baseline-*`. This is the "before".
+3. **The feel checklist.** Write `docs/design/mourad-com/09-feel-checklist.md` from 07 sections 6 and 8: response within one frame, weight and follow-through, no floatiness, no repetition within a minute, every interaction discoverable. Each item needs a concrete way to judge it on video.
 4. **References.** Propose five public sites or pieces with the best real-time interactive creatures, characters or physics on the web today. Capture each at 60 fps, and note what each does better than our v1. The founder picks the bar from these; ask me before phase 3.
 
 ## Phase 1: `packages/sim`
 
-A new package, `@morad/sim`: framework-free TypeScript with no dependencies. It runs identically in a Web Worker and in Node.
+A new package, `@mourad/sim`: framework-free TypeScript with no dependencies. It runs identically in a Web Worker and in Node.
 
 ### Solver: XPBD at a fixed 1/120 s step
 
@@ -81,7 +81,7 @@ A new package, `@morad/sim`: framework-free TypeScript with no dependencies. It 
 
 ### Invariant suite
 
-`pnpm --filter @morad/sim test:invariants` runs N seeded episodes headless in Node and fails on any of:
+`pnpm --filter @mourad/sim test:invariants` runs N seeded episodes headless in Node and fails on any of:
 
 - any collider pair overlapping by more than 0.5 mm at world scale, in any step
 - any body moving further in one step than its speed allows (teleports)
@@ -107,7 +107,7 @@ This is not the final creature. It proves the core on what phase 3 needs:
 
 ## Phase 2: `packages/render`
 
-A new package, `@morad/render`.
+A new package, `@mourad/render`.
 
 ### Renderer
 

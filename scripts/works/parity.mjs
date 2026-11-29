@@ -1,4 +1,4 @@
-// Parity: the build's scenes (@morad/works) against the v7 prototype, frame for frame. Renders the
+// Parity: the build's scenes (@mourad/works) against the v7 prototype, frame for frame. Renders the
 // same arm at the same t and width in both, through the harness, and compares the pixels.
 // The build is run as the prototype ran (line phase from the left edge, the prototype's system
 // mono, a 4 px period at 1x), so the only differences left are the port's own.
@@ -59,5 +59,5 @@ await browser.close();
 h.close();
 // The gate: Labs and Studio are exact. Robotics draws its plaster cells in the pack shader (4 x 4 samples a pixel), so where a glint
 // meets a darker cell the edge is supersampled, not filled: about 0.5% of pixels at worst,
-// glint edges only, invisible at 1x (docs/design/morad-com/09-the-works.md, section 11).
+// glint edges only, invisible at 1x (docs/design/mourad-com/09-the-works.md, section 11).
 process.exit(worst > 0.6 ? 1 : 0);

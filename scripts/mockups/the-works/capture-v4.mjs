@@ -11,7 +11,7 @@ import { execFileSync } from "node:child_process";
 import { launch, glRenderer } from "../../review/browser.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const out = join(here, "../../../docs/design/morad-com/screens");
+const out = join(here, "../../../docs/design/mourad-com/screens");
 mkdirSync(out, { recursive: true });
 const ARMS = ["labs", "studio", "robotics"];
 const STILL_AT = { labs: 2.8, studio: 3.8, robotics: 3.0 }; // the wiring reach; the arm stretched to the code; the glance up from the tablet

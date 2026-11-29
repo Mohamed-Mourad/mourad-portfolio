@@ -1,19 +1,19 @@
 // The creature stills: each slot's first paint, generated from the creatures themselves.
-// Never drawn by hand. Spec: docs/design/morad-com/06-creature-worlds.md, section 7.
+// Never drawn by hand. Spec: docs/design/mourad-com/06-creature-worlds.md, section 7.
 //
 // Usage: node scripts/creature-stills.mjs
 // Runs the parity harness (packages/creatures/dev), mounts each world in card mode in a
 // 1024 x 512 card (the band is its bottom 240 px), primes it from its seed to the still's state
 // (the same priming the live card runs; ?hold keeps it there), and writes its composited
 // canvases at DPR 1 and 2:
-//   apps/morad/public/creatures/{labs,studio,robotics}{,@2x}.{avif,webp}
+//   apps/mourad/public/creatures/{labs,studio,robotics}{,@2x}.{avif,webp}
 import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
 import { launch } from "./review/browser.mjs";
 
 const PORT = 4330;
-const OUT = "apps/morad/public/creatures";
+const OUT = "apps/mourad/public/creatures";
 const CREATURES = [
   ["octopus", "labs"],
   ["butterfly", "studio"],
@@ -21,7 +21,7 @@ const CREATURES = [
 ];
 mkdirSync(OUT, { recursive: true });
 
-const server = spawn(`pnpm --filter @morad/creatures exec vite --config dev/vite.config.ts --port ${PORT}`, {
+const server = spawn(`pnpm --filter @mourad/creatures exec vite --config dev/vite.config.ts --port ${PORT}`, {
   shell: true,
   stdio: "ignore",
   env: { ...process.env, NO_HMR: "1" },

@@ -4,7 +4,7 @@ import { chromium } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 
 const base = process.argv[2] ?? "http://localhost:3000";
-const out = process.argv[3] ?? "docs/design/morad-com/screens";
+const out = process.argv[3] ?? "docs/design/mourad-com/screens";
 const prefix = process.argv[4] ?? "after";
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ channel: "chrome" });

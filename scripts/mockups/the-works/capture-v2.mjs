@@ -1,4 +1,4 @@
-// Captures of the works v2 prototype (prompt 08) for docs/design/morad-com/09-the-works.md.
+// Captures of the works v2 prototype (prompt 08) for docs/design/mourad-com/09-the-works.md.
 // Needs the app on 4310 (scripts/review/serve.sh) and the prototype preview on 4320 (preview.mjs).
 //   node scripts/mockups/the-works/capture-v2.mjs [--only=videos|stills|perf]
 // Videos: rendered frame by frame on this machine's GPU with the prototype's virtual clock stepped
@@ -14,7 +14,7 @@ import { launch, glRenderer } from "../../review/browser.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "../../..");
-const out = join(root, "docs/design/morad-com/screens");
+const out = join(root, "docs/design/mourad-com/screens");
 const URL0 = "http://localhost:4320/?virtual";
 const only = process.argv.find((a) => a.startsWith("--only="))?.slice(7);
 mkdirSync(out, { recursive: true });

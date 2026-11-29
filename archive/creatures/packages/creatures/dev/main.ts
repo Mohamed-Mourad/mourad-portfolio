@@ -46,7 +46,7 @@ card.innerHTML =
   `<span class="name" data-text="name"><span class="sr">Enter ${title}, </span>` +
   [...title].map((ch) => `<span aria-hidden="true" data-letter>${ch}</span>`).join("") +
   `</span><span class="line" data-text="line">${LINES[arm]}</span>` +
-  `<span class="host" data-text="host">● ${arm}.morad.com ↗</span><span class="spacer"></span>`;
+  `<span class="host" data-text="host">● ${arm}.mourad.com ↗</span><span class="spacer"></span>`;
 const slot = document.createElement("span");
 slot.className = "slot";
 slot.id = "slot";

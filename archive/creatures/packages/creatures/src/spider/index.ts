@@ -2,7 +2,7 @@
   The robot spider (Robotics) on its workbench, ported from
   experiments/creatures/worlds/spider/index.html (Specimen). The host (engine/host.ts) owns the
   canvases, the loop, the pointer and the text governor; this owns the lab's simulation and its
-  drawing. Spec: docs/design/morad-com/06-creature-worlds.md; every change from the prototype is
+  drawing. Spec: docs/design/mourad-com/06-creature-worlds.md; every change from the prototype is
   listed there ("Changed from the prototypes").
 
   Card mode: the camera is the prototype's compact camera framed in the band (S = band.h / 1.78,

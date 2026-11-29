@@ -434,7 +434,7 @@ export function drawOverlay(a: OverlayArgs) {
   }
   // caption and readouts
   o.fillStyle = ink(0.92); o.font = `italic 400 ${clamp(w * 0.03, 20, 28)}px ${a.serif}`; o.fillText("Fig. 01, Lepidoptera lineata", 30, h - 46);
-  o.fillStyle = ink(0.5); o.font = mono(10.5); o.fillText(w >= 480 ? "MORAD STUDIO · SPECIMEN 01 · CLEARING C-1" : "MORAD STUDIO · SPECIMEN 01", 30, h - 26);
+  o.fillStyle = ink(0.5); o.font = mono(10.5); o.fillText(w >= 480 ? "MOURAD STUDIO · SPECIMEN 01 · CLEARING C-1" : "MOURAD STUDIO · SPECIMEN 01", 30, h - 26);
   const where = b.flying ? (b.perch.name ? `→ ${b.perch.name.toUpperCase()}` : "") : `ON ${b.perch.name.toUpperCase()}`;
   const rows: Array<[string, number, number]> = [[b.state, 0.88, 500], [where + (b.flying ? ` · FLAP ${b.freq.toFixed(1)} Hz` : ` · BODY ${b.temp.toFixed(1)} °C`), 0.55, 400], [`FLOWERS VISITED ${b.visits}`, 0.55, 400]];
   o.textAlign = "right";

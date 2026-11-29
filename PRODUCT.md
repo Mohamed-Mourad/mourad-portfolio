@@ -2,7 +2,7 @@
 
 <!-- impeccable:product-schema 1 -->
 
-Sources: `docs/plans/00-overview.md`, `docs/plans/01-morad.com.md`, `CLAUDE.md`, and the founder's answers on 22 Nov 2026. Scope of this record: **morad.com**, the parent site. The arm sites (Labs, Studio, Robotics) get their own records when they are built.
+Sources: `docs/plans/00-overview.md`, `docs/plans/01-mourad.com.md`, `CLAUDE.md`, and the founder's answers on 22 Nov 2026. Scope of this record: **mourad.com**, the parent site. The arm sites (Labs, Studio, Robotics) get their own records when they are built.
 
 ## Platform
 
@@ -13,23 +13,23 @@ web
 Decided in `CLAUDE.md` and `docs/plans/00-overview.md`, not delegated:
 
 - Turborepo, pnpm workspaces, TypeScript everywhere.
-- Next.js App Router, one app per site (`apps/morad` for morad.com).
+- Next.js App Router, one app per site (`apps/mourad` for mourad.com).
 - Shared packages: `packages/ui` (tokens and components), `packages/three` (React Three Fiber scenes and shaders), `packages/content` (MDX and schemas), `packages/config`.
 - Motion: CSS for simple state changes, GSAP for timelines, Lenis for smooth scroll, React Three Fiber plus drei for WebGL.
 - Hosting on Vercel, one project per subdomain.
 
 ## Users
 
-Senior hires, partners, large clients and investors who heard the name "Morad" and want to know whether it is real. They arrive cold, judge in seconds, and need to find the arm that fits them.
+Senior hires, partners, large clients and investors who heard the name "Mourad" and want to know whether it is real. They arrive cold, judge in seconds, and need to find the arm that fits them.
 
 ## Product Purpose
 
-morad.com is the front door of Morad, a parent company with three arms: Labs, Studio and Robotics. Its one job is to make a visitor think "these people are serious" and route them to an arm.
+mourad.com is the front door of Mourad, a parent company with three arms: Labs, Studio and Robotics. Its one job is to make a visitor think "these people are serious" and route them to an arm.
 
 - **Primary action:** click into Labs, Studio or Robotics.
 - **Secondary action:** email or book a call. Careers comes later.
 - **Success measure:** the share of visitors who click through to an arm, plus contact requests per month.
-- Within 10 seconds a visitor should understand that Morad is one senior team with three arms.
+- Within 10 seconds a visitor should understand that Mourad is one senior team with three arms.
 
 ## Positioning
 
@@ -37,21 +37,21 @@ One senior team with three arms. Labs explorations feed Studio and Robotics; Stu
 
 ## Operating Context
 
-- Four sites share one brand, one design system and one codebase: morad.com, labs.morad.com, studio.morad.com, robotics.morad.com. The arm sites are separate origins (subdomains).
-- morad.com is the only page that has to impress every audience. Each arm site serves one audience.
+- Four sites share one brand, one design system and one codebase: mourad.com, labs.mourad.com, studio.mourad.com, robotics.mourad.com. The arm sites are separate origins (subdomains).
+- mourad.com is the only page that has to impress every audience. Each arm site serves one audience.
 - What each arm is:
   - **Labs:** open-source work, design and product explorations, hardware experiments.
   - **Studio:** client work.
   - **Robotics:** construction robotics for interior finishing, after the building skeleton is complete. Pre-product.
-- Sitemap for morad.com: `/` (does almost all the work), `/about`, `/careers` (hidden until there is a real opening), `/contact`, `/privacy`, 404.
-- Build order: Studio and morad.com first; Labs and Robotics follow once they have real content.
+- Sitemap for mourad.com: `/` (does almost all the work), `/about`, `/careers` (hidden until there is a real opening), `/contact`, `/privacy`, 404.
+- Build order: Studio and mourad.com first; Labs and Robotics follow once they have real content.
 
 ## Capabilities and Constraints
 
 - **No fake numbers.** Every stat, count, date or claim on a page must be real and checkable. Placeholder copy is marked in code and with a `data-placeholder` attribute, never on the page itself; in development a small badge counts and lists it. No placeholder illustrations and no fake UI: an empty slot stays empty or holds the site's own material.
 - A section stays hidden until it has real content behind it.
 - Client names, logos and screenshots need written permission. NDA work can't be shown, even anonymized, unless the client agrees.
-- **The creatures were tried and archived** (26 Nov 2026, founder): a creature per card as a metaphor for its arm was too indirect to pass the 10-second test. The cards now show each arm's work instead (`docs/design/morad-com/09-the-works.md`).
+- **The creatures were tried and archived** (26 Nov 2026, founder): a creature per card as a metaphor for its arm was too indirect to pass the 10-second test. The cards now show each arm's work instead (`docs/design/mourad-com/09-the-works.md`).
 - Robotics shows concepts clearly labeled as concepts. No specs or performance claims until a prototype has been measured.
 - Performance budget: LCP under 2.0 s on a mid-range phone over 4G; under 200 KB of JS before WebGL. First paint is static HTML and CSS with a still of the hero; WebGL enhances after. No loading screen longer than 1.5 s.
 - Fonts are self-hosted. No Google Fonts CDN at runtime. Each app loads only the fonts it uses.
@@ -61,34 +61,34 @@ One senior team with three arms. Labs explorations feed Studio and Robotics; Stu
 
 **Open decisions**
 
-- Wordmark typeface: the logo is the name "Morad" set in type (founder, 22 Nov 2026). The hero sets it in Instrument Serif, which stays provisional (founder, 29 Nov 2026).
+- Wordmark typeface: the logo is the name "Mourad" set in type (founder, 22 Nov 2026). The hero sets it in Instrument Serif, which stays provisional (founder, 29 Nov 2026).
 - Hero headline: **decided** (founder, 29 Nov 2026): "One team. Three ways to *build*."
 - Language: English first; whether and when Arabic ships is undecided. Right-to-left support is planned in the design system.
 - Accent colors: **confirmed** (founder, 29 Nov 2026): Labs #2f6bff, Studio #ff6a4d, Robotics #ffd21f.
-- Public contact email and the per-route inboxes: not decided. The site shows a marked placeholder (hello@morad.com); the routes read `CONTACT_TO_*` from the environment.
+- Public contact email and the per-route inboxes: not decided. The site shows a marked placeholder (hello@mourad.com); the routes read `CONTACT_TO_*` from the environment.
 - Studio booking: the founder will build a custom booking page later (29 Nov 2026). "Book a call" stays hidden until `NEXT_PUBLIC_CALCOM_STUDIO` holds its link.
 - Copy waiting for approval: the statement paragraph, the founder note, the About statement and principles (drafted from true facts only, marked as placeholders).
 - Studio visibility at launch (public, unlisted or private): undecided.
 
 ## Brand Commitments
 
-- Name: Morad. Arms: Morad Labs, Morad Studio, Morad Robotics.
-- One mark: the name "Morad" set in type. There is no monogram and no arm matrix beside it (founder, 22 Nov 2026; this supersedes the monogram described in `docs/plans/`).
+- Name: Mourad. Arms: Mourad Labs, Mourad Studio, Mourad Robotics.
+- One mark: the name "Mourad" set in type. There is no monogram and no arm matrix beside it (founder, 22 Nov 2026; this supersedes the monogram described in `docs/plans/`).
 - The visual direction is pinned by `docs/plans/` and `docs/design/`; skills work inside it and never replace it.
 - The team is described as senior people, with no headcount.
 - City: Cairo.
 
 ## Evidence on Hand
 
-- Typefaces chosen and licensed (SIL OFL): see `docs/type/morad-type-specimen.html`.
+- Typefaces chosen and licensed (SIL OFL): see `docs/type/mourad-type-specimen.html`.
 - Inspiration board with screenshots: `docs/inspo/inspo.md`.
-- Domain: buying `morad.com` is decided.
+- Domain: buying `mourad.com` is decided.
 - **Absent, and not to be fabricated** (founder, 22 Nov 2026): no real Labs experiment, no Studio case study cleared to publish, no Robotics visual, no client logos, no stats, no testimonials, no prototype footage. Anything standing in for these must be a labeled placeholder.
 
 ## Product Principles
 
 1. Prove seriousness through restraint and finish, not through claims.
-2. One job per site, one primary action per screen. On morad.com the three arm cards are the CTA.
+2. One job per site, one primary action per screen. On mourad.com the three arm cards are the CTA.
 3. Only true things on the page. A hidden section beats a thin or invented one.
 4. The page is finished at first paint. Spectacle is layered on top and never blocks content.
 5. One brand, four sites: shared system, with each arm's accent used only where it belongs. The parent uses all three accents, sparingly.

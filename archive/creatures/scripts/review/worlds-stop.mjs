@@ -13,7 +13,7 @@ import { launch } from "./browser.mjs";
 import { STEPPER, encode, step } from "./stepper.mjs";
 
 const app = process.argv[2] ?? "http://localhost:4310/";
-const out = process.argv[3] ?? "docs/design/morad-com/screens";
+const out = process.argv[3] ?? "docs/design/mourad-com/screens";
 mkdirSync(out, { recursive: true });
 const ARMS = ["labs", "studio", "robotics"];
 const browser = await launch();
@@ -34,7 +34,7 @@ const label = (page) => page.evaluate(() => document.querySelector("[data-motion
 for (const reduced of [false, true]) {
   for (const arm of ARMS) {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, reducedMotion: reduced ? "reduce" : "no-preference" });
-    await context.addInitScript(() => localStorage.setItem("morad:motion", "playing"));
+    await context.addInitScript(() => localStorage.setItem("mourad:motion", "playing"));
     const page = await context.newPage();
     await page.addInitScript(STEPPER);
     await page.goto(`${app}?fixed`, { waitUntil: "load" });
@@ -93,7 +93,7 @@ for (const reduced of [false, true]) {
 // ---- 2. Reload while stopped: the still and the first live frame after Play.
 for (const arm of ARMS) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
-  await context.addInitScript(() => localStorage.setItem("morad:motion", "stopped"));
+  await context.addInitScript(() => localStorage.setItem("mourad:motion", "stopped"));
   const page = await context.newPage();
   await page.addInitScript(STEPPER);
   await page.goto(`${app}?fixed`, { waitUntil: "load" });
@@ -136,7 +136,7 @@ for (const arm of ARMS) {
 // ---- 3. Idle trace while stopped.
 {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
-  await context.addInitScript(() => localStorage.setItem("morad:motion", "playing"));
+  await context.addInitScript(() => localStorage.setItem("mourad:motion", "playing"));
   const page = await context.newPage();
   await page.addInitScript(() => {
     window.__calls = [];

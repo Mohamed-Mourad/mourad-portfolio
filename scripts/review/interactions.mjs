@@ -5,7 +5,7 @@ import { chromium } from "@playwright/test";
 import { mkdirSync, readdirSync, renameSync } from "node:fs";
 
 const base = process.argv[2] ?? "http://localhost:3000";
-const out = process.argv[3] ?? "docs/design/morad-com/screens";
+const out = process.argv[3] ?? "docs/design/mourad-com/screens";
 mkdirSync(out, { recursive: true });
 
 const browser = await chromium.launch({ channel: "chrome" });
@@ -20,7 +20,7 @@ page.on("console", (message) => {
   if (message.type() === "error") errors.push(message.text());
 });
 // The arm sites do not exist yet. Hold their navigation so the handoff can be watched.
-await page.route(/morad\.com/, (route) => route.abort());
+await page.route(/mourad\.com/, (route) => route.abort());
 
 await page.goto(base, { waitUntil: "load" });
 await page.waitForTimeout(3000);

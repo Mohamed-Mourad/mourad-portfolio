@@ -3,7 +3,7 @@
   (capped at 2), resizing, the band the camera is framed in, the run policy (awake, roaming at
   30 fps, paused off screen, asleep on touch), pointer input, reduced motion and the text
   governor. The creature owns only its simulation and its drawing.
-  Spec: docs/design/morad-com/06-creature-worlds.md, sections 1–5 and 7.
+  Spec: docs/design/mourad-com/06-creature-worlds.md, sections 1–5 and 7.
 */
 import { programsReady } from "./gl";
 import type { TextCaps } from "./lines";

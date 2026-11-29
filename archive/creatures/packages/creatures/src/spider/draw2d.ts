@@ -219,7 +219,7 @@ export class Draw2D {
     });
     // ---- caption and readouts
     o.fillStyle = ink(0.92); o.font = `italic 400 ${clamp(w * 0.03, 20, 28)}px ${this.fonts.serif}`; o.fillText("Fig. 02, Arachne machina", 30, h - 46);
-    o.fillStyle = ink(0.5); o.font = mono(10.5); o.fillText(w >= 480 ? "MORAD ROBOTICS · UNIT 02 · BENCH R-2" : "MORAD ROBOTICS · UNIT 02", 30, h - 26);
+    o.fillStyle = ink(0.5); o.font = mono(10.5); o.fillText(w >= 480 ? "MOURAD ROBOTICS · UNIT 02 · BENCH R-2" : "MOURAD ROBOTICS · UNIT 02", 30, h - 26);
     const lit = lab.board.filter(Boolean).length;
     const rows: Array<[string, number, number]> = [[sp.say ? `${sp.state} · ${sp.say.toUpperCase()}` : sp.state, 0.88, 500], [`BATTERY ${Math.round(sp.battery * 100)}% · BOARD ${lit}/5 LIT · BIN ${lab.leds.filter((l) => l.state === "bin").length}`, 0.55, 400], [`ARM A-1 ${lab.arm.state}${lab.arm.say ? " · " + lab.arm.say : ""}`, 0.55, 400]];
     o.textAlign = "right";

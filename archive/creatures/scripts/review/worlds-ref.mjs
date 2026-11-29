@@ -1,4 +1,4 @@
-// Prompt 04, step 0: the world prototypes' card mode at the morad.com card's real size (a 405 px
+// Prompt 04, step 0: the world prototypes' card mode at the mourad.com card's real size (a 405 px
 // card at 1440, the creature framed in a 240 px slot), on virtual 60 Hz time with ?fixed.
 // Usage: node scripts/review/worlds-ref.mjs [outDir] [only]
 // Writes, per creature, worlds-ref-<creature>-:
@@ -12,7 +12,7 @@ import { launch } from "./browser.mjs";
 import { STEPPER, step } from "./stepper.mjs";
 import { SCENARIOS, runRoam, runScenario } from "./worlds-scenarios.mjs";
 
-const out = process.argv[2] ?? "docs/design/morad-com/screens";
+const out = process.argv[2] ?? "docs/design/mourad-com/screens";
 const only = process.argv[3];
 const prefix = "worlds-ref";
 mkdirSync(out, { recursive: true });

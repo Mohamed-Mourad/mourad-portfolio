@@ -1,4 +1,4 @@
-// Step 0 references: each prototype's card mode at the morad.com card's real size (a 405 px
+// Step 0 references: each prototype's card mode at the mourad.com card's real size (a 405 px
 // wide card, the slot 240 px tall), on virtual 60 Hz time with ?fixed.
 // Usage: node scripts/review/creatures-ref.mjs [outDir] [width] [height]
 // Writes creatures-ref-<creature>-{rest,hover-1,hover-2,hover-3,reduced,reduced-hover}.png
@@ -9,7 +9,7 @@ import { launch } from "./browser.mjs";
 import { captureCreature, settle } from "./creature-capture.mjs";
 import { STEPPER, step } from "./stepper.mjs";
 
-const out = process.argv[2] ?? "docs/design/morad-com/screens";
+const out = process.argv[2] ?? "docs/design/mourad-com/screens";
 const width = Number(process.argv[3] ?? 405);
 const height = Number(process.argv[4] ?? 240);
 const prefix = process.argv[5] ?? "creatures-ref";

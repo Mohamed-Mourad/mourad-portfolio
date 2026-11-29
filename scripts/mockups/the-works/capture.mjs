@@ -1,6 +1,6 @@
-// Mockups for docs/design/morad-com/09-the-works.md: stills of the three cards at rest (1440 and
+// Mockups for docs/design/mourad-com/09-the-works.md: stills of the three cards at rest (1440 and
 // 390) and one storyboard per card (build key frames and one hover), drawn by works.js through the
-// real @morad/render engraving pass inside the running app's cards.
+// real @mourad/render engraving pass inside the running app's cards.
 // Needs the production server on 4310 (scripts/review/serve.sh). Usage:
 //   node scripts/mockups/the-works/capture.mjs [appUrl] [outDir]
 import { createServer } from "node:http";
@@ -15,10 +15,10 @@ import { launch } from "../../review/browser.mjs";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "../../..");
 const app = process.argv[2] ?? "http://localhost:4310";
-const out = process.argv[3] ?? join(root, "docs/design/morad-com/screens");
+const out = process.argv[3] ?? join(root, "docs/design/mourad-com/screens");
 mkdirSync(out, { recursive: true });
 
-// 1. @morad/render, TypeScript to browser ES modules (no bundler: one file per module).
+// 1. @mourad/render, TypeScript to browser ES modules (no bundler: one file per module).
 const lib = mkdtempSync(join(tmpdir(), "works-"));
 mkdirSync(join(lib, "render"));
 const src = join(root, "packages/render/src");

@@ -16,7 +16,7 @@ import sharp from "sharp";
 import { launch } from "./browser.mjs";
 import { STEPPER, step } from "./stepper.mjs";
 
-const out = process.argv[2] ?? "docs/design/morad-com/screens";
+const out = process.argv[2] ?? "docs/design/mourad-com/screens";
 const only = process.argv[3];
 const PORT = Number(process.env.PORT ?? 4331);
 mkdirSync(out, { recursive: true });
@@ -52,7 +52,7 @@ const FOLLOW = {
 const PANS = [{}, { px: -140 }, { px: 140 }, { py: -48 }, { py: 48 }, { px: -140, py: 48 }, { px: 140, py: 48 }];
 const ARM = { butterfly: "studio", spider: "robotics", octopus: "labs" };
 
-const server = spawn(`pnpm --filter @morad/creatures exec vite --config dev/vite.config.ts --port ${PORT}`, { shell: true, stdio: "ignore", env: { ...process.env, NO_HMR: "1" } });
+const server = spawn(`pnpm --filter @mourad/creatures exec vite --config dev/vite.config.ts --port ${PORT}`, { shell: true, stdio: "ignore", env: { ...process.env, NO_HMR: "1" } });
 const base = `http://localhost:${PORT}/`;
 for (let i = 0; i < 120; i++) {
   if (await fetch(base).then((r) => r.ok).catch(() => false)) break;

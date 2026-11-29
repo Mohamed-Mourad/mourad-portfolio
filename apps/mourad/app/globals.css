@@ -1,0 +1,96 @@
+/* mourad.com maps the shared type tokens to the fonts this app loads. */
+:root {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  /* The bars of light: one bright line per period. Whole pixels at 1x, finer on dense screens, so it never beats. */
+  --bar-line: 2px;
+  --bar-period: 4px;
+}
+
+@media (min-resolution: 2dppx) {
+  :root {
+    --bar-line: 1.5px;
+    --bar-period: 3.5px;
+  }
+}
+
+/*
+  Phones: the name is small, so its thin strokes need finer bars to hold at least three,
+  and the period must be a whole number of device pixels at both 2x and 3x or it beats.
+*/
+@media (max-width: 479.98px) {
+  :root {
+    --bar-line: 1px;
+    --bar-period: 3px;
+  }
+}
+
+/*
+  Placeholder copy carries a data-placeholder attribute and is never outlined on the page.
+  In development a fixed badge counts and lists it (PlaceholderBadge.tsx; CLAUDE.md, rule 1).
+*/
+
+/* Text for assistive technology only. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*
+  Section reveals (10-home-below-the-cards.md, section 5): content enters from a visible state,
+  0.7 opacity and 12 px low, over 700 ms on --ease-out, the first time it is in view. Only when the
+  boot script has marked the page (script runs) and motion is playing; otherwise everything is in
+  place. One IntersectionObserver for the page (Reveals.tsx) sets data-revealed.
+*/
+:root[data-reveal][data-page-motion="playing"] [data-reveal-item]:not([data-revealed]) {
+  /* 0.7: Soft Ink still reads at 5.25:1 before it is revealed, so text never drops below AA */
+  opacity: 0.7;
+  translate: 0 12px;
+}
+
+:root[data-reveal][data-page-motion="playing"] [data-reveal-item] {
+  transition:
+    opacity var(--dur-entrance) var(--ease-out),
+    translate var(--dur-entrance) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-reveal] [data-reveal-item] {
+    opacity: 1 !important;
+    translate: none !important;
+    transition: none !important;
+  }
+}
+
+/* Route transitions (11-footer-and-site-layout.md): the content cross-fades; the masthead holds. */
+::view-transition-old(root) {
+  animation: var(--dur-exit) ease both vt-out;
+}
+
+::view-transition-new(root) {
+  animation: var(--dur-base) ease both vt-in;
+}
+
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

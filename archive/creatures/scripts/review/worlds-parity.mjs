@@ -15,7 +15,7 @@ import { STEPPER, step } from "./stepper.mjs";
 import { SCENARIOS, runRoam, runScenario } from "./worlds-scenarios.mjs";
 
 const app = process.argv[2] ?? "http://localhost:4310/";
-const out = process.argv[3] ?? "docs/design/morad-com/screens";
+const out = process.argv[3] ?? "docs/design/mourad-com/screens";
 const only = process.argv[4];
 mkdirSync(out, { recursive: true });
 const ARM = { butterfly: "studio", spider: "robotics", octopus: "labs" };

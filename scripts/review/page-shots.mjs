@@ -10,7 +10,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  await page.addInitScript(() => localStorage.setItem("morad:motion", "stopped"));
+  await page.addInitScript(() => localStorage.setItem("mourad:motion", "stopped"));
   const res = await page.goto(base + path, { waitUntil: "load" });
   await page.waitForTimeout(2500);
   await page.screenshot({ path: `${prefix}-${w}.png`, fullPage: true });

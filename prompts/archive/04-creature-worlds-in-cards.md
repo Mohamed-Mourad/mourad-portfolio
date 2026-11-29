@@ -23,19 +23,19 @@ This prompt also brings three founder decisions that change `05-creatures-in-car
 - **The new spec:** `experiments/creatures/worlds/{butterfly,spider,octopus}/index.html`. Each folder also has a `preview.png`.
   - Open each prototype in a browser, both stage and card. Read `experiments/creatures/worlds/README.md` end to end: it lists every behavior, interaction and test hook.
   - **The prototypes are the spec.** Port; don't reinterpret. Any visible change needs a reason that comes from the card, and goes in the spec.
-- **What is shipped:** `packages/creatures` and `docs/design/morad-com/05-creatures-in-cards.md`. These ported the first prototypes (`experiments/creatures/{butterfly,spider,octopus}/`). Keep everything in 05 that still holds; replace what the worlds and these decisions change.
-- **The founder's screenshot:** `docs/design/morad-com/screens/founder-note-04-text-clip.png`, the Studio card today. The butterfly's wing vanishes where it crosses the text area (the slot's top mask). The slot's edges also show empty card around the engraving. Both are what this prompt fixes.
+- **What is shipped:** `packages/creatures` and `docs/design/mourad-com/05-creatures-in-cards.md`. These ported the first prototypes (`experiments/creatures/{butterfly,spider,octopus}/`). Keep everything in 05 that still holds; replace what the worlds and these decisions change.
+- **The founder's screenshot:** `docs/design/mourad-com/screens/founder-note-04-text-clip.png`, the Studio card today. The butterfly's wing vanishes where it crosses the text area (the slot's top mask). The slot's edges also show empty card around the engraving. Both are what this prompt fixes.
 - **The clean-room rules** in `experiments/creatures/README.md` still apply.
 
 ## Step 0: references
 
 1. Re-read:
    - `CLAUDE.md` and `DESIGN.md`
-   - `docs/plans/00-overview.md` and `docs/plans/01-morad.com.md`
-   - everything in `docs/design/morad-com/`
+   - `docs/plans/00-overview.md` and `docs/plans/01-mourad.com.md`
+   - everything in `docs/design/mourad-com/`
    - `packages/creatures`
-   - `apps/morad/app/_hero/`, especially `ArmCard.tsx` and `CreatureSlots.tsx`
-2. Capture each world prototype's card mode at the card's real size, saved as `docs/design/morad-com/screens/worlds-ref-*`:
+   - `apps/mourad/app/_hero/`, especially `ArmCard.tsx` and `CreatureSlots.tsx`
+2. Capture each world prototype's card mode at the card's real size, saved as `docs/design/mourad-com/screens/worlds-ref-*`:
    - stills, with no pointer
    - `?fixed` frame sequences while it roams
    - each hover interaction
@@ -46,10 +46,10 @@ This prompt also brings three founder decisions that change `05-creatures-in-car
 
 ## Step 1: the spec
 
-Write `docs/design/morad-com/06-creature-worlds.md` with exact values, then update `05` so it says which of its sections 06 supersedes.
+Write `docs/design/mourad-com/06-creature-worlds.md` with exact values, then update `05` so it says which of its sections 06 supersedes.
 
 - Use `frontend-design`, `/impeccable shape` (pinned direction), `emil-design-eng`, `animate` and `choreograph`.
-- Update the arm-card lines in `docs/plans/01-morad.com.md`.
+- Update the arm-card lines in `docs/plans/01-mourad.com.md`.
 - Then build without stopping, unless something conflicts with the plans and needs my decision.
 
 The spec decides everything below.
@@ -98,7 +98,7 @@ Today the slot's mask hides a creature wherever it crosses the text (see the fou
 
   Pick what suits each creature, and design it as minimal and rare. It is a wink, not a feature.
 - **Hard limits** (write them as numbers in the spec and enforce them in code):
-  - A creature covers no more than 15% of the title's glyph area at any moment, and never covers the subdomain row (`studio.morad.com ↗`).
+  - A creature covers no more than 15% of the title's glyph area at any moment, and never covers the subdomain row (`studio.mourad.com ↗`).
   - It stays over any text for no more than 2 s at a time. A rest on a letter counts and is capped at 4 s, after which it leaves.
   - Text interactions happen at most once every 20 s per card.
   - Reduced motion: no letter moves and no creature crosses the text.

@@ -1,4 +1,4 @@
-# morad.com — the creature worlds in the arm cards
+# mourad.com — the creature worlds in the arm cards
 
 Status: **built, reviewed, and revised after the founder's review** (prompt 05, 23 Nov 2026). The WCAG 2.2.2 exception of the first build is resolved by Stop motion. This file supersedes sections 1, 2, 3, 4 and 6 of `05-creatures-in-cards.md` where it says so; the rest of `05` stands (see [What 05 still holds](#what-05-still-holds)).
 
@@ -91,7 +91,7 @@ This replaces 05 section 2.
 
 ### Letters
 
-- The **name** is split into per-letter spans (`<span aria-hidden="true" data-letter>`), with the real name kept in the DOM as screen-reader text, so the link's accessible name is unchanged ("Enter Labs, Open-source work…, labs.morad.com"). The line and the subdomain row are not split.
+- The **name** is split into per-letter spans (`<span aria-hidden="true" data-letter>`), with the real name kept in the DOM as screen-reader text, so the link's accessible name is unchanged ("Enter Labs, Open-source work…, labs.mourad.com"). The line and the subdomain row are not split.
 - A letter can be **nudged** (translate and rotate) or **lit**. Lit: it brightens from `--ink` to `--paper` and a soft glow of the arm's accent rises behind it (`text-shadow: 0 0 12px accent / ≤ 0.45`); the letter itself never takes the accent (DESIGN: no accent as a text color). Nudges spring back: a critically-damped spring, `ω = 14 rad/s, ζ = 0.9`, which returns within 600 ms. Lighting fades in and out at `1 − e^(−10t)` (about 0.3 s).
 
 ### What each creature does with the text (one wink each)
@@ -332,7 +332,7 @@ The founder reviewed the built cards (`screens/founder-note-05-cards.png`, about
 - **Stopping:** each creature finishes or abandons what it is doing and goes to the centre of its card by its own locomotion while its frame eases home (butterfly: flies to a perch at the centre and folds its wings side-on; spider: walks to the bench centre, faces you, legs settle, eyes dim, the arm finishes and parks, an LED is set down; octopus: leaves the jar or cover, crawls to the centre of the sand, the crab hides, the worms open, it perches with arms relaxed). At most 4 s (6 s if the octopus leaves its jar). Then the loop stops: no creature, world or ambient motion runs, and the last frame stays. Pressing again while it is stopping plays at once.
 - **While stopped** nothing moves, hover and focus included; the grid border still answers the pointer. Nothing mounts while stopped: the still is the centre pose.
 - **Playing** eases roaming back in from the centre pose (1.0 s).
-- **Remembered** in `localStorage` (`morad:motion` = `stopped` | `playing`), applied at hydration, before any creature mounts.
+- **Remembered** in `localStorage` (`mourad:motion` = `stopped` | `playing`), applied at hydration, before any creature mounts.
 - **Reduced motion:** with no stored choice the page starts stopped; stopping is one cut to the centre pose; the control is shown so the visitor can choose motion.
 - **The stills are the centre pose** (section 7 is superseded on this point): `creature.centre()` is deterministic, the still is drawn from it, and the live creature mounts in it, so the swap is pixel-exact whether the page is playing or stopped.
 

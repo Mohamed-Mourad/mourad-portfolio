@@ -1,5 +1,5 @@
 /*
-  @morad/content: what the arm sites publish (dated items) and open roles, read at build time.
+  @mourad/content: what the arm sites publish (dated items) and open roles, read at build time.
   Only true things: both lists are empty until there is something real (PRODUCT.md).
 */
 import { join } from "node:path";
@@ -16,7 +16,7 @@ export const LATEST_MIN = 3;
 export function latest(dir = join(contentRoot(), "items"), count = 3, log: (m: string) => void = console.log): Item[] | null {
   const items = readAll(dir, Item).sort((a, b) => b.date.localeCompare(a.date));
   if (items.length < LATEST_MIN) {
-    log(`@morad/content: latest has ${items.length} item${items.length === 1 ? "" : "s"}, needs ${LATEST_MIN}; section hidden`);
+    log(`@mourad/content: latest has ${items.length} item${items.length === 1 ? "" : "s"}, needs ${LATEST_MIN}; section hidden`);
     return null;
   }
   return items.slice(0, count);

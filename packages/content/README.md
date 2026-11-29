@@ -1,4 +1,4 @@
-# @morad/content
+# @mourad/content
 
 Dated items from the arm sites ("Latest from all three") and open roles, as MDX files with
 frontmatter, validated by zod at build time. Server-only (reads the file system).

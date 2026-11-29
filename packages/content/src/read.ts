@@ -24,14 +24,14 @@ export function readAll<S extends z.ZodType>(dir: string, schema: S): Array<z.in
     .filter((f) => f.endsWith(".mdx"))
     .map((f) => {
       const parsed = schema.safeParse(frontmatter(readFileSync(join(dir, f), "utf8")));
-      if (!parsed.success) throw new Error(`@morad/content: ${f}: ${parsed.error.message}`);
+      if (!parsed.success) throw new Error(`@mourad/content: ${f}: ${parsed.error.message}`);
       return parsed.data;
     });
 }
 
-/** This package's folder, found from wherever the app is built (apps/morad) or tested. */
+/** This package's folder, found from wherever the app is built (apps/mourad) or tested. */
 export function contentRoot(): string {
   for (const c of [resolve(process.cwd(), "../../packages/content"), resolve(process.cwd(), "packages/content"), process.cwd()])
     if (existsSync(join(c, "src", "schema.ts")) && existsSync(join(c, "items"))) return c;
-  throw new Error("@morad/content: package folder not found");
+  throw new Error("@mourad/content: package folder not found");
 }

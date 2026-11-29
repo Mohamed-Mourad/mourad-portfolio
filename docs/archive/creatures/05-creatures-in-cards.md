@@ -1,8 +1,8 @@
-# morad.com — the creatures in the arm cards
+# mourad.com — the creatures in the arm cards
 
 > **Partly superseded by [`06-creature-worlds.md`](06-creature-worlds.md)** (the world prototypes and three founder decisions, 22 Nov 2026): sections 1 (the slot, its masks and fades), 2 (when creatures run), 3's input table, focus points and touch showing, 4 (still size and mount timing) and 6's budgets. 06 lists what still holds here. Kept below unchanged, as the record of what shipped first.
 
-Status: **built and reviewed** (22 Nov 2026). Written before the build; measurements and review changes are filled in below. This file supersedes the creature-slot row of `04-hero-revision.md` section A and the arm-card lines of `docs/plans/01-morad.com.md`. Everything else in `04` stands.
+Status: **built and reviewed** (22 Nov 2026). Written before the build; measurements and review changes are filled in below. This file supersedes the creature-slot row of `04-hero-revision.md` section A and the arm-card lines of `docs/plans/01-mourad.com.md`. Everything else in `04` stands.
 
 **Skills that informed this file:** `frontend-design` (one idea: the creature is the card's own material, not a widget), `impeccable` `shape` in pinned mode (seed: none (pinned); the direction contract's thesis is unchanged), `emil-design-eng` and `animate` (when to run, what eases, what is instant), `choreograph` (the grid ripple leads, the creature follows; what stays still).
 
@@ -116,7 +116,7 @@ Focus wakes the creature as if the pointer were resting at one point in the slot
 ### Accessibility
 
 - The slot stays `aria-hidden`. The canvases and the still are inside it; nothing in it is focusable. The still's `alt` is empty.
-- The link's accessible name does not change ("Enter Labs, Open-source work…, labs.morad.com").
+- The link's accessible name does not change ("Enter Labs, Open-source work…, labs.mourad.com").
 - **Flashes.** Nothing flashes more than three times a second. The octopus's colour flash is a tap action and does not exist in the card; its jet blanch happens once per jet, and a jet is followed by at least 3.6 s hiding. The butterfly's warning flicks are a tap action and do not exist in the card; its alert clap has a 1.6 s cooldown.
 
 ## 4. Loading
@@ -129,7 +129,7 @@ Focus wakes the creature as if the pointer were resting at one point in the slot
 | Mount | Straight after the chunk arrives | The creature is built, its simulation is run forward to its rest state without drawing (spider web sag, octopus arms), the fonts are awaited, and one frame is drawn. In that same frame the canvas is shown and the still is hidden. Pose, colour and line phase match the still, so nothing is seen to change |
 | Failure | No WebGL2, a shader that fails, or a lost context | The canvas is removed and the still stays. Nothing else changes |
 
-The stills are generated from the creatures themselves by `scripts/creature-stills.mjs` (Playwright): each creature in card mode, run to rest, drawn at 1024 × 240 at DPR 1 and 2, written as AVIF and WebP into `apps/morad/public/creatures/`. They are never drawn by hand.
+The stills are generated from the creatures themselves by `scripts/creature-stills.mjs` (Playwright): each creature in card mode, run to rest, drawn at 1024 × 240 at DPR 1 and 2, written as AVIF and WebP into `apps/mourad/public/creatures/`. They are never drawn by hand.
 
 ## 5. The package: `packages/creatures`
 

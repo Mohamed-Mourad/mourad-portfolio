@@ -1,6 +1,6 @@
 /*
-  Morad design tokens. Source of truth: docs/plans/00-overview.md and
-  docs/design/morad-com/01-design-spec.md. Each app sets the three --font-* variables.
+  Mourad design tokens. Source of truth: docs/plans/00-overview.md and
+  docs/design/mourad-com/01-design-spec.md. Each app sets the three --font-* variables.
 */
 /* Registered as a color so a card's light can ease its hue together with its opacity. */
 @property --light {
@@ -50,7 +50,7 @@
   --space-96: 6rem;
   --space-128: 8rem;
 
-  /* Easing. No other curves may be added (docs/design/morad-com/02-motion-spec.md). */
+  /* Easing. No other curves may be added (docs/design/mourad-com/02-motion-spec.md). */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-soft: cubic-bezier(0.32, 0.72, 0, 1);

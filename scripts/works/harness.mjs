@@ -1,4 +1,4 @@
-// The works harness: serves @morad/render, @morad/works (transpiled to browser modules) and the v7
+// The works harness: serves @mourad/render, @mourad/works (transpiled to browser modules) and the v7
 // prototype side by side, with one page that renders a band at a given arm, time, width and pixel
 // ratio and hands it back as PNG. Used by stills.mjs (the first-paint stills) and parity.mjs (the
 // build against the prototype). Dev only; never part of the app.
@@ -19,7 +19,7 @@ const geist = (() => {
 
 function transpile(file) {
   let js = ts.transpileModule(readFileSync(file, "utf8"), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
-  js = js.replace(/from "@morad\/render"/g, 'from "/render/index.js"');
+  js = js.replace(/from "@mourad\/render"/g, 'from "/render/index.js"');
   js = js.replace(/from "(\.\.?\/[\w/]+)"/g, (m, p) => {
     const base = join(dirname(file), p);
     if (existsSync(base + ".ts")) return `from "${p}.js"`;

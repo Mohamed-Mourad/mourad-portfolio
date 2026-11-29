@@ -1,4 +1,4 @@
-// Captures of the works v3 prototype (prompt 09) for docs/design/morad-com/09-the-works.md.
+// Captures of the works v3 prototype (prompt 09) for docs/design/mourad-com/09-the-works.md.
 // Needs the app on 4310 (scripts/review/serve.sh) and the prototype on 4320 (preview.mjs).
 //   node scripts/mockups/the-works/capture-v3.mjs [--only=videos|stills|perf]
 // Videos are rendered frame by frame on this machine's GPU with the prototype's clock stepped at
@@ -12,7 +12,7 @@ import { execFileSync } from "node:child_process";
 import { launch, glRenderer } from "../../review/browser.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const out = join(here, "../../../docs/design/morad-com/screens");
+const out = join(here, "../../../docs/design/mourad-com/screens");
 const only = process.argv.find((a) => a.startsWith("--only="))?.slice(7);
 const ARMS = ["labs", "studio", "robotics"];
 mkdirSync(out, { recursive: true });

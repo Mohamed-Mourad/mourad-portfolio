@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cold test sheet</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 14mm;
+      }
+      :root {
+        color-scheme: light;
+        --ink: #111;
+        --rule: #9a9a9a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0 auto;
+        max-width: 182mm;
+        padding: 16px;
+        background: #fff;
+        color: var(--ink);
+        font: 10.5pt/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      h1 {
+        margin: 0 0 2mm;
+        font-size: 15pt;
+      }
+      p {
+        margin: 0 0 3mm;
+      }
+      .meta {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 3mm;
+        margin-bottom: 4mm;
+      }
+      .field {
+        border-bottom: 1px solid var(--rule);
+        padding-top: 5mm;
+        font-size: 8.5pt;
+      }
+      .q {
+        margin-bottom: 3mm;
+      }
+      .q b {
+        display: block;
+        margin-bottom: 1mm;
+      }
+      .lines {
+        height: var(--h, 20mm);
+        background: repeating-linear-gradient(transparent 0 6.5mm, var(--rule) 6.5mm calc(6.5mm + 1px));
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1mm 0 3mm;
+      }
+      th,
+      td {
+        border: 1px solid var(--rule);
+        padding: 1.5mm 2mm;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        font-weight: 600;
+        width: 22mm;
+      }
+      td.box {
+        width: 26mm;
+        white-space: nowrap;
+      }
+      .small {
+        font-size: 8.5pt;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>The works: 10-second cold test (v7)</h1>
+    <p class="small">Show the stimulus for 10 seconds, hide it, then ask in order. Write their words, not a summary. Don't prompt or show the page again until question 5 is done. Procedure and scoring: <code>docs/design/mourad-com/09-the-works-cold-test.md</code>.</p>
+
+    <div class="meta">
+      <div class="field">Person (initials)</div>
+      <div class="field">Role / why they fit</div>
+      <div class="field">Date</div>
+      <div class="field">Stimulus: still / video</div>
+    </div>
+
+    <div class="q"><b>1. "What does this company do?"</b><div class="lines" style="--h: 13mm"></div></div>
+
+    <div class="q">
+      <b>2. "What does each part of the company do?"</b>
+      <table>
+        <tr><th>Labs</th><td><div class="lines" style="--h: 6.5mm"></div></td><td class="box">☐ correct<br />☐ not</td></tr>
+        <tr><th>Studio</th><td><div class="lines" style="--h: 6.5mm"></div></td><td class="box">☐ correct<br />☐ not</td></tr>
+        <tr><th>Robotics</th><td><div class="lines" style="--h: 6.5mm"></div></td><td class="box">☐ correct<br />☐ not</td></tr>
+      </table>
+    </div>
+
+    <div class="q">
+      <b>3. "What is the person doing in each card?"</b>
+      <table>
+        <tr><th>Labs</th><td><div class="lines" style="--h: 6.5mm"></div></td><td class="box">☐ correct<br />☐ not</td></tr>
+        <tr><th>Studio</th><td><div class="lines" style="--h: 6.5mm"></div></td><td class="box">☐ correct<br />☐ not</td></tr>
+        <tr><th>Robotics</th><td><div class="lines" style="--h: 6.5mm"></div></td><td class="box">☐ correct<br />☐ not</td></tr>
+      </table>
+    </div>
+
+    <div class="q"><b>4. "Which one would you click, and why?"</b><div class="lines" style="--h: 13mm"></div></div>
+
+    <div class="q">
+      <b>5. "Did anything look odd or confusing?"</b>
+      <div class="lines" style="--h: 13mm"></div>
+      <p class="small">☐ Nothing odd, confusing or silly &nbsp;&nbsp; ☐ Something was (counts as a fail; write exactly what)</p>
+    </div>
+
+    <p class="small"><b>Pass</b> (across everyone): at least 4 of 5 people describe each arm correctly in their own words (all of them, if you test 3 or 4); at least 4 of 5 say what the person is doing in at least two cards; and nobody calls anything confusing or silly (a toy, a mannequin, a ghost, a glitch, a film).</p>
+  </body>
+</html>

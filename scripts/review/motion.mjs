@@ -4,7 +4,7 @@ import { chromium } from "@playwright/test";
 import { mkdirSync, readdirSync, renameSync } from "node:fs";
 
 const base = process.argv[2] ?? "http://localhost:3000";
-const out = process.argv[3] ?? "docs/design/morad-com/screens";
+const out = process.argv[3] ?? "docs/design/mourad-com/screens";
 mkdirSync(out, { recursive: true });
 
 const browser = await chromium.launch({ channel: "chrome" });
@@ -72,7 +72,7 @@ if (file) renameSync(`${out}/_video/${file}`, `${out}/load.webm`);
     }));
   for (const path of ["/", "/about", "/contact", "/privacy"]) {
     const context = await b2.newContext({ viewport: { width: 1440, height: 900 } });
-    await context.addInitScript(() => localStorage.setItem("morad:motion", "stopped"));
+    await context.addInitScript(() => localStorage.setItem("mourad:motion", "stopped"));
     const page = await context.newPage();
     await page.goto(base + path, { waitUntil: "load" });
     await page.waitForTimeout(3000);

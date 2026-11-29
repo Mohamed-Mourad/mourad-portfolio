@@ -2,7 +2,7 @@
 
 Status: **approved by the founder** (23 Nov 2026), with the decisions in section 7. Nothing in it is built yet. It follows the founder's review of the shipped worlds (prompt 05):
 
-> The butterfly moves through the flowers as if they were not there, the octopus's body moves through the jar, and interactivity with the cursor is very limited. These are not things we accept if Morad is to read as a top-tier software company.
+> The butterfly moves through the flowers as if they were not there, the octopus's body moves through the jar, and interactivity with the cursor is very limited. These are not things we accept if Mourad is to read as a top-tier software company.
 
 The goal of the redo is a single sentence a visitor should feel within ten seconds of touching a card: **these people are the best at this.** Every decision below is judged against that sentence.
 
@@ -39,7 +39,7 @@ The framework (hand-rolled WebGL2, single-file prototypes, no engine) is part of
 
 ### What is fine and should stay
 
-- **The engraving.** Tone mapped to line width in the MORAD striation lines, accent ramps from the tokens. It is the brand's signature and it carries over. The renderer changes; the look does not.
+- **The engraving.** Tone mapped to line width in the MOURAD striation lines, accent ramps from the tokens. It is the brand's signature and it carries over. The renderer changes; the look does not.
 - **The behaviour research:** octopus gardens, crab hunts and camouflage; basking and feeding; the spider's supply line. The ideas are good; the bodies that perform them are what fails.
 - **The host policies:** running only on screen, the stop control (WCAG 2.2.2), stills first, reduced motion, budgets and the review scripts. Their infrastructure is reusable.
 
@@ -72,10 +72,10 @@ packages/
   sim/        deterministic world: XPBD solver, SDF colliders, fields, perception, behaviour
   render/     three.js WebGPURenderer (WebGL2 fallback), TSL engraving pass, asset loading
   creatures/  each creature: rig, colliders, behaviour, materials, interactions (uses sim + render)
-apps/morad    cards and the stop control; mounts creatures as today
+apps/mourad    cards and the stop control; mounts creatures as today
 ```
 
-### `@morad/sim`: the physical world
+### `@mourad/sim`: the physical world
 
 - **XPBD** (extended position-based dynamics) as the one solver:
   - **Octopus:** each arm a rod of particles with bending and twisting. The mantle is a soft body with a volume constraint, so it genuinely squeezes through the jar's mouth and bulges back. Suckers can stick to surfaces (adhesion constraints).
@@ -101,7 +101,7 @@ apps/morad    cards and the stop control; mounts creatures as today
 
 **On a physics library:** Rapier (WASM, about 500 KB compressed) is excellent for rigid bodies, but the hard problems here are soft bodies, rods and contact-rich characters, which it does not solve. A focused XPBD core written for these creatures should be a few tens of KB. Bring Rapier in only if the props outgrow the core.
 
-### `@morad/render`: the renderer
+### `@mourad/render`: the renderer
 
 - **three.js with `WebGPURenderer`**, which falls back to WebGL2 automatically, and the TSL node system. WebGPU now ships in Chrome, Edge, Firefox and Safari 26, so this is a production path, not an experiment.
 - **The engraving becomes a post-process pass in TSL:**
@@ -115,7 +115,7 @@ apps/morad    cards and the stop control; mounts creatures as today
 - **Rendering off the main thread:** `OffscreenCanvas` in the same worker as the simulation where the browser supports it, falling back to the main thread elsewhere. This is what keeps the main-thread budget honest with richer worlds.
 - **React Three Fiber** only at the app edge, for mounting, as `CLAUDE.md` intends. The creature itself stays imperative inside the worker.
 
-### `@morad/creatures`: the creatures
+### `@mourad/creatures`: the creatures
 
 Each creature is one definition:
 
@@ -158,9 +158,9 @@ Each phase ends with a gate. The next phase does not start until the gate passes
 | Phase | Work | Exit gate |
 | --- | --- | --- |
 | **0. Ground truth** | Freeze the current cards as the fallback (they ship until replaced). Set up real-GPU capture on the founder's machine: Playwright with hardware GL, 60 fps video, 120 Hz where available. Pick references and write the "feel" checklist. | A capture of today's cards at 60 fps, reviewed against the checklist; the founder agrees the bar |
-| **1. Simulation core** | `@morad/sim`: the XPBD solver, SDF world, fields, fixed step, worker host and the headless test runner. Debug views: colliders, SDF slices, contacts, fields, perception. | The invariant suite runs 10 000 seeded episodes in CI in minutes. Rods, soft bodies and contacts are stable at the 1/120 step |
-| **2. Renderer** | `@morad/render`: WebGPURenderer with WebGL2 fallback, the engraving as a TSL pass (pixel-matched to today's look on a test scene), glTF pipeline, compute particles and grass, the OffscreenCanvas worker. | The engraving matches today's on a reference scene. 60 fps on a mid-range laptop and a mid-range phone with a test scene of the slice's size |
-| **3. Vertical slice: butterfly** | The asset from `08` (adapted in Blender: wing membranes, 4 walking legs plus reduced forelegs, segmented body, dorsal and ventral wing maps). Flowers, grass and the branch as bendable bodies; force-driven flight with SDF planning; landing with leg contact; a breeze from the fluid; perception and needs; direct play in the card (decision 1) and on the Studio hero. | Zero overlaps in the invariant suite. Founder review of 60 fps video and the live build on real devices: "this is the best I've seen". Then the Studio card and studio.morad.com ship with it |
+| **1. Simulation core** | `@mourad/sim`: the XPBD solver, SDF world, fields, fixed step, worker host and the headless test runner. Debug views: colliders, SDF slices, contacts, fields, perception. | The invariant suite runs 10 000 seeded episodes in CI in minutes. Rods, soft bodies and contacts are stable at the 1/120 step |
+| **2. Renderer** | `@mourad/render`: WebGPURenderer with WebGL2 fallback, the engraving as a TSL pass (pixel-matched to today's look on a test scene), glTF pipeline, compute particles and grass, the OffscreenCanvas worker. | The engraving matches today's on a reference scene. 60 fps on a mid-range laptop and a mid-range phone with a test scene of the slice's size |
+| **3. Vertical slice: butterfly** | The asset from `08` (adapted in Blender: wing membranes, 4 walking legs plus reduced forelegs, segmented body, dorsal and ventral wing maps). Flowers, grass and the branch as bendable bodies; force-driven flight with SDF planning; landing with leg contact; a breeze from the fluid; perception and needs; direct play in the card (decision 1) and on the Studio hero. | Zero overlaps in the invariant suite. Founder review of 60 fps video and the live build on real devices: "this is the best I've seen". Then the Studio card and studio.mourad.com ship with it |
 | **4. Octopus** | Model and rig it. Soft mantle with volume, rod arms with suckers, the jar as SDF with a real squeeze, the seabed, a fluid-driven lantern, gardening and the crab. | Same gates |
 | **5. Spider** | Hard-surface robot model; articulated rigid body; foot placement; the arm with motion planning around the spider; parts as rigid bodies. | Same gates |
 | **6. Integration** | Cards (per decision 1), arm-site heroes, stills from the centre pose, stop control, text governor, reduced motion, accessibility. Budgets measured. | 06's gates, plus the invariant and feel gates, from the production build |

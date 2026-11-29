@@ -2,7 +2,7 @@
   The butterfly (Studio) in its forest clearing: the world prototype's Specimen (camera, input
   mapping, drawing) as a Creature for the engine's host.
   Spec: experiments/creatures/worlds/butterfly/index.html; card changes:
-  docs/design/morad-com/06-creature-worlds.md (framing from the band, overscan, the world under
+  docs/design/mourad-com/06-creature-worlds.md (framing from the band, overscan, the world under
   the text, the letters warming in the sun, card input, reduced motion, touch settling).
 */
 import { DEG, M4, Spring, bandProjection, clamp, lineOrigin, follow, follow60, lerp, prng, project, ray, v3, type Mat4, type Vec3 } from "../engine/math";

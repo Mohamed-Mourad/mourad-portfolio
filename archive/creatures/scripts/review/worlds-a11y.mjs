@@ -7,9 +7,9 @@ import { launch } from "./browser.mjs";
 
 const app = process.argv[2] ?? "http://localhost:4310/";
 const EXPECTED = {
-  labs: "Enter Labs, Open-source work, design and product explorations, hardware experiments. , labs.morad.com",
-  studio: "Enter Studio, Client work: products, AI systems and internal systems. , studio.morad.com",
-  robotics: "Enter Robotics, Construction robotics for interior finishing, after the building skeleton is complete. , robotics.morad.com",
+  labs: "Enter Labs, Open-source work, design and product explorations, hardware experiments. , labs.mourad.com",
+  studio: "Enter Studio, Client work: products, AI systems and internal systems. , studio.mourad.com",
+  robotics: "Enter Robotics, Construction robotics for interior finishing, after the building skeleton is complete. , robotics.mourad.com",
 };
 const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -39,7 +39,7 @@ if (!hidden || exposed.length) bad += 1;
 // the tab order, operable by Enter and Space, with a visible focus ring.
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  await ctx.addInitScript(() => localStorage.setItem("morad:motion", "playing"));
+  await ctx.addInitScript(() => localStorage.setItem("mourad:motion", "playing"));
   const pg = await ctx.newPage();
   await pg.goto(app, { waitUntil: "load" });
   await pg.waitForTimeout(1500);
@@ -70,7 +70,7 @@ if (!hidden || exposed.length) bad += 1;
   const afterEnter = await nameOf();
   await pg.waitForFunction(() => document.querySelector("[data-motion]")?.getAttribute("data-motion") === "stopped", null, { timeout: 15000 }).catch(() => undefined);
   const afterStop = await nameOf();
-  const stored = await pg.evaluate(() => localStorage.getItem("morad:motion"));
+  const stored = await pg.evaluate(() => localStorage.getItem("mourad:motion"));
   await pg.keyboard.press("Space");
   await pg.waitForTimeout(300);
   const afterSpace = await nameOf();

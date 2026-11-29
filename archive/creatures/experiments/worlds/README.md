@@ -2,7 +2,7 @@
 
 Founder-approved on 22 Nov 2026. These replace the first prototypes in `experiments/creatures/{butterfly,spider,octopus}/` as the spec for the cards. The first prototypes stay in the repo as history and as the parity reference for what `packages/creatures` ships today.
 
-**Ported:** `packages/creatures` runs these worlds in the morad.com arm cards (spec: `docs/design/morad-com/06-creature-worlds.md`; parity harness: `pnpm --filter @morad/creatures dev`). Capture hooks in all three: `?fixed`, `?ts=`, `?warm=`.
+**Ported:** `packages/creatures` runs these worlds in the mourad.com arm cards (spec: `docs/design/mourad-com/06-creature-worlds.md`; parity harness: `pnpm --filter @mourad/creatures dev`). Capture hooks in all three: `?fixed`, `?ts=`, `?warm=`.
 
 Each creature now lives in its own small world, roams it on its own, and has several cursor interactions to discover. Each folder holds a standalone `index.html` (no build step; Google Fonts in the prototype only) and a `preview.png`.
 

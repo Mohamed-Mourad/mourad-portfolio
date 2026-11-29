@@ -1,6 +1,6 @@
-# Morad — Website Inspiration Board
+# Mourad — Website Inspiration Board
 
-Reference library for the Morad website: the parent company, plus **Morad Labs** (open-source work, design and product explorations, hardware experiments), **Morad Studio** (client work) and **Morad Robotics** (construction robotics, interior finishing once the building skeleton is complete).
+Reference library for the Mourad website: the parent company, plus **Mourad Labs** (open-source work, design and product explorations, hardware experiments), **Mourad Studio** (client work) and **Mourad Robotics** (construction robotics, interior finishing once the building skeleton is complete).
 
 The bar: someone lands on the page, says "wow", and immediately thinks *"these people must be very good."*
 
@@ -14,10 +14,10 @@ The bar: someone lands on the page, says "wow", and immediately thinks *"these p
 ## Contents
 
 **A. Supplied references:** 01 FluxEdit · 02 Pelmatech
-**B. Studios (→ Morad Studio):** 04 basement.studio · 05 Active Theory · 06 Unseen Studio · 15 Locomotive · 16 Immersive Garden · (text only) Lando Norris by OFF+BRAND
-**C. Labs and product companies (→ Morad Labs and the parent brand):** 03 Linear · 07 Anthropic · 08 Vercel · 09 Teenage Engineering · 14 Cursor · 17 Raycast · 18 Ink & Switch
-**D. Robotics (→ Morad Robotics):** 10 Figure · 11 1X · 13 Physical Intelligence · 19 Bedrock Robotics · 12 Dusty Robotics
-**E. Synthesis:** patterns, and what to steal for Morad
+**B. Studios (→ Mourad Studio):** 04 basement.studio · 05 Active Theory · 06 Unseen Studio · 15 Locomotive · 16 Immersive Garden · (text only) Lando Norris by OFF+BRAND
+**C. Labs and product companies (→ Mourad Labs and the parent brand):** 03 Linear · 07 Anthropic · 08 Vercel · 09 Teenage Engineering · 14 Cursor · 17 Raycast · 18 Ink & Switch
+**D. Robotics (→ Mourad Robotics):** 10 Figure · 11 1X · 13 Physical Intelligence · 19 Bedrock Robotics · 12 Dusty Robotics
+**E. Synthesis:** patterns, and what to steal for Mourad
 
 ---
 
@@ -66,7 +66,7 @@ Each card has a label of the form "• Name" in 11px mono above it.
 2. **AI Color Enhancement:** a coral shell with a pink panel. It has a "Curves | HSL" segmented control, an "✦ Auto Enhance" white pill, and blue and red curves over a pale-blue histogram (which echoes the background striations), plus a draggable control point.
 3. **Timeline Editor:** **rotated about 8–10° clockwise**, label included. The only asymmetric move on the page. A coral bezel holds a dark navy panel with a timecode ruler from 00:05 to 00:50, a playhead, a black-and-white film strip with one clip selected by ‹ › handles, and orange tracks such as "Flow Lifestyle".
 
-**Steal for Morad:** the three bottom cards map one-to-one onto **Labs / Studio / Robotics**. Also take the light-beam-plus-striation background, the serif + mono pairing, the stats folded into the layout, and the single rotated element.
+**Steal for Mourad:** the three bottom cards map one-to-one onto **Labs / Studio / Robotics**. Also take the light-beam-plus-striation background, the serif + mono pairing, the stats folded into the layout, and the single rotated element.
 
 ---
 
@@ -102,11 +102,11 @@ Each card has a label of the form "• Name" in 11px mono above it.
 - A full-width hairline with a **lime segment** under the first item, acting as an autoplay progress indicator.
 - Five columns, each an icon plus two lines of text. The first item is full white with a lime icon. The other four are dimmed to about 45%. This implies an auto-cycling feature carousel.
 
-**Steal for Morad:** fluted glass over motion blur (it also reads like studs and framing, which suits construction), a single accent color used sparingly, a live-data glass widget (current Labs experiments, Studio availability, the next Robotics milestone), and a progress rail that cycles through the three arms.
+**Steal for Mourad:** fluted glass over motion blur (it also reads like studs and framing, which suits construction), a single accent color used sparingly, a live-data glass widget (current Labs experiments, Studio availability, the next Robotics milestone), and a progress rail that cycles through the three arms.
 
 ---
 
-# B. Studios → Morad Studio
+# B. Studios → Mourad Studio
 
 ## 04 — basement.studio
 ![basement hero](screenshots/04-basement-hero.jpg)
@@ -126,7 +126,7 @@ Each card has a label of the form "• Name" in 11px mono above it.
 - **"Trusted by Visionaries": a 6-column grid of dark tiles with 1px borders**, each holding one white logo: SpaceX, X, Vercel, Next.js, Linear, Cursor, Scale, WorldLabs, ElevenLabs, Mintlify, Harvey, Baseten, together.ai, Black Forest Labs, Profound, ROX, Factory, until labs, Modal, XBOW, Krea, Apollo, Cal.com, speakeasy…
 - The HUMAN/MACHINE toggle stays pinned at the bottom.
 
-**Steal for Morad:** a hero that **is the work** (a live shader scene, not stock), a "live visitors" indicator, superscript counts in the nav, and a client wall as hard proof. Morad Studio needs its own wall as soon as it has the logos, even if it starts with 6–8.
+**Steal for Mourad:** a hero that **is the work** (a live shader scene, not stock), a "live visitors" indicator, superscript counts in the nav, and a client wall as hard proof. Mourad Studio needs its own wall as soon as it has the logos, even if it starts with 6–8.
 
 ---
 
@@ -142,7 +142,7 @@ Each card has a label of the form "• Name" in 11px mono above it.
 - The only UI is "SCROLL DOWN" in tiny spaced mono above the logo, and a small frosted pill at top-right reading "WORK —— CONTACT", with a line between the two words.
 - No headline and no pitch. The craft is the pitch.
 
-**Steal for Morad:** a single hero object rendered beautifully (the Morad mark in brushed metal, glass or concrete?), a loader that becomes the hero, and a two-word nav. Brutal confidence.
+**Steal for Mourad:** a single hero object rendered beautifully (the Mourad mark in brushed metal, glass or concrete?), a loader that becomes the hero, and a two-word nav. Brutal confidence.
 
 ---
 
@@ -168,7 +168,7 @@ Each card has a label of the form "• Name" in 11px mono above it.
   - bottom-center: "UNSEEN ⊕ WORLD", a toggle with a globe icon
   - bottom-right: ©2026
 
-**Steal for Morad:** an "enter" gate with audio (risky, but memorable), an architectural 3D space as the hero (very fitting for Robotics, since interiors after the skeleton are literally Morad's domain), a serif-italic + grotesk headline mix, and an annual "Wrapped" page as a recurring marketing artifact.
+**Steal for Mourad:** an "enter" gate with audio (risky, but memorable), an architectural 3D space as the hero (very fitting for Robotics, since interiors after the skeleton are literally Mourad's domain), a serif-italic + grotesk headline mix, and an annual "Wrapped" page as a recurring marketing artifact.
 
 ---
 
@@ -183,7 +183,7 @@ Each card has a label of the form "• Name" in 11px mono above it.
 - The nav is minimal: "Locomotive®" plus a small monogram at top-left, "Work, Agency, Careers, Store" **written as a comma-separated sentence** in the center, and "Let's talk" at top-right.
 - There's a "Store": they sell merch.
 
-**Steal for Morad:** the **OPS / DES / DEV box** maps to **LABS / STUDIO / ROBOTICS** as a tiny structural diagram in the logo lockup. Also take the nav written as a sentence, the monogram that animates in from glitching type, and the light condensed serif.
+**Steal for Mourad:** the **OPS / DES / DEV box** maps to **LABS / STUDIO / ROBOTICS** as a tiny structural diagram in the logo lockup. Also take the nav written as a sentence, the monogram that animates in from glitching type, and the light condensed serif.
 
 ---
 
@@ -197,7 +197,7 @@ Each card has a label of the form "• Name" in 11px mono above it.
 - **Hero:** the same line stays in place while a **white bas-relief sculpture of flowers** (nasturtium-like blooms and leaves, as if carved in plaster or marble) reveals through an organic, torn-edge mask on the left. Monochrome and tactile, like a museum object.
 - UI is minimal: "Menu" at top-right, "Scroll down" in gray to the right of the tagline, "See all projects ↘" at bottom-left, and a single dot at bottom-right.
 
-**Steal for Morad:** the **loader line that becomes the hero**, monochrome material renders (plaster, concrete, gypsum board, which are literally interior-construction materials) and extreme restraint. A plaster-relief look could be the Robotics arm's aesthetic.
+**Steal for Mourad:** the **loader line that becomes the hero**, monochrome material renders (plaster, concrete, gypsum board, which are literally interior-construction materials) and extreme restraint. A plaster-relief look could be the Robotics arm's aesthetic.
 
 ---
 
@@ -209,11 +209,11 @@ No screenshot is saved for this entry because the hero is a real person's portra
 - A small logo at top center, a stacked wordmark at top-left, and a **lime "STORE" pill** plus an outlined menu square at top-right.
 - A tiny "NEXT RACE" card at bottom-left with a track outline and race laurels, i.e. a live-data card.
 
-**Steal for Morad:** the wireframe-over-reality idea. For Robotics, a photo of a raw concrete interior with a **BIM wireframe of the finished room assembling over it** says exactly what Morad Robotics does.
+**Steal for Mourad:** the wireframe-over-reality idea. For Robotics, a photo of a raw concrete interior with a **BIM wireframe of the finished room assembling over it** says exactly what Mourad Robotics does.
 
 ---
 
-# C. Labs and product companies → Morad Labs and the parent brand
+# C. Labs and product companies → Mourad Labs and the parent brand
 
 ## 03 — Linear
 ![Linear hero](screenshots/03-linear-hero.jpg)
@@ -227,7 +227,7 @@ No screenshot is saved for this entry because the hero is a real person's portra
 - The nav is very small (about 13px gray): Product, Resources, Customers, Pricing, Now, Contact, then Log in and a white "Sign up" pill.
 - **Product screenshot as hero art:** a full-width rounded app window (1px border, slightly lighter panel) showing the real Linear UI. A sidebar (Pulse, Inbox, My Issues, Reviews, Initiatives, Projects), an issue "Faster app launch" with an activity log, and a floating agent panel at bottom-right ("Linear · Opus 5.5", a chat bubble "Fix the dimmed ride rows…", "Worked for 10 sec"). The UI is so polished it works as the marketing.
 
-**Steal for Morad Labs:** if Labs ships tools, show the **real UI, crisply rendered and slightly cropped**, as the hero. Small text, tight tracking, and one muted gray for everything secondary.
+**Steal for Mourad Labs:** if Labs ships tools, show the **real UI, crisply rendered and slightly cropped**, as the hero. Small text, tight tracking, and one muted gray for everything secondary.
 
 ---
 
@@ -241,7 +241,7 @@ No screenshot is saved for this entry because the hero is a real person's portra
 - **Headline as a paragraph:** "**AI research and products that put safety at the frontier.**" is set in bold sans and runs straight into a serif continuation, "AI will have a vast impact on the world. Anthropic is a public benefit corporation dedicated to…". It's one flowing statement at about 26px, mixing sans-bold for the claim with serif for the explanation.
 - Below is a full-width rounded media block: a **soft, grainy, film-like sky with clouds**, with a small frosted play button. Analog warmth instead of sci-fi.
 
-**Steal for the Morad parent site:** the sans-bold claim running into a serif explanation in **one sentence**, warm paper tones, and grainy analog imagery. This is the "we think deeply" register, ideal for a holding company page.
+**Steal for the Mourad parent site:** the sans-bold claim running into a serif explanation in **one sentence**, warm paper tones, and grainy analog imagery. This is the "we think deeply" register, ideal for a holding company page.
 
 ---
 
@@ -257,7 +257,7 @@ No screenshot is saved for this entry because the hero is a real person's portra
 - The bottom strip is a logo bar in white monochrome: Meta, DoorDash, OpenAI, SpaceX, The Weather Company, Polymarket.
 - The nav is minimal: the triangle, Products⌄, Resources⌄, Enterprise, Pricing, then Get a Demo, Log In and a white Sign Up.
 
-**Steal for Morad:** **the logo as the light source.** If the Morad mark is strong, backlight it the way Vercel does. Also take the three-line triad, which could literally be "Labs explore / Studio delivers / Robotics builds."
+**Steal for Mourad:** **the logo as the light source.** If the Mourad mark is strong, backlight it the way Vercel does. Also take the three-line triad, which could literally be "Labs explore / Studio delivers / Robotics builds."
 
 ---
 
@@ -276,7 +276,7 @@ No screenshot is saved for this entry because the hero is a real person's portra
 - Product typography in the center: "EP/ **BC** / BROADCAST / SERIES™" separated by hairline rules, then "PROFESSIONAL / CD PLAYER" with tiny Japanese "コンパクトディスク" and "44.1 KHZ USB-C 2.0" spec text set beside it. Spec sheet as typography.
 - Below is a **studio render of the product**: a silver-gray CD player with a spinning disc, red LED segment displays, rubberized buttons and an orange accent key, shot from a low dramatic angle and cropped by the viewport.
 
-**Steal for Morad Labs (hardware):** **spec sheets as typography**, pictogram navigation, bilingual micro-text (Arabic plus English would be the natural Morad equivalent), and product renders cropped big. Labs' hardware experiments should look like this.
+**Steal for Mourad Labs (hardware):** **spec sheets as typography**, pictogram navigation, bilingual micro-text (Arabic plus English would be the natural Mourad equivalent), and product renders cropped big. Labs' hardware experiments should look like this.
 
 ---
 
@@ -291,7 +291,7 @@ No screenshot is saved for this entry because the hero is a real person's portra
 - **Signature move:** a wide rounded panel containing an **impressionist landscape painting** (muted greens, golds and grays, a Hudson River School / Barbizon mood), with the **real Cursor app window floating over it**. The window shows an agent sidebar ("Ready for review 5": Build Landing Page, Plan Mission Control, PyTorch MNIST Experiments…), a chat thread, a "feature-prd.md" document pane with a "Build" button, and a "Cursor CLI" terminal window overlapping in front.
 - Old-master painting plus dense modern UI equals "craft" and "tool" at once.
 
-**Steal for Morad:** put product UI or robot telemetry **over a classical or architectural painting or photo**. For Studio case studies, put client-work UI over textured art backgrounds, not flat gradients.
+**Steal for Mourad:** put product UI or robot telemetry **over a classical or architectural painting or photo**. For Studio case studies, put client-work UI over textured art backgrounds, not flat gradients.
 
 ---
 
@@ -306,14 +306,14 @@ No screenshot is saved for this entry because the hero is a real person's portra
 - Subhead: two lines in light gray.
 - Bottom: a "Download for Windows" button (OS-aware), with tiny monospace "Windows 10+ (x64 or ARM64)" and "Install via WinGet" lines below it.
 
-**Steal for Morad:** **extrude the logo into a 3D material and animate it in** (Raycast's stripes, Vercel's triangle, Active Theory's ring). The pattern: a logo-as-hero-object built from one signature material.
+**Steal for Mourad:** **extrude the logo into a 3D material and animate it in** (Raycast's stripes, Vercel's triangle, Active Theory's ring). The pattern: a logo-as-hero-object built from one signature material.
 
 ---
 
 ## 18 — Ink & Switch
 ![Ink & Switch hero](screenshots/18-ink-and-switch-hero.jpg)
 
-**Signal:** a respected independent research lab. Playful, rigorous and technical. **The closest reference for Morad Labs.**
+**Signal:** a respected independent research lab. Playful, rigorous and technical. **The closest reference for Mourad Labs.**
 
 - Pure black, white line art only.
 - The hero is **"Tenfold"**: a 10th-anniversary interactive art piece. **Each letter of "INK & SWITCH" is a different generative or interactive experiment**, drawn in white strokes:
@@ -331,11 +331,11 @@ No screenshot is saved for this entry because the hero is a real person's portra
 - Between the rows, "I N K & S W I T C H" in spaced mono over a row of zeros (like a counter or score display).
 - On the right, a narrow text column: "Ink & Switch is ten this year. We designed this interactive art piece with help from our friends… Play with it! Click/drag everywhere. We call it **Tenfold**: ten letters, ten years. We built it with technology from our research." It links to "the story", "the playground" and "Wear it" (merch).
 
-**Steal for Morad Labs:** **the wordmark as a playground.** "MORAD LABS" is nine letters, so each letter could be a live experiment (a shader, a physics sim, a robot-arm IK demo, a waveform from an algo-trading feed…). It shows range and skill in one screen, and it's shareable.
+**Steal for Mourad Labs:** **the wordmark as a playground.** "MOURAD LABS" is nine letters, so each letter could be a live experiment (a shader, a physics sim, a robot-arm IK demo, a waveform from an algo-trading feed…). It shows range and skill in one screen, and it's shareable.
 
 ---
 
-# D. Robotics → Morad Robotics
+# D. Robotics → Mourad Robotics
 
 ## 10 — Figure
 ![Figure hero](screenshots/10-figure-hero.jpg)
@@ -348,7 +348,7 @@ No screenshot is saved for this entry because the hero is a real person's portra
 - Bottom-left: "THE FUTURE OF HOME HELP IS HERE" in white wide caps at about 22px, then "Figure 03 is a general purpose humanoid robot for every day."
 - Bottom-right: an outlined "Full Video ↗" button.
 
-**Steal for Morad Robotics:** shoot the robot like a luxury product. **Macro detail shots** (end effector, sensor head, joint), soft light and material close-ups. No exploded CAD and no stock construction photos.
+**Steal for Mourad Robotics:** shoot the robot like a luxury product. **Macro detail shots** (end effector, sensor head, joint), soft light and material close-ups. No exploded CAD and no stock construction photos.
 
 ---
 
@@ -363,7 +363,7 @@ No screenshot is saved for this entry because the hero is a real person's portra
 - At right-middle: "$200 Deposit" and a dark "Order" pill.
 - The nav is tiny gray tracked caps, centered: NEO, AI, FACTORY, STORIES, CAREERS, ABOUT. The "1X" logo is at left and "ORDER" at right.
 
-**Steal for Morad Robotics:** **colorway lineups** (if there are multiple robot variants or modules), the gradient fade at the bottom so products float, and a two-tone headline (black name, gray descriptor). The overall effect is calm, not "heavy industry."
+**Steal for Mourad Robotics:** **colorway lineups** (if there are multiple robot variants or modules), the gradient fade at the bottom so products float, and a two-tone headline (black name, gray descriptor). The overall effect is calm, not "heavy industry."
 
 ---
 
@@ -379,28 +379,28 @@ No screenshot is saved for this entry because the hero is a real person's portra
 - **The main content is a vertical timeline of research posts.** Each post is a bordered card with a title in bold mono, a date at right, and a two-line abstract. Examples: "Frontier Models for Every Robot – October 13, 2026", "π₀.₇: a Steerable Model with Emergent Capabilities", "VLAs with Long and Short-Term Memory", "Moravec's Paradox and the Robot Olympics"…
 - Black square bullets on a left rail. One card is highlighted with a heavier drop-shadow border.
 
-**Steal for Morad Labs and Robotics:** a **dated research/build log** as a first-class page. Every experiment, open-source release and robot milestone gets a card. Over time it becomes the strongest proof that Morad actually ships. Pair it with the flashy hero so the substance sits behind the spectacle.
+**Steal for Mourad Labs and Robotics:** a **dated research/build log** as a first-class page. Every experiment, open-source release and robot milestone gets a card. Over time it becomes the strongest proof that Mourad actually ships. Pair it with the flashy hero so the substance sits behind the spectacle.
 
 ---
 
 ## 19 — Bedrock Robotics
 ![Bedrock Robotics hero](screenshots/19-bedrock-robotics-hero.jpg)
 
-**Signal:** construction autonomy that looks like a premium tech brand. **The most direct genre reference for Morad Robotics.**
+**Signal:** construction autonomy that looks like a premium tech brand. **The most direct genre reference for Mourad Robotics.**
 
 - A **full-bleed documentary video** (likely autoplaying) of a real jobsite: a CAT excavator bucket dumping soil in a cloud of dust, two workers from behind in hard hats and hi-vis vests (one vest printed "BEDROCK"), and a dump truck at right. The grading is overcast, desaturated and cinematic.
 - The tagline at top center is small: "Advanced Autonomy for the Built World".
 - The logo, top-left, is a small white chevron/mountain glyph. "↓ Menu" is at top-right.
 - **A giant custom "BEDROCK" wordmark** spans the whole bottom edge, white, geometric and squared-off, with letters cropped by the viewport. It reads like stenciled heavy-equipment lettering.
 
-**Steal for Morad Robotics:** a real jobsite with a cinematic grade, and a **giant edge-to-edge wordmark** ("ROBOTICS", or the robot's name) bleeding off the bottom. Show real people beside the machine, so it reads as "we augment crews."
+**Steal for Mourad Robotics:** a real jobsite with a cinematic grade, and a **giant edge-to-edge wordmark** ("ROBOTICS", or the robot's name) bleeding off the bottom. Show real people beside the machine, so it reads as "we augment crews."
 
 ---
 
 ## 12 — Dusty Robotics (domain peer, partly a cautionary example)
 ![Dusty Robotics hero](screenshots/12-dusty-robotics-hero.jpg)
 
-**Why it's here:** it's the closest direct peer (a layout robot that prints BIM drawings onto jobsite floors). It shows the genre's current baseline, which Morad should beat on design.
+**Why it's here:** it's the closest direct peer (a layout robot that prints BIM drawings onto jobsite floors). It shows the genre's current baseline, which Mourad should beat on design.
 
 - A full-bleed dark-overlay photo of the orange-and-gray Dusty robot on a concrete slab, with its **printed layout lines** visible on the floor (dimensions like "12'×12'", "TOP: 11'-5"").
 - Headline, left: "It's Not Layout, / It's a Language" in a bold white geometric sans (Poppins-like), with a short orange rule below.
@@ -414,7 +414,7 @@ No screenshot is saved for this entry because the hero is a real person's portra
 
 ---
 
-# E. Synthesis: patterns and what to steal for Morad
+# E. Synthesis: patterns and what to steal for Mourad
 
 ## Patterns that create the "these people must be good" reaction
 1. **The hero is the work, not a description of it.** Active Theory, basement, Ink & Switch and Unseen all show a live, crafted piece instead of a headline that claims craft.
@@ -426,20 +426,20 @@ No screenshot is saved for this entry because the hero is a real person's portra
 7. **Material and texture:** fluted glass (Pelmatech), striations (FluxEdit), dithering (basement), plaster relief (Immersive Garden), film grain (Anthropic, Vercel). Flat gradients look cheap next to these.
 8. **One tiny bit of play:** basement's HUMAN/MACHINE toggle, Unseen's googly eyes, "● Online³", Ink & Switch's arcade "C".
 
-## A proposed direction for Morad (to react to, not final)
-- **Parent page (Morad):** a warm-paper or near-black canvas, a serif + mono pairing (FluxEdit, Anthropic), and the Morad mark as a **backlit 3D object** (the Vercel/Raycast pattern).
+## A proposed direction for Mourad (to react to, not final)
+- **Parent page (Mourad):** a warm-paper or near-black canvas, a serif + mono pairing (FluxEdit, Anthropic), and the Mourad mark as a **backlit 3D object** (the Vercel/Raycast pattern).
   - Below it, a **three-card row**, one card per arm (the FluxEdit bottom-card pattern), each peeking up with its own material.
   - A **LABS / STUDIO / ROBOTICS** mini-matrix in the logo lockup (Locomotive's OPS/DES/DEV box).
-- **Morad Labs:** the **wordmark-as-playground** idea (Ink & Switch), a **dated build log** (Physical Intelligence), and spec-sheet typography plus cropped product renders for hardware (Teenage Engineering). Accent: one electric color.
-- **Morad Studio:** a hero that is a live crafted scene (basement, Active Theory), a **client wall** as soon as logos exist, and case studies with product UI over textured art (Cursor).
-- **Morad Robotics:** an interior shell (raw concrete, studs, gypsum board) with a **BIM wireframe of the finished room assembling over it** (the wireframe idea from the Lando Norris site), **lines-on-concrete** motifs (Dusty) rendered with plaster and concrete materiality (Immersive Garden), macro hardware photography (Figure), and a giant edge-to-edge wordmark (Bedrock). **Fluted glass** (Pelmatech) doubles as a stud-wall pattern.
+- **Mourad Labs:** the **wordmark-as-playground** idea (Ink & Switch), a **dated build log** (Physical Intelligence), and spec-sheet typography plus cropped product renders for hardware (Teenage Engineering). Accent: one electric color.
+- **Mourad Studio:** a hero that is a live crafted scene (basement, Active Theory), a **client wall** as soon as logos exist, and case studies with product UI over textured art (Cursor).
+- **Mourad Robotics:** an interior shell (raw concrete, studs, gypsum board) with a **BIM wireframe of the finished room assembling over it** (the wireframe idea from the Lando Norris site), **lines-on-concrete** motifs (Dusty) rendered with plaster and concrete materiality (Immersive Garden), macro hardware photography (Figure), and a giant edge-to-edge wordmark (Bedrock). **Fluted glass** (Pelmatech) doubles as a stud-wall pattern.
 - **Shared system:** one accent color per arm, one neutral, one serif, one mono. An auto-cycling progress rail (Pelmatech) or carousel arrows (FluxEdit) to move between the arms on the homepage.
 
 ## Pitfalls to avoid
 - Placeholder data that doesn't make sense (Pelmatech's "14:00 AM"). Every number on the page must be real.
 - Stats you can't back up. FluxEdit-style metrics work only when they're true.
-- Template B2B layouts in the robotics space (Dusty). This is exactly where Morad can stand out.
-- Heavy WebGL with no fallback. Several studio sites take 8–15 seconds to resolve, so Morad needs a fast first paint with the spectacle layered on top.
+- Template B2B layouts in the robotics space (Dusty). This is exactly where Mourad can stand out.
+- Heavy WebGL with no fallback. Several studio sites take 8–15 seconds to resolve, so Mourad needs a fast first paint with the spectacle layered on top.
 
 ---
 

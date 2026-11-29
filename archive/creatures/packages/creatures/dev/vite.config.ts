@@ -1,4 +1,4 @@
-// Parity harness, development only: never exported or shipped. `pnpm --filter @morad/creatures dev`.
+// Parity harness, development only: never exported or shipped. `pnpm --filter @mourad/creatures dev`.
 import { realpathSync } from "node:fs";
 import path from "node:path";
 import { defineConfig } from "vite";
@@ -6,7 +6,7 @@ import { defineConfig } from "vite";
 const slash = (p: string) => p.split(path.sep).join("/");
 const repo = slash(path.resolve(import.meta.dirname, "../../.."));
 // The same Geist Mono file the app self-hosts (geist package).
-const mono = slash(realpathSync(path.join(repo, "apps/morad/node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2")));
+const mono = slash(realpathSync(path.join(repo, "apps/mourad/node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2")));
 
 export default defineConfig({
   root: import.meta.dirname,
