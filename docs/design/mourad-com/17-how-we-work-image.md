@@ -234,3 +234,50 @@ AVOID: faces or facial features; realistic people; text, letters, numbers or log
 - Trace it to SVG (potrace, or the agent's own vector export) and keep the line weight even.
 - On the site, the line is Lamp Paper on Wall Black. It draws itself once on first view (stroke-dashoffset; reduced motion and Stop motion show it drawn), with coral only on the wall display's cards and blue only on the robot's lights.
 - It replaces the Platforms figure in section 02, at full measure. On phones it is cropped to the doorway handoff, with the whole drawing a tap away.
+
+---
+
+## Revision: the rooms without the people (founder, 4 Dec 2026)
+
+**What happened.** The monoline cutaway is strong, and inverted to Lamp Paper on Wall Black it belongs to the site. But even as a drawing, eight people claim a team and a headcount. The founder wants nothing on the page that could read as untrue. The model also kept drawing faces (a moustache, a beard, glasses).
+
+**The decision: keep the rooms and the setups, and remove the people.** The work stays; only its makers step out. The story does not need them:
+- **Studio is still the bigger room.**
+- **The handoff is still at the door:** the small wheeled robot Labs built drives through the doorway on its own, carrying the finished controller keyboard to Studio.
+- **Traces say "someone was just here":** a chair pushed back, a cup on a desk, the soldering iron in its stand, the robot arm mid-stroke on the panel, a laptop open, a card half-placed on the display.
+
+An empty room drawn at night, mid-work, is honest, and it matches the site's rule that the work is the only light.
+
+**Processing (done for the first monoline, `docs/images/`):**
+- The white becomes transparent by brightness, not by picking one colour, so every line keeps its soft edge.
+- The line becomes Lamp Paper `#f4f4f1`.
+- Ask for 3024 px wide: the first came out at 1584 px, under the 2624 px a 2× screen needs at full measure. Or trace it to SVG (potrace), which is also what lets the line draw itself.
+
+### Prompt H · The cutaway, monoline, no people
+
+```
+A monoline ink illustration: a fine black line on pure white, every line the same weight (about 2 px at 3024 px wide), no shading, no hatching, no fills, no grey tones, no colour, 21:9, 3024×1296. Drawn as if with one technical pen in long, confident, unbroken strokes, no sketchy doubled lines, no stray marks, every shape closed and clean so it can be traced to vector. Generous white margin on every side.
+
+Follow the attached reference (The cutaway, monoline) for composition, projection, rooms and furniture exactly, but with NO PEOPLE anywhere: no figures, no bodies, no hands, no silhouettes, no reflections of people. An architectural cutaway in true isometric projection (30 degrees, no perspective) of two rooms side by side on one floor slab, the front walls cut away, the slab and cut wall edges drawn as clean double lines like a section drawing. The smaller room on the left (one third of the width) is a hardware lab; the larger room on the right (two thirds) is a software studio; an open doorway in the shared wall joins them.
+
+The rooms are mid-work at night, as if everyone has just stepped out:
+LAB (left room):
+- a pegboard of tools and a 3D printer on the back bench
+- a work chair pushed back from the front bench at an angle
+- on that bench, a half-built mechanical keyboard inside a twin-grip game-controller shell, keycaps across its face, a soldering iron resting in its stand with one thin wisp of smoke rising, and a magnifier lamp
+- a small robot arm on the second bench, stopped mid-stroke with a small trowel against a square test panel that is half smoothed
+- an oscilloscope (a box with a blank screen) and a tablet lying face up
+
+THE DOORWAY:
+- a small wheeled robot (a box body on four wheels with a short mast) is driving through the doorway from the lab into the studio, carrying a finished controller-keyboard on its back: the only thing moving in the picture
+
+STUDIO (right room):
+- a standing desk with two monitors (blank screens), a keyboard and a cup, its chair turned away from the desk
+- a potted olive tree drawn as a few loose leaf outlines
+- a round table with two chairs, one pushed back; on the table a drawing tablet with its stylus, an open laptop and a cup
+- a desk lamp on the round table
+- a large wall display holding a grid of plain rectangles (cards), one card drawn slightly off the grid as if being placed
+- a rug drawn as a simple rectangle
+
+AVOID: people, figures, faces, hands or silhouettes of any kind; text, letters, numbers or logos; shading, gradients, cross-hatching, fills or grey wash; colour; sketchy or doubled lines; perspective distortion; extra rooms; clutter.
+```
