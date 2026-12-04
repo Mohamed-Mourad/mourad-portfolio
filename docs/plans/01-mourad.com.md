@@ -29,11 +29,22 @@ Later: `/writing` for essays, `/press` for a press kit, and Arabic.
    - Each card shows its arm's work, built by the lines of light that fall from the MOURAD letters, in the same engraved striation language ("the works"): a circuit board whose traces route themselves and whose parts seat into place for **Labs**; interface panels snapping into a layout and an abstract workflow running node to node for **Studio**; an interior-finishing robot working a wall from rough to finished for **Robotics**, labelled **Concept**. Each builds once, the first time its card is in view, within 5 s, then holds still; it answers the pointer on hover.
    - On hover, a contribution-grid border ripples around the card in its accent, and the work answers the cursor (a part lights and is labelled; the interface responds; the robot turns to the spot and plans its arm there). Nothing lifts or fills. The card stays one link, and nothing in it is focusable.
    - Specs: `docs/design/mourad-com/04-hero-revision.md` (cards, grid) and `docs/design/mourad-com/09-the-works.md` (the works, pending the founder's 10-second cold test). The creatures that were here before (an octopus, a butterfly and a robot spider) were archived on 26 Nov 2026: `archive/creatures/README.md`.
-3. **The statement.** One paragraph in the Anthropic style: a sans-bold claim running into a serif explanation of what Mourad is and why the three arms belong together.
-4. **How the arms connect.** The LABS / STUDIO / ROBOTICS lockup drawn as a small diagram: Labs explorations feed Studio and Robotics, and Studio revenue funds Labs.
-5. **Latest from all three.** The three newest dated items from across the arm sites, pulled automatically at build time. They show the company is moving.
-6. **Founder note.** A short first-person note. Describe the team as senior people, with no headcount until it is a number you want public.
-7. **Footer.** Contact email, careers link and city, with a giant MOURAD wordmark running edge to edge (Bedrock style).
+3. **News (01).** The latest work from all three arms, and the page's creative centrepiece. Every image is engraved in the bars of light and develops into the real image on hover or focus. There is an arm filter (All, Labs, Studio, Robotics) and two layouts for the founder to choose between:
+   - **The light table:** a dated ruler over a mosaic of plates.
+   - **The index:** a typographic list with one still projection plate.
+4. **How we work (02).** An isometric illustration, not a flowchart, drawn with Hairline (`hairline-create`) and laid out with `diagram-design`:
+   - Three platforms: Labs (a bench), Studio (a glass panel of interface cards) and Robotics (the finishing robot, Concept).
+   - Conveyors carry tools and ideas from Labs to Studio and Robotics.
+   - A return line carries funding from Studio to Labs.
+   - One cycle plays on first view, then it settles.
+5. **A line from the founder (03).** One sentence of vision at display size, signed "Mohamed Mourad, Founder, Cairo" with the live clock. A taller band of light falls onto it, so the page's last words before the footer are lit like its first. The team section was considered and dropped (4 Dec 2026).
+6. **Footer.** Contact email, careers link and city, with a giant MOURAD wordmark running edge to edge (Bedrock style).
+
+**Changed on 4 Dec 2026 (founder's structure):** the statement, "How the arms connect" and "Latest from all three" are removed from the home page. The long founder note moves to `/about`; the home page keeps one line.
+
+**Spec:** `docs/design/mourad-com/16-home-v2.md`. **Prompt:** `prompts/11-home-v2.md`.
+
+**Preview placeholders.** Until real work and photos are cleared, preview builds fill News with marked placeholders, so the founder can judge the layout. They never reach production (spec 16, section 2).
 
 ## Pages, sections and CTAs
 
@@ -41,8 +52,8 @@ Every page with its sections in order. Fonts and icons follow the overview (Inst
 
 | Page | Sections, in order | Primary CTA | Secondary CTA |
 | --- | --- | --- | --- |
-| `/` Home | Hero (monogram, headline, mono subline) → Three arm cards → Statement → How the arms connect → Latest from all three → Founder note → Footer | Arm cards: "Enter Labs", "Enter Studio", "Enter Robotics" | "Get in touch" |
-| `/about` | Opening statement → What we believe (3 to 5 principles) → The three arms and how work moves between them (diagram) → Founder note → Where we work (Cairo) → Footer | "Start a project" (to Studio) | "See open roles" (once roles exist) |
+| `/` Home | Hero (wordmark, headline, mono subline) → Three arm cards → News → How we work → A line from the founder → Footer | Arm cards: "Enter Labs", "Enter Studio", "Enter Robotics" | "Get in touch" |
+| `/about` | Opening statement → What we believe (editorial list) → Founder note, long version → Where we work (Cairo) → Footer | "Start a project" (to Studio) | "See open roles" (once roles exist) |
 | `/careers` | Intro: how we hire → Open roles grouped by arm (or a short note when there are none) → How we work → Hiring steps → Footer | "Apply for this role" | "Introduce yourself" |
 | `/contact` | "I want to…" chooser (work with Studio, talk about Labs, partner on Robotics, something else) → Short form for the chosen route → Direct email and city → Footer | "Send message" | "Book a call" (Studio route only) |
 | `/privacy` | Plain-language summary → What we collect (cookieless analytics, form submissions) → Contact for data requests | None | "Get in touch" |
@@ -68,6 +79,10 @@ Every page with its sections in order. Fonts and icons follow the overview (Inst
 - [ ] Hero headline chosen
 - [ ] Three arm cards with their works built (`09-the-works.md`), after the cold test passes
 - [ ] Statement paragraph written
+- [ ] News has real, cleared content (preview placeholders never ship)
+- [ ] The founder's line written
+- [ ] How we work and every chart pass spec 16, section 5
+- [ ] Shelf test passed for every section (spec 16, section 7)
 - [ ] Contact form routing tested
 - [ ] Open Graph image, favicon, `robots.txt`, sitemap
 - [ ] Lighthouse: performance above 90 on mobile

@@ -15,6 +15,7 @@ Mourad is a parent company with three arms. This repo will hold all four website
 - `docs/plans/01-mourad.com.md` through `04-robotics.mourad.com.md` are the per-site plans: pages, sections in order, and CTAs.
 - `docs/inspo/inspo.md` is the inspiration board, with screenshots in `docs/inspo/screenshots/`. Entries 01 (FluxEdit) and 02 (Pelmatech) are the founder's primary hero references.
 - `docs/type/mourad-type-specimen.html` is a live specimen of every chosen typeface. Open it in a browser.
+- `docs/design/mourad-com/16-home-v2.md` is the current spec for everything below the arm cards (News, How we work, a line from the founder). It supersedes `10` sections 1–4 and parts of `12`.
 
 ## Stack (planned)
 
@@ -27,6 +28,7 @@ Mourad is a parent company with three arms. This repo will hold all four website
 ## Non-negotiable rules
 
 1. **No fake numbers.** Every stat, count, date or claim on a page must be real. Use clearly marked placeholder copy rather than plausible-looking invented figures: a `{/* PLACEHOLDER */}` comment in the code, plus a `data-placeholder="<short label>"` attribute on the element. Never outline or tag placeholders on the page itself. In development only, a small fixed badge (`PlaceholderBadge`) reads "Placeholder copy · N items" and lists them when opened. Never draw placeholder illustrations or fake UI: leave the slot empty or fill it with the site's own material.
+   - **Preview placeholders (founder decision, 3 Dec 2026).** So the founder can judge layouts before real work is wired in, preview builds (`MOURAD_PREVIEW_PLACEHOLDERS=1`: `pnpm dev` and Vercel previews) may fill News with placeholders from `packages/content/placeholders/`. Their media is `PlaceholderPlate`, the site's own material with a one-line brief, never fake UI. A production build with the flag set must fail, and a placeholder item reaching a production render must throw. See `docs/design/mourad-com/16-home-v2.md`, section 2.
 2. **Fonts are self-hosted.** Use the `geist` npm package for Geist, Geist Mono and Geist Pixel, and `next/font/local` or Fontsource for Instrument Serif, Archivo and Alexandria. No Google Fonts CDN at runtime. Each app loads only the fonts it uses.
 3. **Performance budget.** LCP under 2.0 s on a mid-range phone over 4G, and under 200 KB of JS before WebGL. The first paint is static HTML and CSS with a still of the hero, and WebGL enhances after.
 4. **Motion is accessible.** Every animation has a `prefers-reduced-motion` equivalent. Nothing loops forever without a pause when off-screen, and no loading screen lasts longer than 1.5 s.
@@ -42,6 +44,7 @@ The plans in `docs/plans/` and the specs in `docs/design/` are a **pinned direct
 | --- | --- |
 | Product context | `/impeccable init` to write PRODUCT.md from `docs/plans/`. Ask the founder only about real gaps |
 | Visual and layout decisions | `frontend-design` and `impeccable` (`shape`, `typeset`, `layout`) |
+| Diagrams, charts and line figures | `diagram-design` for every diagram; `hairline-charts` (with `hairline-ui`) for data charts; `hairline-create` / `hairline-adopt` for isometric line figures. Each works inside the pinned tokens, and every result must pass the checks in `docs/design/mourad-com/16-home-v2.md`, section 5 |
 | Motion design | `emil-design-eng`, `animate`, `choreograph`, `find-animation-opportunities`, `apple-design` |
 | Motion implementation | `gsap-*` skills (always `useGSAP` with cleanup in React), `react-view-transitions` for route transitions |
 | Performance | `animation-performance`, `gsap-performance`, `react-best-practices` |

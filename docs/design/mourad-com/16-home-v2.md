@@ -1,0 +1,345 @@
+# 16 · Home v2: News, How we work, A line from the founder
+
+Status: **founder-directed rewrite, 4 Dec 2026.** It replaces the 3 Dec "chapters" draft of this file.
+- **Supersedes:** `10-home-below-the-cards.md` sections 1–4 and `12-about.md` sections 2–4.
+- **Unchanged:** the hero, the three arm cards and the works (`04`, `09`), and the footer (`11`).
+- **Direction:** pinned (`seed: none (pinned)`), with the rule changes in section 1.
+- **Prompt:** `prompts/11-home-v2.md`.
+
+## The page, in order (the founder's structure)
+
+1. **Hero**, with the three arm cards (unchanged)
+2. **News:** the latest work from all three arms. The creative centrepiece (section 4.1)
+3. **How we work:** an illustration of how the three arms relate, made with `diagram-design` and Hairline (section 4.2)
+4. **A line from the founder:** one sentence of vision, signed (section 4.3)
+5. **Footer** (unchanged, `11`)
+
+**Removed from the home page:**
+- the statement
+- "How the arms connect" (replaced by section 4.2)
+- "Latest from all three" in its v1 form (replaced by News)
+- the founder note in its long form (moves to `/about`; the home page keeps one line of it)
+- the team (dropped by the founder, 4 Dec 2026)
+
+---
+
+## 0. Why v1 failed (read this first)
+
+The founder called v1 below the hero "the level of someone just starting web development". He was right. Each failure below is now a rule:
+
+| v1 did | Why it failed | Rule now |
+| --- | --- | --- |
+| Showed no work: a paragraph, a flowchart and a letter | A studio's home page that shows nothing it made reads as having made nothing | **News leads with work.** Until real work is cleared, it shows **preview placeholders** (section 2), which never reach production |
+| Drew the arms as a node-and-arrow chart | It was broken: hand-typed coordinates, lines touching no node, a lopsided "^", 6 px dots as nodes, 40 px labels over 1 px hairlines, captions split and aligned three ways. It also looked like a default Mermaid export, not this site | **How we work is an illustration, not a flowchart.** It is drawn in the site's own line language with Hairline and `diagram-design`, and it passes section 5. Geometry is computed, never typed |
+| Followed "The One Left Edge Rule": everything left-aligned, "with open wall to its right" | 40–60% of every section was empty black at 1440 px | **Use the measure** (section 1) |
+| "No rules, no boxes, no cards"; light only in the hero and footer | The hero's material vanished for 2,000 px | **The light returns at every section** (the section band). Plates and hairline rules are allowed |
+| Put the same diagram and note on `/` and `/about` | Repetition reads as having little to say | **Nothing is repeated across pages** |
+| Gave the hero 7 versions and the rest one pass | Taste went into the hero only | Every section gets the **shelf test** (section 7) and is built as two variants where the spec says so |
+
+---
+
+## 1. Layout system for everything below the cards
+
+These rules replace "The One Left Edge Rule", "no rules, no boxes, no cards" and "one hairline per page".
+
+- **Measure and grid.** The hero's measure (`min(1312px, 50svh × 3.5434)` plus gutters) holds a grid:
+  - ≥ 1280 px: 12 columns, 24 px gap, 64 px gutters
+  - 1024–1279 px: 12 columns, 24 px gap, 40 px gutters
+  - 700–1023 px: 8 columns, 20 px gap, 32 px gutters
+  - < 700 px: 4 columns, 16 px gap, 24 px gutters
+- **Use the measure.** Every section is a composition across the grid. No text block stands alone beside an empty half of the screen.
+- **Rhythm.**
+  - Between sections: 192 px (≥ 1280), 160 px (1024–1279), 128 px (700–1023), 96 px (< 700).
+  - Header to content: 64 px (40 px on a phone).
+- **Surfaces.** Shell Black (`bg-1`) plates with square corners, like the arm cards. No radius, shadow or blur.
+- **Hairline rules.** 1 px `--rule` lines are allowed in lists, rulers and illustrations.
+- **Accent.** The Paper Light Rule and The No Text on Accent Rule still hold. An arm's accent appears as its 6 px dot, in the illustration where it means that arm, and in focus and press states.
+
+### The section band (the light returns)
+
+Each of the three sections opens under a full-bleed strip of the bars of light:
+- **Height:** 128 px at ≥ 1024 px, 96 px from 700 to 1023 px, 72 px below 700 px.
+- **Light:** the columns fall from the strip's top edge toward the section title, fading to nothing just above it, at the Field Cap (0.13). This mirrors the shafts that fall from the name.
+- **Rendering:** static CSS reusing `WORDMARK_STEMS`, `--bar-line` and `--bar-period`, like the footer's rising columns. Lamp Paper only. No motion.
+
+### The section header
+
+- **Left (columns 1–8):**
+  - First line: the section number in Geist Mono 0.8125rem Soft Ink ("01", "02", "03").
+  - The title: Instrument Serif 400, `clamp(2.5rem, 1.4rem + 3.6vw, 4.5rem)`, line-height 1, tracking -0.02em, one italic word.
+  - One line in Geist 1.0625rem, Soft Ink, at most 48ch.
+- **Right (columns 9–12):** bottom-aligned. Holds the section's controls or link, if it has any (News: the arm filter).
+- **Below 700 px:** everything stacks.
+
+---
+
+## 2. Preview placeholders (founder decision, 3 Dec 2026)
+
+The founder wants to see the page with work in it before anything real is wired in.
+
+**The switch.** `MOURAD_PREVIEW_PLACEHOLDERS=1`, read server-side in `@mourad/content`. It is on in `pnpm dev` and Vercel previews, and never on in production.
+
+**The guard.**
+- `next build` fails if the flag is set with `VERCEL_ENV=production` or `MOURAD_INDEXABLE=1`.
+- Any `placeholder: true` item that reaches a production render throws.
+- Unit tests cover both.
+
+**Where they live.**
+- `packages/content/placeholders/news.ts`, on the **same zod schemas** as real content, plus `placeholder: true`.
+- The query is `news()`.
+- Real items come first. Placeholders fill only up to the count the layout needs, and only with the flag on.
+- Without the flag, a section with no real content is **hidden**.
+
+**How they are marked.**
+- Every element rendered from a placeholder gets `data-placeholder="<label>"` and a `{/* PLACEHOLDER */}` comment.
+- The development `PlaceholderBadge` counts them.
+- Nothing on the page tags them.
+
+**Placeholder images are the site's own material.**
+- `PlaceholderPlate` (in `packages/ui`) is a Shell Black plate at the slot's exact aspect ratio, filled with low-intensity bars of light.
+- A one-line brief sits in the bottom-left corner, in Geist Mono 0.75rem Quiet Ink. Example: "Product UI, 4:3, real screenshot".
+- Never fake UI, and never generated or stock imagery.
+
+### Placeholder news (use exactly this)
+
+The Labs items are the founder's own projects. Whether they move under Labs is **his pending decision**. The Studio items are **fictional and unidentifiable**: no real client, no NDA work, nothing resembling Auction AI or any current client. The Robotics items are concept work only.
+
+| # | Arm | Date | Kind | Title | Line | Plate brief |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Labs | 28 Nov 2026 | Release | DesignSpec | Teaches coding agents a product's design rules once, so every screen they build stays consistent. | "Product UI, the DesignSpec web app" |
+| 2 | Studio | 20 Nov 2026 | Case study | An ordering and loyalty platform for a regional F&B group | One system for ordering, loyalty and branch operations, replacing three vendors. | "Product UI over a photographic backdrop" |
+| 3 | Robotics | 14 Nov 2026 | Concept | Wall scan, first test | Scanning a gypsum test panel and comparing it with its drawing. | "Concept: point cloud of a wall panel" |
+| 4 | Labs | 2 Nov 2026 | Open source | leakproof | Purged and embargoed walk-forward splits, a write-once test ledger and an audit suite, for trading research. | "Code or chart, real" |
+| 5 | Studio | 24 Oct 2026 | Case study | An operations system with e-invoicing for a distributor | Orders, stock and invoices in one place, filed to the tax authority automatically. | "Dashboard UI over a textured backdrop" |
+| 6 | Robotics | 10 Oct 2026 | Concept | Finishing-pass planner | Planning trowel passes across a flat wall, in simulation. | "Concept: pass plan over a wall elevation" |
+
+All the dates above are placeholder dates.
+
+--- | --- | --- | --- | --- |
+| 1 | Mohamed Mourad | Founder | Labs, Studio, Robotics | "Portrait, 3:4, side-lit on a dark ground" |
+| 2 | Name Surname | Role | Studio | same |
+| 3 | Name Surname | Role | Labs | same |
+| 4 | Name Surname | Role | Robotics | same |
+
+Only the founder's name is real. The other rows say literally "Name Surname" and "Role". **Never invent people.**
+
+---
+
+## 3. Shared machinery: the engraving pipeline
+
+The News plates share one idea. **Every image in News is engraved in the bars of light at rest, and develops into the real image when it is attended to** (hover, focus or tap).
+
+- **Why:** screenshots, renders and photos from three arms would never match. Engraved, they all read as one material, the same material as the name and the works. "The work is the only light" carries through the whole page.
+- **Build-time engraving:**
+  - A script `scripts/engrave/engrave.mjs` turns each source image into a tone mask.
+  - It runs that mask through `@mourad/render`'s lines pass (ground variant, weight mode, the page's bar period, the same settings as the works stills), and writes still images at 1× and 2× in AVIF and WebP, next to the original.
+  - Reuse `scripts/works/stills.mjs`'s harness. No runtime WebGL is needed for this.
+- **Develop on attention:**
+  - On hover (fine pointers) or keyboard focus, the real image fades in over the engraving: opacity only, 400 ms in and 240 ms out on `--ease-out`. Light changes; nothing moves or scales.
+  - On touch, the first tap develops the image and the link sits on the title.
+  - Under reduced motion or Stop motion the swap is instant.
+- **Test it** with an image that exists today, such as a capture of the built hero. In preview, plates are `PlaceholderPlate`s and have nothing to develop, and that is fine.
+
+---
+
+## 4. The sections
+
+### 4.1 Section 01: News (get creative here)
+
+**Header:**
+- Title: "What's *new*" (placeholder).
+- Line: "The latest from Labs, Studio and Robotics."
+- **Arm filter**, right-aligned: four toggle buttons in Geist Mono 0.8125rem: All, Labs, Studio, Robotics.
+  - Each arm button has its 6 px dot.
+  - `aria-pressed` marks the active button.
+  - Each is at least 44 px tall.
+  - Filtering is client-side, with a short opacity crossfade. Without JavaScript, everything shows.
+
+**Build two variants of the content. The founder picks one at the stop point.** In preview only, `?news=table` and `?news=index` switch between them. The default is the light table.
+
+#### Variant A: "The light table" (default)
+
+The work laid out on a light table, with a dated ruler above it.
+
+- **The ruler** runs across the full measure:
+  - A hairline with month ticks for the months the shown items span. Month labels are Geist Mono 0.75rem Soft Ink.
+  - Each item is a short tick topped by its arm's dot, at its exact date.
+  - When an item is attended, its tick brightens to Warm Paper Ink and a hairline drops from the tick to its plate's top edge. The drop is computed from the laid-out positions and must meet the plate (section 5, check 2).
+- **The plates,** at ≥ 1024 px (6 items):
+
+  | Row | Item | Columns | Ratio |
+  | --- | --- | --- | --- |
+  | 1 | Newest | 1–7 | 4:3 |
+  | 1 | Next two, stacked | 8–12 | 16:10 each |
+  | 2 | Three more | 4 each | 4:3 |
+
+- **Under each plate:**
+  - One line in Geist Mono 0.8125rem: arm dot, arm name, kind and date, in Soft Ink.
+  - The title, in Instrument Serif. 2.25rem on the newest item, 1.5rem elsewhere.
+  - One line in Geist 1rem Soft Ink, at most 2 lines.
+- **Each item is one link** (title and plate), to the item on its arm site (↗).
+- **At 700–1023 px:** two columns. The newest item spans both.
+- **Below 700 px:**
+  - The ruler is replaced by month headers in mono.
+  - Plates are full width at 4:3, with the newest first.
+  - The filter stays above, in one row (it fits in 342 px).
+- **After the grid:** a text link "See all work →". It points to the arm sites until a `/news` page exists; the founder decides.
+
+#### Variant B: "The index"
+
+A typographic list with one projection plate (Locomotive's hover-reveal, kept still).
+
+- **Rows** fill columns 1–8, separated by hairline rules:
+  - date, in mono
+  - arm dot and arm name
+  - the title, in Instrument Serif 2rem
+  - the kind, in mono
+  - ↗
+- **Columns 9–12** hold one sticky 4:3 plate showing the engraved image of the attended row (the newest at rest).
+  - Changing rows crossfades the image. The plate itself never moves or follows the cursor.
+  - The develop rule applies to the plate.
+- **Below 700 px:** each row carries a 16:9 engraved thumbnail above its text, and there is no sticky plate.
+
+### 4.2 Section 02: How we work (an illustration, not a flowchart)
+
+**Header:**
+- Title: "How we *work*".
+- Line: "One team, three arms, and what moves between them." (placeholder)
+
+**The illustration.** One isometric scene across the full measure, about 16:7 at ≥ 1024 px, drawn with `hairline-create` in Lamp Paper hairlines on Wall Black. `diagram-design` governs the information layer: labels, hierarchy and the taste gate.
+
+- **Three platforms,** isometric slabs, set as a triangle: Labs at the back centre, Studio front-left, Robotics front-right. Each holds its arm's object, echoing its card's works:
+  - **Labs:** a bench with a development board.
+  - **Studio:** a glass panel of interface cards.
+  - **Robotics:** the finishing robot at a wall panel, with the **Concept** tag on this platform.
+- **What moves between them:**
+  - **Labs → Studio and Labs → Robotics:** two conveyors (Hairline's conveyor form) carrying small blocks, the tools and ideas. The blocks are the only Labs Blue in the scene.
+  - **Studio → Labs:** a single return line carrying small coral pulses, the funding.
+  - Each path starts and ends on a platform's edge port. The figure exports its ports, and the labels and tests use them.
+- **Labels** are HTML positioned from the exported ports, each on one line:
+  - Each platform's name in Instrument Serif 2rem, with one role line in Soft Ink: "Labs explores in the open", "Studio builds for clients", "Robotics brings it to building sites (concept)".
+  - "Tools and ideas" on the conveyors and "Funding" on the return line, in Geist Mono 0.8125rem.
+- **Motion:**
+  - At rest, a still with blocks part-way along the belts.
+  - The first time the scene is in view, one cycle plays over about 4 s: blocks travel to Studio and Robotics, and a coral pulse returns to Labs. Then it settles. It never loops.
+  - Hovering or focusing a platform lights that arm's paths (light only).
+  - Stop motion and reduced motion show the still.
+  - The Hairline runtime loads after interaction-idle. Measure it: the 200 KB budget before WebGL must still hold.
+- **Accessibility:** the scene is `aria-hidden`. A short list states the relations:
+  - "Labs explores in the open and passes tools and ideas to Studio and Robotics."
+  - "Studio builds for clients and funds Labs."
+  - "Robotics is concept work on finishing building interiors."
+
+  The platforms are focusable only if hover-lighting is kept. If so, each is a button that announces its relations.
+- **Below 700 px:** a separate vertical composition, not a scaled-down copy:
+  - Labs on top.
+  - The two conveyors run down to Studio and Robotics, side by side at half width.
+  - The return line runs up the left edge.
+  - Labels stay at least 12 px.
+
+### 4.3 Section 03: A line from the founder
+
+One sentence of vision, given the whole stage. It closes the page before the footer (Anthropic's sans-claim-into-serif register, at Locomotive's scale).
+
+- **Layout:**
+  - The sentence spans columns 1–11 at ≥ 1024 px, set in Instrument Serif 400, `clamp(2.5rem, 1.2rem + 4.4vw, 5.5rem)`, line-height 1.02, tracking -0.02em, `text-wrap: balance`, Warm Paper Ink.
+  - It has one italic word.
+  - At most 2 lines at 1440 px and at most 5 at 390 px. If the copy runs longer, shorten the copy, never the type.
+- **Signature,** 40 px under it and aligned to the sentence's left edge:
+  - "Mohamed Mourad" in Geist Mono 0.8125rem Warm Paper Ink
+  - "Founder, Cairo" in Soft Ink
+  - the Cairo clock (the existing component)
+- **The light:** this section's band is taller than the others (192 px at ≥ 1024 px, 128 px below), so the light falls onto the sentence as it falls onto the name in the hero. The page's last words before the footer are lit the same way as its first.
+- **No quote marks, no box, no portrait.**
+- **Motion:** the section reveal only (`10` section 5). No per-word or per-letter animation.
+- **Semantics:** a `figure` holding a `blockquote` and a `figcaption` for the signature. The section's `h2`, "A note from the founder", is visually hidden.
+- **Copy:** placeholder until the founder writes or picks it. Build with option 1, and show all three to him at the stop point:
+  1. "We build the tools, the products and, one day, the *machines*."
+  2. "Explore in the open, build for others, and keep the hardest problem for *ourselves*."
+  3. "Good work should be finished before anyone has to *ask*."
+
+---
+
+## 5. Illustration, diagram and chart checks (all must pass)
+
+These apply to the How we work illustration, News's ruler and drop lines, and any future diagram or chart.
+
+**Geometry**
+1. **Computed, never typed.** Coordinates come from data, exported figure ports or measured layout. A hand-typed endpoint is a failure.
+2. **Every path meets its ends.** Each conveyor, line and drop-line starts and ends on its element's boundary or port, within 0.5 px. A Playwright test checks this at 1440, 1024 and 390.
+
+**Nodes, labels and lines**
+3. **Nodes are shapes.** A node is a platform, plate or figure. A dot can mark a node; it cannot be one.
+4. **Labels are single-line and consistent.** Each label is on one line, on a consistent side, with consistent alignment.
+5. **Weights form a hierarchy.** Lines are at least 1 px at 1×, and any arrowhead is at least 8 px across. Labels never outweigh the drawing by more than one type step.
+
+**Composition**
+6. **Balanced in the measure.** No empty half.
+7. **The site's language.** Lamp Paper on Wall Black or Shell Black, Geist Mono labels and Instrument Serif names. An accent appears only where it means its arm. The skills' default skins (light paper, rust, DM Sans) never show.
+8. **Phone designed, not shrunk.**
+
+**Accessibility and evidence**
+9. **Accessible.** The drawing is `aria-hidden`, and the same information exists as text.
+10. **Evidence.** The review log holds 2× crops at 1440 and 390 and the `diagram-design` taste-gate verdict.
+
+---
+
+## 6. Footer
+
+Unchanged (`11`).
+
+---
+
+## 7. The shelf test (a review gate before the founder sees anything)
+
+For each section, place a 1440 px capture beside the named inspo screenshots in one image, saved to `docs/design/mourad-com/screens/v2/`:
+
+| Section | Compare with |
+| --- | --- |
+| News, variant A | `04b-basement-clients.jpg`, `14-cursor-hero.jpg`, `13-physical-intelligence-home.jpg` |
+| News, variant B | `15-locomotive-hero.jpg`, `13-physical-intelligence-home.jpg` |
+| How we work | `18-ink-and-switch-hero.jpg`, `09-teenage-engineering-hero.jpg`, `05-activetheory-hero.jpg` |
+| A line from the founder | `07-anthropic-hero.jpg`, `15-locomotive-hero.jpg`, `16-immersive-garden-hero.jpg` |
+
+**The question:** would this section look out of place on that site?
+- If yes, it is not done: name what is weaker (type, spacing, density, material, finish), fix it and capture again.
+- Record each verdict in `review-home-v2.md`.
+
+Lighthouse, contrast and keyboard checks still run. They prove compliance, not quality.
+
+---
+
+## 8. /about (changes)
+
+`/about` must not repeat the home page. In order:
+
+1. **Opening statement** (unchanged).
+2. **What we believe:** an editorial list.
+   - one principle per row, separated by hairline rules
+   - the mono index in columns 1–2
+   - the claim in Instrument Serif 2.25rem, columns 3–8
+   - the sentence in Soft Ink, columns 9–12
+3. **Founder note:** the long version (placeholder). Signature block in columns 1–3, the note in columns 5–12.
+4. **Where we work:** unchanged.
+
+The old diagram and the arm-links sentence are removed. How we work lives on the home page only. The founder note on `/about` is the long version; it must not open with the same sentence as the home page's line.
+
+---
+
+## 9. Motion summary
+
+Light changes; objects don't move.
+
+**New motion:**
+- the develop crossfades
+- the filter crossfade
+- the ruler's tick and drop-line
+- How we work's single cycle and hover lighting
+- section reveals as in `10` section 5
+
+**Everything:**
+- has a reduced-motion still
+- joins Stop motion
+- pauses off screen
+
+**Nothing loops on a resting page.**
