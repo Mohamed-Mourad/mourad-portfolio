@@ -78,7 +78,7 @@ Commit the skills on their own. If a repository is missing or differs from what 
 | --- | --- | --- | --- |
 | `diagram-design` | `github.com/cathrynlavery/diagram-design` (folder `skills/diagram-design`) | `.claude/skills/diagram-design` | The **information layer** of How we work (labels, hierarchy, layout) and its taste gate. Any future diagram |
 | `hairline-create`, `hairline-adopt` | `github.com/lucasmarkes/hairline` (runtime package `@lucasmarkes/hairline`) | `.claude/skills/hairline-create`, `.claude/skills/hairline-adopt` | The **How we work scene**: platforms, conveyors, the return line and the arm objects. Use `hairline-adopt` to rebuild objects from the works scenes' shapes |
-| `hairline-ui`, `hairline-charts` | `github.com/Sma-Das/skills` (only these two; **not** `hairline-stack` or `hairline-motion`) | `.claude/skills/hairline-ui`, `.claude/skills/hairline-charts` | News's **dated ruler**, and any data chart later. Take the design and construction rules, not the Go plus Svelte stack |
+| `hairline-ui`, `hairline-charts` | `github.com/Sma-Das/skills` (only these two; **not** `hairline-stack` or `hairline-motion`) | `.claude/skills/hairline-ui`, `.claude/skills/hairline-charts` | Any data chart. (News's ruler is built; see spec 16, section 4.1.) Take the design and construction rules, not the Go plus Svelte stack |
 
 **How they fit this repo:**
 - **`diagram-design`:** run its onboarding once against `DESIGN.md`:
@@ -150,7 +150,7 @@ Build in the real app, so what he reviews is what ships once real content replac
 ## 4. Illustration, diagram and chart checks (a hard gate)
 
 Spec 16, section 5 has ten checks. Everything drawn must pass all ten. Two are automated:
-- **A Playwright test** checks that every conveyor, return line and News drop-line ends within 0.5 px of its port or element boundary, at 1440, 1024 and 390. The test fails the build on a miss.
+- **A Playwright test** checks that every conveyor and return line ends within 0.5 px of its port or element boundary, at 1440, 1024 and 390. The test fails the build on a miss.
 - **A Playwright test** saves 2× crops of How we work and the News ruler at 1440 and 390 into `docs/design/mourad-com/screens/v2/`.
 
 **Explicitly not allowed** (these are the v1 failures):

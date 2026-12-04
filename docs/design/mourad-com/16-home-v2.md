@@ -110,7 +110,7 @@ The Labs items are the founder's own projects. Whether they move under Labs is *
 | 2 | Studio | 20 Nov 2026 | Case study | An ordering and loyalty platform for a regional F&B group | One system for ordering, loyalty and branch operations, replacing three vendors. | "Product UI over a photographic backdrop" |
 | 3 | Robotics | 14 Nov 2026 | Concept | Wall scan, first test | Scanning a gypsum test panel and comparing it with its drawing. | "Concept: point cloud of a wall panel" |
 | 4 | Labs | 2 Nov 2026 | Open source | leakproof | Purged and embargoed walk-forward splits, a write-once test ledger and an audit suite, for trading research. | "Code or chart, real" |
-| 5 | Studio | 24 Oct 2026 | Case study | An operations system with e-invoicing for a distributor | Orders, stock and invoices in one place, filed to the tax authority automatically. | "Dashboard UI over a textured backdrop" |
+| 5 | Studio | 24 Oct 2026 | Case study | An operations and invoicing system for a distributor | Orders, stock and invoices in one place, filed to the tax authority automatically. | "Dashboard UI over a textured backdrop" |
 | 6 | Robotics | 10 Oct 2026 | Concept | Finishing-pass planner | Planning trowel passes across a flat wall, in simulation. | "Concept: pass plan over a wall elevation" |
 
 All the dates above are placeholder dates.
@@ -161,10 +161,13 @@ The News plates share one idea. **Every image in News is engraved in the bars of
 
 The work laid out on a light table, with a dated ruler above it.
 
-- **The ruler** runs across the full measure:
-  - A hairline with month ticks for the months the shown items span. Month labels are Geist Mono 0.75rem Soft Ink.
-  - Each item is a short tick topped by its arm's dot, at its exact date.
-  - When an item is attended, its tick brightens to Warm Paper Ink and a hairline drops from the tick to its plate's top edge. The drop is computed from the laid-out positions and must meet the plate (section 5, check 2).
+- **The ruler** runs across the full measure and reads like the table: **now at the left, back in time to the right** (built 4 Dec 2026; a left-to-right time axis fought the newest-first plates).
+  - "Now" (the build date) is at the left end. Month boundaries are short ticks below a hairline axis.
+  - Each month is named, in Geist Mono 0.75rem Soft Ink, at the right of its own stretch, and only where the stretch is at least 8% of the width. The oldest month carries the year.
+  - Each item is a 16 px stem topped by its arm's dot, at its exact date.
+  - When an item is attended, its stem turns Warm Paper Ink and its date ("20 Nov") appears above the dot. **There is no drop-line.** Built and judged, a line from the tick to the plate would cross the first row's plates to reach the second.
+  - With an arm filter on, the other arms' stems stay on the ruler at 25% opacity, so time stays to scale.
+  - On phones the ruler stays: it fits in 342 px.
 - **The plates,** at ≥ 1024 px (6 items):
 
   | Row | Item | Columns | Ratio |
@@ -180,10 +183,12 @@ The work laid out on a light table, with a dated ruler above it.
 - **Each item is one link** (title and plate), to the item on its arm site (↗).
 - **At 700–1023 px:** two columns. The newest item spans both.
 - **Below 700 px:**
-  - The ruler is replaced by month headers in mono.
-  - Plates are full width at 4:3, with the newest first.
+  - The newest item is full width: a 4:3 plate, then its text, with up to 3 lines of summary.
+  - The rest become a **compact list**: a hairline rule above each, a 104 px square plate beside the arm, the date and the title in Instrument Serif 1.25rem. There is no summary and no plate brief, so six items stay under one and a half screens.
   - The filter stays above, in one row (it fits in 342 px).
-- **After the grid:** a text link "See all work →". It points to the arm sites until a `/news` page exists; the founder decides.
+- **After the grid:** a text link "See all work →", **not built yet**. It needs a destination: the arm sites, or a `/news` page. The founder decides.
+- **The filter** shows each arm's count as a superscript (basement's nav counts). An arm with no items has no button. The chosen arm is Warm Paper Ink with a 1 px Lamp Paper line under it.
+- **Feature height:** the newest item's plate fills whatever height its two side neighbours leave, so both columns end on the same line.
 
 #### Variant B: "The index"
 
@@ -262,11 +267,11 @@ One sentence of vision, given the whole stage. It closes the page before the foo
 
 ## 5. Illustration, diagram and chart checks (all must pass)
 
-These apply to the How we work illustration, News's ruler and drop lines, and any future diagram or chart.
+These apply to the How we work illustration, News's ruler, and any future diagram or chart.
 
 **Geometry**
 1. **Computed, never typed.** Coordinates come from data, exported figure ports or measured layout. A hand-typed endpoint is a failure.
-2. **Every path meets its ends.** Each conveyor, line and drop-line starts and ends on its element's boundary or port, within 0.5 px. A Playwright test checks this at 1440, 1024 and 390.
+2. **Every path meets its ends.** Each conveyor and line starts and ends on its element's boundary or port, within 0.5 px. A Playwright test checks this at 1440, 1024 and 390.
 
 **Nodes, labels and lines**
 3. **Nodes are shapes.** A node is a platform, plate or figure. A dot can mark a node; it cannot be one.
@@ -333,7 +338,7 @@ Light changes; objects don't move.
 **New motion:**
 - the develop crossfades
 - the filter crossfade
-- the ruler's tick and drop-line
+- the ruler's stem and date lighting up
 - How we work's single cycle and hover lighting
 - section reveals as in `10` section 5
 
