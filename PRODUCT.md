@@ -2,7 +2,9 @@
 
 <!-- impeccable:product-schema 1 -->
 
-Sources: `docs/plans/00-overview.md`, `docs/plans/01-mourad.com.md`, `CLAUDE.md`, and the founder's answers on 22 Nov 2026. Scope of this record: **mourad.com**, the parent site. The arm sites (Labs, Studio, Robotics) get their own records when they are built.
+Sources: `docs/plans/00-overview.md`, `docs/plans/01-mourad.com.md`, `CLAUDE.md`, and the founder's answers on 22 Nov 2026. Scope of this record: **mourad.com**, the parent site. The arm sites (Labs, Studio) get their own records when they are built.
+
+**Decision, 4 Dec 2026 (founder): Robotics is part of Labs.** Labs already does hardware, and the first robotics project starts in months. Mourad has two arms; `robotics.mourad.com` stays reserved. The hero headline is "Software for clients. Experiments in the *open*."
 
 ## Platform
 
@@ -24,27 +26,26 @@ Senior hires, partners, large clients and investors who heard the name "Mourad" 
 
 ## Product Purpose
 
-mourad.com is the front door of Mourad, a parent company with three arms: Labs, Studio and Robotics. Its one job is to make a visitor think "these people are serious" and route them to an arm.
+mourad.com is the front door of Mourad, a parent company with two arms: Labs and Studio. Its one job is to make a visitor think "these people are serious" and route them to an arm.
 
-- **Primary action:** click into Labs, Studio or Robotics.
+- **Primary action:** click into Labs or Studio.
 - **Secondary action:** email or book a call. Careers comes later.
 - **Success measure:** the share of visitors who click through to an arm, plus contact requests per month.
-- Within 10 seconds a visitor should understand that Mourad is one senior team with three arms.
+- Within 10 seconds a visitor should understand that Mourad is one senior team with two arms: software for clients, experiments in the open.
 
 ## Positioning
 
-One senior team with three arms. Labs explorations feed Studio and Robotics; Studio revenue funds Labs. Based in Cairo. No headcount is stated publicly. (Confirmed by the founder, 22 Nov 2026.)
+One senior team with two arms. Labs explorations feed Studio; Studio revenue funds Labs. Robotics is Labs work (since 4 Dec 2026). Based in Cairo. No headcount is stated publicly. (Confirmed by the founder, 22 Nov 2026.)
 
 ## Operating Context
 
-- Four sites share one brand, one design system and one codebase: mourad.com, labs.mourad.com, studio.mourad.com, robotics.mourad.com. The arm sites are separate origins (subdomains).
+- Three sites share one brand, one design system and one codebase: mourad.com, labs.mourad.com, studio.mourad.com (robotics.mourad.com is reserved). The arm sites are separate origins (subdomains).
 - mourad.com is the only page that has to impress every audience. Each arm site serves one audience.
 - What each arm is:
-  - **Labs:** open-source work, design and product explorations, hardware experiments.
+  - **Labs:** open-source work, design and product explorations, hardware and robotics experiments. Its robotics work is construction robotics for interior finishing, after the building skeleton is complete. Pre-product.
   - **Studio:** client work.
-  - **Robotics:** construction robotics for interior finishing, after the building skeleton is complete. Pre-product.
 - Sitemap for mourad.com: `/` (does almost all the work), `/about`, `/careers` (hidden until there is a real opening), `/contact`, `/privacy`, 404.
-- Build order: Studio and mourad.com first; Labs and Robotics follow once they have real content.
+- Build order: Studio and mourad.com first; Labs follows once it has real content.
 
 ## Capabilities and Constraints
 
@@ -52,10 +53,10 @@ One senior team with three arms. Labs explorations feed Studio and Robotics; Stu
 - A section stays hidden until it has real content behind it.
 - Client names, logos and screenshots need written permission. NDA work can't be shown, even anonymized, unless the client agrees.
 - **The creatures were tried and archived** (26 Nov 2026, founder): a creature per card as a metaphor for its arm was too indirect to pass the 10-second test. The cards now show each arm's work instead (`docs/design/mourad-com/09-the-works.md`).
-- Robotics shows concepts clearly labeled as concepts. No specs or performance claims until a prototype has been measured.
+- Robotics work (in Labs) shows concepts clearly labeled as concepts. No specs or performance claims until a prototype has been measured.
 - Performance budget: LCP under 2.0 s on a mid-range phone over 4G; under 200 KB of JS before WebGL. First paint is static HTML and CSS with a still of the hero; WebGL enhances after. No loading screen longer than 1.5 s.
 - Fonts are self-hosted. No Google Fonts CDN at runtime. Each app loads only the fonts it uses.
-- CTA labels are a verb plus an object in 2 to 4 words, never "Learn more" or "Click here". Arm cards: each card's accessible name begins with its subdomain and "Enter Labs" (or Studio, Robotics); on screen the card shows the arm name and the subdomain with ↗ (founder's revision, 22 Nov 2026). Nav button: "Contact". Footer CTA: "Get in touch".
+- CTA labels are a verb plus an object in 2 to 4 words, never "Learn more" or "Click here". Arm cards: each card's accessible name begins with its subdomain and "Enter Labs" (or Studio); on screen the card shows the arm name and the subdomain with ↗ (founder's revision, 22 Nov 2026). Nav button: "Contact". Footer CTA: "Get in touch".
 - The nav "Contact" pill links to `/contact`. That page is not built yet. (Founder's decision, 22 Nov 2026.)
 - Arrows in links are typed characters: → internal, ↗ external. No emoji anywhere.
 
@@ -72,7 +73,7 @@ One senior team with three arms. Labs explorations feed Studio and Robotics; Stu
 
 ## Brand Commitments
 
-- Name: Mourad. Arms: Mourad Labs, Mourad Studio, Mourad Robotics.
+- Name: Mourad. Arms: Mourad Labs, Mourad Studio.
 - One mark: the name "Mourad" set in type. There is no monogram and no arm matrix beside it (founder, 22 Nov 2026; this supersedes the monogram described in `docs/plans/`).
 - The visual direction is pinned by `docs/plans/` and `docs/design/`; skills work inside it and never replace it.
 - The team is described as senior people, with no headcount.

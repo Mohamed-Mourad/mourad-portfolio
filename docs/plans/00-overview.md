@@ -1,5 +1,7 @@
 # Mourad websites: four site plans
 
+> **Decision, 4 Dec 2026 (founder): Robotics is part of Labs.** Labs already does hardware, and the first robotics project starts in months. Mourad has two arms, Labs and Studio; `robotics.mourad.com` stays reserved. Where this file says three arms or Robotics, read Labs.
+
 As of 22 Nov 2026. Exported from the "Mourad websites — four site plans" doc.
 
 Four sites, one brand: **mourad.com** proves who we are, then sends each visitor to the arm that fits them. Each arm site does one job and has one primary action. The per-site plans are in the other files in this folder.

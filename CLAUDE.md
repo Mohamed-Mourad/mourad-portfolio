@@ -1,13 +1,13 @@
 # Mourad — websites monorepo
 
-Mourad is a parent company with three arms. This repo will hold all four websites:
+Mourad is a parent company with two arms, Labs and Studio. Robotics became part of Labs on 4 Dec 2026 (founder): Labs already does hardware, and the first robotics project is months away. `robotics.mourad.com` stays reserved for when it needs a site of its own. This repo will hold these websites:
 
 | Site | App folder (planned) | One job |
 | --- | --- | --- |
 | mourad.com | `apps/mourad` | Prove the team is serious and route visitors to an arm |
 | labs.mourad.com | `apps/labs` | Open-source work, design and product explorations, hardware experiments |
 | studio.mourad.com | `apps/studio` | Win client work |
-| robotics.mourad.com | `apps/robotics` | Construction robotics for interior finishing, after the building skeleton is complete (pre-product) |
+| robotics.mourad.com | `apps/robotics` | Reserved, not built. Robotics is part of Labs for now (founder, 4 Dec 2026) |
 
 ## Read before designing or building
 

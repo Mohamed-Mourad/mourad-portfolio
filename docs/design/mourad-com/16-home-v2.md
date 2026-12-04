@@ -1,5 +1,7 @@
 # 16 · Home v2: News, How we work, A line from the founder
 
+> **Decision, 4 Dec 2026 (founder): Robotics is part of Labs.** Labs already does hardware, and the first robotics project starts in months. Mourad has two arms, Labs and Studio; `robotics.mourad.com` stays reserved. Where this file says three arms or Robotics, read Labs.
+
 Status: **founder-directed rewrite, 4 Dec 2026.** It replaces the 3 Dec "chapters" draft of this file.
 - **Supersedes:** `10-home-below-the-cards.md` sections 1–4 and `12-about.md` sections 2–4.
 - **Unchanged:** the hero, the three arm cards and the works (`04`, `09`), and the footer (`11`).
@@ -209,6 +211,8 @@ Placeholder content puts the feature tile second, so it lands in the tall cell a
 - **The filter** shows each arm's count as a superscript (basement's nav counts). An arm with no items has no button. The chosen arm is Warm Paper Ink with a 1 px Lamp Paper line under it.
 
 ### 4.2 Section 02: How we work (built 4 Dec 2026)
+
+> **Superseded the same day:** the figure is now the cutaway drawing of the two rooms. As built: `17-how-we-work-image.md`, "As built". The commission steps below are unchanged.
 
 **Header:** "How we *work*", with the line "One team, three arms, and what moves between them." (placeholder).
 

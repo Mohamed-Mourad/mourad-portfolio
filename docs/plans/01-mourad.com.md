@@ -1,11 +1,13 @@
 # mourad.com
 
+> **Decision, 4 Dec 2026 (founder): Robotics is part of Labs.** Labs already does hardware, and the first robotics project starts in months. Mourad has two arms, Labs and Studio; `robotics.mourad.com` stays reserved. Where this file says three arms or Robotics, read Labs.
+
 mourad.com is the front door. Within 10 seconds a visitor should understand that Mourad is one senior team with three arms, and click into the one that fits them.
 
 ## Audience and goal
 
 - **Who:** senior hires, partners, large clients and investors who heard the name and want to know whether Mourad is real.
-- **Primary action:** click into Labs, Studio or Robotics.
+- **Primary action:** click into Labs or Studio.
 - **Secondary action:** email or book a call. Careers comes later.
 - **Measure:** the share of visitors who click through to an arm, plus contact requests per month.
 
@@ -22,14 +24,14 @@ Later: `/writing` for essays, `/press` for a press kit, and Arabic.
 
 1. **Hero: the backlit monogram.** The Mourad mark as a 3D object, lit from behind like Vercel's triangle, over vertical light striations like FluxEdit's background.
    - Headline in the editorial serif with one italic word, a one-line mono subline and no CTA button. The three cards below are the CTA.
-   - The navigation is written as a sentence ("Labs, Studio, Robotics, About"), with a small Contact pill at the right.
+   - The navigation is written as a sentence ("Labs, Studio, About"), with a small Contact pill at the right.
    - A small "● Cairo 00:15" live local clock at top right gives a basement-style live detail that is always true.
-2. **The three arm cards.** Three cards peek up from the bottom edge of the hero, following FluxEdit's layout.
+2. **The two arm cards.** Two cards peek up from the bottom edge of the hero, following FluxEdit's layout.
    - Each card is a type-led door: the arm's name, one line on what it does, and its subdomain, with the whole card as one link.
    - Each card shows its arm's work, built by the lines of light that fall from the MOURAD letters, in the same engraved striation language ("the works"): a circuit board whose traces route themselves and whose parts seat into place for **Labs**; interface panels snapping into a layout and an abstract workflow running node to node for **Studio**; an interior-finishing robot working a wall from rough to finished for **Robotics**, labelled **Concept**. Each builds once, the first time its card is in view, within 5 s, then holds still; it answers the pointer on hover.
    - On hover, a contribution-grid border ripples around the card in its accent, and the work answers the cursor (a part lights and is labelled; the interface responds; the robot turns to the spot and plans its arm there). Nothing lifts or fills. The card stays one link, and nothing in it is focusable.
    - Specs: `docs/design/mourad-com/04-hero-revision.md` (cards, grid) and `docs/design/mourad-com/09-the-works.md` (the works, pending the founder's 10-second cold test). The creatures that were here before (an octopus, a butterfly and a robot spider) were archived on 26 Nov 2026: `archive/creatures/README.md`.
-3. **News (01).** The latest work from all three arms, as an index (the founder's choice, 4 Dec 2026): a dated ruler reading from "Now", then a list of projects at the left. Pointing at or focusing a project fills the right side with a bento of its screenshots and a feature written out. Images are engraved in the bars of light and develop into the real image as their bento comes up. There is an arm filter (All, Labs, Studio, Robotics).
+3. **News (01).** The latest work from both arms, as an index (the founder's choice, 4 Dec 2026): a dated ruler reading from "Now", then a list of projects at the left. Pointing at or focusing a project fills the right side with a bento of its screenshots and a feature written out. Images are engraved in the bars of light and develop into the real image as their bento comes up. There is an arm filter (All, Labs, Studio, Robotics).
 4. **How we work (02).** A wordless isometric figure drawn with Hairline, on a plate beside a key that names the arms and what passes between them (tools and ideas from Labs, revenue from Studio). The two are linked both ways. Three concepts are built for the founder to choose from: the relay, the platforms and the workshop. Then how a Studio commission works, as four steps on one rail (`diagram-design`): brief, proposal, build, launch.
 5. **A line from the founder (03).** One sentence of vision at display size, signed "Mohamed Mourad, Founder, Cairo" with the live clock. A taller band of light falls onto it, so the page's last words before the footer are lit like its first. The team section was considered and dropped (4 Dec 2026).
 6. **Footer.** Contact email, careers link and city, with a giant MOURAD wordmark running edge to edge (Bedrock style).
@@ -46,14 +48,16 @@ Every page with its sections in order. Fonts and icons follow the overview (Inst
 
 | Page | Sections, in order | Primary CTA | Secondary CTA |
 | --- | --- | --- | --- |
-| `/` Home | Hero (wordmark, headline, mono subline) → Three arm cards → News → How we work → A line from the founder → Footer | Arm cards: "Enter Labs", "Enter Studio", "Enter Robotics" | "Get in touch" |
+| `/` Home | Hero (wordmark, headline, mono subline) → Two arm cards → News → How we work → A line from the founder → Footer | Arm cards: "Enter Labs", "Enter Studio" | "Get in touch" |
 | `/about` | Opening statement → What we believe (editorial list) → Founder note, long version → Where we work (Cairo) → Footer | "Start a project" (to Studio) | "See open roles" (once roles exist) |
 | `/careers` | Intro: how we hire → Open roles grouped by arm (or a short note when there are none) → How we work → Hiring steps → Footer | "Apply for this role" | "Introduce yourself" |
-| `/contact` | "I want to…" chooser (work with Studio, talk about Labs, partner on Robotics, something else) → Short form for the chosen route → Direct email and city → Footer | "Send message" | "Book a call" (Studio route only) |
+| `/contact` | "I want to…" chooser (work with Studio, talk about Labs, something else) → Short form for the chosen route → Direct email and city → Footer | "Send message" | "Book a call" (Studio route only) |
 | `/privacy` | Plain-language summary → What we collect (cookieless analytics, form submissions) → Contact for data requests | None | "Get in touch" |
 | 404 | Monogram → "This page isn't built yet" line → Links to the three arms | "Back to home" | Arm links |
 
 ## Headline drafts
+
+**Chosen, 4 Dec 2026:** "Software for clients. Experiments in the *open*." It replaces "One team. Three ways to *build*." (29 Nov 2026).
 
 - "One team. Three ways to *build*."
 - "We build software, products, and the machines that *finish* buildings."

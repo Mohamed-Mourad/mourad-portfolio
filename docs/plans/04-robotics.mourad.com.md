@@ -1,5 +1,7 @@
 # robotics.mourad.com
 
+> **Paused, 4 Dec 2026 (founder).** Robotics is part of Labs until its first project needs a site of its own. Nothing in this plan is built; `robotics.mourad.com` stays reserved. Its robotics work is shown on labs.mourad.com, as concepts, labelled.
+
 Robotics is pre-product, so the site has to make a vision credible and recruit what the project needs next: pilot sites, engineers and funding. Honesty is the brand here. Concepts are labeled as concepts, and progress is dated.
 
 ## Audience and goal

@@ -1,6 +1,6 @@
 ---
 name: Mourad
-description: The name "Mourad" cut through a near-black wall as striated light, three type-led doors standing in the light that falls from it, each showing its arm's work drawn in that light, and the page closing on the name again, edge to edge.
+description: The name "Mourad" cut through a near-black wall as striated light, two type-led doors standing in the light that falls from it, each showing its arm's work drawn in that light, and the page closing on the name again, edge to edge.
 colors:
   bg-0: "#0c0c0d"
   bg-1: "#121212"
@@ -226,6 +226,9 @@ components:
     textColor: "{colors.ink-soft}"
     padding: "6px 10px"
 ---
+
+> **Decision, 4 Dec 2026 (founder): Robotics is part of Labs.** Labs already does hardware, and the first robotics project starts in months. Mourad has two arms, Labs and Studio; `robotics.mourad.com` stays reserved. The hero has two doors, Labs and Studio; Robotics notes below describe the retired third card.
+
 
 # Design System: Mourad
 
