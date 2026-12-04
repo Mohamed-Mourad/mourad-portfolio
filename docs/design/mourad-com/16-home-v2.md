@@ -208,42 +208,53 @@ Placeholder content puts the feature tile second, so it lands in the tall cell a
 - **"See all work →"** is **not built yet**. It needs a destination, the arm sites or a `/news` page, and the founder decides.
 - **The filter** shows each arm's count as a superscript (basement's nav counts). An arm with no items has no button. The chosen arm is Warm Paper Ink with a 1 px Lamp Paper line under it.
 
-### 4.2 Section 02: How we work (an illustration, not a flowchart)
+### 4.2 Section 02: How we work (built 4 Dec 2026)
 
-**Header:**
-- Title: "How we *work*".
-- Line: "One team, three arms, and what moves between them." (placeholder)
+**Header:** "How we *work*", with the line "One team, three arms, and what moves between them." (placeholder).
 
-**The illustration.** One isometric scene across the full measure, about 16:7 at ≥ 1024 px, drawn with `hairline-create` in Lamp Paper hairlines on Wall Black. `diagram-design` governs the information layer: labels, hierarchy and the taste gate.
-
-- **Three platforms,** isometric slabs, set as a triangle: Labs at the back centre, Studio front-left, Robotics front-right. Each holds its arm's object, echoing its card's works:
-  - **Labs:** a bench with a development board.
-  - **Studio:** a glass panel of interface cards.
-  - **Robotics:** the finishing robot at a wall panel, with the **Concept** tag on this platform.
-- **What moves between them:**
-  - **Labs → Studio and Labs → Robotics:** two conveyors (Hairline's conveyor form) carrying small blocks, the tools and ideas. The blocks are the only Labs Blue in the scene.
-  - **Studio → Labs:** a single return line carrying small coral pulses, the funding.
-  - Each path starts and ends on a platform's edge port. The figure exports its ports, and the labels and tests use them.
-- **Labels** are HTML positioned from the exported ports, each on one line:
-  - Each platform's name in Instrument Serif 2rem, with one role line in Soft Ink: "Labs explores in the open", "Studio builds for clients", "Robotics brings it to building sites (concept)".
-  - "Tools and ideas" on the conveyors and "Funding" on the return line, in Geist Mono 0.8125rem.
+**The figure and its key.**
+- **Layout:** the figure fills columns 1–7, on a plate: a 5:4 box with a 1 px `--rule` frame and its read-out in the top-right corner (Geist Mono 0.75rem Soft Ink), as on Hairline's bench. The key fills columns 9–12.
+- **The figure** is drawn with Hairline (`hairline-create`) and is **wordless and monochrome**, by Hairline's rules 04 and 10:
+  - plates are filled with Wall Black
+  - the one bright stroke is Lamp Paper
+  - everything else is quiet greys
+- **The key** carries the words and the colours. It has one row per arm, in Hairline's tour order (Labs, Studio, Robotics). Each row is a button:
+  - the arm's dot and name in Instrument Serif 2rem (Robotics with its Concept tag)
+  - its role in Geist
+  - what it passes on in Geist Mono ("Tools and ideas → Studio, Robotics", "Revenue → Labs")
+- **Linked both ways:**
+  - pointing at or focusing a key row points the figure at that arm (an unseen pointer at the figure's tour stop)
+  - whatever the figure reads out ("studio", "labs → studio") lights the matching rows: their names turn Warm Paper Ink and their top rules brighten
+- **Three concepts are built; the founder picks one.** In preview builds `?how=relay`, `?how=platforms` or `?how=workshop` switches between them; the default is the relay.
+  - **Relay:** one belt through three stations. The pointer, moved along it, pushes the work near it on towards the next station, falling off with distance; past Studio, a token rides the return rail back to Labs.
+  - **Platforms:** three plinths in a triangle, belts from Labs to Studio and Robotics, and a rail back from Studio. Picking a plinth lifts it, runs its belt and, for Studio, sends the token home.
+  - **Workshop:** one room cut away, three zones on its floor, with markings between them. Picking a zone lifts it; the other two follow a little, later the further they are.
+- **Hairline's checks:** each figure passes the skill's validator and its look (frame, read-out, console, flicker, the answer visible at 240 px). Run `look.mjs` again after any change (`packages/figures/README.md`).
 - **Motion:**
-  - At rest, a still with blocks part-way along the belts.
-  - The first time the scene is in view, one cycle plays over about 4 s: blocks travel to Studio and Robotics, and a coral pulse returns to Labs. Then it settles. It never loops.
-  - Hovering or focusing a platform lights that arm's paths (light only).
-  - Stop motion and reduced motion show the still.
-  - The Hairline runtime loads after interaction-idle. Measure it: the 200 KB budget before WebGL must still hold.
-- **Accessibility:** the scene is `aria-hidden`. A short list states the relations:
-  - "Labs explores in the open and passes tools and ideas to Studio and Robotics."
-  - "Studio builds for clients and funds Labs."
-  - "Robotics is concept work on finishing building interiors."
+  - The module loads when the section is within 600 px of the viewport.
+  - The first time the figure is 60% in view with motion playing, it walks its tour once (Labs, Studio, Robotics, then rest). It never loops.
+  - Stop motion and reduced motion land every spring and tween at once (`setStill`).
+- **Without JavaScript:** the key still states every relation, and the plate stays empty. A pre-rendered rest still for that case is a follow-up.
+- **Layout by width:**
+  - **700–1023 px:** the figure goes full width and the key becomes three columns under it.
+  - **Phones:** one column.
 
-  The platforms are focusable only if hover-lighting is kept. If so, each is a button that announces its relations.
-- **Below 700 px:** a separate vertical composition, not a scaled-down copy:
-  - Labs on top.
-  - The two conveyors run down to Studio and Robotics, side by side at half width.
-  - The return line runs up the left edge.
-  - Labels stay at least 12 px.
+**How a Studio commission works** (`diagram-design`, type Steps).
+- **Layout:** 128 px under the figure. A heading in Instrument Serif 2rem, and the secondary pill "Start a project ↗" at the right.
+- **The steps:** four, on one rail, because the order is the claim:
+  - 01 Brief
+  - 02 Proposal (the focal step)
+  - 03 Build
+  - 04 Launch
+- **Each step:**
+  - its number (mono) and a 1 px guide down to its rail segment
+  - the title in Instrument Serif 1.75rem
+  - one sentence in Soft Ink
+- **The rail:** segments alternate between 5% and 9% ink. The focal segment has Studio Coral rules and a 12% coral tint, and its number and title are lit. No arrows; the rail is the order.
+- **Copy is PLACEHOLDER:** no prices and no durations until the founder sets his terms.
+- **Layout by width:**
+  - **700–1023 px:** two by two.
+  - **Phones:** the rail turns and runs down the left, a segment beside each step.
 
 ### 4.3 Section 03: A line from the founder
 

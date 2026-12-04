@@ -30,11 +30,7 @@ Later: `/writing` for essays, `/press` for a press kit, and Arabic.
    - On hover, a contribution-grid border ripples around the card in its accent, and the work answers the cursor (a part lights and is labelled; the interface responds; the robot turns to the spot and plans its arm there). Nothing lifts or fills. The card stays one link, and nothing in it is focusable.
    - Specs: `docs/design/mourad-com/04-hero-revision.md` (cards, grid) and `docs/design/mourad-com/09-the-works.md` (the works, pending the founder's 10-second cold test). The creatures that were here before (an octopus, a butterfly and a robot spider) were archived on 26 Nov 2026: `archive/creatures/README.md`.
 3. **News (01).** The latest work from all three arms, as an index (the founder's choice, 4 Dec 2026): a dated ruler reading from "Now", then a list of projects at the left. Pointing at or focusing a project fills the right side with a bento of its screenshots and a feature written out. Images are engraved in the bars of light and develop into the real image as their bento comes up. There is an arm filter (All, Labs, Studio, Robotics).
-4. **How we work (02).** An isometric illustration, not a flowchart, drawn with Hairline (`hairline-create`) and laid out with `diagram-design`:
-   - Three platforms: Labs (a bench), Studio (a glass panel of interface cards) and Robotics (the finishing robot, Concept).
-   - Conveyors carry tools and ideas from Labs to Studio and Robotics.
-   - A return line carries funding from Studio to Labs.
-   - One cycle plays on first view, then it settles.
+4. **How we work (02).** A wordless isometric figure drawn with Hairline, on a plate beside a key that names the arms and what passes between them (tools and ideas from Labs, revenue from Studio). The two are linked both ways. Three concepts are built for the founder to choose from: the relay, the platforms and the workshop. Then how a Studio commission works, as four steps on one rail (`diagram-design`): brief, proposal, build, launch.
 5. **A line from the founder (03).** One sentence of vision at display size, signed "Mohamed Mourad, Founder, Cairo" with the live clock. A taller band of light falls onto it, so the page's last words before the footer are lit like its first. The team section was considered and dropped (4 Dec 2026).
 6. **Footer.** Contact email, careers link and city, with a giant MOURAD wordmark running edge to edge (Bedrock style).
 

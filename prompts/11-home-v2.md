@@ -133,7 +133,7 @@ Build in the real app, so what he reviews is what ships once real content replac
    - Delete `ArmsDiagram` and `diagram.module.css` once nothing imports them.
    - Keep the content plumbing.
 6. **News is built** (4 Dec 2026, branch `feat/home-v2`): the index with its bento preview, the ruler and the arm filter, as spec 16, section 4.1 describes. Don't rebuild it; read `apps/mourad/app/_news/` and keep to its patterns (`Section`, `PlaceholderPlate`, the `data-on` preview, the motion-off rules).
-7. **How we work:** the isometric scene (`hairline-create`) with the `diagram-design` information layer. Build the phone composition separately.
+7. **How we work is built** (4 Dec 2026): three Hairline figures to choose from (`?how=`), the key linked to the figure, and how a Studio commission works (`diagram-design` Steps), as spec 16, section 4.2 describes. Read `apps/mourad/app/_how/` and `packages/figures/`; once the founder picks a figure, remove the other two and the `?how=` switch.
 8. **A line from the founder** (spec 16, section 4.3): the sentence, the signature with the Cairo clock, and the taller band. Use copy option 1 and keep the other two ready to swap.
 9. **Responsive:** design each section at 1440, 1024, 768 and 390. Phone layouts are designed, not shrunk.
 10. **Accessibility:**
