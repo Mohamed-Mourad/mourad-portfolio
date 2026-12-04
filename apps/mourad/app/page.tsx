@@ -1,15 +1,10 @@
 import { Hero } from "./_hero/Hero";
-import { ArmsDiagram } from "./_sections/ArmsDiagram";
-import { FounderNote } from "./_sections/FounderNote";
-import { Latest } from "./_sections/Latest";
-import { Statement } from "./_sections/Statement";
+import { News } from "./_news/News";
 import { Footer } from "./_site/Footer";
-import site from "./_site/site.module.css";
 
 /**
- * The home page: the hero and its three arm cards, then the statement, how the arms connect,
- * latest from all three (hidden until there are three real items), the founder note, and the
- * footer. Specs: docs/design/mourad-com/01–04, 09, 10 and 11.
+ * The home page (16-home-v2.md): the hero and its three arm cards, then 01 News, 02 How we work and
+ * 03 a line from the founder, then the footer. How we work and the founder's line are still to come.
  */
 export default function HomePage() {
   return (
@@ -22,12 +17,7 @@ export default function HomePage() {
       </a>
       <main>
         <Hero />
-        <div className={site.wrap}>
-          <Statement />
-          <ArmsDiagram />
-          <Latest />
-          <FounderNote />
-        </div>
+        <News />
       </main>
       <Footer />
     </>

@@ -7,6 +7,13 @@ import path from "node:path";
   rendered per request. Resend is called from the server only, so the browser needs no allowance.
 */
 const dev = process.env.NODE_ENV !== "production";
+
+/*
+  Preview placeholders never ship (16-home-v2.md, section 2): a production build with the switch on
+  fails here, before anything renders. @mourad/content also throws if one reaches a render.
+*/
+if (process.env.MOURAD_PREVIEW_PLACEHOLDERS === "1" && (process.env.VERCEL_ENV === "production" || process.env.MOURAD_INDEXABLE === "1"))
+  throw new Error("MOURAD_PREVIEW_PLACEHOLDERS=1 in a production build. Placeholders never ship: unset it.");
 const CSP = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""} https://va.vercel-scripts.com`,

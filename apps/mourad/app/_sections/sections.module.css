@@ -1,20 +1,4 @@
-/* The statement, the founder note and Latest (10-home-below-the-cards.md). */
-.statement {
-  max-width: 22em;
-  color: var(--ink-soft);
-  font: 400 clamp(1.75rem, 1.1rem + 2.2vw, 2.75rem) / 1.18 var(--serif);
-  letter-spacing: -0.01em;
-  text-wrap: pretty;
-}
-
-/* The claim runs straight into the explanation, at the same size, in the sans. */
-.statement strong {
-  color: var(--ink);
-  font-family: var(--sans);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
+/* The founder note (10-home-below-the-cards.md, section 4); shown on /about since home v2 (16-home-v2.md). */
 /* A letter set into the page: one column in from the left edge at the desktop widths. */
 .note {
   max-width: 34em;
@@ -42,58 +26,4 @@
 
 .signatureRole {
   color: var(--ink-soft);
-}
-
-/* Latest from all three: rows separated by space, not rules. */
-.latest {
-  display: grid;
-  gap: var(--space-48);
-  margin-top: var(--space-48);
-}
-
-.latestItem {
-  display: grid;
-  gap: var(--space-8);
-  max-width: 40em;
-}
-
-.latestDate,
-.latestHost {
-  color: var(--ink-soft);
-  font: 400 0.8125rem/1.5 var(--mono);
-}
-
-.latestTitle {
-  color: var(--ink);
-  font: 400 1.75rem/1.15 var(--serif);
-  text-decoration: underline 1px transparent;
-  text-underline-offset: 0.18em;
-  transition: text-decoration-color var(--dur-exit) ease;
-}
-
-.latestSummary {
-  color: var(--ink-soft);
-  font: 400 1rem/1.5 var(--sans);
-  text-wrap: pretty;
-}
-
-.latestHost {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-8);
-  color: var(--ink);
-}
-
-.dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .latestItem:hover .latestTitle {
-    text-decoration-color: currentcolor;
-    transition-duration: var(--dur-fast);
-  }
 }

@@ -1,0 +1,124 @@
+/*
+  Home-page sections below the cards (16-home-v2.md, section 1): rhythm, the band of light, the
+  header. The measure and gutters are the hero's (site.module.css .wrap); the grid is 12 columns,
+  8 from 700 to 1023 px, 4 below.
+*/
+.section {
+  --section-gap: 192px;
+  --col-gap: var(--space-24);
+  --cols: 12;
+  padding-top: var(--section-gap);
+}
+
+.inner {
+  position: relative;
+}
+
+/*
+  The band: the name's light falling through the page. The same bars, masked to the stems of the
+  letters across the measure (so its columns line up under the name's), arriving softly and fading
+  to nothing just above the title. At the hero's shaft opacity (the Field Cap Rule).
+*/
+.band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  /* It fills the gap above the title, so the light runs on from whatever is above. */
+  height: calc(var(--section-gap) - var(--space-32));
+  opacity: 0.13;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--lamp) 0 var(--bar-line),
+    color-mix(in srgb, var(--lamp) 50%, transparent) var(--bar-line) var(--bar-period)
+  );
+  -webkit-mask-image: var(--stems), linear-gradient(180deg, transparent, #000 30%, transparent 96%);
+  mask-image: var(--stems), linear-gradient(180deg, transparent, #000 30%, transparent 96%);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  pointer-events: none;
+}
+
+.header {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  row-gap: var(--space-24);
+  align-items: end;
+  margin-bottom: var(--space-64);
+}
+
+.titles {
+  grid-column: 1 / span 7;
+}
+
+.n {
+  margin-bottom: var(--space-16);
+  color: var(--ink-soft);
+  font: 400 0.8125rem/1.5 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.title {
+  color: var(--ink);
+  font: 400 clamp(2.5rem, 1.4rem + 3.6vw, 4.5rem) / 1 var(--serif);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.title em {
+  font-style: italic;
+}
+
+.line {
+  max-width: 48ch;
+  margin-top: var(--space-16);
+  color: var(--ink-soft);
+  font: 400 1.0625rem/1.5 var(--sans);
+  text-wrap: pretty;
+}
+
+.aside {
+  grid-column: 8 / -1;
+  justify-self: end;
+}
+
+@media (max-width: 1279.98px) {
+  .section {
+    --section-gap: 160px;
+  }
+}
+
+@media (max-width: 1023.98px) {
+  .section {
+    --section-gap: 128px;
+      --col-gap: 20px;
+    --cols: 8;
+  }
+
+  .titles,
+  .aside {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 699.98px) {
+  .section {
+    --section-gap: 96px;
+      --col-gap: var(--space-16);
+    --cols: 4;
+  }
+
+  .header {
+    margin-bottom: 2.5rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .band {
+    display: none;
+  }
+}
