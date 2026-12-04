@@ -174,3 +174,63 @@ AVOID: logos, brand marks, readable text, letters, numbers; perspective distorti
 - **Layout:** the chosen image replaces the Platforms figure in section 02. It sits full measure at 21:9, with the key under it as three columns, then how a Studio commission works.
 - **Engraving:** it is engraved in the bars of light at rest and develops into the real image on view (spec 16, section 3), like News.
 - **Licence:** check the image agent's licence terms for commercial use before it ships.
+
+---
+
+## The chosen direction: a line drawing (founder, 4 Dec 2026)
+
+**What happened.** The cutaway and the mezzanine came out best (`docs/images/`). But the founder will not show realistic people, not even generated faces. A photograph also claims a real room and a real team, and the space is not rented yet. Until it is, the image must read plainly as an illustration.
+
+**The decision: a monoline drawing of the cutaway**, made as black ink on white so it can be traced to SVG. Why:
+
+- **It is honest by its medium.** A drawing is understood as an idea of how the team works, not a record of a room. A photograph behind textured glass would still claim a real space and a real headcount.
+- **It belongs to the site.** Everything on the site is line and light: the name's bars, the works' engraved figures, the Platforms figure. A photograph would be the only one on the page.
+- **The cutaway is the clearer story.** Two rooms, Labs and Studio, with Studio the bigger, and the handoff at the door between them. That is exactly the two arms now that Robotics is part of Labs. The mezzanine prompt is kept below for comparison.
+- **The figures are faceless.** Heads are an outline and a hair shape, nothing more, so no one reads as a real person.
+- **It can come alive on the site.** Once traced to SVG, the line can be recoloured Lamp Paper on Wall Black. It can draw itself once when the section comes into view, the way light travels the name, with coral and blue added by hand only on the display and the robot's lights.
+- **The textured-glass photograph is the right image later.** Shoot it for real once the space exists: real people, behind fluted glass, as in Pelmatech (inspo 02).
+
+**Attach `docs/images/The cutaway.jpg` to the agent as a composition reference.**
+
+### Prompt F · The cutaway, monoline
+
+```
+A monoline ink illustration: a fine black line on pure white, every line the same weight (about 2 px at 3024 px wide), no shading, no hatching, no fills, no grey tones, no colour, 21:9, 3024×1296. Drawn as if with one technical pen in long, confident, unbroken strokes, few lifts, no sketchy doubled lines, no stray marks; every shape closed and clean, so it can be traced to vector. Generous white margin on every side.
+
+Follow the attached reference for composition, projection and staging exactly: an architectural cutaway in true isometric projection (30 degrees, no perspective) of two rooms side by side on one floor slab, the front walls cut away. The smaller room on the left (one third of the width) is Labs; the larger room on the right (two thirds) is Studio; an open doorway in the shared wall joins them. Draw the floor slab's thickness and the cut wall edges as clean double lines, like a section drawing.
+
+PEOPLE: eight figures, drawn simply and correctly proportioned, adults, each in one clear readable pose. FACELESS: every head is only its outline and the shape of its hair or headscarf; no eyes, no nose, no mouth, no ears, no beard detail, no glasses. Hands simplified: a mitten shape with a thumb, holding objects clearly; no individual fingers. Clothes are outlines only, with one or two folds at most.
+- Labs, seated at the bench: soldering a keyboard built into a twin-grip game-controller shell, with a magnifier lamp beside her.
+- Labs, standing beside a small robot arm that is smoothing a square test panel: holding a tablet.
+- Labs, in the doorway: handing a small wheeled robot (a box body with a mast) through to a Studio figure who reaches out to take it.
+- Studio, seated at a standing desk with two monitors: typing.
+- Studio, in a headscarf, seated at a round table: drawing on a tablet.
+- Studio, seated across the round table: leaning back, holding a cup, laptop open.
+- Studio, standing at a large wall display: placing a card on it.
+
+OBJECTS, few lines each and no text anywhere:
+- Labs: a pegboard of tools, a 3D printer, the robot arm, an oscilloscope (a box with a blank screen), the bench.
+- Studio: monitors with blank screens, a desk lamp, a potted olive tree drawn as a few loose leaf outlines, a rug as a simple rectangle, and the wall display holding a grid of plain rectangles (cards).
+
+AVOID: faces or facial features of any kind; realistic people; text, letters, numbers or logos; shading, gradients, cross-hatching, fills or grey wash; colour; sketchy or doubled lines; perspective distortion; extra rooms; clutter.
+```
+
+### Prompt G · The mezzanine, monoline (for comparison)
+
+```
+A monoline ink illustration: a fine black line on pure white, every line the same weight (about 2 px at 3024 px wide), no shading, no hatching, no fills, no grey, no colour, 21:9, 3024×1296. Long, confident, unbroken strokes, few lifts, no doubled lines, every shape closed so it can be traced to vector. Generous white margin.
+
+Follow the attached reference (The mezzanine) for composition and camera exactly: a two-level studio seen from the ground floor's front-right corner. A steel mezzanine crosses the upper third with a mesh balustrade (drawn as a few diagonal lines, not every wire). A steel stair rises on the left. Simplify the brick walls to a few horizontal courses near the edges only; leave most wall surfaces white.
+
+PEOPLE: eight faceless figures (head outline and hair or headscarf shape only; no eyes, nose, mouth, ears, beard or glasses), mitten hands with thumbs, clothes as outlines.
+- Mezzanine: one seated at the bench, soldering a keyboard built into a twin-grip game-controller shell; one standing at the rail with a tablet, beside a small robot arm.
+- Stair: one halfway down, carrying a small wheeled robot (a box body with a mast).
+- Ground floor: one at the foot of the stair reaching up to take the robot; one typing at a monitor; one in a headscarf drawing on a tablet; one standing at the desk with a cup; one at a large wall display placing a card on a grid of plain rectangles.
+
+AVOID: faces or facial features; realistic people; text, letters, numbers or logos; shading, gradients, hatching, fills or grey; colour; sketchy lines; clutter.
+```
+
+**After the drawing is chosen:**
+- Trace it to SVG (potrace, or the agent's own vector export) and keep the line weight even.
+- On the site, the line is Lamp Paper on Wall Black. It draws itself once on first view (stroke-dashoffset; reduced motion and Stop motion show it drawn), with coral only on the wall display's cards and blue only on the robot's lights.
+- It replaces the Platforms figure in section 02, at full measure. On phones it is cropped to the doorway handoff, with the whole drawing a tap away.
