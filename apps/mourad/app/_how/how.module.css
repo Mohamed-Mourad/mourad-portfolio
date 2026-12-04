@@ -1,91 +1,80 @@
 /*
-  Section 02, How we work (16-home-v2.md, section 4.2): the Hairline figure and its key, then how a
-  Studio commission works (diagram-design's Steps). The figure is drawn by its engine; this file
-  sets its palette to the site's: Lamp Paper for the one bright stroke, quiet greys for the rest,
-  plates filled with the wall.
+  Section 02, How we work (17-how-we-work-image.md, "As built"): the cutaway drawing of the two
+  rooms, the key under it, then how a Studio commission works (diagram-design's Steps).
 */
 
-.layout {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--col-gap);
-  align-items: center;
-}
+/* ---------- The drawing ---------- */
 
-/* ---------- The figure ---------- */
-
-/* The figure on a plate, as on Hairline's bench: a hairline frame, the read-out in its corner. */
-.figure {
+/*
+  Full measure. The SVG is traced from the founder's image and baked in Ink Soft, so a large field
+  of line sits below the page's text and the name's light stays the brightest thing on the page.
+*/
+.drawing {
   position: relative;
-  grid-column: 1 / span 7;
-  aspect-ratio: 5 / 4;
-  border: 1px solid var(--rule);
+  overflow: hidden;
 }
 
-.stage {
-  --hairline-plate: var(--bg-0);
-  --hairline-hi: var(--paper);
-  --hairline-edge: #8f8e88;
-  --hairline-mid: #57564f;
-  --hairline-lo: #2c2c30;
-  --hairline-stroke: 1;
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/*
+  A light passes across the drawing once, from Labs to Studio, the way the robot goes: the wall
+  colour slides off to the right with a soft leading edge. Transform only. It is set up only once
+  the page's script is live and motion plays, so with no script, with Stop motion or with reduced
+  motion the drawing is simply there.
+*/
+.shade {
   position: absolute;
-  inset: 0;
-}
-
-.stage:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 4px;
-}
-
-/* What the figure reads out, in its corner, as on Hairline's bench. */
-.readout {
-  position: absolute;
-  top: var(--space-16);
-  right: var(--space-16);
-  color: var(--ink-soft);
-  font: 400 0.75rem/1 var(--mono);
+  inset: 0 auto 0 0;
+  width: 150%;
+  background: linear-gradient(90deg, transparent, var(--bg-0) 33.333%);
+  transform: translateX(66.667%);
   pointer-events: none;
 }
 
-/* ---------- The key ---------- */
+:root[data-reveal-live][data-page-motion="playing"] .drawing:not([data-lit]) .shade {
+  transform: translateX(-33.333%);
+}
+
+:root[data-reveal-live][data-page-motion="playing"] .drawing[data-lit] .shade {
+  transition: transform 1.8s cubic-bezier(0.33, 0, 0.2, 1) 0.15s;
+}
+
+/* ---------- The key: each arm under its own room ---------- */
 
 .key {
-  grid-column: 9 / -1;
-  border-bottom: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  margin-top: var(--space-48);
 }
 
 .keyRow {
-  border-top: 1px solid var(--rule);
-  transition: border-color var(--dur-exit) ease;
-}
-
-.keyButton {
-  appearance: none;
   display: grid;
+  align-content: start;
   gap: var(--space-8);
-  width: 100%;
-  padding: var(--space-24) 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  text-align: left;
-  cursor: default;
+  padding-top: var(--space-24);
+  border-top: 1px solid var(--rule);
 }
 
-.keyButton:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
+.keyRow[data-arm="labs"] {
+  grid-column: 1 / span 5;
+}
+
+.keyRow[data-arm="studio"] {
+  grid-column: 7 / span 6;
 }
 
 .keyName {
   display: inline-flex;
   align-items: center;
   gap: var(--space-12);
-  color: var(--ink-soft);
+  color: var(--ink);
   font: 400 2rem/1 var(--serif);
   letter-spacing: -0.01em;
-  transition: color var(--dur-exit) ease;
 }
 
 .dot {
@@ -96,36 +85,16 @@
   background: var(--accent);
 }
 
-.concept {
-  color: var(--ink-quiet);
-  font: 400 0.75rem/1 var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
 .keyRole {
-  max-width: 34ch;
+  max-width: 38ch;
   color: var(--ink-soft);
   font: 400 1rem/1.5 var(--sans);
+  text-wrap: pretty;
 }
 
 .keyPasses {
   color: var(--ink-quiet);
   font: 400 0.8125rem/1.5 var(--mono);
-  transition: color var(--dur-exit) ease;
-}
-
-/* The arm the figure is pointing at: lit, as its plinth or station is in the drawing. */
-.keyRow[data-on] {
-  border-top-color: var(--border-control);
-}
-
-.keyRow[data-on] .keyName {
-  color: var(--ink);
-}
-
-.keyRow[data-on] .keyPasses {
-  color: var(--ink-soft);
 }
 
 /* ---------- How a Studio commission works ---------- */
@@ -222,21 +191,14 @@
 /* ---------- 700–1023 px ---------- */
 
 @media (max-width: 1023.98px) {
-  .layout {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    row-gap: var(--space-32);
+  .key {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: var(--space-32);
   }
 
-  .figure,
-  .key {
-    grid-column: 1 / -1;
-  }
-
-  .key {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: var(--col-gap);
-    border-bottom: 0;
+  .keyRow[data-arm="labs"],
+  .keyRow[data-arm="studio"] {
+    grid-column: auto;
   }
 
   .keyName {
@@ -256,17 +218,14 @@
 /* ---------- Phones ---------- */
 
 @media (max-width: 699.98px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
+  /* The drawing runs edge to edge: every pixel of width is detail. */
+  .drawing {
+    margin-inline: calc(-1 * var(--gutter, var(--space-24)));
   }
 
   .key {
     grid-template-columns: minmax(0, 1fr);
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .keyButton {
-    padding-block: var(--space-16);
+    row-gap: var(--space-24);
   }
 
   .commission {
@@ -314,14 +273,22 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .keyRow,
-  .keyName,
-  .keyPasses {
-    transition: none;
+  .shade {
+    display: none;
   }
 }
 
 @media (forced-colors: active) {
+  .shade {
+    display: none;
+  }
+
+  /* The drawing is light line on the wall: keep its wall behind it in any theme. */
+  .image {
+    background: #0c0c0d;
+    forced-color-adjust: none;
+  }
+
   .dot {
     background: CanvasText;
     forced-color-adjust: none;

@@ -1,15 +1,12 @@
 import type { CSSProperties } from "react";
-import { previewPlaceholders } from "@mourad/content";
 import cta from "../_site/cta.module.css";
 import { Section } from "../_site/Section";
-import { HowFigure } from "./HowFigure";
 import styles from "./how.module.css";
 
-/** The key beside the figure, in the figure's stop order: Labs, Studio, Robotics. PLACEHOLDER copy. */
+/** The key under the drawing, each arm under its own room: Labs left, Studio right. PLACEHOLDER copy. */
 const KEY = [
-  { id: "labs", name: "Labs", role: "Explores in the open: software, design and hardware.", passes: "Tools and ideas → Studio, Robotics" },
+  { id: "labs", name: "Labs", role: "Explores in the open: software, design and hardware, robotics included.", passes: "Tools and prototypes → Studio" },
   { id: "studio", name: "Studio", role: "Builds products and systems for clients.", passes: "Revenue → Labs" },
-  { id: "robotics", name: "Robotics", role: "Concept work on machines that finish building interiors.", passes: "Concept", concept: true },
 ] as const;
 
 /**
@@ -23,10 +20,14 @@ const STEPS = [
   { n: "04", title: "Launch", text: "We hand over the code and the docs, then support it if you want us to." },
 ] as const;
 
+const ALT =
+  "A line drawing of two rooms in cutaway. On the left, Labs: a pegboard of tools, a 3D printer, a small robot arm smoothing a test panel, and a keyboard built into a game-controller shell on the bench. On the right, the larger Studio: a desk with two monitors, a round table with laptops and cups, an olive tree and a wall of cards. In the doorway between them, a small wheeled robot carries the controller keyboard from Labs to Studio. The chairs are pushed back; no one is in the rooms.";
+
 /**
- * Section 02, How we work (16-home-v2.md, section 4.2): an isometric line figure of how the three
- * arms relate, drawn with Hairline, and its key; then how a Studio commission works. The figure
- * is wordless (Hairline's rule 10); the key carries the words and is linked to it both ways.
+ * Section 02, How we work (17-how-we-work-image.md, "As built"): the cutaway drawing of the two
+ * rooms at full measure, a light passing across it once from Labs to Studio, the key under it,
+ * then how a Studio commission works. The drawing is traced to SVG from the founder's image and
+ * has no people in it, so it claims no room and no headcount.
  */
 export function HowWeWork() {
   return (
@@ -38,27 +39,28 @@ export function HowWeWork() {
           How we <em>work</em>
         </>
       }
-      line="One team, three arms, and what moves between them."
+      line="One team, two rooms, and what moves between them."
       linePlaceholder="How we work line"
     >
-      <div className={styles.layout} data-reveal-item>
-        <HowFigure variants={previewPlaceholders()} keyId="how-key" />
-        <ol id="how-key" className={styles.key} role="list" aria-label="The three arms and what moves between them">
-          {KEY.map((k, i) => (
-            <li key={k.id} className={styles.keyRow} data-arm={k.id} data-stop={i} style={{ "--accent": `var(--${k.id})` } as CSSProperties}>
-              <button type="button" className={styles.keyButton} data-placeholder={`How we work: ${k.name}`}>
-                <span className={styles.keyName}>
-                  <span className={styles.dot} aria-hidden="true" />
-                  <span translate="no">{k.name}</span>
-                  {"concept" in k ? <span className={styles.concept}>Concept</span> : null}
-                </span>
-                <span className={styles.keyRole}>{k.role}</span>
-                {"concept" in k ? null : <span className={styles.keyPasses}>{k.passes}</span>}
-              </button>
-            </li>
-          ))}
-        </ol>
-      </div>
+      <figure className={styles.drawing} data-light-once data-reveal-item>
+        {/* The traced drawing must not be resampled: it is an SVG and its line is the point. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className={styles.image} src="/how/cutaway.svg" width={1446} height={632} alt={ALT} loading="lazy" decoding="async" />
+        <span className={styles.shade} aria-hidden="true" />
+      </figure>
+
+      <ul className={styles.key} role="list" aria-label="The two arms and what moves between them">
+        {KEY.map((k) => (
+          <li key={k.id} className={styles.keyRow} data-arm={k.id} data-placeholder={`How we work: ${k.name}`} style={{ "--accent": `var(--${k.id})` } as CSSProperties}>
+            <span className={styles.keyName}>
+              <span className={styles.dot} aria-hidden="true" />
+              <span translate="no">{k.name}</span>
+            </span>
+            <span className={styles.keyRole}>{k.role}</span>
+            <span className={styles.keyPasses}>{k.passes}</span>
+          </li>
+        ))}
+      </ul>
 
       <div className={styles.commission}>
         <div className={styles.commissionHead}>

@@ -281,3 +281,25 @@ STUDIO (right room):
 
 AVOID: people, figures, faces, hands or silhouettes of any kind; text, letters, numbers or logos; shading, gradients, cross-hatching, fills or grey wash; colour; sketchy or doubled lines; perspective distortion; extra rooms; clutter.
 ```
+
+
+---
+
+## As built (founder's image, 4 Dec 2026)
+
+The founder generated Prompt H: `docs/images/The cutaway, monoline, no people.jpg` (1584×672). No people, no faces; Labs on the left, the larger Studio on the right, the small robot in the doorway carrying the controller keyboard. It replaces the Platforms figure in section 02.
+
+**The trace.** The image is only 1584 px wide, so it is traced to SVG rather than served as a raster: `apps/mourad/public/how/cutaway.svg`, 237 KB raw, 69 KB gzipped, sharp at any width. Steps, so it can be redone when a new image comes:
+
+1. Crop to the drawing plus 12 px (69, 22, 1515, 654 for this one).
+2. Upscale 3× with Lanczos, Gaussian blur 1.2 px, threshold at 162 (lighter lines lose the small detail, heavier ones bloom on the dark wall).
+3. `potrace bw.pbm -s --turdsize 8 --alphamax 1.0 --opttolerance 0.5 -u 1 --flat -C '#b9b8b2'`.
+4. Strip potrace's doctype and metadata, set `width="1446" height="632"` and the viewBox.
+
+**Colour.** Baked in Ink Soft (`#b9b8b2`), not Lamp Paper: it is a large field of line, and the name's light should stay the brightest thing on the page. It is one compound fill, so the coral on the display and the blue on the robot's lights from the earlier plan are not in; they would need the paths split by hand.
+
+**Layout.** Full measure, natural ratio (about 2.29:1), served as an `<img>` with lazy loading and a full alt text. On phones it runs edge to edge. The key sits under it, each arm under its own room (Labs columns 1–5, Studio 7–12; two columns on tablets, one on phones), then how a Studio commission works, unchanged.
+
+**Motion.** A traced fill cannot draw itself stroke by stroke, so instead a light passes across it once, Labs to Studio, the way the robot goes: a wall-coloured shade with a soft leading edge slides off to the right over 1.8 s (transform only) when the drawing first comes into view (the page's `data-light-once`). It is armed only when the page's script is live and motion plays, so with no script, Stop motion, reduced motion or forced colours the drawing is simply there.
+
+**Removed.** `HowFigure.tsx` and the `?how=` switch. `@mourad/figures` is no longer imported by the app or transpiled; the package and its dependency line stay until the lockfile can be updated (it was locked on the founder's machine).
