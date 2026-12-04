@@ -12,6 +12,7 @@
   "dependencies": {
     "@gsap/react": "2.1.2",
     "@mourad/content": "workspace:*",
+    "@mourad/figures": "workspace:*",
     "@mourad/render": "workspace:*",
     "@mourad/three": "workspace:*",
     "@mourad/ui": "workspace:*",

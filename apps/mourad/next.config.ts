@@ -28,7 +28,7 @@ const CSP = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@mourad/ui", "@mourad/three", "@mourad/render", "@mourad/works", "@mourad/content"],
+  transpilePackages: ["@mourad/ui", "@mourad/three", "@mourad/render", "@mourad/works", "@mourad/content", "@mourad/figures"],
   turbopack: { root: path.join(__dirname, "../..") },
   outputFileTracingRoot: path.join(__dirname, "../.."),
   poweredByHeader: false,
