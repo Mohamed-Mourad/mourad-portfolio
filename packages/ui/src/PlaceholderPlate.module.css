@@ -1,0 +1,42 @@
+/* A placeholder image plate (PlaceholderPlate.tsx). The bars of light come from the page tokens. */
+.plate {
+  position: relative;
+  display: block;
+  aspect-ratio: var(--ratio, auto);
+  overflow: hidden;
+  background: var(--bg-1);
+}
+
+/* The bars of light, brightest at the plate's upper left, as if the name's light reached it. */
+.light {
+  position: absolute;
+  inset: 0;
+  opacity: 0.16;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--lamp) 0 var(--bar-line, 2px),
+    color-mix(in srgb, var(--lamp) 50%, transparent) var(--bar-line, 2px) var(--bar-period, 4px)
+  );
+  -webkit-mask-image: radial-gradient(140% 120% at 15% 0%, #000, transparent 75%);
+  mask-image: radial-gradient(140% 120% at 15% 0%, #000, transparent 75%);
+  transition: opacity var(--dur-exit) var(--ease-out);
+}
+
+.brief {
+  position: absolute;
+  left: var(--space-16);
+  right: var(--space-16);
+  bottom: var(--space-12);
+  color: var(--ink-quiet);
+  font: 400 0.75rem/1.4 var(--mono);
+}
+
+@media (forced-colors: active) {
+  .plate {
+    border: 1px solid CanvasText;
+  }
+
+  .light {
+    display: none;
+  }
+}
