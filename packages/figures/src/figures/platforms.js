@@ -6,9 +6,13 @@
  * it lifts and takes the bright edge, the blocks on its belt run on towards it, staggered from it,
  * and when Studio is picked the token on the rail rides back to Labs. The slider is how far the
  * blocks run.
+ *
+ * Square corners, on purpose (founder, 4 Dec 2026): Hairline's rule 09 rounds every corner, but the
+ * site's corners are square, so every solid here is a sharp box. Its silhouette is bright, and only
+ * its three near edges are drawn inside it, dim: the two top-front edges and the front corner.
  */
 const {
-  Cam, fit, proj, facing, rings, prism, unproj, poly, clamp,
+  Cam, fit, proj, unproj, poly, open, seg, hull, clamp,
   tween, tset, tval, tdone, mk, solid, put, pointer, register, disposer,
 } = HL;
 
@@ -26,13 +30,25 @@ function mount({ stage, svg, read }, value) {
   let run = value;
   const C = Cam(45, 0.5, 1.5);
   fit(C, [[-PW, -PW, 0], [D + PW, -PW, 0], [-PW, D + PW, 0], [D + PW, D + PW, 0], [-PW, -PW, 60], [D + PW, -PW, 62]], 200, 170);
-  const P = proj(C), front = facing(C);
+  const P = proj(C);
   const g = mk("g", {}, svg);
 
-  /** A rounded box from (x0, y0, z0) to (x1, y1, z1), redrawn with a lift dz. */
-  function box(parent, x0, y0, x1, y1, z0, z1, r = 2, b = 0.9) {
-    const [ring, inner] = rings(x0, y0, x1, y1, r, b), s = solid(parent);
-    const draw = (dz) => put(s, prism(P, front, ring, inner, z0 + dz, z1 + dz));
+  /**
+   * A sharp box from (x0, y0, z0) to (x1, y1, z1): its silhouette, and as its crease the three near
+   * edges, which meet at the corner nearest the eye (largest x + y at this camera).
+   */
+  function sharp(x0, y0, x1, y1, z0, z1) {
+    const c = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    const pts = c.map(([x, y]) => P(x, y, z0)).concat(c.map(([x, y]) => P(x, y, z1)));
+    return {
+      sil: poly(hull(pts)),
+      crease: open([P(x0, y1, z1), P(x1, y1, z1), P(x1, y0, z1)]) + seg(P(x1, y1, z1), P(x1, y1, z0)),
+    };
+  }
+  /** A sharp box, redrawn with a lift dz. */
+  function box(parent, x0, y0, x1, y1, z0, z1) {
+    const s = solid(parent);
+    const draw = (dz) => put(s, sharp(x0, y0, x1, y1, z0 + dz, z1 + dz));
     return { s, draw };
   }
   /** A flat outline standing in the plane y = y0, from (x0, z0) to (x1, z1). */
@@ -45,29 +61,29 @@ function mount({ stage, svg, read }, value) {
   const plinths = {};
   function plinth(a) {
     const grp = mk("g", {}, g), parts = [];
-    const base = box(grp, a.x - PW, a.y - PW, a.x + PW, a.y + PW, 0, H, 9, 2);
+    const base = box(grp, a.x - PW, a.y - PW, a.x + PW, a.y + PW, 0, H);
     parts.push(base.draw);
     if (a.id === "labs") {
       // a bench: two trestles and a top, a board on the top with a row of headers
-      parts.push(box(grp, a.x - 12, a.y - 9, a.x - 9, a.y + 9, H, H + 14, 1, 0.5).draw);
-      parts.push(box(grp, a.x + 9, a.y - 9, a.x + 12, a.y + 9, H, H + 14, 1, 0.5).draw);
-      parts.push(box(grp, a.x - 17, a.y - 12, a.x + 17, a.y + 12, H + 14, H + 17, 2, 1).draw);
-      parts.push(box(grp, a.x - 8, a.y - 6, a.x + 8, a.y + 6, H + 17, H + 18.6, 1, 0.5).draw);
-      for (let k = 0; k < 4; k++) parts.push(box(grp, a.x - 6 + k * 3.6, a.y - 4, a.x - 4 + k * 3.6, a.y - 2, H + 18.6, H + 20, 0.4, 0.2).draw);
+      parts.push(box(grp, a.x - 12, a.y - 9, a.x - 9, a.y + 9, H, H + 14).draw);
+      parts.push(box(grp, a.x + 9, a.y - 9, a.x + 12, a.y + 9, H, H + 14).draw);
+      parts.push(box(grp, a.x - 17, a.y - 12, a.x + 17, a.y + 12, H + 14, H + 17).draw);
+      parts.push(box(grp, a.x - 8, a.y - 6, a.x + 8, a.y + 6, H + 17, H + 18.6).draw);
+      for (let k = 0; k < 4; k++) parts.push(box(grp, a.x - 6 + k * 3.6, a.y - 4, a.x - 4 + k * 3.6, a.y - 2, H + 18.6, H + 20).draw);
     } else if (a.id === "studio") {
       // a standing panel at the back, with a grid of cards on its face and one slot still empty
       const y = a.y - 14;
-      parts.push(box(grp, a.x - 22, y - 1.6, a.x + 22, y + 1.6, H, H + 40, 1, 0.5).draw);
+      parts.push(box(grp, a.x - 22, y - 1.6, a.x + 22, y + 1.6, H, H + 40).draw);
       for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++)
         parts.push(upright(grp, a.x - 18 + c * 12.4, a.x - 18 + c * 12.4 + 10.4, y + 1.7, H + 22 - r * 10, H + 30 - r * 10, r === 1 && c === 2 ? "nf dash" : "nf lo"));
     } else {
       // a wall at the back, and a robot: a base, a mast, a boom reaching the wall, a trowel on it
       const wy = a.y - 18;
-      parts.push(box(grp, a.x - 24, wy - 2, a.x + 24, wy + 2, H, H + 44, 1, 0.6).draw);
-      parts.push(box(grp, a.x + 2, wy + 2, a.x + 4, wy + 8, H + 26, H + 34, 0.6, 0.3).draw);
-      parts.push(box(grp, a.x + 1.5, wy + 8, a.x + 4.5, a.y + 6, H + 30, H + 33, 1, 0.5).draw);
-      parts.push(box(grp, a.x + 1.5, a.y + 3, a.x + 4.5, a.y + 6, H + 8, H + 33, 1, 0.5).draw);
-      parts.push(box(grp, a.x - 6, a.y + 1, a.x + 12, a.y + 15, H, H + 8, 3, 1).draw);
+      parts.push(box(grp, a.x - 24, wy - 2, a.x + 24, wy + 2, H, H + 44).draw);
+      parts.push(box(grp, a.x + 2, wy + 2, a.x + 4, wy + 8, H + 26, H + 34).draw);
+      parts.push(box(grp, a.x + 1.5, wy + 8, a.x + 4.5, a.y + 6, H + 30, H + 33).draw);
+      parts.push(box(grp, a.x + 1.5, a.y + 3, a.x + 4.5, a.y + 6, H + 8, H + 33).draw);
+      parts.push(box(grp, a.x - 6, a.y + 1, a.x + 12, a.y + 15, H, H + 8).draw);
     }
     plinths[a.id] = { grp, parts, base: base.s, lift: tween(0), drawn: NaN };
   }
@@ -79,7 +95,7 @@ function mount({ stage, svg, read }, value) {
     const grp = mk("g", {}, g);
     // along y for Studio, along x for Robotics; the belt runs between the plinths' edges
     const a0 = PW + 2, a1 = D - PW - 2, w = 8;
-    const r = along === "y" ? box(grp, -w, a0, w, a1, 0, 4, 3, 1) : box(grp, a0, -w, a1, w, 0, 4, 3, 1);
+    const r = along === "y" ? box(grp, -w, a0, w, a1, 0, 4) : box(grp, a0, -w, a1, w, 0, 4);
     r.draw(0);
     const blocks = REST[id].map((t0) => {
       const s = solid(grp);
@@ -91,7 +107,7 @@ function mount({ stage, svg, read }, value) {
   belt("robotics", "x");
   // the rail back from Studio to Labs, inside the triangle beside the Studio belt, and the token riding it
   const railG = mk("g", {}, g), RX0 = 13, RX1 = 16.5;
-  box(railG, RX0, PW + 2, RX1, D - PW - 2, 0, 2.5, 1, 0.4).draw(0);
+  box(railG, RX0, PW + 2, RX1, D - PW - 2, 0, 2.5).draw(0);
   const token = { s: solid(railG), t: tween(0.85), drawn: NaN };
   plinth(ARMS[1]);
   plinth(ARMS[2]);
@@ -102,16 +118,14 @@ function mount({ stage, svg, read }, value) {
     bl.drawn = t;
     const p = b.a0 + 5 + t * (b.a1 - b.a0 - 10);
     const [x, y] = b.along === "y" ? [0, p] : [p, 0];
-    const [ring, inner] = rings(x - 3.5, y - 3.5, x + 3.5, y + 3.5, 1.4, 0.7);
-    put(bl.s, prism(P, front, ring, inner, 4, 11));
+    put(bl.s, sharp(x - 3.5, y - 3.5, x + 3.5, y + 3.5, 4, 11));
   }
   function drawToken() {
     const t = tval(token.t, performance.now());
     if (t === token.drawn) return;
     token.drawn = t;
     const y = PW + 6 + t * (D - 2 * PW - 12), x = (RX0 + RX1) / 2;
-    const [ring, inner] = rings(x - 2.2, y - 3, x + 2.2, y + 3, 1, 0.5);
-    put(token.s, prism(P, front, ring, inner, 2.5, 6));
+    put(token.s, sharp(x - 2.2, y - 3, x + 2.2, y + 3, 2.5, 6));
   }
   function drawPlinth(p) {
     const dz = tval(p.lift, performance.now());

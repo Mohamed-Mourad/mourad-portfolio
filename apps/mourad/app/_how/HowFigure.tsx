@@ -13,7 +13,8 @@ const NAMES: readonly Name[] = ["relay", "platforms", "workshop"];
  * and one figure) once the section is near, joins the page's Stop motion, walks its tour once the
  * first time it is well in view while motion plays, and is linked to the key both ways: a key row
  * pointed at or focused points the figure at that arm, and what the figure reads out lights the
- * matching rows. In preview builds ?how=platforms or ?how=workshop shows the other concepts.
+ * matching rows. Platforms is the chosen figure (founder, 4 Dec 2026); in preview builds ?how=relay or
+ * ?how=workshop still shows the other two until they are removed.
  */
 export function HowFigure({ variants, keyId }: { variants: boolean; keyId: string }) {
   const host = useRef<HTMLDivElement>(null);
@@ -23,7 +24,7 @@ export function HowFigure({ variants, keyId }: { variants: boolean; keyId: strin
     const el = host.current;
     const key = document.getElementById(keyId);
     if (!el || !key) return;
-    let wanted: Name = "relay";
+    let wanted: Name = "platforms";
     if (variants) {
       const v = new URLSearchParams(window.location.search).get("how");
       if (v && (NAMES as readonly string[]).includes(v)) wanted = v as Name;

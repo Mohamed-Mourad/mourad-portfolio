@@ -225,7 +225,8 @@ Placeholder content puts the feature tile second, so it lands in the tall cell a
 - **Linked both ways:**
   - pointing at or focusing a key row points the figure at that arm (an unseen pointer at the figure's tour stop)
   - whatever the figure reads out ("studio", "labs → studio") lights the matching rows: their names turn Warm Paper Ink and their top rules brighten
-- **Three concepts are built; the founder picks one.** In preview builds `?how=relay`, `?how=platforms` or `?how=workshop` switches between them; the default is the relay.
+- **Chosen: Platforms, with square corners** (founder, 4 Dec 2026). Hairline's rule 09 rounds every corner and draws only a silhouette and a crease; here every solid is a sharp box, because the site's corners are square. Its silhouette is bright, and only its three near edges are drawn inside it, dim (the two top-front edges and the front corner). Every other Hairline rule still holds, and so do its checks. The relay and the workshop stay in preview (`?how=`) until they are removed.
+- **Three concepts were built for the choice:** In preview builds `?how=relay`, `?how=platforms` or `?how=workshop` switches between them; the default is the relay.
   - **Relay:** one belt through three stations. The pointer, moved along it, pushes the work near it on towards the next station, falling off with distance; past Studio, a token rides the return rail back to Labs.
   - **Platforms:** three plinths in a triangle, belts from Labs to Studio and Robotics, and a rail back from Studio. Picking a plinth lifts it, runs its belt and, for Studio, sends the token home.
   - **Workshop:** one room cut away, three zones on its floor, with markings between them. Picking a zone lifts it; the other two follow a little, later the further they are.
