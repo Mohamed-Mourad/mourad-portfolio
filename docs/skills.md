@@ -1,6 +1,6 @@
 # Claude Code skills in this repo
 
-The skills live in `.claude/skills/`, so Claude Code loads them for anyone working in this repo. Every skill was copied from its official publisher's repository and its instructions were read before being added (22 Nov 2026). No hidden instructions or unexpected network calls were found. The one exception is Impeccable's launcher, described below.
+The skills live in `.claude/skills/`, so Claude Code loads them for anyone working in this repo. Every skill was copied from its official publisher's repository and its instructions were read before being added (22 Nov 2026; diagram-design and Hairline on 4 Dec 2026). No hidden instructions or unexpected network calls were found. The one exception is Impeccable's launcher, described below.
 
 ## What's installed and when to use it
 
@@ -19,8 +19,21 @@ The skills live in `.claude/skills/`, so Claude Code loads them for anyone worki
 | `react-best-practices` | Vercel | React and Next.js performance rules |
 | `react-view-transitions` | Vercel | Page and route transitions with the View Transitions API |
 | `web-design-guidelines` | Vercel | Accessibility and UX audit. It fetches the latest rules from Vercel's GitHub each time it runs |
+| `diagram-design` | Cathryn Lavery | Every diagram: editorial HTML and SVG, 54 types, a taste gate and geometry checks. Its style guide is re-skinned to Mourad (below) |
+| `hairline-create`, `hairline-adopt` | Lucas Marques | Isometric line figures that answer the pointer, held to ten rules, with a validator and a look sheet. Used for How we work's figures (`packages/figures`) |
 
 **Precedence:** the project's own docs (`CLAUDE.md`, `docs/plans/`, `docs/design/`) always win over any skill's default aesthetic. Several of these skills say so themselves (Impeccable: "The brief wins").
+
+## diagram-design notes
+
+- **The Mourad skin.** `references/style-guide.md` is customised to the Mourad tokens (dark only; the type already matches), so the skill's first-run gate is skipped. Re-apply the skin after updating the skill; `DESIGN.md` wins where they disagree.
+- **Network, only when asked:** `scripts/report_issue.py` files an issue on the skill's GitHub through the `gh` CLI, and only when you ask it to report a problem. `scripts/export_svg.py` writes SVG exports that load the skill's fonts from Google Fonts; exports only, never the site (CLAUDE.md rule 2).
+- `scripts/mcp_server.py` runs the skill's checks over stdio when an app starts it; it makes no network calls.
+
+## Hairline notes
+
+- `look.mjs` installs `playwright-core` once into a cache outside the repo (`%LOCALAPPDATA%\hairline-look` on Windows) and drives the installed Chrome. Nothing else reaches the network.
+- The engine (`kernel.js` in the skill) is vendored for the site in `packages/figures/vendor/hairline`, from the same commit, so the skill's checks and the site run the same code.
 
 ## Impeccable notes
 
@@ -39,6 +52,8 @@ The skills live in `.claude/skills/`, so Claude Code loads them for anyone worki
 | [emilkowalski/skill](https://github.com/emilkowalski/skill) | `64eb3deb9a5fbfa041faf783e0bc3fd635872e9c` | MIT |
 | [greensock/gsap-skills](https://github.com/greensock/gsap-skills) | `aed9cfd3277740755f6bfc1155c7aa645403b760` | MIT |
 | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | `5a37a6329fbad3666c3207392a6a7c0110e92efb` | MIT (per skill) |
+| [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) (`skills/diagram-design`) | `8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6` | MIT |
+| [lucasmarkes/hairline](https://github.com/lucasmarkes/hairline) (`skills/hairline-create`, `skills/hairline-adopt`) | `034f4bf9902c6adcf3cf39d82f85e6010cb4e094` | MIT |
 
 ## Updating a skill
 
