@@ -23,7 +23,7 @@ The hero is excellent. Everything below it in v1 was not. The founder's verdict 
 - It repeated itself on `/about`.
 - Every review gate passed it anyway, because the gates measured compliance, not quality.
 
-**The founder set the new structure himself:** Hero → News → How we work → A line from the founder → Footer. **News and How we work** are where he expects real creativity, and spec 16 gives a concrete concept for each. Execute them to the hero's standard, and where the spec asks for two variants, build both properly. The founder's line is the opposite: one sentence, perfectly set, and nothing else.
+**The founder set the new structure himself:** Hero → News → How we work → A line from the founder → Footer. **News and How we work** are where he expects real creativity, and spec 16 gives a concrete concept for each. Execute them to the hero's standard, The founder's line is the opposite: one sentence, perfectly set, and nothing else.
 
 **The bar:** a visitor should think "these people are the best" within ten seconds.
 
@@ -132,7 +132,7 @@ Build in the real app, so what he reviews is what ships once real content replac
    - `FounderNote` (the long version) moves to `/about` in phase B.
    - Delete `ArmsDiagram` and `diagram.module.css` once nothing imports them.
    - Keep the content plumbing.
-6. **News:** variant A (the light table) **and** variant B (the index), with the arm filter. The `?news=` switch works in preview only.
+6. **News is built** (4 Dec 2026, branch `feat/home-v2`): the index with its bento preview, the ruler and the arm filter, as spec 16, section 4.1 describes. Don't rebuild it; read `apps/mourad/app/_news/` and keep to its patterns (`Section`, `PlaceholderPlate`, the `data-on` preview, the motion-off rules).
 7. **How we work:** the isometric scene (`hairline-create`) with the `diagram-design` information layer. Build the phone composition separately.
 8. **A line from the founder** (spec 16, section 4.3): the sentence, the signature with the Cairo clock, and the taller band. Use copy option 1 and keep the other two ready to swap.
 9. **Responsive:** design each section at 1440, 1024, 768 and 390. Phone layouts are designed, not shrunk.
@@ -167,7 +167,7 @@ Spec 16, section 5 has ten checks. Everything drawn must pass all ten. Two are a
 ## 5. Review before the founder sees it
 
 Run these on phase A, fix what they find, then run them again:
-1. **The shelf test** (spec 16, section 7). Make side-by-side images for each section and for both News variants. Write an honest verdict for each in `docs/design/mourad-com/review-home-v2.md`. If a section would look out of place on the reference site, say what is weaker, fix it and capture again. **This gate matters most.**
+1. **The shelf test** (spec 16, section 7). Make side-by-side images for each section. Write an honest verdict for each in `docs/design/mourad-com/review-home-v2.md`. If a section would look out of place on the reference site, say what is weaker, fix it and capture again. **This gate matters most.**
 2. **The checks in section 4.**
 3. **`/impeccable critique`** on each section, with screenshots attached.
 4. **`web-design-guidelines`** and **`review-animations`** on the new code.
@@ -178,16 +178,16 @@ Run these on phase A, fix what they find, then run them again:
 ## 6. Stop point: show the founder
 
 When phase A passes section 5, stop. Send the founder one message containing:
-- **How to see it:** add `MOURAD_PREVIEW_PLACEHOLDERS=1` to `apps/mourad/.env.local`, run `pnpm dev`, and open `http://localhost:3000`. Then `?news=index` for variant B.
+- **How to see it:** add `MOURAD_PREVIEW_PLACEHOLDERS=1` to `apps/mourad/.env.local`, run `pnpm dev`, and open `http://localhost:3000`.
 - **The captures,** with their paths:
   - the full page at 1440 and 390
-  - each section at 1440, both News variants, and the founder's line with each of the three drafts
+  - each section at 1440, and the founder's line with each of the three drafts
   - the engraving test on the hero capture
   - How we work at 2×, desktop and phone
   - the shelf-test side-by-sides
 - **What you are least sure of,** honestly, in at most five bullets.
 - **The decisions only he can make:**
-  - **News:** variant A or B, and where "See all work" points.
+  - **News:** where "See all work" points.
   - **Labs:** whether DesignSpec, leakproof and walkforward-trader move under Labs.
   - **Studio:** which work can be cleared to show.
   - **The founder's line:** which of the three drafts, or his own words.
@@ -199,7 +199,7 @@ Then wait. **Don't start phase B, rewrite `DESIGN.md` or run `/impeccable polish
 
 ## 7. Phase B (only after the founder approves phase A)
 
-1. Apply his feedback, and remove the News variant he didn't pick.
+1. Apply his feedback.
 2. Build `/about` per spec 16, section 8, including the long founder note.
 3. Run every gate in `CLAUDE.md`'s table again, including `/impeccable audit` and `polish`.
 4. Run Impeccable's finish review to rewrite `DESIGN.md` from what was built. Record the revoked rules and the new ones: Use the Measure, The Section Band, Hairline Rules Allowed, Engrave Then Develop, Preview Placeholders.

@@ -155,55 +155,58 @@ The News plates share one idea. **Every image in News is engraved in the bars of
   - Each is at least 44 px tall.
   - Filtering is client-side, with a short opacity crossfade. Without JavaScript, everything shows.
 
-**Build two variants of the content. The founder picks one at the stop point.** In preview only, `?news=table` and `?news=index` switch between them. The default is the light table.
+**The founder chose the index (4 Dec 2026).** The light table was built, compared and removed.
 
-#### Variant A: "The light table" (default)
+#### The ruler
 
-The work laid out on a light table, with a dated ruler above it.
+- **Placement:** across the full measure, above the index. It reads like the list: **now at the left, back in time to the right.**
+- **Axis:** "Now" (the build date) sits at the left end. Month boundaries are short ticks below a hairline axis.
+- **Month labels:** each month is named in Geist Mono 0.75rem Soft Ink, at the right of its own stretch, and only where the stretch is at least 8% of the width. The oldest month carries the year.
+- **Items:** each is a 16 px stem topped by its arm's dot, at its exact date. **The previewed item's stem is lit** (Warm Paper Ink) and its date ("2 Nov") shows above the dot.
+- **Filtering:** with an arm filter on, the other arms' stems stay at 25% opacity, so time stays to scale.
+- **Phones:** the ruler stays; it fits in 342 px.
 
-- **The ruler** runs across the full measure and reads like the table: **now at the left, back in time to the right** (built 4 Dec 2026; a left-to-right time axis fought the newest-first plates).
-  - "Now" (the build date) is at the left end. Month boundaries are short ticks below a hairline axis.
-  - Each month is named, in Geist Mono 0.75rem Soft Ink, at the right of its own stretch, and only where the stretch is at least 8% of the width. The oldest month carries the year.
-  - Each item is a 16 px stem topped by its arm's dot, at its exact date.
-  - When an item is attended, its stem turns Warm Paper Ink and its date ("20 Nov") appears above the dot. **There is no drop-line.** Built and judged, a line from the tick to the plate would cross the first row's plates to reach the second.
-  - With an arm filter on, the other arms' stems stay on the ruler at 25% opacity, so time stays to scale.
-  - On phones the ruler stays: it fits in 342 px.
-- **The plates,** at ≥ 1024 px (6 items):
+#### The index and its preview (the bento)
 
-  | Row | Item | Columns | Ratio |
-  | --- | --- | --- | --- |
-  | 1 | Newest | 1–7 | 4:3 |
-  | 1 | Next two, stacked | 8–12 | 16:10 each |
-  | 2 | Three more | 4 each | 4:3 |
+**The list** fills columns 1–7, in rows separated by hairline rules. Each row is one link: date | title | arm dot and name | ↗.
+- **Titles** are Instrument Serif 1.75rem. They rest in Soft Ink; the previewed row's title is lit in Warm Paper Ink and its top rule brightens.
+- **Hover** underlines the title, and the arrow nudges.
+- **Below 1280 px** the rows are compact: the date and arm on one mono line, the title under it.
 
-- **Under each plate:**
-  - One line in Geist Mono 0.8125rem: arm dot, arm name, kind and date, in Soft Ink.
-  - The title, in Instrument Serif. 2.25rem on the newest item, 1.5rem elsewhere.
-  - One line in Geist 1rem Soft Ink, at most 2 lines.
-- **Each item is one link** (title and plate), to the item on its arm site (↗).
-- **At 700–1023 px:** two columns. The newest item spans both.
-- **Below 700 px:**
-  - The newest item is full width: a 4:3 plate, then its text, with up to 3 lines of summary.
-  - The rest become a **compact list**: a hairline rule above each, a 104 px square plate beside the arm, the date and the title in Instrument Serif 1.25rem. There is no summary and no plate brief, so six items stay under one and a half screens.
-  - The filter stays above, in one row (it fits in 342 px).
-- **After the grid:** a text link "See all work →", **not built yet**. It needs a destination: the arm sites, or a `/news` page. The founder decides.
+**The preview** fills columns 8–12 and is sticky at 96 px from the top. It shows one item at a time: a **bento of that item's tiles**, then a caption (arm · kind · date in mono, and the summary).
+- **What moves it:** pointing at a row or focusing it moves the preview there. It **stays** on that item until another row is chosen, so it never flickers back as the pointer crosses the gaps.
+- **At rest:** the newest item (or the newest left after filtering) is previewed.
+- **Without JavaScript:** the newest item's preview shows.
+
+**Tiles** come from the item's `tiles` (3 to 5; the first is always an image and always the largest cell). Image tiles are screenshots or renders. Feature tiles are one sentence in Instrument Serif under a small "• Feature" label, at most 90 characters.
+
+**The grid** is six columns of square cells, five rows, with an 8 px gap. The tiles are laid out by count:
+
+| Count | Areas |
+| --- | --- |
+| 5 | `a a a a b b / a a a a b b / a a a a c c / d d e e e e / d d e e e e` |
+| 4 | `a a a a b b` ×3 / `c c c d d d` ×2 |
+| 3 | `a a a a a a` ×3 / `b b b c c c` ×2 |
+
+Placeholder content puts the feature tile second, so it lands in the tall cell at the right.
+
+**When the preview is narrower than 480 px** (windows from 1024 to about 1360 px): the first image spans the top, the next two tiles sit side by side below it, and the last two wait for a wider preview.
+
+**Changing items:**
+- The old bento fades out over 200 ms.
+- The new one's tiles light one after another, 50 ms apart.
+- Each image tile then **develops**: its engraved still turns into the real image 320 ms later. A placeholder plate's light rises instead.
+- Opacity only; nothing moves.
+- With reduced motion or Stop motion, the preview changes at once.
+
+**Layout by width:**
+- **700–1023 px:** list in columns 1–4, preview in columns 5–8, no summary in the caption.
+- **Below 700 px:** no preview. Each row carries its first image at 16:9 above its date, arm and title, and every title is Warm Paper Ink.
+
+**Placeholder tiles** (preview builds only) are in `packages/content/placeholders/news.ts`: five per item, each image tile with a brief of what the real screenshot must show.
+
+- **"See all work →"** is **not built yet**. It needs a destination, the arm sites or a `/news` page, and the founder decides.
 - **The filter** shows each arm's count as a superscript (basement's nav counts). An arm with no items has no button. The chosen arm is Warm Paper Ink with a 1 px Lamp Paper line under it.
-- **Feature height:** the newest item's plate fills whatever height its two side neighbours leave, so both columns end on the same line.
-
-#### Variant B: "The index"
-
-A typographic list with one projection plate (Locomotive's hover-reveal, kept still).
-
-- **Rows** fill columns 1–8, separated by hairline rules:
-  - date, in mono
-  - arm dot and arm name
-  - the title, in Instrument Serif 2rem
-  - the kind, in mono
-  - ↗
-- **Columns 9–12** hold one sticky 4:3 plate showing the engraved image of the attended row (the newest at rest).
-  - Changing rows crossfades the image. The plate itself never moves or follows the cursor.
-  - The develop rule applies to the plate.
-- **Below 700 px:** each row carries a 16:9 engraved thumbnail above its text, and there is no sticky plate.
 
 ### 4.2 Section 02: How we work (an illustration, not a flowchart)
 
@@ -301,8 +304,7 @@ For each section, place a 1440 px capture beside the named inspo screenshots in 
 
 | Section | Compare with |
 | --- | --- |
-| News, variant A | `04b-basement-clients.jpg`, `14-cursor-hero.jpg`, `13-physical-intelligence-home.jpg` |
-| News, variant B | `15-locomotive-hero.jpg`, `13-physical-intelligence-home.jpg` |
+| News | `15-locomotive-hero.jpg`, `13-physical-intelligence-home.jpg`, `04b-basement-clients.jpg` |
 | How we work | `18-ink-and-switch-hero.jpg`, `09-teenage-engineering-hero.jpg`, `05-activetheory-hero.jpg` |
 | A line from the founder | `07-anthropic-hero.jpg`, `15-locomotive-hero.jpg`, `16-immersive-garden-hero.jpg` |
 
