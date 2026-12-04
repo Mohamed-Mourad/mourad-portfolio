@@ -5,7 +5,8 @@ import type { NewsItem } from "../src/schema";
   - Labs: the founder's own projects. Whether they move under Labs is his pending decision.
   - Studio: fictional and unidentifiable. No real client, no NDA work.
   - Robotics: concept work only.
-  Every date here is a placeholder date.
+  Every date here is a placeholder date. Each image tile's brief says what the real image must be;
+  each feature tile is placeholder copy.
 */
 export const PLACEHOLDER_NEWS: readonly NewsItem[] = [
   {
@@ -15,7 +16,13 @@ export const PLACEHOLDER_NEWS: readonly NewsItem[] = [
     date: "2026-11-28",
     summary: "Teaches coding agents a product's design rules once, so every screen they build stays consistent.",
     href: "https://labs.mourad.com",
-    brief: "Product UI: the DesignSpec web app",
+    tiles: [
+      { kind: "image", brief: "Web app: a product's design rules on one screen" },
+      { kind: "feature", text: "Write the rules once. Every agent reads them." },
+      { kind: "image", brief: "CLI checking a screen" },
+      { kind: "image", brief: "Figma plugin panel" },
+      { kind: "image", brief: "One screen, built with and without the rules" },
+    ],
     placeholder: true,
   },
   {
@@ -25,7 +32,13 @@ export const PLACEHOLDER_NEWS: readonly NewsItem[] = [
     date: "2026-11-20",
     summary: "One system for ordering, loyalty and branch operations, replacing three vendors.",
     href: "https://studio.mourad.com",
-    brief: "Product UI over a photographic backdrop",
+    tiles: [
+      { kind: "image", brief: "Ordering app, home screen, over a photographic backdrop" },
+      { kind: "feature", text: "Ordering, loyalty and branches in one system." },
+      { kind: "image", brief: "Loyalty card" },
+      { kind: "image", brief: "Branch dashboard" },
+      { kind: "image", brief: "Admin: menu and pricing" },
+    ],
     placeholder: true,
   },
   {
@@ -35,7 +48,13 @@ export const PLACEHOLDER_NEWS: readonly NewsItem[] = [
     date: "2026-11-14",
     summary: "Scanning a gypsum test panel and comparing it with its drawing.",
     href: "https://robotics.mourad.com",
-    brief: "Concept: point cloud of a wall panel",
+    tiles: [
+      { kind: "image", brief: "Concept: point cloud of the test panel" },
+      { kind: "feature", text: "Scan the wall, compare it with the drawing." },
+      { kind: "image", brief: "Scan rig on its tripod" },
+      { kind: "image", brief: "Concept: deviation map" },
+      { kind: "image", brief: "Panel elevation beside its drawing" },
+    ],
     placeholder: true,
   },
   {
@@ -45,7 +64,13 @@ export const PLACEHOLDER_NEWS: readonly NewsItem[] = [
     date: "2026-11-02",
     summary: "Purged and embargoed walk-forward splits, a write-once test ledger and an audit suite, for trading research.",
     href: "https://labs.mourad.com",
-    brief: "Code or chart, real",
+    tiles: [
+      { kind: "image", brief: "Diagram: purged and embargoed walk-forward splits" },
+      { kind: "feature", text: "A test set you can open only once." },
+      { kind: "image", brief: "Audit report" },
+      { kind: "image", brief: "Ledger entry" },
+      { kind: "image", brief: "Code: defining a split" },
+    ],
     placeholder: true,
   },
   {
@@ -55,7 +80,13 @@ export const PLACEHOLDER_NEWS: readonly NewsItem[] = [
     date: "2026-10-24",
     summary: "Orders, stock and invoices in one place, filed to the tax authority automatically.",
     href: "https://studio.mourad.com",
-    brief: "Dashboard UI over a textured backdrop",
+    tiles: [
+      { kind: "image", brief: "Orders dashboard over a textured backdrop" },
+      { kind: "feature", text: "Orders, stock and invoices in one place." },
+      { kind: "image", brief: "An invoice, filed" },
+      { kind: "image", brief: "Stock levels" },
+      { kind: "image", brief: "Phone: a picking list" },
+    ],
     placeholder: true,
   },
   {
@@ -65,7 +96,13 @@ export const PLACEHOLDER_NEWS: readonly NewsItem[] = [
     date: "2026-10-10",
     summary: "Planning trowel passes across a flat wall, in simulation.",
     href: "https://robotics.mourad.com",
-    brief: "Concept: pass plan over a wall elevation",
+    tiles: [
+      { kind: "image", brief: "Concept: pass plan over a wall elevation" },
+      { kind: "feature", text: "Every trowel pass planned before the arm moves." },
+      { kind: "image", brief: "One pass, close up" },
+      { kind: "image", brief: "Coverage check" },
+      { kind: "image", brief: "Simulation frame" },
+    ],
     placeholder: true,
   },
 ];

@@ -8,7 +8,7 @@ import { Item, NewsItem, Role } from "./schema";
 import { previewPlaceholders, assertNotProduction } from "./preview";
 import { PLACEHOLDER_NEWS } from "../placeholders/news";
 
-export { Arm, Item, NewsItem, NewsKind, Role } from "./schema";
+export { Arm, Item, NewsItem, NewsKind, NewsTile, Role } from "./schema";
 export { isProduction, previewPlaceholders } from "./preview";
 export { frontmatter, readAll } from "./read";
 

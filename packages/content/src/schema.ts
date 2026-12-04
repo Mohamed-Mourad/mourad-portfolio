@@ -18,9 +18,27 @@ export const NewsKind = z.enum(["Release", "Open source", "Case study", "Concept
 export type NewsKind = z.infer<typeof NewsKind>;
 
 /**
+ * One tile in a news item's preview (16-home-v2.md, section 4.1): a screenshot or render, or a
+ * feature written out. An image tile without an image yet shows its brief on a placeholder plate.
+ */
+export const NewsTile = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("image"),
+    image: z.string().regex(/^\/[\w./-]+\.(png|jpe?g|webp|avif)$/, "image must be a path under public/").optional(),
+    alt: z.string().optional(),
+    brief: z.string().min(1),
+  }),
+  z.object({
+    kind: z.literal("feature"),
+    text: z.string().min(1).max(90),
+  }),
+]);
+export type NewsTile = z.infer<typeof NewsTile>;
+
+/**
  * One item in the home page's News (16-home-v2.md, section 4.1): the latest work from an arm.
- * `image` is the real image (its engraved stills sit beside it, scripts/engrave). `brief` says what
- * the image must be, and is what a placeholder plate shows until there is one.
+ * `tiles` is its preview, 3 to 5 tiles, the first an image. In frontmatter they are one line of
+ * JSON: `tiles: [{"kind":"image","image":"/news/x.png","alt":"…","brief":"…"}, …]`.
  */
 export const NewsItem = z.object({
   arm: Arm,
@@ -29,9 +47,14 @@ export const NewsItem = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "date must be YYYY-MM-DD"),
   summary: z.string().min(1),
   href: z.url(),
-  image: z.string().regex(/^\/[\w./-]+\.(png|jpe?g|webp|avif)$/, "image must be a path under public/").optional(),
-  alt: z.string().optional(),
-  brief: z.string().optional(),
+  tiles: z.preprocess(
+    (v) => (typeof v === "string" ? JSON.parse(v) : v),
+    z
+      .array(NewsTile)
+      .min(3)
+      .max(5)
+      .refine((t) => t[0]?.kind === "image", "the first tile must be an image"),
+  ),
   placeholder: z.literal(true).optional(),
 });
 export type NewsItem = z.infer<typeof NewsItem>;

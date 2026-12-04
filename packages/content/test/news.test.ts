@@ -32,12 +32,14 @@ test("news: real items come first, placeholders only fill what is left", () => {
   const dir = mkdtempSync(join(tmpdir(), "news-real-"));
   writeFileSync(
     join(dir, "a.mdx"),
-    '---\narm: labs\nkind: Release\ntitle: "Real"\ndate: 2025-01-01\nsummary: "A real item."\nhref: https://labs.mourad.com/real\n---\n',
+    '---\narm: labs\nkind: Release\ntitle: "Real"\ndate: 2025-01-01\nsummary: "A real item."\nhref: https://labs.mourad.com/real\ntiles: [{"kind":"image","image":"/news/real.png","alt":"The real screen","brief":"Main screen"},{"kind":"feature","text":"One real feature."},{"kind":"image","brief":"Detail"}]\n---\n',
   );
   const got = news(dir, { env: { MOURAD_PREVIEW_PLACEHOLDERS: "1" }, log: quiet });
   assert.ok(got);
   assert.equal(got[0]?.title, "Real");
   assert.equal(got[0]?.placeholder, undefined);
+  assert.equal(got[0]?.tiles.length, 3);
+  assert.equal(got[0]?.tiles[1]?.kind, "feature");
   assert.equal(got.length, 6);
 });
 
@@ -53,4 +55,13 @@ test("news: placeholders can never reach a production build", () => {
 
 test("news: with placeholders off, a production build shows only real items", () => {
   assert.equal(news(empty, { env: { VERCEL_ENV: "production" }, log: quiet }), null);
+});
+
+test("news: every placeholder has a 3-5 tile preview that opens on an image", () => {
+  const got = news(empty, { env: { MOURAD_PREVIEW_PLACEHOLDERS: "1" }, log: quiet });
+  assert.ok(got);
+  for (const it of got) {
+    assert.ok(it.tiles.length >= 3 && it.tiles.length <= 5, it.title);
+    assert.equal(it.tiles[0]?.kind, "image", it.title);
+  }
 });
