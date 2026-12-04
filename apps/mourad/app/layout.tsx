@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   ...pageMeta({
     title: "Mourad",
-    description: "Mourad is one senior team in Cairo with three arms: Labs, Studio and Robotics.",
+    description: "Mourad is one senior team in Cairo: Studio builds software for clients, and Labs experiments in the open.",
     path: "/",
   }),
 };

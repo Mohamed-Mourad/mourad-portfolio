@@ -6,7 +6,7 @@ import { sendContact } from "./actions";
 import { BUDGETS, ContactSchema, FIELD_ORDER, fieldErrors, fromForm, ROUTE_LABEL, ROUTE_TEAM, ROUTES, TIMELINES, type ContactState, type Field, type Route } from "./schema";
 import styles from "./contact.module.css";
 
-const DOT: Record<Route, string> = { studio: "var(--studio)", labs: "var(--labs)", robotics: "var(--robotics)", general: "var(--ink)" };
+const DOT: Record<Route, string> = { studio: "var(--studio)", labs: "var(--labs)", general: "var(--ink)" };
 
 /**
  * The contact form (13-contact.md): the "I want to…" chooser as real radios, the fields for the
@@ -147,16 +147,6 @@ export function ContactForm({ email, booking }: { email: string; booking: string
                 ))}
               </select>
             </div>
-          </div>
-        </div>
-
-        <div className={styles.routeFields} data-for="robotics">
-          <div className={styles.field}>
-            <label htmlFor="company">
-              Site or company <span className={styles.req}>(required for Robotics)</span>
-            </label>
-            <input id="company" name="company" autoComplete="organization" defaultValue={values.company} {...described("company")} />
-            {err("company")}
           </div>
         </div>
 

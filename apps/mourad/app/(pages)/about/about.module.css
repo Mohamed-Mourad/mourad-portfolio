@@ -40,28 +40,6 @@
   text-wrap: pretty;
 }
 
-.armLinks {
-  margin-top: var(--space-24);
-  font: 400 1rem/1.5 var(--sans);
-}
-
-.armLinks a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3em;
-  min-height: 44px;
-  text-decoration: underline 1px transparent;
-  text-underline-offset: 0.32em;
-  transition: text-decoration-color var(--dur-exit) ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .armLinks a:hover {
-    text-decoration-color: currentcolor;
-    transition-duration: var(--dur-fast);
-  }
-}
-
 .where {
   display: grid;
   justify-items: start;

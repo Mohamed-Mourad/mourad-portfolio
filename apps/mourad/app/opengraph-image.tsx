@@ -6,5 +6,5 @@ export const alt = OG_ALT;
 
 /** Open Graph image (15-platform.md). */
 export default function Image() {
-  return ogImage("One team. Three ways to build.");
+  return ogImage("Software for clients. Experiments in the open.");
 }

@@ -9,7 +9,6 @@ export const MIN_SUBMIT_MS = 3000;
 const TO: Record<Route, string | undefined> = {
   studio: process.env.CONTACT_TO_STUDIO,
   labs: process.env.CONTACT_TO_LABS,
-  robotics: process.env.CONTACT_TO_ROBOTICS,
   general: process.env.CONTACT_TO_GENERAL,
 };
 
@@ -18,7 +17,6 @@ function body(v: ContactInput): string {
   if (v.project) lines.push(`Project: ${v.project}`);
   if (v.timeline) lines.push(`Timeline: ${v.timeline}`);
   if (v.budget) lines.push(`Budget: ${v.budget}`);
-  if (v.company) lines.push(`Site or company: ${v.company}`);
   return `${lines.join("\n")}\n\n${v.message}\n`;
 }
 

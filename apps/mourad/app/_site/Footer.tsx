@@ -10,7 +10,6 @@ import styles from "./Footer.module.css";
 const ARMS = [
   { label: "Labs", href: "https://labs.mourad.com" },
   { label: "Studio", href: "https://studio.mourad.com" },
-  { label: "Robotics", href: "https://robotics.mourad.com" },
 ] as const;
 
 /**

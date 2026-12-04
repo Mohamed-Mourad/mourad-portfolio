@@ -263,6 +263,11 @@
   animation: rise 600ms var(--ease-out) 300ms backwards;
 }
 
+/* Each sentence of the subline breaks as a whole, never mid-sentence. */
+.sentence {
+  display: inline-block;
+}
+
 /*
   Stop motion / Play motion (prompt 05, founder review): the subline's last line, in the
   hero's mono at its 1.6 rhythm, so it reads as one more line of the statement at every width and
@@ -331,10 +336,12 @@
 /* ---------- Arm cards: type-led doors (04-hero-revision.md, section A) ---------- */
 
 .cards {
+  /* How many doors: Labs and Studio (Robotics is part of Labs, 4 Dec 2026). */
+  --n: 2;
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  /* Four shared rows (name, line, host, slot), so the three cards align whatever their copy. */
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  /* Four shared rows (name, line, host, slot), so the cards align whatever their copy. */
   grid-template-rows: repeat(4, auto);
   /* Wide, because each card's hover border lives in the gap. */
   --card-gap: var(--space-48);
@@ -456,17 +463,6 @@
   display: block;
 }
 
-/* Robotics shows concepts, always labelled (PRODUCT.md). Read once in the card's name instead. */
-.concept {
-  position: absolute;
-  z-index: 1;
-  top: var(--space-12);
-  left: var(--space-12);
-  color: var(--ink-quiet);
-  font: 400 0.75rem/1 var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
 
 /* The top edge of each card catches the falling light, and the press ring. */
 .card::after {
@@ -506,10 +502,10 @@
   mask-image:
     var(--stems),
     linear-gradient(180deg, #000, transparent);
-  -webkit-mask-size: calc(300% + 2 * var(--card-gap)) 100%, 100% 100%;
-  mask-size: calc(300% + 2 * var(--card-gap)) 100%, 100% 100%;
-  -webkit-mask-position: calc(var(--i, 0) * 50%) 0, 0 0;
-  mask-position: calc(var(--i, 0) * 50%) 0, 0 0;
+  -webkit-mask-size: calc(var(--n) * 100% + (var(--n) - 1) * var(--card-gap)) 100%, 100% 100%;
+  mask-size: calc(var(--n) * 100% + (var(--n) - 1) * var(--card-gap)) 100%, 100% 100%;
+  -webkit-mask-position: calc(var(--i, 0) * 100% / (var(--n) - 1)) 0, 0 0;
+  mask-position: calc(var(--i, 0) * 100% / (var(--n) - 1)) 0, 0 0;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-composite: source-in;
@@ -664,14 +660,14 @@
 
 /*
   Below the desktop layout the doors stack: each is a full-width row, its works band
-  under its text. Three columns would be too narrow to hold a subdomain on one line.
+  under its text, where two columns would leave the works band too narrow.
 */
 @media (max-width: 1023.98px) {
   .hero {
     --gutter: var(--space-32);
     /*
-      Enough of the cards on the first screen that "three ways" shows more than one: the first
-      door whole, and the second cut cleanly between its subdomain and its name.
+      Enough of the cards on the first screen that both doors show: the first whole, and the
+      second cut cleanly between its subdomain and its name.
     */
     --peek: 328px;
   }
@@ -704,7 +700,7 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
     /*
-      Each row's border needs about 17px above and below, and on touch all three are lit at
+      Each row's border needs about 17px above and below, and on touch both are lit at
       once: this leaves clear wall between two neighbors. In px, like the border itself.
     */
     row-gap: var(--card-gap);

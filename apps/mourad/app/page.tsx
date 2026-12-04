@@ -4,14 +4,14 @@ import { News } from "./_news/News";
 import { Footer } from "./_site/Footer";
 
 /**
- * The home page (16-home-v2.md): the hero and its three arm cards, then 01 News, 02 How we work and
+ * The home page (16-home-v2.md): the hero and its two arm cards, then 01 News, 02 How we work and
  * 03 a line from the founder, then the footer. The founder's line is still to come.
  */
 export default function HomePage() {
   return (
     <>
       <a className="skip" href="#arms">
-        Skip to the three arms
+        Skip to the two arms
       </a>
       <a className="skip" href="#footer-contact">
         Skip to contact

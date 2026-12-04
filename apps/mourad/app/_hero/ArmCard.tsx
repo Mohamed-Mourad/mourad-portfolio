@@ -2,7 +2,7 @@ import { Fragment, type CSSProperties } from "react";
 import type { Arm } from "./arms";
 import styles from "./Hero.module.css";
 
-const DELAYS = ["380ms", "440ms", "480ms"];
+const DELAYS = ["380ms", "440ms"];
 
 /** The works' stills: the key beat of each scene, rendered by scripts/works/stills.mjs (960 × 240). */
 const STILL = (id: string, v: string, ext: string) => `/works/${id}-${v}.${ext}`;
@@ -34,14 +34,7 @@ export function ArmCard({ arm, index }: { arm: Arm; index: number }) {
         </span>
         {/* PLACEHOLDER: one line on what the arm does. Built only from CLAUDE.md and PRODUCT.md. */}
         <span className={styles.about} data-text="line" data-placeholder={`${arm.name} card line`}>
-          {arm.spoken ? (
-            <>
-              <span className={styles.srOnly}>{arm.spoken}</span>
-              <span aria-hidden="true">{arm.line}</span>
-            </>
-          ) : (
-            arm.line
-          )}
+          {arm.line}
         </span>
         <span className={styles.cardMeta} data-text="host">
           <span className={styles.srOnly}>, </span>
@@ -68,7 +61,6 @@ export function ArmCard({ arm, index }: { arm: Arm; index: number }) {
             <source type="image/avif" srcSet={`${STILL(arm.id, "1x", "avif")} 1x, ${STILL(arm.id, "2x", "avif")} 2x`} />
             <img src={STILL(arm.id, "1x", "webp")} srcSet={`${STILL(arm.id, "1x", "webp")} 1x, ${STILL(arm.id, "2x", "webp")} 2x`} width={960} height={240} alt="" loading={index === 0 ? "eager" : "lazy"} decoding="async" />
           </picture>
-          {arm.concept ? <span className={styles.concept}>Concept</span> : null}
         </span>
       </a>
     </li>

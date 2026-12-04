@@ -5,7 +5,7 @@ import styles from "./page.module.css";
 
 export const metadata = pageMeta({
   title: "Contact · Mourad",
-  description: "Write to Mourad: work with Studio, talk about Labs, or partner on Robotics.",
+  description: "Write to Mourad: work with Studio, or talk about Labs.",
   path: "/contact",
 });
 

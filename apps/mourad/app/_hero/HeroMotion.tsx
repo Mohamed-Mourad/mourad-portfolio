@@ -11,7 +11,7 @@ gsap.registerPlugin(useGSAP, CustomEase);
 CustomEase.create("out", "0.23,1,0.32,1");
 CustomEase.create("inOut", "0.77,0,0.175,1");
 
-const ARM_IDS: readonly ArmId[] = ["labs", "studio", "robotics"];
+const ARM_IDS: readonly ArmId[] = ["labs", "studio"];
 const isArm = (value: string | undefined): value is ArmId => ARM_IDS.includes(value as ArmId);
 
 /**

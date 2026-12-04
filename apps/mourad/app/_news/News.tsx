@@ -7,7 +7,7 @@ import { Section } from "../_site/Section";
 import { NewsControls } from "./NewsControls";
 import styles from "./news.module.css";
 
-const ARM_NAME: Record<Arm, string> = { labs: "Labs", studio: "Studio", robotics: "Robotics" };
+const ARM_NAME: Record<Arm, string> = { labs: "Labs", studio: "Studio" };
 const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const dayShort = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 const month = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" });
@@ -16,7 +16,7 @@ const utc = (d: string) => new Date(`${d}T00:00:00Z`);
 const NOW = Date.now();
 
 /**
- * Section 01, News (16-home-v2.md, section 4.1): the latest work from all three arms, as an index.
+ * Section 01, News (16-home-v2.md, section 4.1): the latest work from both arms, as an index.
  * The list is at the left; at the right, one preview: a bento of the attended item's screenshots and
  * features. Server-rendered and complete without JavaScript (all arms, the newest item previewed).
  * A small island (NewsControls) wires the arm filter and moves the preview to the row being
@@ -25,7 +25,7 @@ const NOW = Date.now();
 export function News() {
   const items = news();
   if (!items) return null;
-  const counts = { all: items.length, labs: 0, studio: 0, robotics: 0 };
+  const counts = { all: items.length, labs: 0, studio: 0 };
   for (const it of items) counts[it.arm] += 1;
 
   return (
@@ -37,7 +37,7 @@ export function News() {
           What&rsquo;s <em>new</em>
         </>
       }
-      line="The latest from Labs, Studio and Robotics."
+      line="The latest from Labs and Studio."
       linePlaceholder="News line"
       aside={<NewsControls counts={counts} board="news-board" />}
     >

@@ -12,7 +12,7 @@ export { Arm, Item, NewsItem, NewsKind, NewsTile, Role } from "./schema";
 export { isProduction, previewPlaceholders } from "./preview";
 export { frontmatter, readAll } from "./read";
 
-/** "Latest from all three" shows only with at least this many real items (10-home-below-the-cards.md). */
+/** "Latest from both arms" shows only with at least this many real items (10-home-below-the-cards.md). */
 export const LATEST_MIN = 3;
 
 /** The newest items across the arms, newest first, or null (with the reason logged) when there are too few to show. */
@@ -25,7 +25,7 @@ export function latest(dir = join(contentRoot(), "items"), count = 3, log: (m: s
   return items.slice(0, count);
 }
 
-const ORDER = { labs: 0, studio: 1, robotics: 2 } as const;
+const ORDER = { labs: 0, studio: 1 } as const;
 
 /** Open roles, in arm order. */
 export function roles(dir = join(contentRoot(), "roles")): Role[] {

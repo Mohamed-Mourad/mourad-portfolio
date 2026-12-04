@@ -7,7 +7,6 @@ import styles from "./Masthead.module.css";
 const NAV = [
   { label: "Labs", href: "https://labs.mourad.com", external: true },
   { label: "Studio", href: "https://studio.mourad.com", external: true },
-  { label: "Robotics", href: "https://robotics.mourad.com", external: true },
   { label: "About", href: "/about", external: false },
 ] as const;
 

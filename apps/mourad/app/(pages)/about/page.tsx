@@ -2,7 +2,6 @@ import Link from "next/link";
 import { hasRoles } from "@mourad/content";
 import { CairoClock } from "../../_hero/CairoClock";
 import { clockBoot } from "../../_hero/clock-boot";
-import { ArmsDiagram } from "../../_sections/ArmsDiagram";
 import { FounderNote } from "../../_sections/FounderNote";
 import { pageMeta } from "../../_site/meta";
 import site from "../../_site/site.module.css";
@@ -11,7 +10,7 @@ import styles from "./about.module.css";
 
 export const metadata = pageMeta({
   title: "About · Mourad",
-  description: "What Mourad believes, and how Labs, Studio and Robotics work together.",
+  description: "What Mourad believes, and how Labs and Studio work together.",
   path: "/about",
 });
 
@@ -20,7 +19,7 @@ const PRINCIPLES = [
   ["Restraint is the proof.", "We would rather show finish than make claims."],
   ["Only true things.", "If we have not done it, measured it or shipped it, it is not on the page."],
   ["Finished at first paint.", "Whatever we make works before the spectacle loads."],
-  ["Exploration pays forward.", "What Labs learns in the open becomes what Studio and Robotics build."],
+  ["Exploration pays forward.", "What Labs learns in the open becomes what Studio builds."],
 ] as const;
 
 /** /about. Spec: docs/design/mourad-com/12-about.md. */
@@ -31,7 +30,7 @@ export default function AboutPage() {
       <section className={styles.opening} aria-labelledby="about-heading">
         {/* PLACEHOLDER: the opening statement waits for the founder's approval */}
         <h1 id="about-heading" className={styles.statement} data-placeholder="About opening statement">
-          One team that builds in the <em>open</em>, for clients, and for building sites.
+          One team that builds for clients, and experiments in the <em>open</em>.
         </h1>
         <div className={cta.row}>
           <a className={cta.primary} href="https://studio.mourad.com">
@@ -62,21 +61,6 @@ export default function AboutPage() {
           ))}
         </ol>
       </section>
-
-      <ArmsDiagram id="about-arms-heading" title="The three arms, and how work moves between them" />
-      <p className={styles.armLinks} data-reveal-item>
-        <a href="https://labs.mourad.com" translate="no">
-          Labs <span aria-hidden="true">↗</span>
-        </a>
-        <span aria-hidden="true">, </span>
-        <a href="https://studio.mourad.com" translate="no">
-          Studio <span aria-hidden="true">↗</span>
-        </a>
-        <span aria-hidden="true">, </span>
-        <a href="https://robotics.mourad.com" translate="no">
-          Robotics <span aria-hidden="true">↗</span>
-        </a>
-      </p>
 
       <FounderNote id="about-note-heading" />
 

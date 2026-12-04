@@ -14,13 +14,12 @@ import { WORKS_BOOT } from "./works-boot";
 const NAV = [
   { label: "Labs", href: "https://labs.mourad.com" },
   { label: "Studio", href: "https://studio.mourad.com" },
-  { label: "Robotics", href: "https://robotics.mourad.com" },
   { label: "About", href: "/about" },
 ] as const;
 
 /**
  * The mourad.com hero: the name as a masthead of light, its dateline, the statement,
- * and the three arm cards. Server-rendered and complete without JavaScript.
+ * and the two arm cards. Server-rendered and complete without JavaScript.
  * Spec: docs/design/mourad-com/01-design-spec.md.
  */
 export function Hero() {
@@ -74,19 +73,19 @@ export function Hero() {
           </header>
 
           <div className={styles.statement} data-statement data-fade>
-            {/* The headline: chosen by the founder, 29 Nov 2026 */}
+            {/* The headline: chosen by the founder, 4 Dec 2026, when Robotics became part of Labs */}
             <h1 id="hero-headline" className={styles.headline}>
               <span className={styles.line} style={{ "--delay": "80ms", "--from-y": "12px" } as CSSProperties}>
-                One team.
+                Software for clients.
               </span>{" "}
               <span className={styles.line} style={{ "--delay": "160ms", "--from-y": "10px" } as CSSProperties}>
-                Three ways to <em>build</em>.
+                Experiments in the <em>open</em>.
               </span>
             </h1>
             <div className={styles.aside}>
               {/* PLACEHOLDER: subline copy, built only from confirmed facts in PRODUCT.md */}
               <p className={styles.subline} data-placeholder="Subline">
-                Labs, Studio, Robotics. One senior team in Cairo.
+                <span className={styles.sentence}>Labs and Studio.</span> <span className={styles.sentence}>One senior team in Cairo.</span>
               </p>
               {/* The subline's last line: before the cards, so it is reached before the moving
                   content (WCAG 2.2.2; 06, changed after founder review). */}
@@ -96,7 +95,7 @@ export function Hero() {
         </div>
 
         {/* The boot script below may mark the list data-works="build" before hydration: let it stand. */}
-        <ul id="arms" className={styles.cards} role="list" aria-label="The three arms" data-fade tabIndex={-1} suppressHydrationWarning>
+        <ul id="arms" className={styles.cards} role="list" aria-label="The two arms" data-fade tabIndex={-1} suppressHydrationWarning>
           {ARMS.map((arm, index) => (
             <ArmCard key={arm.id} arm={arm} index={index} />
           ))}

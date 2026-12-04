@@ -1,9 +1,9 @@
 import { z } from "zod";
 
-export const Arm = z.enum(["labs", "studio", "robotics"]);
+export const Arm = z.enum(["labs", "studio"]);
 export type Arm = z.infer<typeof Arm>;
 
-/** One dated item from an arm site (Latest from all three). */
+/** One dated item from an arm site (Latest from both arms). */
 export const Item = z.object({
   arm: Arm,
   title: z.string().min(1),

@@ -156,8 +156,7 @@
   gap: var(--space-24);
 }
 
-.form:has(input[name="route"][value="studio"]:checked) .routeFields[data-for="studio"],
-.form:has(input[name="route"][value="robotics"]:checked) .routeFields[data-for="robotics"] {
+.form:has(input[name="route"][value="studio"]:checked) .routeFields[data-for="studio"] {
   display: grid;
 }
 

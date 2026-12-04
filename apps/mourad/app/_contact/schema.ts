@@ -6,20 +6,19 @@ z.config({ jitless: true });
 /*
   The contact form's one schema, used by the server action, the route handler and, with
   JavaScript, the browser (13-contact.md). Every route asks for name, email and message; Studio
-  adds project, timeline and budget; Robotics adds site or company.
+  adds project, timeline and budget.
 */
-export const ROUTES = ["studio", "labs", "robotics", "general"] as const;
+export const ROUTES = ["studio", "labs", "general"] as const;
 export type Route = (typeof ROUTES)[number];
 
 export const ROUTE_LABEL: Record<Route, string> = {
   studio: "work with Studio",
   labs: "talk about Labs",
-  robotics: "partner on Robotics",
   general: "something else",
 };
 
 /** Who the message is with, in the confirmation ("Your message is with Studio"). */
-export const ROUTE_TEAM: Record<Route, string> = { studio: "Studio", labs: "Labs", robotics: "Robotics", general: "us" };
+export const ROUTE_TEAM: Record<Route, string> = { studio: "Studio", labs: "Labs", general: "us" };
 
 export const TIMELINES = ["As soon as possible", "In the next three months", "Later this year", "Not sure yet"] as const;
 // PLACEHOLDER: the brackets are the visitor's to pick from, not claims about Mourad; the founder confirms them.
@@ -41,17 +40,15 @@ export const ContactSchema = z
     project: z.string().trim().max(200).optional(),
     timeline: z.enum(TIMELINES).optional(),
     budget: z.enum(BUDGETS).optional(),
-    company: z.string().trim().max(200).optional(),
   })
   .superRefine((v, ctx) => {
     if (v.route === "studio" && !v.project) ctx.addIssue({ code: "custom", path: ["project"], message: "Enter a line about the project." });
-    if (v.route === "robotics" && !v.company) ctx.addIssue({ code: "custom", path: ["company"], message: "Enter the site or company." });
   });
 
 export type ContactInput = z.infer<typeof ContactSchema>;
-export type Field = "route" | "name" | "email" | "message" | "project" | "timeline" | "budget" | "company";
+export type Field = "route" | "name" | "email" | "message" | "project" | "timeline" | "budget";
 /** The order fields appear in, so focus can go to the first invalid one. */
-export const FIELD_ORDER: Field[] = ["route", "name", "email", "project", "timeline", "budget", "company", "message"];
+export const FIELD_ORDER: Field[] = ["route", "name", "email", "project", "timeline", "budget", "message"];
 
 /** Reads the form's fields (empty strings become undefined, so optional fields stay optional). */
 export function fromForm(fd: FormData): Record<string, string | undefined> {

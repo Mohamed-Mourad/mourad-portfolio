@@ -32,7 +32,6 @@ const SHARE = [0.34, 0.3, 0.22, 0.1, 0.04];
 const ALPHA: Record<string, readonly number[]> = {
   labs: [0.07, 0.16, 0.3, 0.48, 0.72],
   studio: [0.05, 0.11, 0.2, 0.33, 0.52],
-  robotics: [0.06, 0.11, 0.17, 0.25, 0.36],
 };
 /** Levels drawn in the arm's dim color (when it has one) rather than its accent. */
 const DIM_BELOW = 3;
@@ -146,7 +145,7 @@ function relevel(grid: Grid, now: number) {
 
 type Box = { left: number; top: number; width: number; height: number };
 
-/** The card's box in page coordinates. Fractional: three columns rarely divide evenly. */
+/** The card's box in page coordinates. Fractional: columns rarely divide evenly. */
 function boxOf(item: HTMLElement): Box {
   const rect = item.getBoundingClientRect();
   return { left: rect.left + window.scrollX, top: rect.top + window.scrollY, width: rect.width, height: rect.height };

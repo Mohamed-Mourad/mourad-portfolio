@@ -3,12 +3,11 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import styles from "./news.module.css";
 
-type Filter = "all" | "labs" | "studio" | "robotics";
+type Filter = "all" | "labs" | "studio";
 const FILTERS: { id: Filter; label: string }[] = [
   { id: "all", label: "All" },
   { id: "labs", label: "Labs" },
   { id: "studio", label: "Studio" },
-  { id: "robotics", label: "Robotics" },
 ];
 
 /**

@@ -4,7 +4,7 @@ import { WORDMARK_MASK } from "@mourad/ui/wordmark";
 import cta from "./cta.module.css";
 import styles from "../not-found.module.css";
 
-/** The 404's content: the name in its light, one line, the three arms, the way home (14-other-pages.md). */
+/** The 404's content: the name in its light, one line, the two arms, the way home (14-other-pages.md). */
 export function NotFoundContent() {
   return (
     <div className={styles.page} style={{ "--wm": WORDMARK_MASK } as CSSProperties}>
@@ -19,10 +19,6 @@ export function NotFoundContent() {
         <span aria-hidden="true">, </span>
         <a href="https://studio.mourad.com" translate="no">
           Studio <span aria-hidden="true">↗</span>
-        </a>
-        <span aria-hidden="true">, </span>
-        <a href="https://robotics.mourad.com" translate="no">
-          Robotics <span aria-hidden="true">↗</span>
         </a>
       </p>
       <div className={cta.row}>

@@ -4,7 +4,7 @@ import type { NewsItem } from "../src/schema";
   PLACEHOLDER news (16-home-v2.md, section 2). Shown only in preview builds, never in production.
   - Labs: the founder's own projects. Whether they move under Labs is his pending decision.
   - Studio: fictional and unidentifiable. No real client, no NDA work.
-  - Robotics: concept work only.
+  - Labs hardware (the two robotics items): concept work only, labelled Concept.
   Every date here is a placeholder date. Each image tile's brief says what the real image must be;
   each feature tile is placeholder copy.
 */
@@ -42,12 +42,12 @@ export const PLACEHOLDER_NEWS: readonly NewsItem[] = [
     placeholder: true,
   },
   {
-    arm: "robotics",
+    arm: "labs",
     kind: "Concept",
     title: "Wall scan, first test",
     date: "2026-11-14",
     summary: "Scanning a gypsum test panel and comparing it with its drawing.",
-    href: "https://robotics.mourad.com",
+    href: "https://labs.mourad.com",
     tiles: [
       { kind: "image", brief: "Concept: point cloud of the test panel" },
       { kind: "feature", text: "Scan the wall, compare it with the drawing." },
@@ -90,12 +90,12 @@ export const PLACEHOLDER_NEWS: readonly NewsItem[] = [
     placeholder: true,
   },
   {
-    arm: "robotics",
+    arm: "labs",
     kind: "Concept",
     title: "Finishing-pass planner",
     date: "2026-10-10",
     summary: "Planning trowel passes across a flat wall, in simulation.",
-    href: "https://robotics.mourad.com",
+    href: "https://labs.mourad.com",
     tiles: [
       { kind: "image", brief: "Concept: pass plan over a wall elevation" },
       { kind: "feature", text: "Every trowel pass planned before the arm moves." },

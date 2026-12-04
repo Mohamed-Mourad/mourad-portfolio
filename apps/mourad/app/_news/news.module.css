@@ -183,8 +183,7 @@
 
 /* With a filter on, the other arms' stems stay on the ruler, dimmed: time is still to scale. */
 .board[data-filter="labs"] .tick:not([data-arm="labs"]),
-.board[data-filter="studio"] .tick:not([data-arm="studio"]),
-.board[data-filter="robotics"] .tick:not([data-arm="robotics"]) {
+.board[data-filter="studio"] .tick:not([data-arm="studio"]) {
   opacity: 0.25;
 }
 

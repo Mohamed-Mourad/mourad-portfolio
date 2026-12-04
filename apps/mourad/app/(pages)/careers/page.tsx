@@ -9,11 +9,11 @@ import styles from "./careers.module.css";
 
 export const metadata = pageMeta({
   title: "Careers · Mourad",
-  description: "Open roles across Labs, Studio and Robotics.",
+  description: "Open roles across Labs and Studio.",
   path: "/careers",
 });
 
-const ARM_NAME = { labs: "Labs", studio: "Studio", robotics: "Robotics" } as const;
+const ARM_NAME = { labs: "Labs", studio: "Studio" } as const;
 
 /**
  * /careers: built, and off while there are no roles. With none it is a real 404, it is out of the
@@ -22,7 +22,7 @@ const ARM_NAME = { labs: "Labs", studio: "Studio", robotics: "Robotics" } as con
 export default function CareersPage() {
   const list = roles();
   if (list.length === 0) notFound();
-  const byArm = (["labs", "studio", "robotics"] as const).map((arm) => [arm, list.filter((r) => r.arm === arm)] as const).filter(([, rs]) => rs.length);
+  const byArm = (["labs", "studio"] as const).map((arm) => [arm, list.filter((r) => r.arm === arm)] as const).filter(([, rs]) => rs.length);
   return (
     <>
       <section className={styles.opening} aria-labelledby="careers-heading">
@@ -62,7 +62,7 @@ export default function CareersPage() {
         </h2>
         {/* PLACEHOLDER: how we work, in the founder's words */}
         <p className={styles.lede} data-placeholder="How we work">
-          One senior team across three arms, working from Cairo.
+          One senior team across two arms, working from Cairo.
         </p>
       </section>
       <section className={site.section} aria-labelledby="steps-heading">
