@@ -263,6 +263,8 @@ Placeholder content puts the feature tile second, so it lands in the tall cell a
 
 ### 4.3 Section 03: A line from the founder
 
+> **Built 4 Dec 2026** (`apps/mourad/app/_founder/`), as below, with two small changes. The section shows its number, 03, in mono like 01 and 02, so the three read as one sequence. The signature reads "Mohamed Mourad · Founder · ● Cairo 05:36": the clock already names Cairo, so "Founder, Cairo" would say it twice. The line is option 1, still placeholder: it fits two lines at 1440 px and three at 390 px.
+
 One sentence of vision, given the whole stage. It closes the page before the footer (Anthropic's sans-claim-into-serif register, at Locomotive's scale).
 
 - **Layout:**

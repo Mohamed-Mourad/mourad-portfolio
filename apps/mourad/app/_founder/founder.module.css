@@ -1,0 +1,66 @@
+/*
+  Section 03, a line from the founder (16-home-v2.md, section 4.3). It borrows the section's band
+  and rhythm (section.module.css) and makes the band taller: 192 px from 1024 px up, 128 px below
+  (the band is the section gap less 32 px).
+*/
+
+section.founder {
+  --section-gap: 224px;
+}
+
+.figure {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+}
+
+.quote {
+  grid-column: 1 / span 11;
+  margin: 0;
+}
+
+/* One sentence, the whole stage: at most two lines at 1440 px, five at 390 px. If it runs longer, shorten the copy. */
+.line {
+  color: var(--ink);
+  font: 400 clamp(2.5rem, 1.2rem + 4.4vw, 5.5rem) / 1.02 var(--serif);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.line em {
+  font-style: italic;
+}
+
+/* The signature: aligned to the sentence's left edge, 40 px under it, in the hero's mono. */
+.signature {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-24);
+  margin-top: 40px;
+  font: 400 0.8125rem/1.5 var(--mono);
+}
+
+.name {
+  color: var(--ink);
+}
+
+.role {
+  color: var(--ink-soft);
+}
+
+@media (max-width: 1023.98px) {
+  section.founder {
+    --section-gap: 160px;
+  }
+
+  .figure {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .quote {
+    grid-column: 1;
+  }
+}
