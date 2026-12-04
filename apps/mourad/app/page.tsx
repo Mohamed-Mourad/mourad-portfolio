@@ -1,10 +1,11 @@
 import { Hero } from "./_hero/Hero";
+import { HowWeWork } from "./_how/HowWeWork";
 import { News } from "./_news/News";
 import { Footer } from "./_site/Footer";
 
 /**
  * The home page (16-home-v2.md): the hero and its three arm cards, then 01 News, 02 How we work and
- * 03 a line from the founder, then the footer. How we work and the founder's line are still to come.
+ * 03 a line from the founder, then the footer. The founder's line is still to come.
  */
 export default function HomePage() {
   return (
@@ -18,6 +19,7 @@ export default function HomePage() {
       <main>
         <Hero />
         <News />
+        <HowWeWork />
       </main>
       <Footer />
     </>

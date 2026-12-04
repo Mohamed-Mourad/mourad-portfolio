@@ -1,0 +1,333 @@
+/*
+  Section 02, How we work (16-home-v2.md, section 4.2): the Hairline figure and its key, then how a
+  Studio commission works (diagram-design's Steps). The figure is drawn by its engine; this file
+  sets its palette to the site's: Lamp Paper for the one bright stroke, quiet greys for the rest,
+  plates filled with the wall.
+*/
+
+.layout {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  align-items: center;
+}
+
+/* ---------- The figure ---------- */
+
+/* The figure on a plate, as on Hairline's bench: a hairline frame, the read-out in its corner. */
+.figure {
+  position: relative;
+  grid-column: 1 / span 7;
+  aspect-ratio: 5 / 4;
+  border: 1px solid var(--rule);
+}
+
+.stage {
+  --hairline-plate: var(--bg-0);
+  --hairline-hi: var(--paper);
+  --hairline-edge: #8f8e88;
+  --hairline-mid: #57564f;
+  --hairline-lo: #2c2c30;
+  --hairline-stroke: 1;
+  position: absolute;
+  inset: 0;
+}
+
+.stage:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* What the figure reads out, in its corner, as on Hairline's bench. */
+.readout {
+  position: absolute;
+  top: var(--space-16);
+  right: var(--space-16);
+  color: var(--ink-soft);
+  font: 400 0.75rem/1 var(--mono);
+  pointer-events: none;
+}
+
+/* ---------- The key ---------- */
+
+.key {
+  grid-column: 9 / -1;
+  border-bottom: 1px solid var(--rule);
+}
+
+.keyRow {
+  border-top: 1px solid var(--rule);
+  transition: border-color var(--dur-exit) ease;
+}
+
+.keyButton {
+  appearance: none;
+  display: grid;
+  gap: var(--space-8);
+  width: 100%;
+  padding: var(--space-24) 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: default;
+}
+
+.keyButton:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.keyName {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-12);
+  color: var(--ink-soft);
+  font: 400 2rem/1 var(--serif);
+  letter-spacing: -0.01em;
+  transition: color var(--dur-exit) ease;
+}
+
+.dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.concept {
+  color: var(--ink-quiet);
+  font: 400 0.75rem/1 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.keyRole {
+  max-width: 34ch;
+  color: var(--ink-soft);
+  font: 400 1rem/1.5 var(--sans);
+}
+
+.keyPasses {
+  color: var(--ink-quiet);
+  font: 400 0.8125rem/1.5 var(--mono);
+  transition: color var(--dur-exit) ease;
+}
+
+/* The arm the figure is pointing at: lit, as its plinth or station is in the drawing. */
+.keyRow[data-on] {
+  border-top-color: var(--border-control);
+}
+
+.keyRow[data-on] .keyName {
+  color: var(--ink);
+}
+
+.keyRow[data-on] .keyPasses {
+  color: var(--ink-soft);
+}
+
+/* ---------- How a Studio commission works ---------- */
+
+.commission {
+  margin-top: var(--space-128);
+}
+
+.commissionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-16) var(--space-32);
+  margin-bottom: var(--space-48);
+}
+
+.commissionTitle {
+  color: var(--ink);
+  font: 400 2rem/1.1 var(--serif);
+  letter-spacing: -0.01em;
+}
+
+/* One rail, four segments: the order is the claim. One focal step, the agreement. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.step {
+  display: grid;
+  grid-template-rows: auto 12px auto auto;
+  align-content: start;
+  min-width: 0;
+}
+
+.stepN {
+  color: var(--ink-soft);
+  font: 400 0.8125rem/1.5 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The guide from the number down to the rail. */
+.stepN::after {
+  content: "";
+  display: block;
+  width: 1px;
+  height: 24px;
+  margin-top: var(--space-8);
+  background: var(--border-control);
+}
+
+.rail {
+  grid-row: 2;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+.step:nth-child(even) .rail {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+
+.step[data-focal] .rail {
+  border-block: 1px solid var(--studio);
+  background: color-mix(in srgb, var(--studio) 12%, transparent);
+}
+
+.step[data-focal] .stepN::after {
+  background: var(--studio);
+}
+
+.step[data-focal] .stepN,
+.step[data-focal] .stepTitle {
+  color: var(--ink);
+}
+
+.stepTitle {
+  grid-row: 3;
+  margin-top: var(--space-24);
+  color: var(--ink-soft);
+  font: 400 1.75rem/1.1 var(--serif);
+  letter-spacing: -0.01em;
+}
+
+.stepText {
+  grid-row: 4;
+  max-width: 26ch;
+  margin-top: var(--space-8);
+  padding-right: var(--space-24);
+  color: var(--ink-soft);
+  font: 400 1rem/1.5 var(--sans);
+  text-wrap: pretty;
+}
+
+/* ---------- 700–1023 px ---------- */
+
+@media (max-width: 1023.98px) {
+  .layout {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    row-gap: var(--space-32);
+  }
+
+  .figure,
+  .key {
+    grid-column: 1 / -1;
+  }
+
+  .key {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    border-bottom: 0;
+  }
+
+  .keyName {
+    font-size: 1.75rem;
+  }
+
+  .commission {
+    margin-top: var(--space-96);
+  }
+
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--space-48);
+  }
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 699.98px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .key {
+    grid-template-columns: minmax(0, 1fr);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .keyButton {
+    padding-block: var(--space-16);
+  }
+
+  .commission {
+    margin-top: var(--space-64);
+  }
+
+  /* The rail turns: it runs down the left, a segment beside each step. */
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+
+  .step {
+    grid-template-columns: 12px minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    column-gap: var(--space-16);
+    padding-bottom: var(--space-24);
+  }
+
+  .rail {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    margin-bottom: calc(-1 * var(--space-24));
+  }
+
+  .step[data-focal] .rail {
+    border-block: 0;
+    border-inline: 1px solid var(--studio);
+  }
+
+  .stepN,
+  .stepTitle,
+  .stepText {
+    grid-column: 2;
+    grid-row: auto;
+  }
+
+  .stepN::after {
+    display: none;
+  }
+
+  .stepTitle {
+    margin-top: var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .keyRow,
+  .keyName,
+  .keyPasses {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .dot {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .rail {
+    border: 1px solid CanvasText;
+  }
+}
