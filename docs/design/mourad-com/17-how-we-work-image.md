@@ -1,0 +1,176 @@
+# 17 · How we work: the team image (prompts)
+
+Status: prompts for the founder's image-generation agent, 4 Dec 2026.
+
+**The idea (founder):** one room, one team. Studio, the larger group, builds software calmly and productively. Labs experiments: robots, odd hardware, things like a keyboard built into a game controller. Robotics is folded into Labs, so the Labs bench carries a small finishing robot at work on a test panel.
+
+**Five variations, each fully specified:**
+
+| | Variation | Staging |
+| --- | --- | --- |
+| A | The round table | One round table for everyone |
+| B | The open floor | Scattered tables, startup style |
+| C | The long table | One table, one-point perspective |
+| D | The mezzanine | Labs upstairs, Studio below |
+| E | The cutaway | An isometric section drawing |
+
+Each prompt is self-contained: paste one whole block into the agent. Every one shares the same cast, art direction and exclusions, so the five can be compared like for like.
+
+## Choices made for every variation (and why)
+
+- **Ratio 5 : 3.** Five Studio engineers and three Labs researchers, so Studio reads as the bigger part.
+- **"The work is the only light."** The same art direction as the hero's works scenes: night, no ceiling lights. The room is lit only by screens, desk lamps and the Labs bench lamp, so the image belongs to the site.
+- **Palette from the site:**
+  - near-black shadows `#0c0c0d`
+  - warm paper highlights `#f4f4f1`
+  - two accents, each only where it means something: Studio coral `#ff6a4d` on the Studio wall display, Labs blue `#2f6bff` on the Labs robot's status lights and the oscilloscope trace
+  - no teal-and-orange grade
+- **Engraving-friendly.** The site can engrave images in its bars of light (spec 16, section 3), so every prompt asks for strong silhouettes, clear value separation, and large areas of near-black.
+- **No logos and no readable text anywhere.** The "PS5 controller" becomes "a twin-grip game controller shell, no logos". Sony's design and marks shouldn't appear on a company site, and generators turn text into gibberish.
+- **A Cairo team.** Egyptian and North African faces, one Studio designer in a hijab, and ages from the early 20s to the 40s.
+- **One bridge moment per image.** Someone from Labs and someone from Studio look at the same thing, because Labs feeds Studio.
+- **Size:** 21:9 (3024 × 1296) for the desktop section. Keep the main action inside the centre 70% of the width so a 4:3 crop works on phones.
+
+---
+
+## Prompt A · The round table
+
+```
+A cinematic, painterly photograph of an eight-person software studio at night in Cairo, all seated around one large round table, 21:9, 3024×1296. The room is lit only by the work: monitor glow, one warm ring light hanging over the table, and a small magnifier lamp at the Labs side. No ceiling lights, no windows lit. Deep near-black shadows (#0c0c0d) filling at least 40% of the frame, highlights in warm paper white (#f4f4f1), low overall saturation. Exactly two accent colours: soft coral (#ff6a4d) from a Studio wall display, and small points of electric blue (#2f6bff) from the Labs robot's status LEDs and an oscilloscope trace. Fine 35mm film grain, gentle halation around light sources, no lens-flare stars.
+
+CAMERA: 35mm lens, camera 2.6 m high at the edge of the room, tilted down 32 degrees, three-quarter view across the table. The table fills the lower two-thirds of the frame, centred slightly left. f/2.8, focus on the centre of the table; the far wall falls softly out of focus.
+
+SET: a 4.2 m round table in blackened oak. Above it hangs a thin circular LED ring, warm 2700K, one metre above the tabletop: the main light. The far three-fifths of the table (the back and right arcs) is Studio: tidy, ultrawide monitors on black arms, slim mechanical keyboards, two matte ceramic coffee cups, one small plant. The near two-fifths (front-left arc, closest to camera) is Labs: a cutting mat, a desktop 6-axis robot arm in matte white with exposed cables, a 30 cm square drywall test panel half-plastered, an oscilloscope, breadboards, a soldering station with a magnifier lamp, coiled cables kept in neat loops. Behind Studio, a large freestanding display shows a project board of coral and grey cards (no readable text). In the exact centre of the table, a small wheeled robot about 25 cm tall, with a mast and a white body, is driving from the Labs side towards the Studio side, carrying a finished keyboard: the bridge between the teams.
+
+PEOPLE (positions given as clock positions around the table seen from above, 6 o'clock nearest the camera):
+- S1, 12 o'clock, standing: woman, early 30s, Egyptian, dark hair in a low bun, charcoal knit sweater, the tech lead. Behind her chair, turned three-quarters to the display, right arm raised, touching a coral card on the screen with a stylus, mid-explanation, calm.
+- S3, 11 o'clock, seated: woman, mid-20s, sand-coloured hijab, oversized cream shirt, a product designer. Leaning slightly forward over a large pen display lying flat, drawing an interface with a stylus, eyes on the drawing, focused.
+- S2, 1 o'clock, seated: man, late 20s, short black beard, plain black T-shirt, over-ear headphones resting around his neck. Both hands on his keyboard mid-keystroke, looking at an ultrawide monitor of blurred dark-theme code.
+- S5, 2 o'clock, standing beside S2: man, early 20s, curly dark hair, olive hoodie. Leaning in with his left hand on the back of S2's chair, pointing at S2's screen with his right index finger, half-smiling: pair programming.
+- S4, 3 o'clock, seated: man, mid-40s, salt-and-pepper hair, thin black-rimmed glasses, navy overshirt, the senior engineer. Leaning back in his chair, laptop on his knees, a coffee cup in his right hand, reading, relaxed and unhurried.
+- L1, 8 o'clock, seated, closest to the camera on the left: woman, late 20s, short cropped black hair, black work shirt with rolled sleeves, safety glasses pushed up on her head. Soldering under the magnifier lamp a custom mechanical keyboard built into the shell of a twin-grip game controller (no logos), keycaps across the controller's face. Iron in her right hand, solder in her left, a thin curl of smoke catching the lamp light.
+- L2, 7 o'clock, standing: man, early 30s, tall and lean, grey hoodie. Holding a tablet in his left hand and tapping it with his right, watching the robot arm beside him move a small trowel across the drywall test panel. Lit from below by the tablet's glow.
+- L3, 9:30, seated sideways on a stool: man, mid-20s, neat moustache, dark utility vest over a white T-shirt. Holding a bare green circuit board up towards the ring light, one eye closed, checking it. He is the one turned towards the Studio side: S3 has glanced up from her drawing to look at the same board (the bridge moment).
+
+Nobody looks at the camera. Real, unposed body language: work, not celebration.
+
+AVOID: logos, brand marks, readable text, letters, numbers, UI text; faces looking into the lens; stock-photo smiles, high-fives or thumbs-up; holograms; neon or cyberpunk colour; teal-and-orange grading; a messy cable tangle on the Studio side; cartoon, anime or 3D-render plastic look; extra or fused fingers; distorted hands; warped tables or monitors.
+```
+
+---
+
+## Prompt B · The open floor
+
+```
+A cinematic, painterly photograph of an eight-person studio at night on the open floor of a converted Cairo warehouse, scattered tables in the spirit of an early San Francisco startup, 21:9, 3024×1296. The room is lit only by the work: monitors, three warm desk lamps, a bench lamp at the Labs table. Ceiling lights off. Tall steel-framed windows along the back wall show a distant city at night as soft out-of-focus lights, no recognisable landmarks. Deep near-black shadows (#0c0c0d) over at least 40% of the frame, warm paper-white highlights (#f4f4f1), low saturation. Exactly two accents: soft coral (#ff6a4d) from a Studio wall display, small points of electric blue (#2f6bff) from the Labs robot's LEDs and an oscilloscope trace. Fine 35mm film grain, soft halation, no lens-flare stars.
+
+CAMERA: 24mm lens, eye level at 1.45 m, standing in the front-left corner of the floor and looking diagonally across it, so the space reads in three layers: Labs in the foreground left, Studio in the middle ground, the windows behind. f/5.6, everything from the foreground bench to the Studio tables acceptably sharp; the windows soft.
+
+SET: polished grey concrete floor, two raw concrete columns, a worn dark rug under the Studio tables, two tall potted olive trees. Four tables at different angles:
+- Foreground left, Labs: a heavy steel workbench running out of frame on the left, a pegboard of tools behind it, a 3D printer mid-print, a matte white 6-axis robot arm troweling a 30 cm drywall test panel, an oscilloscope, breadboards.
+- Middle ground centre, Studio: a long standing desk with two ultrawide monitors.
+- Middle ground right, Studio: a round café table with laptops.
+- Back right, Studio: a large wall display of coral and grey project cards (no readable text).
+
+PEOPLE:
+- L1, foreground left, seated at the steel bench, three-quarters to the camera: woman, late 20s, short cropped black hair, black rolled-sleeve work shirt, safety glasses pushed up on her head. Soldering a custom keyboard built into a twin-grip game-controller shell (no logos) under the bench lamp. Head down, absorbed.
+- L2, foreground left of centre, standing: man, early 30s, tall, grey hoodie. Holding a tablet, watching the robot arm finish a pass on the panel, his weight on one leg. Lit from below by the tablet.
+- L3, foreground right of the bench, half-turned towards Studio: man, mid-20s, neat moustache, utility vest. Carrying the finished controller-keyboard in both hands, walking towards the Studio standing desk mid-step. The bridge moment: S5 at the standing desk has turned to look at it.
+- S2, middle ground, at the standing desk: man, late 20s, short black beard, black T-shirt, headphones around his neck. Typing, eyes on the screen.
+- S5, beside S2: man, early 20s, curly hair, olive hoodie. Turned away from his screen towards L3, one hand still on the desk, curious.
+- S3, middle ground right, at the café table: woman, mid-20s, sand-coloured hijab, oversized cream shirt. Drawing on a tablet with a stylus, legs crossed, calm.
+- S4, café table, opposite S3: man, mid-40s, salt-and-pepper hair, black-rimmed glasses, navy overshirt. Leaning back, coffee in hand, reviewing S3's screen over the table.
+- S1, back right, standing at the wall display: woman, early 30s, dark hair in a low bun, charcoal knit sweater. Arranging coral cards on the display with a stylus, seen in profile, small against the big glowing board.
+
+Nobody looks at the camera. Real, unposed work.
+
+AVOID: logos, brand marks, readable text, letters, numbers, UI text; faces looking into the lens; stock-photo smiles or high-fives; holograms; neon or cyberpunk colour; teal-and-orange grading; a messy Studio side; cartoon, anime or 3D-render plastic look; extra or fused fingers; distorted hands; warped furniture.
+```
+
+---
+
+## Prompt C · The long table
+
+```
+A cinematic, painterly photograph in strict one-point perspective: one long table running straight away from the camera down the middle of a narrow, high studio at night in Cairo, eight people working along it, 21:9, 3024×1296. Lit only by the work: a single row of five warm linear pendant lights directly above the table (2700K), plus monitor glow and one bench lamp. The far end of the room is a tall window onto a dark night sky with faint, soft city light. Deep near-black shadows (#0c0c0d) over at least 40% of the frame, warm paper-white highlights (#f4f4f1), low saturation. Exactly two accents: soft coral (#ff6a4d) from a Studio display, small points of electric blue (#2f6bff) from the Labs robot's LEDs. Fine 35mm film grain, soft halation, no lens-flare stars.
+
+CAMERA: 50mm lens, centred exactly on the table's axis at the near end, camera height 1.25 m, perfectly level, no tilt. The vanishing point sits on the centre of the far window. Symmetrical composition: Studio along the left side of the table, Labs along the right. f/4, the people sharp, the window soft.
+
+SET: a 9 m table in blackened oak. Left side (Studio, five seats): matching slim monitors on arms evenly spaced, slim keyboards, a disciplined rhythm. Right side (Labs, three seats, more space each): a matte white 6-axis robot arm troweling a 30 cm drywall test panel, an oscilloscope, a soldering station with a magnifier lamp, a small wheeled robot with a mast, breadboards. At the far end of the left wall, a tall display of coral and grey project cards (no readable text).
+
+PEOPLE (left side front to back, then right side front to back):
+- S4, left, nearest: man, mid-40s, salt-and-pepper hair, black-rimmed glasses, navy overshirt. Seated, turned slightly towards the table's axis, coffee in hand, reading his monitor. Calm authority.
+- S2, left, second: man, late 20s, short beard, black T-shirt, headphones around his neck. Typing, shoulders square to his screen.
+- S5, left, third, standing behind S2: man, early 20s, curly hair, olive hoodie. Hand on S2's chair back, pointing at S2's screen.
+- S3, left, fourth: woman, mid-20s, sand-coloured hijab, oversized cream shirt. Drawing on a pen display. She has looked up and across the table at L2's tablet (the bridge moment).
+- S1, left, far end, standing at the tall display: woman, early 30s, low bun, charcoal knit sweater. Moving a coral card with a stylus, in profile, small in the distance.
+- L1, right, nearest: woman, late 20s, short cropped hair, black rolled-sleeve work shirt, safety glasses on her head. Soldering a keyboard built into a twin-grip game-controller shell (no logos) under the magnifier lamp. Her lamp is the brightest point in the near frame.
+- L2, right, middle, standing: man, early 30s, tall, grey hoodie. Holding up a tablet that faces across the table towards S3, showing her the robot arm's path, while the arm finishes a stroke beside him.
+- L3, right, far: man, mid-20s, moustache, utility vest. Kneeling on his chair to adjust the small wheeled robot's mast with a hex key.
+
+Nobody looks at the camera. Unposed work.
+
+AVOID: logos, brand marks, readable text, letters, numbers, UI text; faces looking into the lens; stock-photo poses; holograms; neon or cyberpunk colour; teal-and-orange grading; broken symmetry or a tilted horizon; cartoon, anime or 3D-render plastic look; extra or fused fingers; distorted hands; warped monitors.
+```
+
+---
+
+## Prompt D · The mezzanine
+
+```
+A cinematic, painterly photograph of a two-level studio at night in Cairo: a wide ground floor where five people build software, and a steel mezzanine above and behind it where three people experiment with robots and hardware, 21:9, 3024×1296. Lit only by the work: monitors and two warm desk lamps below, one hard warm bench lamp and a small work light up on the mezzanine. No ceiling lights. Deep near-black shadows (#0c0c0d) over at least 40% of the frame, warm paper-white highlights (#f4f4f1), low saturation. Exactly two accents: soft coral (#ff6a4d) from a ground-floor Studio display, small points of electric blue (#2f6bff) from the robot's LEDs on the mezzanine. Fine 35mm film grain, soft halation, no lens-flare stars.
+
+CAMERA: 28mm lens, camera on the ground floor at the front-right corner, height 1.6 m, tilted up 8 degrees so both levels read. The mezzanine edge, a black steel balustrade with a thin mesh infill, crosses the upper third of the frame from left to right. A steel stair rises on the left from the ground floor to the mezzanine. f/5.6, both levels sharp.
+
+SET:
+- Ground floor (Studio, the larger space, lower two-thirds of the frame): two long white-oak desks with ultrawide monitors on arms, slim keyboards, a dark rug, one tall olive tree. On the back wall, a big display of coral and grey project cards (no readable text).
+- Mezzanine (Labs, upper third): a steel workbench along the balustrade with a matte white 6-axis robot arm troweling a 30 cm drywall test panel, an oscilloscope, a pegboard of tools, a soldering station with a magnifier lamp.
+
+PEOPLE:
+- L1, mezzanine left, seated at the bench in profile: woman, late 20s, short cropped hair, black rolled-sleeve work shirt, safety glasses on her head. Soldering a keyboard built into a twin-grip game-controller shell (no logos). Her lamp casts a cone of warm light down through the mesh.
+- L2, mezzanine centre, standing at the balustrade: man, early 30s, tall, grey hoodie. Leaning on the rail with one forearm, tablet in his other hand, watching the robot arm behind him and half-turned to call down to the floor below.
+- L3, on the stair, halfway down, mid-step: man, mid-20s, moustache, utility vest. Carrying the small wheeled robot (white body, mast) down in both arms towards Studio: the bridge moment.
+- S5, ground floor, at the foot of the stair: man, early 20s, curly hair, olive hoodie. Looking up at L3 with one hand raised to take the robot.
+- S2, ground floor, first desk: man, late 20s, short beard, black T-shirt, headphones around his neck. Typing.
+- S3, first desk, beside S2: woman, mid-20s, sand-coloured hijab, oversized cream shirt. Drawing on a pen display, head tilted.
+- S4, second desk: man, mid-40s, salt-and-pepper hair, black-rimmed glasses, navy overshirt. Standing, one hand on the desk, the other holding a coffee, reviewing a monitor.
+- S1, at the back-wall display: woman, early 30s, low bun, charcoal knit sweater. Arranging a coral card with a stylus, in profile.
+
+Nobody looks at the camera. Unposed work.
+
+AVOID: logos, brand marks, readable text, letters, numbers, UI text; faces looking into the lens; stock-photo poses; holograms; neon or cyberpunk colour; teal-and-orange grading; a cluttered ground floor; cartoon, anime or 3D-render plastic look; extra or fused fingers; distorted hands; warped stairs or railings.
+```
+
+---
+
+## Prompt E · The cutaway
+
+```
+An architectural cutaway illustration of a small studio at night in Cairo, seen in true isometric projection (30 degrees, no perspective) from above and in front, like a section drawing of a dollhouse, 21:9, 3024×1296. Hand-inked fine black linework with soft gouache washes, the paper tone (#f4f4f1) used only for lit surfaces, everything unlit falling into deep warm near-black (#0c0c0d). Two accents only: soft coral (#ff6a4d) on the Studio wall display, small points of electric blue (#2f6bff) on the Labs robot's LEDs. The light comes only from the work, and is painted as visible pools: monitor glow, desk lamps, one bench lamp. Subtle paper texture, slightly irregular ink lines, no gradients that look digital.
+
+COMPOSITION: two rooms side by side on one floor slab, the front walls and ceiling cut away at waist height so everything inside is visible. The larger room on the right, two-thirds of the width, is Studio; the smaller room on the left, one third, is Labs. An open doorway in the shared wall joins them. The whole building floats centred on a near-black ground with generous margin on every side.
+
+STUDIO (right room): two long desks in a row, ultrawide monitors on arms, slim keyboards, a rug, one potted olive tree, a large display on the back wall of coral and grey cards (no readable text).
+- S1, standing at the display, moving a coral card with a stylus.
+- S2, seated, typing, headphones around his neck.
+- S5, standing behind S2, pointing at his screen.
+- S3, in a sand-coloured hijab, seated, drawing on a pen display.
+- S4, salt-and-pepper hair and glasses, leaning back with a coffee and a laptop.
+
+LABS (left room): a steel workbench along the back wall with a pegboard of tools; a matte white 6-axis robot arm troweling a small drywall test panel; an oscilloscope; a 3D printer; a soldering lamp.
+- L1, short cropped hair, safety glasses on her head, seated, soldering a keyboard built into a twin-grip game-controller shell (no logos).
+- L2, tall, grey hoodie, standing with a tablet beside the robot arm.
+- L3, moustache, utility vest, standing in the doorway between the rooms and handing the small wheeled robot (white body, mast) through to S5, who has turned to take it: the bridge moment.
+
+All eight figures are small but precise, with readable poses and no facial detail needed. Nobody faces the viewer.
+
+AVOID: logos, brand marks, readable text, letters, numbers; perspective distortion (keep true isometric); 3D-render or plastic look; cartoon or chibi proportions; neon colour; heavy outlines; drop shadows; clutter; extra rooms or floors.
+```
+
+---
+
+## After the founder picks one
+
+- **Layout:** the chosen image replaces the Platforms figure in section 02. It sits full measure at 21:9, with the key under it as three columns, then how a Studio commission works.
+- **Engraving:** it is engraved in the bars of light at rest and develops into the real image on view (spec 16, section 3), like News.
+- **Licence:** check the image agent's licence terms for commercial use before it ships.
