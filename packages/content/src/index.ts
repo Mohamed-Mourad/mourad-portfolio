@@ -4,9 +4,12 @@
 */
 import { join } from "node:path";
 import { contentRoot, readAll } from "./read";
-import { Item, Role } from "./schema";
+import { Item, NewsItem, Role } from "./schema";
+import { previewPlaceholders, assertNotProduction } from "./preview";
+import { PLACEHOLDER_NEWS } from "../placeholders/news";
 
-export { Arm, Item, Role } from "./schema";
+export { Arm, Item, NewsItem, NewsKind, Role } from "./schema";
+export { isProduction, previewPlaceholders } from "./preview";
 export { frontmatter, readAll } from "./read";
 
 /** "Latest from all three" shows only with at least this many real items (10-home-below-the-cards.md). */
@@ -32,4 +35,36 @@ export function roles(dir = join(contentRoot(), "roles")): Role[] {
 /** Whether /careers is on (any real role exists). */
 export function hasRoles(dir?: string): boolean {
   return roles(dir).length > 0;
+}
+
+/** News shows only with at least this many items. It shows 6 when it has them, otherwise 3. */
+export const NEWS_MIN = 3;
+const NEWS_FULL = 6;
+
+type Env = Record<string, string | undefined>;
+
+/**
+ * The home page's News (16-home-v2.md, section 4.1): the newest items across the arms, newest
+ * first. Real items always come first. In a preview build (MOURAD_PREVIEW_PLACEHOLDERS=1)
+ * placeholders fill the layout up to 6; otherwise, with fewer than 3 real items, the section is
+ * hidden (null) and the build says why. A placeholder can never reach a production render.
+ */
+export function news(
+  dir = join(contentRoot(), "news"),
+  { env = process.env, log = console.log }: { env?: Env; log?: (m: string) => void } = {},
+): NewsItem[] | null {
+  const byDate = (a: NewsItem, b: NewsItem) => b.date.localeCompare(a.date);
+  const real = readAll(dir, NewsItem).sort(byDate);
+  let items = real;
+  if (real.length < NEWS_FULL && previewPlaceholders(env)) {
+    const fill = PLACEHOLDER_NEWS.slice(0, NEWS_FULL - real.length);
+    items = [...real, ...fill];
+  }
+  if (items.length < NEWS_MIN) {
+    log(`@mourad/content: news has ${items.length} item${items.length === 1 ? "" : "s"}, needs ${NEWS_MIN}; section hidden`);
+    return null;
+  }
+  const shown = items.slice(0, items.length >= NEWS_FULL ? NEWS_FULL : NEWS_MIN);
+  if (shown.some((i) => i.placeholder)) assertNotProduction(env);
+  return shown;
 }
