@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 import { Section } from "../_site/Section";
+import { CONTACT_EMAIL } from "../_site/contact";
 import { CommissionArt } from "./commission/CommissionArt";
+import { Proposal } from "./proposal/Proposal";
 import styles from "./how.module.css";
 
 /**
@@ -29,7 +31,7 @@ const ALT =
 /**
  * Section 02, How we work (17-how-we-work-image.md, "As built"): the cutaway drawing of the two
  * rooms at full measure, a light passing across it once from Labs to Studio, the key under it,
- * then how a Studio commission works. The drawing is traced to SVG from the founder's image and
+ * then how a Studio commission works, with "Start a project" growing into the brief form (spec 19). The drawing is traced to SVG from the founder's image and
  * has no people in it, so it claims no room and no headcount.
  */
 export function HowWeWork() {
@@ -64,10 +66,13 @@ export function HowWeWork() {
         ))}
       </ul>
 
-      <div className={styles.commission}>
-        <div className={styles.commissionHead}>
-          <h3 className={styles.commissionTitle}>How a Studio commission works</h3>
-        </div>
+      <Proposal
+        className={styles.commission}
+        headClassName={styles.commissionHead}
+        title={<h3 className={styles.commissionTitle}>How a Studio commission works</h3>}
+        email={CONTACT_EMAIL}
+        booking={process.env.NEXT_PUBLIC_CALCOM_STUDIO || null}
+      >
         {/* The four drawings (spec 18) draw in the art band, on one canvas across the row. */}
         <div className={styles.stepsWrap}>
           <ol id="commission-steps" className={styles.steps} role="list" data-placeholder="Studio commission steps" data-reveal-item>
@@ -83,7 +88,7 @@ export function HowWeWork() {
           </ol>
           <CommissionArt list="commission-steps" />
         </div>
-      </div>
+      </Proposal>
     </Section>
   );
 }

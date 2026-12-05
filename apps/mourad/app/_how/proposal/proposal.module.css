@@ -1,0 +1,385 @@
+/*
+  Start a project: the pill that grows into the brief form (19-proposal-form.md).
+  data-proposal on the block: "closed" (the steps), "moving" (the shell is growing or shrinking),
+  "open" (the panel). data-content="in" once the panel's content may show.
+*/
+
+.block {
+  position: relative;
+}
+
+/* Over the shell: the pill fades out on top of the ground growing from it. */
+.head {
+  position: relative;
+  z-index: 2;
+}
+
+.pill {
+  align-self: center;
+}
+
+/* Open, the pill has become the panel: it keeps its place, and ✕ is the way back. */
+.block[data-proposal="open"] .pill {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* The steps and the panel share one cell: the stage is as tall as whichever shows. */
+.stage {
+  display: grid;
+  align-items: start;
+}
+
+.stage > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.block[data-proposal="open"] .steps {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    visibility 0s linear var(--dur-fast);
+}
+
+.block[data-proposal="closed"] .steps {
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+/* The panel's ground while it grows: one clipped layer over the whole block (clip set per frame). */
+.shell {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: none;
+  background: var(--bg-1);
+  pointer-events: none;
+}
+
+.block[data-proposal="moving"] .shell {
+  display: block;
+}
+
+.ring {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.panel {
+  position: relative;
+  z-index: 2;
+  padding: var(--space-24);
+}
+
+.block[data-proposal="closed"] .panel {
+  display: none;
+}
+
+/* Open, the panel carries its own ground (the shell's, exactly), and the hero card's top highlight. */
+.block[data-proposal="open"] .panel {
+  background: var(--bg-1);
+}
+
+/* The hero card's top highlight: on the panel once it has grown, never inside the growing shell. */
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: color-mix(in srgb, var(--paper) 10%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.block[data-proposal="open"] .panel::before {
+  opacity: 1;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+@media (min-width: 700px) {
+  .panel {
+    padding: var(--space-48);
+  }
+}
+
+/* ---------- The content, row by row ---------- */
+
+.row {
+  opacity: 0;
+  translate: 0 8px;
+  transition:
+    opacity 120ms var(--ease-out),
+    translate 120ms var(--ease-out);
+}
+
+.block[data-content="in"] .row {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity var(--dur-base) var(--ease-out) calc(var(--i, 0) * 30ms),
+    translate var(--dur-base) var(--ease-out) calc(var(--i, 0) * 30ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .block[data-content="in"] .row {
+    translate: 0 0;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+}
+
+:root:not([data-page-motion="playing"]) .row,
+:root:not([data-page-motion="playing"]) .block[data-content="in"] .row {
+  translate: 0 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.inner {
+  display: grid;
+  gap: var(--space-32);
+}
+
+@media (min-width: 1024px) {
+  .inner {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    column-gap: calc(100% / 12);
+  }
+
+  .intro {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .direct {
+    margin-top: auto;
+  }
+}
+
+/* ---------- The step it is: 01 Brief ---------- */
+
+.n {
+  color: var(--ink);
+  font: 400 0.8125rem/1.5 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The step's guide, lit: the form is the step being taken. */
+.n::after {
+  content: "";
+  display: block;
+  width: 1px;
+  height: 24px;
+  margin-top: var(--space-8);
+  background: var(--studio);
+}
+
+.title {
+  margin: var(--space-12) 0 0;
+  color: var(--ink);
+  font: 400 2rem/1.1 var(--serif);
+  letter-spacing: -0.01em;
+}
+
+.line {
+  margin: var(--space-12) 0 0;
+  max-width: 32ch;
+  color: var(--ink-soft);
+  font: 400 1rem/1.5 var(--sans);
+  text-wrap: pretty;
+}
+
+.direct {
+  margin: 0;
+  padding-top: var(--space-32);
+  color: var(--ink-soft);
+  font: 400 0.875rem/1.5 var(--sans);
+}
+
+.direct a,
+.live a {
+  color: var(--ink);
+  text-decoration: underline 1px var(--ink-quiet);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--dur-exit) ease;
+}
+
+.close {
+  position: absolute;
+  top: var(--space-12);
+  right: var(--space-12);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: color var(--dur-exit) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .close:hover {
+    color: var(--ink);
+    transition-duration: var(--dur-fast);
+  }
+
+  .direct a:hover,
+  .live a:hover {
+    text-decoration-color: currentcolor;
+    transition-duration: var(--dur-fast);
+  }
+}
+
+/* ---------- The fields: label, guide, field, like a step's number, guide and rail ---------- */
+
+.form {
+  display: grid;
+  gap: var(--space-24);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-24) var(--space-16);
+}
+
+@media (max-width: 699px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.field {
+  display: grid;
+  min-width: 0;
+}
+
+.field label {
+  color: var(--ink-soft);
+  font: 500 0.875rem/1.4 var(--sans);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.req {
+  color: var(--ink-quiet);
+  font-weight: 400;
+}
+
+.guide {
+  display: block;
+  width: 1px;
+  height: 8px;
+  margin-top: var(--space-4);
+  background: var(--border-control);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.control {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-12) var(--space-16);
+  border: 0;
+  border-block: 1px solid transparent;
+  border-bottom-color: var(--border-control);
+  border-radius: 0;
+  background-color: color-mix(in srgb, var(--ink) 5%, transparent);
+  color: var(--ink);
+  font: 400 1rem/1.5 var(--sans);
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.control::placeholder {
+  color: var(--ink-quiet);
+}
+
+textarea.control {
+  resize: vertical;
+}
+
+select.control {
+  padding-right: var(--space-48);
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-soft) 50%), linear-gradient(135deg, var(--ink-soft) 50%, transparent 50%);
+  background-position:
+    calc(100% - 20px) 50%,
+    calc(100% - 15px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+select.control option {
+  background: var(--bg-1);
+  color: var(--ink);
+}
+
+.control[aria-invalid="true"] {
+  border-block-color: var(--ink);
+}
+
+.field:has([aria-invalid="true"]) label {
+  color: var(--ink);
+}
+
+.field:has([aria-invalid="true"]) .guide {
+  background: var(--ink);
+}
+
+/* Focus: the rail's lit segment. The field's own highlight is its focus indicator (Studio on near-black, 6.9:1). */
+.control:focus,
+.control:focus-visible {
+  outline: none;
+  box-shadow: none;
+  border-block-color: var(--studio);
+  background-color: color-mix(in srgb, var(--studio) 12%, transparent);
+}
+
+.field:focus-within label {
+  color: var(--ink);
+}
+
+.field:focus-within .guide {
+  background: var(--studio);
+}
+
+@media (forced-colors: active) {
+  .control:focus {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
+.error {
+  margin-top: var(--space-8);
+  color: var(--ink);
+  font: 400 0.875rem/1.4 var(--sans);
+}
+
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.live {
+  color: var(--ink);
+  font: 400 0.9375rem/1.5 var(--sans);
+}
+
+.live:empty {
+  display: none;
+}
+
+.success {
+  align-self: start;
+  max-width: 36ch;
+  color: var(--ink);
+  font: 400 1.5rem/1.35 var(--serif);
+}
