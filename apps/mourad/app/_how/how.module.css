@@ -111,6 +111,59 @@
   letter-spacing: -0.01em;
 }
 
+/* The art band's canvas (spec 18): over the band and a little beyond, so lines in the air are never cut. */
+.stepsWrap {
+  position: relative;
+}
+
+.artCanvas {
+  position: absolute;
+  left: 0;
+  display: none;
+  pointer-events: none;
+}
+
+/* The art box: one per step, empty until the step is pointed at. Reserved only where it can draw. */
+.art {
+  display: none;
+}
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .artCanvas {
+    display: block;
+  }
+
+  .commissionHead {
+    margin-bottom: var(--space-24);
+  }
+
+  .steps > .step {
+    grid-template-rows: 160px auto 12px auto auto;
+  }
+
+  .art {
+    display: block;
+    grid-row: 1;
+    margin-right: var(--space-24);
+  }
+
+  .stepN {
+    grid-row: 2;
+  }
+
+  .step .rail {
+    grid-row: 3;
+  }
+
+  .step .stepTitle {
+    grid-row: 4;
+  }
+
+  .step .stepText {
+    grid-row: 5;
+  }
+}
+
 /* One rail, four segments: the order is the claim. One focal step, the agreement. */
 .steps {
   display: grid;
@@ -149,17 +202,36 @@
   background: color-mix(in srgb, var(--ink) 9%, transparent);
 }
 
-.step[data-focal] .rail {
-  border-block: 1px solid var(--studio);
+/* The focal step is the agreement; while a step is pointed at, that step is focal instead. */
+.rail,
+.stepN,
+.stepN::after,
+.stepTitle {
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.rail {
+  border-block: 1px solid transparent;
+}
+
+.steps:not([data-pointing]) .step[data-focal] .rail,
+.steps[data-pointing] .step[data-on] .rail {
+  border-block-color: var(--studio);
   background: color-mix(in srgb, var(--studio) 12%, transparent);
 }
 
-.step[data-focal] .stepN::after {
+.steps:not([data-pointing]) .step[data-focal] .stepN::after,
+.steps[data-pointing] .step[data-on] .stepN::after {
   background: var(--studio);
 }
 
-.step[data-focal] .stepN,
-.step[data-focal] .stepTitle {
+.steps:not([data-pointing]) .step[data-focal] .stepN,
+.steps:not([data-pointing]) .step[data-focal] .stepTitle,
+.steps[data-pointing] .step[data-on] .stepN,
+.steps[data-pointing] .step[data-on] .stepTitle {
   color: var(--ink);
 }
 
@@ -240,9 +312,13 @@
     margin-bottom: calc(-1 * var(--space-24));
   }
 
-  .step[data-focal] .rail {
+  .step .rail {
     border-block: 0;
-    border-inline: 1px solid var(--studio);
+    border-inline: 1px solid transparent;
+  }
+
+  .step[data-focal] .rail {
+    border-inline-color: var(--studio);
   }
 
   .stepN,
@@ -264,6 +340,13 @@
 @media (prefers-reduced-motion: reduce) {
   .shade {
     display: none;
+  }
+
+  .rail,
+  .stepN,
+  .stepN::after,
+  .stepTitle {
+    transition: none;
   }
 }
 

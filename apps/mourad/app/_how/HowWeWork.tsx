@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { Section } from "../_site/Section";
+import { CommissionArt } from "./commission/CommissionArt";
 import styles from "./how.module.css";
 
 /**
@@ -67,16 +68,21 @@ export function HowWeWork() {
         <div className={styles.commissionHead}>
           <h3 className={styles.commissionTitle}>How a Studio commission works</h3>
         </div>
-        <ol className={styles.steps} role="list" data-placeholder="Studio commission steps" data-reveal-item>
-          {STEPS.map((s) => (
-            <li key={s.n} className={styles.step} data-focal={"focal" in s ? "" : undefined}>
-              <span className={styles.stepN}>{s.n}</span>
-              <span className={styles.rail} aria-hidden="true" />
-              <span className={styles.stepTitle}>{s.title}</span>
-              <span className={styles.stepText}>{s.text}</span>
-            </li>
-          ))}
-        </ol>
+        {/* The four drawings (spec 18) draw in the art band, on one canvas across the row. */}
+        <div className={styles.stepsWrap}>
+          <ol id="commission-steps" className={styles.steps} role="list" data-placeholder="Studio commission steps" data-reveal-item>
+            {STEPS.map((s) => (
+              <li key={s.n} className={styles.step} data-focal={"focal" in s ? "" : undefined}>
+                <span className={styles.art} aria-hidden="true" />
+                <span className={styles.stepN}>{s.n}</span>
+                <span className={styles.rail} aria-hidden="true" />
+                <span className={styles.stepTitle}>{s.title}</span>
+                <span className={styles.stepText}>{s.text}</span>
+              </li>
+            ))}
+          </ol>
+          <CommissionArt list="commission-steps" />
+        </div>
       </div>
     </Section>
   );
