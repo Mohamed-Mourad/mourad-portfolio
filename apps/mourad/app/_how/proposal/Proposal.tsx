@@ -1,30 +1,33 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import cta from "../../_site/cta.module.css";
 import { BriefForm } from "./BriefForm";
-import { GridRing } from "./grid-ring";
+import { GridRing, type Rect } from "./grid-ring";
 import styles from "./proposal.module.css";
 
 /*
-  "Start a project": the pill that grows into the brief form (docs/design/mourad-com/19-proposal-form.md).
+  "Start a project": the button that grows into the brief form (docs/design/mourad-com/19-proposal-form.md).
 
-  One progress value, v from 0 (the pill) to 1 (the panel), drives everything that has to stay in
-  step: the shell (the panel's ground, one clipped layer over the commission block), the panel's
-  own clip, the stage's height, the pill and the steps fading, and the grid border. A rAF loop
-  runs only while v is changing. Either direction starts from the current v, so a click during
-  the other direction never jumps or restarts.
+  Hover: the button's squares dissolve in (grid-ring.ts). Click: one progress value, v from 0 (the
+  button) to 1 (the panel), drives everything that has to stay in step: the shell (the panel's
+  ground, one clipped layer over the commission block), the panel's own clip, the stage's height,
+  the button and the steps fading, and the squares (the inside dissolving away, the ring growing
+  with a crest round it). A rAF loop runs only while something is changing. Either direction
+  starts from the current v, so a click during the other direction never jumps or restarts.
 */
 
 const OPEN_MS = 600;
 const CLOSE_MS = 400;
+/** The squares dissolve in on hover, and out on leaving. */
+const HOVER_IN_MS = 240;
+const HOVER_OUT_MS = 200;
 /** The panel's content fades in once the shell is this far grown. */
 const CONTENT_AT = 0.9;
-/** The pill's label is gone by this much of the way, and the steps by this. */
-const PILL_BY = 0.06;
+/** The button's label is gone by this much of the way, and the steps by this. */
+const BUTTON_BY = 0.06;
 const STEPS_BY = 0.25;
-/** The shell darkens from the pill's fill to the panel's ground over this share of the open. */
-const DARKEN = 0.15;
+/** The squares inside the button have dissolved away by this share of the open. */
+const INSIDE_BY = 0.3;
 
 /** A CSS cubic-bezier as a function of time, 0 to 1. */
 function bezier(x1: number, y1: number, x2: number, y2: number) {
@@ -49,7 +52,6 @@ const easeOut = bezier(0.23, 1, 0.32, 1);
 
 const noop = () => () => {};
 
-type Rect = { x: number; y: number; w: number; h: number };
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
@@ -68,13 +70,13 @@ export function Proposal({
   booking: string | null;
   children: ReactNode;
 }) {
-  // false in the server render and while hydrating, true after: the pill is a link until then.
+  // false in the server render and while hydrating, true after: the button is a link until then.
   const hydrated = useSyncExternalStore(noop, () => true, () => false);
   const [open, setOpen] = useState(false);
   // The minimum time to submit restarts each time the form is shown.
   const [shownAt, setShownAt] = useState(0);
   const block = useRef<HTMLDivElement>(null);
-  const pill = useRef<HTMLButtonElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const steps = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -85,7 +87,7 @@ export function Proposal({
   useEffect(() => {
     if (!hydrated) return;
     const b = block.current;
-    const p = pill.current;
+    const p = button.current;
     const s = stage.current;
     const st = steps.current;
     const pn = panel.current;
@@ -101,11 +103,17 @@ export function Proposal({
     let seg: { from: number; to: number; start: number; dur: number; ease: (t: number) => number; ripple: boolean } | null = null;
     let frame = 0;
     let closeStartedAt = 0;
-    let fromPill: Rect = { x: 0, y: 0, w: 0, h: 0 };
+    let fromButton: Rect = { x: 0, y: 0, w: 0, h: 0 };
     let toPanel: Rect = { x: 0, y: 0, w: 0, h: 0 };
     let h0 = 0; // the steps' height
     let h1 = 0; // the panel's height
-    let pillFill = ""; // the pill's own fill when pressed (paper when hovered): the shell starts in it
+    // The squares on hover: how far in (0 to 1), and where that is going.
+    let lit = 0;
+    let hover: { from: number; to: number; start: number; dur: number } | null = null;
+    let litAtClick = 0;
+    let pointer = false;
+    let keyed = false;
+    let sizedForButton = false;
 
     /** A box relative to the commission block. */
     const rel = (el: Element): Rect => {
@@ -114,9 +122,9 @@ export function Proposal({
       return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height };
     };
 
-    /** Reads the pill's and the panel's boxes; the panel is laid out (data-proposal is not "closed"). */
+    /** Reads the button's and the panel's boxes; the panel is laid out (data-proposal is not "closed"). */
     const measure = () => {
-      fromPill = rel(p);
+      fromButton = rel(p);
       const stageBox = rel(s);
       h0 = st.offsetHeight;
       h1 = pn.offsetHeight;
@@ -142,37 +150,58 @@ export function Proposal({
       st.inert = phase !== "closed";
     };
 
-    /** Applies v: the shell, the panel's clip, the stage, the pill, the steps, the ring. */
+    const drawButton = () => {
+      if (!sizedForButton) {
+        const r = rel(p);
+        ring.size(r, r);
+        sizedForButton = true;
+      }
+      ring.drawButton(rel(p), lit, !still());
+    };
+
+    /** Applies v: the shell, the panel's clip, the stage, the button, the steps, the squares. */
     const apply = (now: number) => {
       const r: Rect = {
-        x: lerp(fromPill.x, toPanel.x, v),
-        y: lerp(fromPill.y, toPanel.y, v),
-        w: lerp(fromPill.w, toPanel.w, v),
-        h: lerp(fromPill.h, toPanel.h, v),
+        x: lerp(fromButton.x, toPanel.x, v),
+        y: lerp(fromButton.y, toPanel.y, v),
+        w: lerp(fromButton.w, toPanel.w, v),
+        h: lerp(fromButton.h, toPanel.h, v),
       };
-      const radius = (fromPill.h / 2) * (1 - v) ** 1.5;
-      sh.style.clipPath = `xywh(${r.x}px ${r.y}px ${r.w}px ${r.h}px round ${radius}px)`;
-      pn.style.clipPath = `xywh(${r.x - toPanel.x}px ${r.y - toPanel.y}px ${r.w}px ${r.h}px round ${radius}px)`;
+      sh.style.clipPath = `xywh(${r.x}px ${r.y}px ${r.w}px ${r.h}px)`;
+      pn.style.clipPath = `xywh(${r.x - toPanel.x}px ${r.y - toPanel.y}px ${r.w}px ${r.h}px)`;
       s.style.height = `${lerp(h0, h1, v)}px`;
-
-      const tau = seg ? (now - seg.start) / OPEN_MS : 1;
-      p.style.opacity = String(1 - clamp01(v / PILL_BY));
-      // The shell starts in the pill's fill and darkens to the panel's ground over the first third.
-      sh.style.backgroundColor = seg?.ripple && pillFill ? `color-mix(in srgb, ${pillFill} ${Math.round((1 - clamp01(tau / DARKEN)) * 100)}%, var(--bg-1))` : "";
+      p.style.opacity = String(1 - clamp01(v / BUTTON_BY));
       st.style.opacity = String(1 - clamp01(v / STEPS_BY));
       if (seg && seg.to === 1 && v >= CONTENT_AT) b.dataset.content = "in";
-      // The ring: rippling while it grows from the pill, fading on the way back.
+      // The squares: the inside dissolving away and a crest round the ring while it grows; fading on the way back.
+      const tau = seg ? (now - seg.start) / OPEN_MS : 1;
       const closing = !!seg && seg.to === 0;
       const vis = closing ? 1 - clamp01((now - closeStartedAt) / 200) : 1;
-      ring.draw(r, fromPill, seg?.ripple ? tau : null, vis);
+      const growing = !!seg?.ripple;
+      ring.drawGrow(r, fromButton, fromButton, growing ? tau : null, litAtClick, vis, growing ? litAtClick * (1 - clamp01(tau / INSIDE_BY)) : 0);
     };
+
+    /** The squares on hover or keyboard focus, in or out. */
+    const hoverTo = (to: 0 | 1) => {
+      if (b.dataset.proposal !== "closed" || seg) return;
+      if (still()) {
+        lit = to;
+        hover = null;
+        if (to) drawButton();
+        else ring.clear();
+        return;
+      }
+      if (lit === to && !hover) return;
+      hover = { from: lit, to, start: -1, dur: (to ? HOVER_IN_MS : HOVER_OUT_MS) * Math.abs(to - lit) };
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+    const wantLit = () => (pointer || keyed ? 1 : 0);
 
     const finish = () => {
       seg = null;
       sh.style.clipPath = "";
       pn.style.clipPath = "";
       s.style.height = "";
-      sh.style.backgroundColor = "";
       p.style.opacity = "";
       st.style.opacity = "";
       if (v === 1) {
@@ -184,29 +213,49 @@ export function Proposal({
         set("closed");
         delete b.dataset.content;
         ring.clear();
+        lit = 0;
+        sizedForButton = false;
         p.focus({ preventScroll: true });
+        pointer = p.matches(":hover");
+        keyed = p.matches(":focus-visible");
+        hoverTo(wantLit());
       }
     };
 
-    const tick = () => {
+    function tick() {
       // The page clock, the one CSS transitions run on: the content's fade stays in step with the shell.
       const now = performance.now();
       frame = 0;
-      if (!seg) return;
-      // Each segment starts on its own first frame, on the frames' clock.
-      if (seg.start < 0) seg.start = now;
-      if (closeStartedAt < 0) closeStartedAt = now;
-      const t = clamp01((now - seg.start) / seg.dur);
-      v = lerp(seg.from, seg.to, seg.ease(t));
-      apply(now);
-      // The ripple outlasts the growth by a little: wait for it before resting.
-      const rippling = seg.ripple && now - seg.start < OPEN_MS;
-      if (t < 1 || rippling) frame = requestAnimationFrame(tick);
-      else finish();
-    };
+      if (seg) {
+        // Each segment starts on its own first frame.
+        if (seg.start < 0) seg.start = now;
+        if (closeStartedAt < 0) closeStartedAt = now;
+        const t = clamp01((now - seg.start) / seg.dur);
+        v = lerp(seg.from, seg.to, seg.ease(t));
+        apply(now);
+        // The crest outlasts the growth by a little: wait for it before resting.
+        const rippling = seg.ripple && now - seg.start < OPEN_MS;
+        if (t < 1 || rippling) frame = requestAnimationFrame(tick);
+        else finish();
+        return;
+      }
+      if (hover) {
+        if (hover.start < 0) hover.start = now;
+        const t = hover.dur > 0 ? clamp01((now - hover.start) / hover.dur) : 1;
+        lit = lerp(hover.from, hover.to, t);
+        drawButton();
+        if (t < 1) frame = requestAnimationFrame(tick);
+        else hover = null;
+      }
+    }
 
     const run = (to: 0 | 1) => {
       cancelAnimationFrame(frame);
+      frame = 0;
+      if (to === 1 && v === 0) {
+        litAtClick = lit;
+        hover = null;
+      }
       if (still()) {
         // No morph: the steps and the panel cross-fade (CSS), the height changes at once.
         v = to;
@@ -216,28 +265,21 @@ export function Proposal({
           b.dataset.content = "in";
           ring.rest(rel(pn));
           focusFirst();
-        } else {
-          set("closed");
-          delete b.dataset.content;
-          ring.clear();
-          p.focus({ preventScroll: true });
-        }
+        } else finish();
         return;
       }
       if (v === 0 && to === 1) {
         // Fresh open: hold the stage at the steps' height, lay the panel out, then measure.
-        const fill = getComputedStyle(p).backgroundColor;
-        pillFill = /^rgba\(.*,\s*0\)$|^transparent$/.test(fill) ? "" : fill;
         s.style.height = `${st.offsetHeight}px`;
         set("moving");
         measure();
-        ring.size(fromPill, toPanel);
+        ring.size(fromButton, toPanel);
+        sizedForButton = false;
       } else if (to === 0 && !seg) {
-        pillFill = "";
         // Closing from fully open: the panel's height may have changed (errors, the textarea).
         set("moving");
         measure();
-        ring.size(fromPill, toPanel);
+        ring.size(fromButton, toPanel);
       }
       if (to === 0) {
         delete b.dataset.content;
@@ -254,6 +296,30 @@ export function Proposal({
       };
       frame = requestAnimationFrame(tick);
     };
+
+    // Hover with a mouse, or keyboard focus, lights the squares; touch goes straight to the open.
+    const onEnter = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      pointer = true;
+      hoverTo(1);
+    };
+    const onLeave = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      pointer = false;
+      hoverTo(wantLit());
+    };
+    const onFocus = () => {
+      keyed = p.matches(":focus-visible");
+      hoverTo(wantLit());
+    };
+    const onBlur = () => {
+      keyed = false;
+      hoverTo(wantLit());
+    };
+    p.addEventListener("pointerenter", onEnter);
+    p.addEventListener("pointerleave", onLeave);
+    p.addEventListener("focus", onFocus);
+    p.addEventListener("blur", onBlur);
 
     ctl.current = {
       open: () => {
@@ -284,6 +350,10 @@ export function Proposal({
       cancelAnimationFrame(frame);
       resize.disconnect();
       pn.removeEventListener("keydown", onKey);
+      p.removeEventListener("pointerenter", onEnter);
+      p.removeEventListener("pointerleave", onLeave);
+      p.removeEventListener("focus", onFocus);
+      p.removeEventListener("blur", onBlur);
       ctl.current = null;
     };
   }, [hydrated]);
@@ -293,13 +363,21 @@ export function Proposal({
       <div className={`${headClassName ?? ""} ${styles.head}`}>
         {title}
         {hydrated ? (
-          <button ref={pill} type="button" className={`${cta.secondary} ${styles.pill}`} aria-expanded={open} aria-controls="brief-panel" onClick={() => ctl.current?.open()}>
-            Start a project
+          <button ref={button} type="button" className={styles.cta} aria-expanded={open} aria-controls="brief-panel" onClick={() => ctl.current?.open()}>
+            <span className={styles.ctaLabel}>Start a project</span>
+            <span className={styles.ctaRule} aria-hidden="true" />
+            <span className={styles.ctaIcon} aria-hidden="true">
+              +
+            </span>
           </button>
         ) : (
           // Before hydration, and without JavaScript: the same fields on /contact.
-          <a className={`${cta.secondary} ${styles.pill}`} href="/contact">
-            Start a project <span aria-hidden="true">→</span>
+          <a className={styles.cta} href="/contact">
+            <span className={styles.ctaLabel}>Start a project</span>
+            <span className={styles.ctaRule} aria-hidden="true" />
+            <span className={styles.ctaIcon} aria-hidden="true">
+              →
+            </span>
           </a>
         )}
       </div>

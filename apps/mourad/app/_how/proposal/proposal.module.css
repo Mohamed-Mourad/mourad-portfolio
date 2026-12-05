@@ -1,5 +1,5 @@
 /*
-  Start a project: the pill that grows into the brief form (19-proposal-form.md).
+  Start a project: the button that grows into the brief form (19-proposal-form.md).
   data-proposal on the block: "closed" (the steps), "moving" (the shell is growing or shrinking),
   "open" (the panel). data-content="in" once the panel's content may show.
 */
@@ -8,18 +8,61 @@
   position: relative;
 }
 
-/* Over the shell: the pill fades out on top of the ground growing from it. */
+/* Over the shell: the button fades out on top of the ground growing from it. */
 .head {
   position: relative;
   z-index: 2;
 }
 
-.pill {
+/*
+  The button (founder's reference, 5 Dec 2026: a "pixel dissolve" button). Square like the hero
+  cards, not the CTA system's pill: its squares become the panel's border. A 1 px border, the
+  label in mono capitals, a dashed rule, then the sign. Its squares are drawn on the canvas under it.
+*/
+.cta {
+  display: inline-flex;
   align-self: center;
+  align-items: stretch;
+  min-height: 48px;
+  padding: 0;
+  border: 1px solid var(--border-control);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 500 0.8125rem/1 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color var(--dur-exit) ease;
 }
 
-/* Open, the pill has become the panel: it keeps its place, and ✕ is the way back. */
-.block[data-proposal="open"] .pill {
+.ctaLabel {
+  display: flex;
+  align-items: center;
+  padding-inline: var(--space-24) var(--space-16);
+}
+
+.ctaRule {
+  margin-block: var(--space-12);
+  border-left: 1px dashed var(--border-control);
+}
+
+.ctaIcon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  font: 400 1.125rem/1 var(--mono);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cta:hover {
+    border-color: var(--ink-soft);
+    transition-duration: var(--dur-fast);
+  }
+}
+
+/* Open, the button has become the panel: it keeps its place, and ✕ is the way back. */
+.block[data-proposal="open"] .cta {
   visibility: hidden;
   opacity: 0;
 }

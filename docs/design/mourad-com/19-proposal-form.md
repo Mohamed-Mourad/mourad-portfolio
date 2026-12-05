@@ -1,4 +1,4 @@
-# 19 · Start a project: the pill that becomes the brief form
+# 19 · Start a project: the button that becomes the brief form
 
 Status: specced 5 Dec 2026, from the founder's idea 2 in spec 18. Direction pinned; `seed: none (pinned)`.
 
@@ -10,18 +10,31 @@ Status: specced 5 Dec 2026, from the founder's idea 2 in spec 18. Direction pinn
 - A focused field looks like the highlighted part of the commission rail.
 - The pill itself grows into the form.
 - The border ripples only while the pill grows. After that it is faint and still.
+- **Revised the same day: the button is square, after a "pixel dissolve" reference.**
+  - Hovering it reveals its squares.
+  - Clicking expands it: the two-square border stays, and the inside empties.
+  - Then the form's details appear, as before.
 - The typewriter drawing comes last, under the Message field, as the sheet it types on. It is kept only if it doesn't make the form too much once seen in place.
 
 ## 1. Where it sits
 
 ```
-How a Studio commission works                              ( Start a project )
+How a Studio commission works                         [ START A PROJECT ┆ + ]
 
 01 Brief            02 Proposal          03 Build             04 Launch
 ────────────────────────────────────────────────────────────────────────────────
 ```
 
-The pill returns to the right of the commission header, where it was before 5 Dec 2026. It is the CTA system's secondary (ghost) pill, 44 px tall. The label is "Start a project", Studio's global CTA, with no arrow: it doesn't go anywhere.
+The button returns to the right of the commission header, where it was before 5 Dec 2026.
+
+- **Square, not the CTA system's pill.** This is a deliberate exception: its squares become the panel's border, and it matches the hero cards.
+- **Shape:** 48 px tall, with a 1 px `--border-control` border.
+- **Label:** "Start a project" (Studio's global CTA) in Geist Mono capitals, 0.8125rem, tracked 0.06em.
+- **Then** a dashed 1 px rule, and "+", since it opens in place. Before hydration and without JavaScript it is a link to /contact, so its sign is "→".
+- **Hover (mouse) or keyboard focus:** its squares dissolve in over 240 ms, each cell appearing whole at its own moment.
+  - The squares are the hero grid's cells in Studio's color: a ring two cells deep round the button, up to level 3, and the cells inside it, up to level 2 so the label stays clear.
+  - On leaving they dissolve out over 200 ms.
+  - Touch has no hover: a tap goes straight to the open.
 
 Open (≥ 1024 px):
 
@@ -90,19 +103,20 @@ A field follows the same structure: **label → guide → field**.
 | Invalid | `--ink` | `--ink` | Both lines are 1 px `--ink`, with the error under the field |
 
 - No side borders, like the rail's segments. The fields keep radius 0.
-- On these fields, the focus ring is the highlight: Studio on near-black is 6.9:1. The double ring stays on every other control: the pill, ✕, Send, and the links.
+- On these fields, the focus ring is the highlight: Studio on near-black is 6.9:1. The double ring stays on every other control: the button, ✕, Send, and the links.
 - **Transitions are the rail's own:** `--dur-fast` on `--ease-out` for color, border and background.
 
 ## 4. The morph
 
-One progress value, `v` from 0 to 1, drives everything that has to stay in step. At 0 the panel is the pill; at 1 it is the panel. One rAF loop runs only while `v` is changing.
+One progress value, `v` from 0 to 1, drives everything that has to stay in step. At 0 the panel is the button; at 1 it is the panel. One rAF loop runs only while `v` is changing.
 
 **Open: 600 ms on `--ease-in-out`** (a morph on screen: it starts and lands softly).
 
 | Part | What happens |
 | --- | --- |
-| The shell | The panel's ground is a clipped layer over the commission block: `clip-path: xywh(x y w h round r)`. It goes from the pill's box (radius = half its height) to the panel's box (radius 0) |
-| The pill | Fades out over the first 6% of the growth, over a shell that starts in its own fill (section 9) |
+| The shell | The panel's ground is a clipped layer over the commission block: `clip-path: xywh(x y w h)`. It goes from the button's box to the panel's box, square throughout |
+| The button | Its label, rule and border fade out over the first 6% of the growth |
+| The squares | The cells inside the button dissolve away over the first 30%, leaving the inside empty. The ring keeps its hover levels and grows with the box (section 5) |
 | The steps | Fade out in 200 ms, then become `inert` and hidden |
 | The stage's height | Goes from the steps' height to the panel's height on the same curve, so the page below moves with the panel instead of jumping |
 | The grid border | Ripples during the growth (section 5) |
@@ -111,25 +125,27 @@ One progress value, `v` from 0 to 1, drives everything that has to stay in step.
 
 **Close: 400 ms on `--ease-out`.** Triggered by ✕, or Escape inside the panel.
 - The content fades out in 120 ms, with no stagger.
-- The shell shrinks back to the pill, and the stage's height returns.
+- The shell shrinks back to the button, and the stage's height returns.
 - The grid fades out in 200 ms, with no ripple.
 - The steps fade back in over the last 200 ms.
-- The pill's label fades in over the last 160 ms.
-- Focus returns to the pill.
+- The button's label fades in over the last 160 ms.
+- Focus returns to the button.
 
 **Interrupting.** A close during the open, or an open during the close, starts from where the shell is now. Each direction runs from the current `v` to its end, on its own curve, for a time in proportion to the distance left. Nothing jumps, and nothing restarts.
 
 **Why not a height transition or a View Transition.**
-- The pill and the panel live in different rows, so the shell has to travel between them. One clipped layer does that with no snapshot, stretching or crossfaded text.
+- The button and the panel live in different rows, so the shell has to travel between them. One clipped layer does that with no snapshot, stretching or crossfaded text.
 - The only layout animated is the stage's height. That is one element for 560 ms, and the price of not making the page below jump by about 450 px.
 
 ## 5. The border: the hero card's grid, rippling only while it grows
+
+The ring that grows is the one the button lit on hover. With no hover first (touch, or Enter without focus-visible), the crest lights it from dark.
 
 - **The same grid as the hero card:**
   - two rows of 5 px cells with 2 px gaps, 2 px outside the panel's edge;
   - Studio's opacities, with five levels from a value-noise field and level 4 rare.
 - **The cells sit on one fixed lattice for the whole morph.** As the shell grows, cells join the ring at its edges instead of sliding with it.
-- **The ripple starts at the pill.** It begins at the point of the shell's edge nearest the pill's center and travels both ways round the ring. Every cell has been reached by about 80% of the growth.
+- **The ripple starts at the button.** It begins at the point of the shell's edge nearest the button's center and travels both ways round the ring. Every cell has been reached by about 80% of the growth.
 - **A reached cell** rises to one level above its own in 140 ms, then settles to its resting level.
 - **At rest it is faint and still.** Only levels 0 and 1 show, as on a touch card's resting grid. Nothing animates while the form is open.
 - **Reduced motion:** the resting grid is painted once, with no ripple.
@@ -140,8 +156,8 @@ One progress value, `v` from 0 to 1, drives everything that has to stay in step.
   - no morph and no ripple;
   - the steps and the panel cross-fade in 160 ms, and the height changes at once;
   - focus moves the same way.
-- **Without JavaScript:** the pill is a link to /contact ("Start a project →"), where the Studio route has the same fields. After hydration it becomes the button.
-- **The button:** `aria-expanded` and `aria-controls` point to the panel. The panel is a `region` labelled by its "Brief" heading. While the panel is open, the pill is hidden but keeps its place in the header, and ✕ is the way back.
+- **Without JavaScript:** the button is a link to /contact ("Start a project →"), where the Studio route has the same fields. After hydration it becomes the button.
+- **The button:** `aria-expanded` and `aria-controls` point to the panel. The panel is a `region` labelled by its "Brief" heading. While the panel is open, the button is hidden but keeps its place in the header, and ✕ is the way back.
 
 ## 7. The typewriter (last, and kept only if it holds up)
 
@@ -153,11 +169,11 @@ One progress value, `v` from 0 to 1, drives everything that has to stay in step.
 
 ## 8. Checks
 
-- [ ] The pill opens and closes by mouse, by keyboard (Enter, Space, Escape) and by touch, and focus lands where section 6 says.
+- [ ] The button opens and closes by mouse, by keyboard (Enter, Space, Escape) and by touch, and focus lands where section 6 says.
 - [ ] Interrupting at 25%, 50% and 75% in both directions doesn't jump.
 - [ ] A frame recording at 60 fps shows the shell, the height and the ripple in step.
 - [ ] Reduced motion and Stop motion: a cross-fade only, and the grid painted still.
-- [ ] Without JavaScript, the pill links to /contact.
+- [ ] Without JavaScript, the button links to /contact.
 - [ ] Sending, invalid, error, rate-limited and success states all work, and the draft survives a close.
 - [ ] 390, 768, 1024 and 1440 px.
 - [ ] Review gates: review-animations, web-design-guidelines, and Impeccable critique, audit and polish.
@@ -165,7 +181,7 @@ One progress value, `v` from 0 to 1, drives everything that has to stay in step.
 ## 9. As built (5 Dec 2026)
 
 **Files.**
-- `app/_how/proposal/Proposal.tsx`: the pill, the stage, the shell and the controller.
+- `app/_how/proposal/Proposal.tsx`: the button, the stage, the shell and the controller.
 - `BriefForm.tsx`: the form.
 - `grid-ring.ts`: the border.
 - `proposal.module.css`.
@@ -176,7 +192,7 @@ One progress value, `v` from 0 to 1, drives everything that has to stay in step.
 
 **What changed from the plan, and why.**
 - **The open runs 600 ms on `--ease-in-out`, not `--ease-soft`.** `--ease-soft` put most of the growth in the first two frames, so it read as a pop, not a morph.
-- **The shell starts in the pill's own fill.** You click while hovering, so the pill is paper-white at that moment. The shell darkens to the panel's ground over the first 15% of the open, while it has barely grown, and the pill's label fades in the first 6%.
+- **The shell started in the pill's own fill** (paper-white under hover) and darkened. This was dropped with the square button, whose hover is its squares, not a fill.
 - **The ripple's crest shows each cell's full level, one brighter,** as on a hero card that is awake. At levels 0 to 2 it was too faint to read. Every cell settles to the faint, still rest by 95% of the open.
 - **The panel's top highlight shows only once it has grown.** Inside the growing shell it read as a stray line.
 - **Opened low on the screen,** the panel can grow past the fold. Focus then brings the header up to 96 px from the top, so the first field is in view.
@@ -187,11 +203,16 @@ One progress value, `v` from 0 to 1, drives everything that has to stay in step.
 - The Project check now runs with the other fields (`when`), so every missing field shows at once, not Project last.
 
 **Checked.**
-- Open and close by mouse, keyboard (Tab, Escape) and touch, with focus on Name on open and on the pill on close.
+- Open and close by mouse, keyboard (Tab, Escape) and touch, with focus on Name on open and on the button on close.
 - Reduced motion: a cross-fade, and the grid painted still.
-- No JavaScript: the pill links to /contact, and the panel isn't shown.
+- No JavaScript: the button links to /contact, and the panel isn't shown.
 - Errors, the send failure (no Resend key locally), and the draft kept across a close.
 - 390 and 1440 px.
 - Frame-by-frame recording under virtual time.
+
+**The square button (5 Dec 2026, same day).**
+- It replaced the pill, after the founder's "pixel dissolve" reference.
+- `grid-ring.ts` gained `drawButton` (the hover's dissolve) and the inside's dissolve in `drawGrow`.
+- The controller's loop also runs the hover, and only while it changes.
 
 **Not yet run:** the review gates (review-animations, web-design-guidelines, Impeccable critique, audit and polish), and the typewriter (section 7).
