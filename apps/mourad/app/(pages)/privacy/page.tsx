@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Button } from "@mourad/ui/Button";
 import { CONTACT_EMAIL } from "../../_site/contact";
 import { pageMeta } from "../../_site/meta";
 import cta from "../../_site/cta.module.css";
@@ -54,9 +55,9 @@ export default function PrivacyPage() {
       </section>
 
       <div className={cta.row}>
-        <Link className={cta.secondary} href="/contact">
+        <Button href="/contact" as={Link} kind="secondary">
           Get in touch
-        </Link>
+        </Button>
       </div>
     </article>
   );

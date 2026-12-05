@@ -1,7 +1,7 @@
 /*
   The contribution grid's shared parts: the cell lattice, the arm opacities and the noise that
-  picks each cell's level. Used by the hero cards' borders (GridBorders.tsx, spec 04 section B)
-  and the brief form's border (spec 19).
+  picks each cell's level. Used by the hero cards' borders (apps/mourad GridBorders.tsx, spec 04
+  section B), the brief form's border (spec 19) and every button's squares (Button.tsx).
 */
 
 export const CELL = 5;
@@ -23,7 +23,10 @@ export const SHARE = [0.34, 0.3, 0.22, 0.1, 0.04];
 export const ALPHA: Record<string, readonly number[]> = {
   labs: [0.07, 0.16, 0.3, 0.48, 0.72],
   studio: [0.05, 0.11, 0.2, 0.33, 0.52],
+  // Buttons with no arm of their own: squares in the ink, under ink labels.
+  ink: [0.05, 0.1, 0.17, 0.26, 0.38],
 };
+
 export const hash = (n: number) => {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);

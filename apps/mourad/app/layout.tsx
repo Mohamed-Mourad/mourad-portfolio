@@ -6,6 +6,7 @@ import "./globals.css";
 import { fontVariables } from "./fonts";
 import dynamic from "next/dynamic";
 import { SITE_BOOT } from "./_site/boot";
+import { ButtonSquares } from "@mourad/ui/ButtonSquares";
 import { Reveals } from "./_site/Reveals";
 import { LateAnalytics } from "./_site/LateAnalytics";
 import { pageMeta, SITE_URL } from "./_site/meta";
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: SITE_BOOT }} />
         {children}
         <Reveals />
+        <ButtonSquares />
         <LateAnalytics />
         {PlaceholderBadge ? <PlaceholderBadge /> : null}
       </body>

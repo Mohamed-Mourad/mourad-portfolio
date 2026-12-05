@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, type CSSProperties, type ReactNode } from "react";
+import { Button } from "@mourad/ui/Button";
 import cta from "../../_site/cta.module.css";
 import { BUDGETS, TIMELINES, type Field } from "../../_contact/schema";
 import { useContactForm } from "../../_contact/useContactForm";
@@ -138,13 +139,13 @@ export function BriefForm({ email, booking, shownAt, onClose }: { email: string;
           <input ref={started} type="hidden" name="startedAt" defaultValue="0" />
 
           <div className={`${cta.row} ${styles.row}`} style={row(5)}>
-            <button className={cta.primary} type="submit" aria-disabled={pending || undefined}>
+            <Button type="submit" squares="studio" aria-disabled={pending || undefined}>
               {pending ? "Sending…" : "Send brief"}
-            </button>
+            </Button>
             {booking ? (
-              <a className={cta.secondary} href={booking}>
-                Book a call <span aria-hidden="true">↗</span>
-              </a>
+              <Button href={booking} kind="secondary" sign="↗" squares="studio">
+                Book a call
+              </Button>
             ) : null}
           </div>
 

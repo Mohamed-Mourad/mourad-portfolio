@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Button } from "@mourad/ui/Button";
 import { hasRoles } from "@mourad/content";
 import { CairoClock } from "../../_hero/CairoClock";
 import { clockBoot } from "../../_hero/clock-boot";
@@ -33,14 +34,14 @@ export default function AboutPage() {
           One team that builds for clients, and experiments in the <em>open</em>.
         </h1>
         <div className={cta.row}>
-          <a className={cta.primary} href="https://studio.mourad.com">
-            Start a project <span aria-hidden="true">↗</span>
+          <Button href="https://studio.mourad.com" sign="↗" squares="studio">
+            Start a project
             <span className="sr-only"> (opens studio.mourad.com)</span>
-          </a>
+          </Button>
           {roles ? (
-            <Link className={cta.secondary} href="/careers">
+            <Button href="/careers" as={Link} kind="secondary">
               See open roles
-            </Link>
+            </Button>
           ) : null}
         </div>
       </section>

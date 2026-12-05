@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { ViewTransition } from "react";
 import Link from "next/link";
-import { Pill } from "@mourad/ui/Pill";
+import { Button } from "@mourad/ui/Button";
 import { WORDMARK_MASK } from "@mourad/ui/wordmark";
 import { CairoClock } from "../_hero/CairoClock";
 import { clockBoot } from "../_hero/clock-boot";
@@ -11,7 +11,7 @@ import styles from "./Masthead.module.css";
 
 /**
  * The compact masthead for every page but the home page: the name at reduced size in its bars of
- * light (the CSS still), the sentence nav, the Cairo clock and the Contact pill, over one
+ * light (the CSS still), the sentence nav, the Cairo clock and the Contact button, over one
  * hairline. Named for view transitions, so it holds while the page under it cross-fades.
  * Spec: docs/design/mourad-com/11-footer-and-site-layout.md.
  */
@@ -26,7 +26,9 @@ export function Masthead() {
         <div className={styles.meta}>
           <CairoClock id="cairo-time-mast" />
           <script dangerouslySetInnerHTML={{ __html: clockBoot("cairo-time-mast") }} />
-          <Pill href="/contact" as={CurrentLink}>Contact</Pill>
+          <Button href="/contact" as={CurrentLink} kind="secondary" size="compact">
+            Contact
+          </Button>
         </div>
       </header>
     </ViewTransition>

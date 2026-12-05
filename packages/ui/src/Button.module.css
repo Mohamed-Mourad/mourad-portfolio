@@ -1,0 +1,141 @@
+/*
+  The site's button (Button.tsx): square, a 1 px border, the label in mono capitals, a dashed rule,
+  then the sign. Its squares are drawn on a canvas in .squares by ButtonSquares.tsx.
+  The CTA system (docs/plans/00-overview.md): primary has an ink border, secondary a quieter one.
+*/
+
+.button {
+  /* Which color the squares take: read by ButtonSquares. */
+  --squares: ink;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: stretch;
+  min-height: 48px;
+  padding: 0;
+  border: 1px solid var(--border-control);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 500 0.8125rem/1 var(--mono);
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-exit) ease,
+    scale var(--dur-press) var(--ease-out);
+}
+
+.primary {
+  border-color: var(--ink);
+}
+
+.sq_ink {
+  --squares: ink;
+}
+
+.sq_studio {
+  --squares: studio;
+}
+
+.sq_labs {
+  --squares: labs;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  padding-inline: var(--space-24) var(--space-16);
+}
+
+.rule {
+  margin-block: var(--space-12);
+  border-left: 1px dashed var(--border-control);
+}
+
+.sign {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  font: 400 1.125rem/1 var(--mono);
+  letter-spacing: 0;
+}
+
+/* The slot the squares' canvas is put in: behind the label, and reaching past the border. */
+.squares {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.squares canvas {
+  position: absolute;
+}
+
+/* Compact: the nav's Contact. 36 px tall at the default text size, with a 44 px hit area. */
+.compact {
+  min-height: 2.25rem;
+  font-size: 0.75rem;
+}
+
+.compact .label {
+  padding-inline: var(--space-16) var(--space-12);
+}
+
+.compact .rule {
+  margin-block: var(--space-8);
+}
+
+.compact .sign {
+  width: 34px;
+  font-size: 1rem;
+}
+
+.compact::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+
+/* On its own page the nav's button is marked: the ink border. */
+.button[aria-current="page"] {
+  border-color: var(--ink);
+}
+
+.button[aria-disabled="true"] {
+  cursor: progress;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    border-color: var(--paper);
+    transition-duration: var(--dur-fast), var(--dur-press);
+  }
+
+  .secondary:hover {
+    border-color: var(--ink-soft);
+  }
+}
+
+.button:active {
+  scale: 0.97;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button:active {
+    scale: 1;
+  }
+}
+
+@media (forced-colors: active) {
+  .button {
+    border-color: ButtonText;
+  }
+
+  .rule {
+    border-left-color: ButtonText;
+  }
+}

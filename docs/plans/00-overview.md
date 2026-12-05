@@ -126,12 +126,12 @@ Use Phosphor for all standard UI icons, plus a small custom set drawn to match i
 
 Each screen has one primary CTA. Labels start with a verb and say exactly what happens, and arrows show where a link goes. Page-by-page CTAs are listed in each site's plan.
 
-**Button styles**
+**Button styles** (changed 5 Dec 2026, by the founder: square buttons after a "pixel dissolve" reference, replacing the pills; `@mourad/ui/Button`)
 
 | Style | Looks like | Use it for |
 | --- | --- | --- |
-| Primary | Solid pill: paper on near-black, or near-black on paper. On an arm's own site it can take that arm's accent | The one main action on a screen |
-| Secondary | Ghost pill with a 1px border | The alternative action next to a primary |
+| Primary | Square, with a 1 px ink border: the label in mono capitals, a dashed rule, then a sign (→ internal or sending, ↗ external, + opening in place). On hover or keyboard focus, the hero grid's squares dissolve in over it and in a ring two cells deep round it. The squares are in the arm's color on an arm's action, else in ink | The one main action on a screen |
+| Secondary | The same, with a quieter 1 px border (`--border-control`). Compact (36 px) for the nav's Contact | The alternative action next to a primary |
 | Text link | Underlines on hover, ending in → (internal) or ↗ (external) | Inline links and third-level actions |
 | Card link | The whole card is clickable, and an arrow slides in on hover | Arm cards, case studies, log entries, projects |
 

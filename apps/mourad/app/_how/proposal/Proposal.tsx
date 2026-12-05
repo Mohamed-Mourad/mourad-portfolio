@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { buttonClass, buttonParts } from "@mourad/ui/Button";
 import { BriefForm } from "./BriefForm";
 import { GridRing, type Rect } from "./grid-ring";
 import styles from "./proposal.module.css";
@@ -358,24 +359,27 @@ export function Proposal({
     };
   }, [hydrated]);
 
+  const cls = `${buttonClass()} ${styles.cta}`;
+
   return (
     <div ref={block} className={`${className ?? ""} ${styles.block}`} data-proposal="closed">
       <div className={`${headClassName ?? ""} ${styles.head}`}>
         {title}
         {hydrated ? (
-          <button ref={button} type="button" className={styles.cta} aria-expanded={open} aria-controls="brief-panel" onClick={() => ctl.current?.open()}>
-            <span className={styles.ctaLabel}>Start a project</span>
-            <span className={styles.ctaRule} aria-hidden="true" />
-            <span className={styles.ctaIcon} aria-hidden="true">
+          // The site's button, drawn here without its squares' slot: this one's squares grow into the panel's border.
+          <button ref={button} type="button" className={cls} aria-expanded={open} aria-controls="brief-panel" onClick={() => ctl.current?.open()}>
+            <span className={buttonParts.label}>Start a project</span>
+            <span className={buttonParts.rule} aria-hidden="true" />
+            <span className={buttonParts.sign} aria-hidden="true">
               +
             </span>
           </button>
         ) : (
           // Before hydration, and without JavaScript: the same fields on /contact.
-          <a className={styles.cta} href="/contact">
-            <span className={styles.ctaLabel}>Start a project</span>
-            <span className={styles.ctaRule} aria-hidden="true" />
-            <span className={styles.ctaIcon} aria-hidden="true">
+          <a className={cls} href="/contact">
+            <span className={buttonParts.label}>Start a project</span>
+            <span className={buttonParts.rule} aria-hidden="true" />
+            <span className={buttonParts.sign} aria-hidden="true">
               →
             </span>
           </a>

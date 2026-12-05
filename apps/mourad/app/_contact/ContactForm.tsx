@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
+import { Button } from "@mourad/ui/Button";
 import cta from "../_site/cta.module.css";
 import { BUDGETS, ROUTE_LABEL, ROUTE_TEAM, ROUTES, TIMELINES, type Field, type Route } from "./schema";
 import { useContactForm } from "./useContactForm";
@@ -110,13 +111,13 @@ export function ContactForm({ email, booking }: { email: string; booking: string
         <input ref={started} type="hidden" name="startedAt" defaultValue="0" />
 
         <div className={cta.row}>
-          <button className={cta.primary} type="submit" aria-disabled={pending || undefined}>
+          <Button type="submit" aria-disabled={pending || undefined}>
             {pending ? "Sending…" : "Send message"}
-          </button>
+          </Button>
           {booking ? (
-            <a className={`${cta.secondary} ${styles.booking}`} href={booking}>
-              Book a call <span aria-hidden="true">↗</span>
-            </a>
+            <Button href={booking} kind="secondary" sign="↗" squares="studio" className={styles.booking}>
+              Book a call
+            </Button>
           ) : null}
         </div>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { ALPHA, BAND, CELL, GAP, INSET, PITCH, ROWS, hash2, levelOf, noise } from "../_site/grid-cells";
+import { ALPHA, BAND, CELL, GAP, INSET, PITCH, ROWS, hash2, levelOf, noise } from "@mourad/ui/grid-cells";
 import styles from "./Hero.module.css";
 
 /*

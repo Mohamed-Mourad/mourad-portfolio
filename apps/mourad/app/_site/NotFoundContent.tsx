@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
+import { Button } from "@mourad/ui/Button";
 import { WORDMARK_MASK } from "@mourad/ui/wordmark";
 import cta from "./cta.module.css";
 import styles from "../not-found.module.css";
@@ -22,9 +23,9 @@ export function NotFoundContent() {
         </a>
       </p>
       <div className={cta.row}>
-        <Link className={cta.primary} href="/">
+        <Button href="/" as={Link}>
           Back to home
-        </Link>
+        </Button>
       </div>
     </div>
   );

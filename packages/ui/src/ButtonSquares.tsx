@@ -1,0 +1,207 @@
+"use client";
+
+import { useEffect } from "react";
+import styles from "./Button.module.css";
+import { ALPHA, CELL, INSET, PITCH, hash2, levelOf, noise } from "./grid-cells";
+
+/*
+  The squares on every button (Button.tsx). Mounted once per app: it listens on the document, so
+  buttons rendered later (another page, a form's state) need nothing of their own.
+
+  On hover with a mouse, or keyboard focus, the hero grid's squares dissolve in over the button and
+  in a ring two cells deep round it, each cell appearing whole at its own moment; they dissolve out
+  on leaving. The ring's cells go up to level 3, those under the label up to level 2. The color is
+  the button's --squares (ink, or an arm). One rAF loop runs only while some button is changing.
+  Reduced motion, or the page's Stop motion: the squares show and hide at once.
+*/
+
+const IN_MS = 240;
+const OUT_MS = 200;
+const RING_CAP = 3;
+const FILL_CAP = 2;
+/** Room round the button for the ring: three lattice steps covers the 2 px inset and two rows. */
+const MARGIN = 3 * PITCH;
+const SCALE = 0.045 * PITCH;
+
+type Squares = {
+  el: HTMLElement;
+  canvas: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D;
+  w: number;
+  h: number;
+  dpr: number;
+  color: string;
+  alphas: readonly number[];
+  lit: number;
+  from: number;
+  to: number;
+  start: number;
+  pointer: boolean;
+  keyed: boolean;
+};
+
+export function ButtonSquares() {
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const root = document.documentElement;
+    const still = () => reduce.matches || root.getAttribute("data-page-motion") !== "playing";
+    const all = new WeakMap<HTMLElement, Squares>();
+    const moving = new Set<Squares>();
+    let frame = 0;
+
+    const find = (target: EventTarget | null) => {
+      const el = target instanceof Element ? target.closest<HTMLElement>(`.${styles.button}`) : null;
+      // A button without the slot draws its own squares (Start a project).
+      return el?.querySelector<HTMLElement>(`:scope > .${styles.squares}`) ? el : null;
+    };
+
+    const setUp = (el: HTMLElement): Squares | null => {
+      let sq = all.get(el);
+      if (!sq) {
+        const slot = el.querySelector<HTMLElement>(`:scope > .${styles.squares}`);
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        if (!slot || !ctx) return null;
+        slot.append(canvas);
+        sq = { el, canvas, ctx, w: 0, h: 0, dpr: 1, color: "", alphas: [], lit: 0, from: 0, to: 0, start: -1, pointer: false, keyed: false };
+        all.set(el, sq);
+      }
+      // Sized, and its color read, each time it lights: the button may have changed since.
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      if (w !== sq.w || h !== sq.h || dpr !== sq.dpr) {
+        sq.w = w;
+        sq.h = h;
+        sq.dpr = dpr;
+        const cw = w + 2 * MARGIN;
+        const ch = h + 2 * MARGIN;
+        sq.canvas.width = Math.round(cw * dpr);
+        sq.canvas.height = Math.round(ch * dpr);
+        sq.canvas.style.width = `${cw}px`;
+        sq.canvas.style.height = `${ch}px`;
+        // The slot is the padding box: the border box starts one border width further out.
+        const border = parseFloat(getComputedStyle(el).borderLeftWidth) || 0;
+        sq.canvas.style.left = `${-MARGIN - border}px`;
+        sq.canvas.style.top = `${-MARGIN - border}px`;
+      }
+      const name = getComputedStyle(el).getPropertyValue("--squares").trim() || "ink";
+      sq.color = getComputedStyle(root).getPropertyValue(`--${name}`).trim() || "#ecebe6";
+      sq.alphas = ALPHA[name] ?? ALPHA.ink ?? [0, 0, 0, 0, 0];
+      return sq;
+    };
+
+    const draw = (sq: Squares, dissolve: boolean) => {
+      const { ctx, dpr } = sq;
+      ctx.clearRect(0, 0, sq.canvas.width, sq.canvas.height);
+      if (sq.lit <= 0) return;
+      ctx.fillStyle = sq.color;
+      // The button's box on the canvas's lattice, and the ring's bounds round it.
+      const xl = MARGIN - INSET;
+      const xr = MARGIN + sq.w + INSET;
+      const yt = MARGIN - INSET;
+      const yb = MARGIN + sq.h + INSET;
+      const iA = Math.floor((xl - CELL) / PITCH);
+      const iB = Math.ceil(xr / PITCH);
+      const jA = Math.floor((yt - CELL) / PITCH);
+      const jB = Math.ceil(yb / PITCH);
+      const size = Math.round(CELL * dpr);
+      for (let j = Math.max(0, jA - 1); j <= jB + 1; j++) {
+        for (let i = Math.max(0, iA - 1); i <= iB + 1; i++) {
+          const inside = i > iA && i < iB && j > jA && j < jB;
+          const level = Math.min(levelOf(noise(i * SCALE + 0.5, j * SCALE + 0.5)), inside ? FILL_CAP : RING_CAP);
+          let a = sq.alphas[level] ?? 0;
+          if (dissolve) {
+            if (hash2(i + 0.37, j + 0.61) >= sq.lit) continue;
+          } else a *= sq.lit;
+          if (a < 0.004) continue;
+          ctx.globalAlpha = a;
+          ctx.fillRect(Math.round(i * PITCH * dpr), Math.round(j * PITCH * dpr), size, size);
+        }
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    const tick = () => {
+      frame = 0;
+      const now = performance.now();
+      for (const sq of moving) {
+        if (sq.start < 0) sq.start = now;
+        const dur = (sq.to ? IN_MS : OUT_MS) * Math.abs(sq.to - sq.from);
+        const t = dur > 0 ? Math.min(1, (now - sq.start) / dur) : 1;
+        sq.lit = sq.from + (sq.to - sq.from) * t;
+        draw(sq, true);
+        if (t >= 1) moving.delete(sq);
+      }
+      if (moving.size) frame = requestAnimationFrame(tick);
+    };
+
+    const update = (el: HTMLElement) => {
+      const sq = all.get(el) ?? setUp(el);
+      if (!sq) return;
+      const to = sq.pointer || sq.keyed ? 1 : 0;
+      if (to === 1 && sq.to !== 1) setUp(el);
+      if (still()) {
+        moving.delete(sq);
+        sq.lit = to;
+        sq.to = to;
+        draw(sq, false);
+        return;
+      }
+      if (sq.to === to && (moving.has(sq) || sq.lit === to)) return;
+      sq.from = sq.lit;
+      sq.to = to;
+      sq.start = -1;
+      moving.add(sq);
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+
+    const onOver = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const el = find(e.target);
+      if (!el) return;
+      const sq = all.get(el) ?? setUp(el);
+      if (!sq || sq.pointer) return;
+      sq.pointer = true;
+      update(el);
+    };
+    const onOut = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const el = find(e.target);
+      if (!el || (e.relatedTarget instanceof Node && el.contains(e.relatedTarget))) return;
+      const sq = all.get(el);
+      if (!sq) return;
+      sq.pointer = false;
+      update(el);
+    };
+    const onFocusIn = (e: FocusEvent) => {
+      const el = find(e.target);
+      if (!el || !el.matches(":focus-visible")) return;
+      const sq = all.get(el) ?? setUp(el);
+      if (!sq) return;
+      sq.keyed = true;
+      update(el);
+    };
+    const onFocusOut = (e: FocusEvent) => {
+      const el = find(e.target);
+      const sq = el ? all.get(el) : undefined;
+      if (!el || !sq) return;
+      sq.keyed = false;
+      update(el);
+    };
+
+    document.addEventListener("pointerover", onOver);
+    document.addEventListener("pointerout", onOut);
+    document.addEventListener("focusin", onFocusIn);
+    document.addEventListener("focusout", onFocusOut);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("pointerover", onOver);
+      document.removeEventListener("pointerout", onOut);
+      document.removeEventListener("focusin", onFocusIn);
+      document.removeEventListener("focusout", onFocusOut);
+    };
+  }, []);
+
+  return null;
+}

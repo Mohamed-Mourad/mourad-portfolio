@@ -1,4 +1,4 @@
-import { ALPHA, CELL, INSET, PITCH, ROWS, hash2, levelOf, noise } from "../../_site/grid-cells";
+import { ALPHA, CELL, INSET, PITCH, ROWS, hash2, levelOf, noise } from "@mourad/ui/grid-cells";
 
 /*
   The squares of "Start a project" (19-proposal-form.md, section 5): the hero card's contribution

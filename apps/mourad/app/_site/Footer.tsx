@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { Pill } from "@mourad/ui/Pill";
+import { Button } from "@mourad/ui/Button";
 import { WORDMARK_MASK, WORDMARK_STEMS } from "@mourad/ui/wordmark";
 import { hasRoles } from "@mourad/content";
 import { CITY, CONTACT_EMAIL } from "./contact";
@@ -25,7 +25,9 @@ export function Footer() {
       <span className={styles.shafts} aria-hidden="true" />
       <div className={site.wrap}>
         <div id="footer-contact" className={styles.contact} tabIndex={-1}>
-          <Pill href="/contact" as={CurrentLink}>Get in touch</Pill>
+          <Button href="/contact" as={CurrentLink} kind="secondary">
+            Get in touch
+          </Button>
           {/* PLACEHOLDER: the public contact email is not decided */}
           <a className={styles.email} href={`mailto:${CONTACT_EMAIL}`} data-placeholder="Contact email">
             {CONTACT_EMAIL}

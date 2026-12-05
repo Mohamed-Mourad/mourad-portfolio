@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
-import { Pill } from "@mourad/ui/Pill";
+import { Button } from "@mourad/ui/Button";
 import { WORDMARK_MASK, WORDMARK_STEMS } from "@mourad/ui/wordmark";
 import { ARMS } from "./arms";
 import { ArmCard } from "./ArmCard";
@@ -63,7 +63,9 @@ export function Hero() {
               <div className={styles.meta}>
                 <CairoClock />
                 <script dangerouslySetInnerHTML={{ __html: CLOCK_BOOT }} />
-                <Pill href="/contact" as={Link}>Contact</Pill>
+                <Button href="/contact" as={Link} kind="secondary" size="compact">
+                  Contact
+                </Button>
               </div>
             </div>
           </header>

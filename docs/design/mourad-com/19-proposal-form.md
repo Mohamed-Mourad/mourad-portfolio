@@ -27,7 +27,7 @@ How a Studio commission works                         [ START A PROJECT ┆ + ]
 
 The button returns to the right of the commission header, where it was before 5 Dec 2026.
 
-- **Square, not the CTA system's pill.** This is a deliberate exception: its squares become the panel's border, and it matches the hero cards.
+- **Square.** It was first an exception to the CTA system's pills. The same day the founder made every button square after it (`@mourad/ui/Button`, plan 00's CTA system). This one draws its own squares, because they grow into the panel's border.
 - **Shape:** 48 px tall, with a 1 px `--border-control` border.
 - **Label:** "Start a project" (Studio's global CTA) in Geist Mono capitals, 0.8125rem, tracked 0.06em.
 - **Then** a dashed 1 px rule, and "+", since it opens in place. Before hydration and without JavaScript it is a link to /contact, so its sign is "→".
@@ -81,7 +81,7 @@ These are /contact's Studio route, with the same schema, server action, spam che
 | Budget range | select | /contact's brackets, **placeholder** until the founder confirms them |
 | Message (required) | textarea, 6 rows | The typewriter will sit under it (section 7) |
 
-- **Primary:** "Send brief", the paper pill. It reads "Sending…" and is `aria-disabled` while sending.
+- **Primary:** "Send brief", the site's square button with Studio's squares. It reads "Sending…" and is `aria-disabled` while sending.
 - **Secondary:** "Book a call ↗", only when `NEXT_PUBLIC_CALCOM_STUDIO` is set (hidden today).
 - **States:** the same as 13-contact.md: inline errors, focus on the first invalid field, and the assertive error line.
 - **Success:** the right column is replaced by a polite status: "Thanks, {name}. Your brief is with Studio. We'll reply by email." It takes focus.

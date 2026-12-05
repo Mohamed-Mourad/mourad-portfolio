@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
+import { Button } from "@mourad/ui/Button";
 import { notFound } from "next/navigation";
 import { roles, type Role } from "@mourad/content";
 import { pageMeta } from "../../_site/meta";
@@ -77,9 +78,9 @@ export default function CareersPage() {
           <li>We decide together.</li>
         </ol>
         <div className={cta.row}>
-          <Link className={cta.secondary} href="/contact">
+          <Button href="/contact" as={Link} kind="secondary">
             Introduce yourself
-          </Link>
+          </Button>
         </div>
       </section>
     </>
