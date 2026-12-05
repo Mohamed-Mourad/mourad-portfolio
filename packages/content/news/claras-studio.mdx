@@ -1,0 +1,44 @@
+---
+arm: studio
+kind: Case study
+title: "Clara's Studio"
+date: 2026-11-23
+summary: "An interactive 3D portfolio for an illustrator: her animated character shows her work in a room she updates herself."
+href: /work/claras-studio
+tiles: [{"kind":"image","image":"/news/claras-studio/room.webp","alt":"Clara's Studio: her animated 3D character stands in a pastel studio, beside a window of social links, a desk under a wall of pinned prints, and a pixel-art TV.","brief":"The studio, with Clara in it"},{"kind":"feature","text":"An illustrator's portfolio as a room her animated character walks, draws and reads in."},{"kind":"image","image":"/news/claras-studio/turntables.webp","alt":"Five 3D figurines of Clara's characters turning on lit pedestals along the gallery credenza.","brief":"Figurines on turntables"},{"kind":"image","image":"/news/claras-studio/map-flip.webp","alt":"One of Clara's fantasy maps on an oak drafting stand, its folio page caught mid-flip.","brief":"A map, mid-flip"},{"kind":"image","image":"/news/claras-studio/window-links.webp","alt":"Clara's social links as pastel plaques floating in the sky outside the studio window.","brief":"Social links outside the window"}]
+status: "Delivered"
+stack: ["Next.js","React Three Fiber","three.js","Sanity","TypeScript","Blender"]
+---
+
+## What it is
+
+Clara is an illustrator and 3D artist. Her portfolio was a page on Carrd.
+
+Clara's Studio turns that page into a place. Her own character, animated in 3D, lives in a pastel studio room. She walks around, draws at her desk, reads in the armchair and listens to music. Clara's work is everywhere in the room: framed on the walls, pinned above the desk, spinning on turntables, laid out as maps you can page through, and playing on a pixel-art TV. Visitors roam the room by dragging, scrolling or touch, and click any piece to see it up close.
+
+The other half of the problem was upkeep. A site like this is only worth having if the artist can change it without a developer, so every piece in the room comes from a content system Clara edits herself.
+
+## What we built
+
+- **The character.** A glTF rig with 127 bones and 58 face morph targets, drawn with a custom anime cel shader and outlines. She has 19 animation clips, from idle and walking to sitting down at the desk, drawing with a live pencil stroke, and turning the pages of a book.
+- **Her skirt moves like cloth.** It was simulated offline in Blender across every clip and baked into the model as a vertex animation, so it costs the browser almost nothing.
+- **The room.** An enclosed studio of 4.8 by 4.8 metres with a ceiling, furniture and a sunlit window. Ten zone buttons glide the camera to each corner, and every button is at least 44 pixels tall for touch.
+- **The showcases.** 67 works across 13 categories:
+  - illustrations on four walls
+  - five 3D figurines on lit turntables
+  - three fantasy maps on a drafting stand, with a page-curl when you flip them
+  - pixel art on a retro CRT TV
+  - Clara's social links as plaques floating outside the window
+  - her portrait hanging on the studio door, which opens her About and Commissions panel
+- **Her own editor.** Sanity Studio is built into the site. Clara publishes a piece and it takes its place in the room by category: a `.glb` file becomes a figurine, centred and scaled to the shelf; a map joins the stand; pixel art goes to the TV. Commission slots and social links update the same way.
+- **A plain way in.** A 2D gallery of every work, for visitors without WebGL and for screen readers, linked from the room.
+
+## How it works
+
+The site is built with Next.js, with the room in React Three Fiber and three.js. The character and figurines are compressed glTF models, streamed in after the first view so the room appears quickly. Content is read from Sanity and refreshed every 60 seconds, or straight away when Clara publishes. Until launch, the site sits behind a password and is hidden from search engines.
+
+## Where it stands
+
+We built the site in November and December 2026 and delivered it to Clara. She agreed to let us show it here. For now it is still behind its preview password.
+
+{/* Sources: Clara is an illustrator and 3D artist; Carrd portfolio → claraillustrate README.md, AGENTS.md; character, studio, showcases, 19 clips, 127 bones, 58 morph targets, cel shader, offline Blender cloth VAT, 4.8 × 4.8 m room, 10 zone pills ≥ 44 px, 67 works in 13 categories, 5 figurines, 3 maps, CRT TV pixel art, window social links, door portrait with About & Commissions, Sanity Studio at /studio, figurine auto-centring and scaling, 2D /gallery fallback with screen-reader list, revalidate 60 s and webhook, password gate and noindex → README.md (Architecture Highlights, Studio Guide); stack → package.json, README.md; started 2026-11-23 → git log (first commit); built Nov–Dec 2026 → git log (last commit 2026-12-02); delivered, Clara agreed to the showcase → founder, 5 Dec 2026; still gated → https://claraillustrate.vercel.app returns 307 to /unlock (5 Dec 2026). */}
