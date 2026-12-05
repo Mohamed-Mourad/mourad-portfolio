@@ -3,14 +3,14 @@
   Only true things: both lists are empty until there is something real (PRODUCT.md).
 */
 import { join } from "node:path";
-import { contentRoot, readAll } from "./read";
+import { contentRoot, readAll, readEntries } from "./read";
 import { Item, NewsItem, Role } from "./schema";
 import { previewPlaceholders, assertNotProduction } from "./preview";
 import { PLACEHOLDER_NEWS } from "../placeholders/news";
 
 export { Arm, Item, NewsItem, NewsKind, NewsTile, Role } from "./schema";
 export { isProduction, previewPlaceholders } from "./preview";
-export { frontmatter, readAll } from "./read";
+export { body, frontmatter, readAll, readEntries } from "./read";
 
 /** "Latest from both arms" shows only with at least this many real items (10-home-below-the-cards.md). */
 export const LATEST_MIN = 3;
@@ -69,4 +69,24 @@ export function news(
   const shown = items.slice(0, NEWS_MAX);
   if (shown.some((i) => i.placeholder)) assertNotProduction(env);
   return shown;
+}
+
+/** One project page (20-work-page.md): a real News item whose href is /work/<slug>. */
+export type Work = { slug: string; item: NewsItem };
+
+const slugOf = (item: NewsItem) => item.href.match(/^\/work\/([a-z0-9-]+)$/)?.[1];
+
+/** Every project page, newest first: real items only (a placeholder never gets a page). */
+export function work(dir = join(contentRoot(), "news")): Work[] {
+  return readEntries(dir, NewsItem)
+    .map(({ data }) => ({ slug: slugOf(data), item: data }))
+    .filter((w): w is Work => !!w.slug && !w.item.placeholder)
+    .sort((a, b) => b.item.date.localeCompare(a.item.date));
+}
+
+/** A project page's item and its article (the MDX body). An unknown slug fails the build. */
+export function workItem(slug: string, dir = join(contentRoot(), "news")): Work & { body: string } {
+  const found = readEntries(dir, NewsItem).find(({ data }) => !data.placeholder && slugOf(data) === slug);
+  if (!found) throw new Error(`@mourad/content: no project page for "${slug}"`);
+  return { slug, item: found.data, body: found.body };
 }

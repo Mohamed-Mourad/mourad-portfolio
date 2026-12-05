@@ -205,3 +205,48 @@ The Studio rule wants product UI "over a textured background, never a flat gradi
 2. **The facts' new fields** (status, stack, links): add them? Without them the facts are just arm, kind and started, which the header already says. The block would then go.
 3. **The brief form here:** link Studio pages to `/contact` (the plan), or carry the growing form to every Studio project page?
 4. **Who owns Dawy and Gahez?** They're filed as Studio case studies, and News's spec says both began as Labs explorations. If they're your own products, the pages say "our product" and need no client's permission. If a client is involved, the Studio rule applies: no name or identifying visuals without written permission.
+
+## 8. As built (5 Dec 2026)
+
+**The founder's answers:** "proceed with it", so the plan's defaults stand:
+- Labs items without public code get the secondary "Get in touch".
+- The facts fields are added.
+- Studio pages link to `/contact`.
+- Dawy and Gahez read as their articles already say.
+
+**Files.**
+- `app/(pages)/work/[slug]/page.tsx` and `opengraph-image.tsx`
+- `app/_work/article.tsx` (the MDX sections, `idOf`, `webpSize`)
+- `app/_work/Plate.tsx`, `app/_work/Contents.tsx` (the only client island), `app/_work/work.module.css`
+- `@mourad/content`'s `work()`, `workItem()` and `readEntries()`, with tests in `test/work.test.ts`
+- `@mdx-js/mdx` 3.1.1 in `@mourad/web`
+
+**How the article renders.** The body is split at its `##` headings, and each section's MDX is evaluated on the server at build time. The page places the feature line after the first section and the gallery after "What we built". `<Shot n={k} />` works in a body, and takes that tile out of the gallery.
+
+**Facts filled from each article's own words.**
+
+| Item | Status | Links |
+| --- | --- | --- |
+| Dawy | Pilot | none |
+| Design Spec | Working prototype | none: its public repository's URL isn't in the article or the sources, so it has no "See the code" yet |
+| Gahez | Live | gahez.eat (the founder's fact) |
+| walkforward and leakproof | Concept and design prototype | none |
+| Wasit | Working prototype | none |
+
+The stacks are only the technologies each article names.
+
+**Changed from the plan.**
+- The body text is Soft Ink, not Warm Paper Ink, matching /privacy's long-form reading. Bold, headings and links are Warm Paper Ink.
+- The figures' grid stays in the article's columns (4–11) instead of widening to 2–11, so the images line up with the text.
+
+**Fixed on the way.**
+- **Dawy's sources comment** held a path with `/*/` (`services/*/go.mod`). That ends an MDX comment early, so the file didn't compile. The path now reads `services/<each>/go.mod`.
+- **The masthead overflowed on phones** narrower than about 410 px on every inner page, since the square Contact button is wider than the pill was. Below 480 px the compact button now drops its rule and sign, and the masthead's column gap is 16 px.
+
+**Checked.**
+- Five static pages, and an unknown slug is a 404.
+- Client navigation from News's rows, which is what lets the title's view transition run.
+- The contents rail follows the scroll. Keyboard Enter on an entry focuses its heading.
+- Reduced motion and no JavaScript show the real images.
+- Layout at 1440, 1024, 390 and 360 px.
+- The review gates have not run yet.

@@ -1,0 +1,515 @@
+/*
+  /work/<slug> (docs/design/mourad-com/20-work-page.md). On the site's 12 columns: the header, the
+  lead plate at full measure, then "On this page" in columns 1–3 beside the article in 4–11, then
+  More work. --accent is the item's arm.
+*/
+
+.work {
+  --col-gap: var(--space-24);
+  padding-top: var(--space-96);
+}
+
+.dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* ---------- 1.1 The header ---------- */
+
+.header {
+  max-width: calc(9 / 12 * 100%);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-8);
+  color: var(--ink-soft);
+  font: 400 0.8125rem/1.5 var(--mono);
+}
+
+.title {
+  margin-top: var(--space-24);
+  color: var(--ink);
+  font: 400 clamp(2.5rem, 1.6rem + 3vw, 4.5rem) / 1.02 var(--serif);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.standfirst {
+  max-width: 40ch;
+  margin-top: var(--space-24);
+  color: var(--ink-soft);
+  font: 400 1.25rem/1.5 var(--sans);
+  text-wrap: pretty;
+}
+
+/* ---------- 1.2 Plates: the screenshot over its own engraving ---------- */
+
+.lead {
+  margin-top: var(--space-64);
+}
+
+.figure {
+  margin: 0;
+}
+
+.plate {
+  --inset: 8%;
+  position: relative;
+  overflow: hidden;
+  padding: var(--inset);
+  background: var(--bg-1);
+}
+
+/* The texture: the image's engraving across the whole plate, a little larger than the screenshot. */
+.texture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.3;
+}
+
+.shot {
+  position: relative;
+  aspect-ratio: var(--ratio);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--paper) 10%, transparent);
+}
+
+.shot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The real image sits over its engraving; with the page's script live and motion on, it develops once in view. */
+.real {
+  z-index: 1;
+}
+
+:root[data-reveal-live][data-page-motion="playing"] .plate[data-light-once]:not([data-lit]) .real {
+  opacity: 0;
+}
+
+:root[data-reveal-live][data-page-motion="playing"] .plate[data-light-once][data-lit] .real {
+  opacity: 1;
+  transition: opacity var(--dur-slow) var(--ease-out) 120ms;
+}
+
+.caption {
+  margin-top: var(--space-12);
+  color: var(--ink-soft);
+  font: 400 0.8125rem/1.5 var(--mono);
+}
+
+/* ---------- 1.3 The article, and 1.4 On this page ---------- */
+
+.body {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  margin-top: var(--space-96);
+}
+
+.side {
+  grid-column: 1 / span 3;
+}
+
+.article {
+  grid-column: 4 / span 8;
+}
+
+.section + .section {
+  margin-top: var(--space-64);
+}
+
+.h2 {
+  max-width: 40em;
+  margin-bottom: var(--space-16);
+  color: var(--ink);
+  font: 400 1.75rem/1.15 var(--serif);
+  scroll-margin-top: var(--space-96);
+  text-wrap: balance;
+}
+
+.h2:focus {
+  outline: none;
+}
+
+.h3 {
+  margin-top: var(--space-32);
+  color: var(--ink);
+  font: 500 1.0625rem/1.5 var(--sans);
+}
+
+.prose {
+  max-width: 40em;
+  color: var(--ink-soft);
+  font: 400 1.0625rem/1.65 var(--sans);
+}
+
+.prose > * + * {
+  margin-top: 1.25em;
+}
+
+.prose :is(p, li) {
+  text-wrap: pretty;
+}
+
+.prose strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.prose code {
+  color: var(--ink);
+  font: 400 0.9em/1 var(--mono);
+}
+
+/* Lists: a 6 px square, the grid's cell, not a bullet dot. */
+.prose ul {
+  display: grid;
+  gap: 0.5em;
+  padding-left: 1.25em;
+}
+
+.prose ul > li {
+  position: relative;
+}
+
+.prose ul > li::before {
+  content: "";
+  position: absolute;
+  top: 0.72em;
+  left: -1.25em;
+  width: 6px;
+  height: 6px;
+  background: var(--ink-quiet);
+}
+
+.prose ol {
+  display: grid;
+  gap: 0.5em;
+  padding-left: 1.5em;
+  list-style: decimal;
+}
+
+/* Prose links: vertical padding grows the hit area to 44 px without moving the line. */
+.prose a,
+.links a {
+  padding-block: 11px;
+  color: var(--ink);
+  text-decoration: underline 1px var(--ink-quiet);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--dur-exit) ease;
+}
+
+/* On this page: the commission rail, turned to run down the left (how.module.css, phones). */
+.contents {
+  position: sticky;
+  top: var(--space-96);
+}
+
+.contentsLabel {
+  margin-bottom: var(--space-16);
+  color: var(--ink-soft);
+  font: 400 0.8125rem/1.5 var(--mono);
+}
+
+.contentsList > li {
+  position: relative;
+  padding-left: var(--space-24);
+}
+
+/* Each section's segment of the rail: alternating tints, the current one lit in the arm's color. */
+.contentsList > li::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 12px;
+  border-inline: 1px solid transparent;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.contentsList > li:nth-child(even)::before {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+
+.contentsList > li[data-on]::before {
+  border-inline-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.contentsList a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink-soft);
+  font: 400 0.9375rem/1.3 var(--sans);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.contentsList > li[data-on] a {
+  color: var(--ink);
+}
+
+/* ---------- 1.5 The feature line ---------- */
+
+.featureLine {
+  display: grid;
+  gap: var(--space-12);
+  margin-top: var(--space-48);
+  padding-block: var(--space-32);
+  border-block: 1px solid var(--rule);
+}
+
+.featureLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--ink-soft);
+  font: 400 0.8125rem/1.5 var(--mono);
+}
+
+.featureText {
+  color: var(--ink);
+  font: 400 2rem/1.15 var(--serif);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+/* ---------- 1.6 The other images ---------- */
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-48) var(--col-gap);
+  margin-top: var(--space-48);
+}
+
+.gallery .figure[data-wide] {
+  grid-column: 1 / -1;
+}
+
+/* ---------- 1.7 Facts, and 1.8 the action ---------- */
+
+.facts {
+  display: grid;
+  max-width: 40em;
+  margin-top: var(--space-96);
+  border-top: 1px solid var(--rule);
+  font: 400 0.8125rem/1.5 var(--mono);
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: 8em minmax(0, 1fr);
+  gap: var(--space-16);
+  padding-block: var(--space-12);
+  border-bottom: 1px solid var(--rule);
+}
+
+.fact dt {
+  color: var(--ink-soft);
+}
+
+.fact dd {
+  color: var(--ink);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-16);
+}
+
+/* In a fact's row the link keeps its 44 px hit area without pushing the row's text off the line. */
+.links a {
+  display: inline-block;
+  margin-block: -11px;
+}
+
+.action {
+  margin-top: var(--space-48);
+}
+
+/* ---------- 1.9 More work ---------- */
+
+.more {
+  margin-top: var(--space-128);
+}
+
+.moreTitle {
+  margin-bottom: var(--space-24);
+  color: var(--ink);
+  font: 400 1.75rem/1.15 var(--serif);
+}
+
+.moreRow {
+  display: grid;
+  grid-template-columns: 8em minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: var(--space-24);
+  padding-block: var(--space-16);
+  border-top: 1px solid var(--rule);
+}
+
+.moreRow:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.moreDate,
+.moreArm {
+  color: var(--ink-soft);
+  font: 400 0.8125rem/1.5 var(--mono);
+}
+
+.moreArm {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.moreName {
+  color: var(--ink-soft);
+  font: 400 1.75rem/1.15 var(--serif);
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 0.18em;
+  transition:
+    color var(--dur-exit) ease,
+    text-decoration-color var(--dur-exit) ease;
+}
+
+/* The whole row is the link's hit area. */
+.moreName::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.moreRow {
+  position: relative;
+}
+
+.moreArrow {
+  color: var(--ink-soft);
+  transition: translate var(--dur-exit) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .prose a:hover,
+  .links a:hover {
+    text-decoration-color: currentcolor;
+    transition-duration: var(--dur-fast);
+  }
+
+  .contentsList a:hover {
+    color: var(--ink);
+  }
+
+  .moreRow:hover .moreName {
+    color: var(--ink);
+    text-decoration-color: currentcolor;
+    transition-duration: var(--dur-fast);
+  }
+
+  .moreRow:hover .moreArrow {
+    translate: 4px 0;
+    transition-duration: var(--dur-fast);
+  }
+}
+
+/* ---------- 1.10 Below 1024 px ---------- */
+
+@media (max-width: 1023.98px) {
+  .header {
+    max-width: none;
+  }
+
+  .side {
+    display: none;
+  }
+
+  .article {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 699.98px) {
+  .work {
+    padding-top: var(--space-64);
+  }
+
+  /* The lead runs edge to edge: every pixel of width is the product. */
+  .lead {
+    margin-top: var(--space-48);
+    margin-inline: calc(-1 * var(--gutter, var(--space-24)));
+  }
+
+  .plate {
+    --inset: 4%;
+  }
+
+  .body {
+    margin-top: var(--space-64);
+  }
+
+  .gallery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .featureText {
+    font-size: 1.625rem;
+  }
+
+  .moreRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--space-4);
+  }
+
+  .moreDate {
+    grid-column: 1 / -1;
+  }
+
+  .moreArm {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contentsList > li::before,
+  .contentsList a,
+  .moreArrow {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .texture {
+    display: none;
+  }
+
+  .shot {
+    outline: 1px solid CanvasText;
+  }
+
+  .dot {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .contentsList > li[data-on]::before {
+    background: Highlight;
+  }
+}

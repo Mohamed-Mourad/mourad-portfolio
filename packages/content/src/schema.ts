@@ -57,6 +57,16 @@ export const NewsItem = z.object({
       .max(5)
       .refine((t) => t[0]?.kind === "image", "the first tile must be an image"),
   ),
+  /**
+   * The project page's facts (20-work-page.md, 1.7), each shown only when present. Each says only
+   * what the article says: `status` is "Where it stands" in a few words; `stack` and `links` are
+   * one line of JSON, like `tiles`.
+   */
+  status: z.string().min(1).max(60).optional(),
+  stack: z.preprocess((v) => (typeof v === "string" ? JSON.parse(v) : v), z.array(z.string().min(1).max(40)).min(1).max(10)).optional(),
+  links: z
+    .preprocess((v) => (typeof v === "string" ? JSON.parse(v) : v), z.array(z.object({ label: z.string().min(1).max(40), href: z.url() })).min(1).max(4))
+    .optional(),
   placeholder: z.literal(true).optional(),
 });
 export type NewsItem = z.infer<typeof NewsItem>;

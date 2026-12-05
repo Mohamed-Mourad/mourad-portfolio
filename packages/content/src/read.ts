@@ -17,6 +17,24 @@ export function frontmatter(src: string): Record<string, string> {
   return out;
 }
 
+/** The source after its frontmatter: an MDX file's body. */
+export function body(src: string): string {
+  return src.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, "");
+}
+
+/** Every .mdx file in a folder, validated, with its body; a file that does not validate fails the build. */
+export function readEntries<S extends z.ZodType>(dir: string, schema: S): Array<{ file: string; data: z.infer<S>; body: string }> {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".mdx"))
+    .map((f) => {
+      const src = readFileSync(join(dir, f), "utf8");
+      const parsed = schema.safeParse(frontmatter(src));
+      if (!parsed.success) throw new Error(`@mourad/content: ${f}: ${parsed.error.message}`);
+      return { file: f, data: parsed.data, body: body(src) };
+    });
+}
+
 /** Reads and validates every .mdx file in a folder; a file that does not validate fails the build. */
 export function readAll<S extends z.ZodType>(dir: string, schema: S): Array<z.infer<S>> {
   if (!existsSync(dir)) return [];
