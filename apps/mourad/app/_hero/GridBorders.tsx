@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { ALPHA, BAND, CELL, GAP, INSET, PITCH, ROWS, hash2, levelOf, noise } from "../_site/grid-cells";
 import styles from "./Hero.module.css";
 
 /*
@@ -13,26 +14,6 @@ import styles from "./Hero.module.css";
   still for a few seconds comes to rest too.
 */
 
-const CELL = 5;
-const GAP = 2;
-const PITCH = CELL + GAP;
-const ROWS = 2;
-/** Least distance between the card's edge and the first row of cells. */
-const INSET = 2;
-/** The band of cells is ROWS cells and the gaps between them. */
-const BAND = ROWS * PITCH - GAP;
-
-/** Share of cells at each level, 0 to 4. Level 4 is rare. */
-const SHARE = [0.34, 0.3, 0.22, 0.1, 0.04];
-/**
- * Opacity per level, tuned per arm for equal brightness, not equal opacity. Level 0 is not
- * empty: like an empty day on a contributions grid it is a faint cell, so the border reads
- * as one continuous frame with brighter patches moving through it, not as a broken line.
- */
-const ALPHA: Record<string, readonly number[]> = {
-  labs: [0.07, 0.16, 0.3, 0.48, 0.72],
-  studio: [0.05, 0.11, 0.2, 0.33, 0.52],
-};
 /** Levels drawn in the arm's dim color (when it has one) rather than its accent. */
 const DIM_BELOW = 3;
 const NO_ALPHA: readonly number[] = [0, 0, 0, 0, 0];
@@ -94,43 +75,9 @@ type Grid = {
   unsettled: boolean;
 };
 
-const hash = (n: number) => {
-  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
-  return x - Math.floor(x);
-};
-const hash2 = (x: number, y: number) => hash(x * 157.3 + y * 71.9);
-const smooth = (t: number) => t * t * (3 - 2 * t);
-
-/** Smooth value noise, 0 to 1. Neighbors agree, so patterns hold together and travel. */
-function noise(x: number, y: number) {
-  const xi = Math.floor(x);
-  const yi = Math.floor(y);
-  const xf = smooth(x - xi);
-  const yf = smooth(y - yi);
-  const top = hash2(xi, yi) + (hash2(xi + 1, yi) - hash2(xi, yi)) * xf;
-  const bottom = hash2(xi, yi + 1) + (hash2(xi + 1, yi + 1) - hash2(xi, yi + 1)) * xf;
-  return top + (bottom - top) * yf;
-}
-
-/** Noise values that separate the five levels, found by ranking a sample of the field. */
-const THRESHOLDS = (() => {
-  const sample: number[] = [];
-  for (let i = 0; i < 4096; i++) sample.push(noise(hash(i) * 400, hash(i + 0.5) * 400));
-  sample.sort((a, b) => a - b);
-  const cuts: number[] = [];
-  let total = 0;
-  for (let level = 0; level < SHARE.length - 1; level++) {
-    total += SHARE[level] ?? 0;
-    cuts.push(sample[Math.floor(total * (sample.length - 1))] ?? 1);
-  }
-  return cuts;
-})();
-
 function levelAt(cell: Cell, now: number) {
   const value = noise((cell.s + now * DRIFT) * 0.045, cell.row * 0.8 + now * 0.00012);
-  let level = 0;
-  while (level < THRESHOLDS.length && value > (THRESHOLDS[level] ?? 1)) level++;
-  return level;
+  return levelOf(value);
 }
 
 const restAlpha = (grid: Grid, cell: Cell) => grid.alphas[Math.min(cell.level, grid.cap)] ?? 0;

@@ -24,9 +24,10 @@ export const TIMELINES = ["As soon as possible", "In the next three months", "La
 // PLACEHOLDER: the brackets are the visitor's to pick from, not claims about Mourad; the founder confirms them.
 export const BUDGETS = ["Under $25k", "$25k–$75k", "$75k–$150k", "Over $150k", "Not sure yet"] as const;
 
+// An empty field reaches the schema as undefined (fromForm), so the type error carries the same words.
 const text = (label: string, max: number) =>
   z
-    .string()
+    .string({ error: `Enter ${label}.` })
     .trim()
     .min(1, `Enter ${label}.`)
     .max(max, `Keep ${label} under ${max} characters.`);
@@ -41,8 +42,11 @@ export const ContactSchema = z
     timeline: z.enum(TIMELINES).optional(),
     budget: z.enum(BUDGETS).optional(),
   })
-  .superRefine((v, ctx) => {
-    if (v.route === "studio" && !v.project) ctx.addIssue({ code: "custom", path: ["project"], message: "Enter a line about the project." });
+  // Runs even when other fields failed (`when`), so every missing field shows at once.
+  .refine((v) => v.route !== "studio" || !!v.project, {
+    path: ["project"],
+    message: "Enter a line about the project.",
+    when: (payload) => typeof payload.value === "object" && payload.value !== null,
   });
 
 export type ContactInput = z.infer<typeof ContactSchema>;

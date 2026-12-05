@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useState, type CSSProperties } from "react";
 import cta from "../_site/cta.module.css";
-import { sendContact } from "./actions";
-import { BUDGETS, ContactSchema, FIELD_ORDER, fieldErrors, fromForm, ROUTE_LABEL, ROUTE_TEAM, ROUTES, TIMELINES, type ContactState, type Field, type Route } from "./schema";
+import { BUDGETS, ROUTE_LABEL, ROUTE_TEAM, ROUTES, TIMELINES, type Field, type Route } from "./schema";
+import { useContactForm } from "./useContactForm";
 import styles from "./contact.module.css";
 
 const DOT: Record<Route, string> = { studio: "var(--studio)", labs: "var(--labs)", general: "var(--ink)" };
@@ -16,62 +16,8 @@ const DOT: Record<Route, string> = { studio: "var(--studio)", labs: "var(--labs)
  * error.
  */
 export function ContactForm({ email, booking }: { email: string; booking: string | null }) {
-  const [state, action, pending] = useActionState<ContactState, FormData>(sendContact, { status: "idle" });
-  // Errors shown: the browser's own check when it has run, else the server's answer. The server's
-  // are read straight from the action state, so they render without JavaScript too.
-  const [clientErrors, setErrors] = useState<Partial<Record<Field, string>> | null>(null);
-  const errors = clientErrors ?? (state.status === "invalid" ? state.errors : {});
+  const { state, action, pending, errors, values, form, started, status, onSubmit, onInput, described } = useContactForm();
   const [route, setRoute] = useState<Route | null>(null);
-  const form = useRef<HTMLFormElement>(null);
-  const mountedAt = useRef(0);
-  const started = useRef<HTMLInputElement>(null);
-  const status = useRef<HTMLParagraphElement>(null);
-
-  const focusFirst = (errs: Partial<Record<Field, string>>) => {
-    const first = FIELD_ORDER.find((f) => errs[f]);
-    if (!first || !form.current) return;
-    const el = form.current.querySelector<HTMLElement>(first === "route" ? 'input[name="route"]' : `[name="${first}"]`);
-    el?.focus();
-  };
-
-  // the minimum time to submit counts from when the form is in front of the visitor
-  useEffect(() => {
-    mountedAt.current = Date.now();
-  }, []);
-
-  // server answers: focus its first error; on success, move focus to the confirmation
-  useEffect(() => {
-    if (state.status === "invalid") focusFirst(state.errors);
-    if (state.status === "success") status.current?.focus();
-  }, [state]);
-
-  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
-    if (pending) {
-      e.preventDefault();
-      return;
-    }
-    // written now, not rendered: React would reset a rendered value on every re-render
-    if (started.current) started.current.value = String(mountedAt.current);
-    const parsed = ContactSchema.safeParse(fromForm(new FormData(e.currentTarget)));
-    if (parsed.success) {
-      setErrors(null);
-      return;
-    }
-    e.preventDefault();
-    const errs = fieldErrors(parsed.error);
-    setErrors(errs);
-    focusFirst(errs);
-  };
-
-  // once a field has shown an error, it is checked again as the visitor types: not on blur, where
-  // removing an error would move the button out from under a click on it
-  const onInput = (e: FormEvent<HTMLFormElement>) => {
-    const name = (e.target as unknown as HTMLInputElement).name as Field;
-    if (!name || !(name in errors) || !form.current) return;
-    const parsed = ContactSchema.safeParse(fromForm(new FormData(form.current)));
-    const now = parsed.success ? {} : fieldErrors(parsed.error);
-    setErrors({ ...errors, [name]: now[name] });
-  };
 
   if (state.status === "success") {
     return (
@@ -81,7 +27,6 @@ export function ContactForm({ email, booking }: { email: string; booking: string
     );
   }
 
-  const values = state.status === "invalid" || state.status === "error" ? state.values : {};
   const err = (f: Field) =>
     errors[f] ? (
       <p id={`${f}-error`} className={styles.error}>
@@ -89,7 +34,6 @@ export function ContactForm({ email, booking }: { email: string; booking: string
         {errors[f]}
       </p>
     ) : null;
-  const described = (f: Field) => (errors[f] ? { "aria-invalid": true as const, "aria-describedby": `${f}-error` } : {});
 
   return (
     <form ref={form} className={styles.form} action={action} onSubmit={onSubmit} onInput={onInput} onChange={onInput} noValidate data-route={route ?? undefined}>
