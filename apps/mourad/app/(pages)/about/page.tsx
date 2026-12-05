@@ -4,6 +4,7 @@ import { hasRoles } from "@mourad/content";
 import { CairoClock } from "../../_hero/CairoClock";
 import { clockBoot } from "../../_hero/clock-boot";
 import { FounderNote } from "../../_sections/FounderNote";
+import { Rooms } from "../../_sections/Rooms";
 import { pageMeta } from "../../_site/meta";
 import site from "../../_site/site.module.css";
 import cta from "../../_site/cta.module.css";
@@ -18,7 +19,10 @@ export const metadata = pageMeta({
 // PLACEHOLDER: the principles wait for the founder's approval. Drafted from PRODUCT.md's Product Principles.
 const PRINCIPLES = [
   ["Restraint is the proof.", "We would rather show finish than make claims."],
-  ["Only true things.", "If we have not done it, measured it or shipped it, it is not on the page."],
+  [
+    "Only true things.",
+    "If we have not done it, measured it or shipped it, it is not on the page.",
+  ],
   ["Finished at first paint.", "Whatever we make works before the spectacle loads."],
   ["Exploration pays forward.", "What Labs learns in the open becomes what Studio builds."],
 ] as const;
@@ -30,7 +34,11 @@ export default function AboutPage() {
     <>
       <section className={styles.opening} aria-labelledby="about-heading">
         {/* PLACEHOLDER: the opening statement waits for the founder's approval */}
-        <h1 id="about-heading" className={styles.statement} data-placeholder="About opening statement">
+        <h1
+          id="about-heading"
+          className={styles.statement}
+          data-placeholder="About opening statement"
+        >
           One team that builds for clients, and experiments in the <em>open</em>.
         </h1>
         <div className={cta.row}>
@@ -80,6 +88,7 @@ export default function AboutPage() {
             We work from Cairo with clients wherever they are.
           </p>
         </div>
+        <Rooms />
       </section>
     </>
   );

@@ -1,0 +1,147 @@
+/*
+  The cutaway of the two rooms and its key (17-how-we-work-image.md, "As built"). On /about, in
+  Where we work, since 5 Dec 2026; it was the first part of the home page's How we work.
+*/
+
+.rooms {
+  margin-top: var(--space-64);
+}
+
+/* ---------- The drawing ---------- */
+
+/*
+  Full measure. The SVG is traced from the founder's image and baked in Ink Soft, so a large field
+  of line sits below the page's text and the name's light stays the brightest thing on the page.
+*/
+.drawing {
+  position: relative;
+  overflow: hidden;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/*
+  A light passes across the drawing once, from Labs to Studio, the way the robot goes: the wall
+  colour slides off to the right with a soft leading edge. Transform only. It is set up only once
+  the page's script is live and motion plays, so with no script, with Stop motion or with reduced
+  motion the drawing is simply there.
+*/
+.shade {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 150%;
+  background: linear-gradient(90deg, transparent, var(--bg-0) 33.333%);
+  transform: translateX(66.667%);
+  pointer-events: none;
+}
+
+:root[data-reveal-live][data-page-motion="playing"] .drawing:not([data-lit]) .shade {
+  transform: translateX(-33.333%);
+}
+
+:root[data-reveal-live][data-page-motion="playing"] .drawing[data-lit] .shade {
+  transition: transform 1.8s cubic-bezier(0.33, 0, 0.2, 1) 0.15s;
+}
+
+/* ---------- The key: each arm under its own room ---------- */
+
+.key {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  margin-top: var(--space-48);
+}
+
+.keyRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-8) var(--space-24);
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--rule);
+}
+
+.keyRow[data-arm="labs"] {
+  grid-column: 1 / span 5;
+}
+
+.keyRow[data-arm="studio"] {
+  grid-column: 7 / span 6;
+}
+
+.keyName {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--ink);
+  font: 400 0.8125rem/1.5 var(--mono);
+}
+
+.dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.keyPasses {
+  color: var(--ink-quiet);
+  font: 400 0.8125rem/1.5 var(--mono);
+}
+
+
+/* ---------- 700–1023 px ---------- */
+
+@media (max-width: 1023.98px) {
+  .key {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: var(--space-32);
+  }
+
+  .keyRow[data-arm="labs"],
+  .keyRow[data-arm="studio"] {
+    grid-column: auto;
+  }
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 699.98px) {
+  /* The drawing runs edge to edge: every pixel of width is detail. */
+  .drawing {
+    margin-inline: calc(-1 * var(--gutter, var(--space-24)));
+  }
+
+  .key {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-24);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shade {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .shade {
+    display: none;
+  }
+
+  /* The drawing is light line on the wall: keep its wall behind it in any theme. */
+  .image {
+    background: #0c0c0d;
+    forced-color-adjust: none;
+  }
+
+  .dot {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}

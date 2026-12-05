@@ -303,3 +303,8 @@ The founder generated Prompt H: `docs/images/The cutaway, monoline, no people.jp
 **Motion.** A traced fill cannot draw itself stroke by stroke, so instead a light passes across it once, Labs to Studio, the way the robot goes: a wall-coloured shade with a soft leading edge slides off to the right over 1.8 s (transform only) when the drawing first comes into view (the page's `data-light-once`). It is armed only when the page's script is live and motion plays, so with no script, Stop motion, reduced motion or forced colours the drawing is simply there.
 
 **Removed.** `HowFigure.tsx` and the `?how=` switch. `@mourad/figures` is no longer imported by the app or transpiled; the package and its dependency line stay until the lockfile can be updated (it was locked on the founder's machine).
+
+## Moved to /about (founder, 5 Dec 2026)
+
+The drawing, its one-time light and its key left the home page: they sat between the visitor and the commission steps, and the two drawing styles competed. They are now `app/_sections/Rooms.tsx` (styles in `rooms.module.css`), in /about's Where we work, under Cairo and its clock. The home page's How we work is the commission alone, with the line "From your first message to launch, in four steps." (placeholder).
+

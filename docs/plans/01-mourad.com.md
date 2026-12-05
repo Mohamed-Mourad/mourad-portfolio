@@ -29,7 +29,7 @@ Later: `/writing` for essays, `/press` for a press kit, and Arabic.
    - The navigation is "About", with the live "● Cairo 00:15" clock and a small Contact pill at the right. The arms are not in the nav on the home page.
 2. **The two arm cards.** Two type-only cards at the bottom of the first screen: the arm's name, one line on what it does, and a small ↗. The whole card is one link. On hover a contribution-grid border ripples around the card in its accent. No drawings or animation inside the cards (the works were removed on 5 Dec 2026); a real screenshot can go there once there is real work to show.
 3. **News (01).** The latest work from both arms, as an index: a dated ruler reading from "Now", then a list of projects at the left, each row naming its arm. Pointing at or focusing a project fills the right side with a bento of its screenshots and a feature written out. No arm filter.
-4. **How we work (02).** The cutaway drawing of the two rooms (`17-how-we-work-image.md`), with a one-line key under each room: its name and what it passes to the other (tools and prototypes to Studio, revenue to Labs). Then how a Studio commission works, as four steps on one rail: brief, proposal, build, launch.
+4. **How we work (02).** How a Studio commission works, as four steps on one rail: brief, proposal, build, launch, with a drawing for each (spec 18) and "Start a project", which grows into the brief form (spec 19). The cutaway of the two rooms moved to /about (founder, 5 Dec 2026): on the home page it sat between the visitor and the commission, and told a client the least.
 5. **A line from the founder (03).** One sentence of vision at display size, signed "Mohamed Mourad, Founder, Cairo" with the live clock.
 6. **Footer.** Contact email, the Labs and Studio links, careers (once there are roles), privacy and city, with a giant MOURAD wordmark running edge to edge.
 
@@ -46,7 +46,7 @@ Every page with its sections in order. Fonts and icons follow the overview (Inst
 | Page | Sections, in order | Primary CTA | Secondary CTA |
 | --- | --- | --- | --- |
 | `/` Home | Hero (wordmark, headline, mono subline) → Two arm cards → News → How we work → A line from the founder → Footer | Arm cards: "Enter Labs", "Enter Studio" | "Get in touch" |
-| `/about` | Opening statement → What we believe (editorial list) → Founder note, long version → Where we work (Cairo) → Footer | "Start a project" (to Studio) | "See open roles" (once roles exist) |
+| `/about` | Opening statement → What we believe (editorial list) → Founder note, long version → Where we work (Cairo, then the cutaway of the two rooms and its key) → Footer | "Start a project" (to Studio) | "See open roles" (once roles exist) |
 | `/careers` | Intro: how we hire → Open roles grouped by arm (or a short note when there are none) → How we work → Hiring steps → Footer | "Apply for this role" | "Introduce yourself" |
 | `/contact` | "I want to…" chooser (work with Studio, talk about Labs, something else) → Short form for the chosen route → Direct email and city → Footer | "Send message" | "Book a call" (Studio route only) |
 | `/privacy` | Plain-language summary → What we collect (cookieless analytics, form submissions) → Contact for data requests | None | "Get in touch" |

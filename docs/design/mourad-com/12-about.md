@@ -17,6 +17,7 @@ Status: specced for prompt 10. Direction pinned; `seed: none (pinned)`. Layout: 
 3. **The three arms and how work moves between them** (`h2`): the diagram from `10`, section 2, unchanged, followed by the three arms as plain links in a sentence ("Labs ↗, Studio ↗, Robotics ↗").
 4. **Founder note:** the note from `10`, section 4, unchanged (one source: `app/_home/founder-note.tsx`).
 5. **Where we work** (`h2`, visible "Where we work"): "Cairo" in Instrument Serif 2.5rem, and the live clock again (the same `CairoClock`, Geist Mono). One sentence in Geist Soft Ink: "We work from Cairo with clients wherever they are." **Placeholder** (the second clause is a claim the founder confirms).
+   - Then the cutaway of the two rooms and its key (`app/_sections/Rooms.tsx`, spec 17's "As built"), moved here from the home page's How we work (founder, 5 Dec 2026). **To confirm with the founder:** the drawing shows a 3D printer, a robot arm and a small wheeled robot in Labs; whatever isn't real yet is a claim by picture, and is redrawn or relabelled.
 6. **Footer.**
 
 ## Layout and widths
