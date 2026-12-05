@@ -207,6 +207,21 @@ Placeholder content puts the feature tile second, so it lands in the tall cell a
 
 **Placeholder tiles** (preview builds only) are in `packages/content/placeholders/news.ts`: five per item, each image tile with a brief of what the real screenshot must show.
 
+#### Real items (founder, 5 Dec 2026)
+
+- **What's in.** Five projects, in `packages/content/news/<slug>.mdx`:
+  - Studio: Dawy and Gahez. Both began as product explorations in Labs and grew into running products.
+  - Labs: DesignSpec, Wasit, and walkforward and leakproof trader.
+  - Petrotec stays out for now. The briefs behind the items are in `docs/news/sources/`.
+- **Up to 10 items.** News shows every real item from 3 to 10, newest first, and is hidden below 3. This replaces "6, otherwise 3". Preview builds still top up to 6 with placeholders.
+- **Dates are start dates.** Each item's `date` is the day the project began (its first commit, or the spec date when there is no code). The projects are ongoing, so a start date stays true. Wherever a date shows, it is labelled:
+  - The row shows the month and year, for example "Nov 2026". Screen readers hear "Started" first.
+  - The caption reads "Case study · Started Nov 2026".
+  - The lit stem on the ruler reads "Started Nov".
+- **Articles live at `/work/<slug>`** on mourad.com, so `href` is a site path. The page gets its own spec in this folder before it is built.
+- **Kinds.** "Prototype" is added for working software that hasn't launched (Wasit).
+- **Screenshots** go in `apps/mourad/public/news/<slug>/` at 2×, in the tile's shape. They are English by default, with one Arabic (RTL) tile where the product has Arabic.
+
 - **"See all work →"** is **not built yet**. It needs a destination, the arm sites or a `/news` page, and the founder decides.
 - **The filter** shows each arm's count as a superscript (basement's nav counts). An arm with no items has no button. The chosen arm is Warm Paper Ink with a 1 px Lamp Paper line under it.
 
