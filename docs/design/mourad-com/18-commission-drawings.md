@@ -321,7 +321,7 @@ AVOID: people, hands, faces; text, letters, numbers, logos; shading, shadows, gr
 2. `build_art.py` with `order.json`: pen order (by hand for Proposal, outline-first rules for the others), fitted to the 1000 × 560 box.
 3. `build_data.py`: the engine's file, `apps/mourad/public/how/commission-art.json` (37 KB raw, 15 KB gzipped).
 
-Stroke counts: Brief 24, Proposal 27, Build 42, Launch 28.
+Stroke counts: Brief 24, Proposal 27, Build 43, Launch 28.
 
 **The move between steps changed (founder, 5 Dec 2026).** The skein of section 3 broke the line into pieces. Now nothing breaks:
 - Three pens carry the line, each with a loose trailing line.
@@ -339,3 +339,9 @@ A move now takes about 1.9 s (peel about 0.4 s, flight 0.26–0.68 s by distance
 - `HowWeWork.tsx` wraps the steps in `.stepsWrap` and gives each step an `.art` box, the first grid row. The box is 160 px tall, and reserved only at 1024 px and up with a fine pointer that can hover.
 - `CommissionArt.tsx` owns the canvas, which reaches 72 px above the band and 24 px below it. It also owns the pointer (60 ms dwell, 120 ms grace), the rail following the pointer (`data-pointing`, `data-on`), Stop motion and reduced motion (finished drawings fade), and off-screen pausing.
 - The engine and the drawings load when the steps come within a screen.
+
+**Calmer, centred (founder, 5 Dec 2026).** The spirals read as confusing, and Build looked pushed to the left. Changes:
+- No spirals. Each pen flies on one gentle arc (lift 14, 22 and 30 px for the three pens), and its trailing line carries a slow travelling wave (4.5 px, 90 px wavelength) that grows towards the tail. The line is smoothed every frame and damped harder, so it flows rather than whips. A waiting pen bobs 5 px.
+- Each drawing is centred in its box by its own width, not left-aligned. Build is narrower than the others, so it showed the gap most.
+- Build's crane cable is cut at y 95 of the traced drawing, with the cut made exactly on the line, so a short cable stub stays above the hook.
+

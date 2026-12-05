@@ -19,7 +19,22 @@ def main():
     S = t["strokes"]
     if "clip_y" in spec:  # cut long lines that run out of the picture (the build's cable)
         cy = spec["clip_y"]
-        S = [[p for p in s if p[1] >= cy] for s in S]
+        def cut(s):
+            out = []
+            for a, b in zip(s, s[1:]):
+                if a[1] >= cy and b[1] >= cy:
+                    out.append(a)
+                elif (a[1] - cy) * (b[1] - cy) < 0:
+                    f = (cy - a[1]) / (b[1] - a[1])
+                    m = [a[0] + (b[0] - a[0]) * f, cy]
+                    if a[1] >= cy:
+                        out += [a, m]
+                    else:
+                        out.append(m)
+            if s and s[-1][1] >= cy:
+                out.append(s[-1])
+            return out
+        S = [cut(s) for s in S]
         S = [s for s in S if len(s) >= 2]
     drop = spec.get("drop_under", 10)
     keep = [i for i in range(len(S)) if length(S[i]) >= drop]

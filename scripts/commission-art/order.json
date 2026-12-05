@@ -53,7 +53,7 @@
  },
  "build": {
   "start": "top",
-  "clip_y": 70
+  "clip_y": 95
  },
  "launch": {
   "order": [

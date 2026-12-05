@@ -42,11 +42,13 @@ const THREADS = 3;
 const Q = 44; // points per trailing line
 const AIR = 0.28; // a trailing line is this much shorter than the ink it came from
 const SIM_DT = 1000 / 120;
-const DAMP = 0.86;
-const FLOW = 30; // px/s: the air the loose lines float in
-const SPIRAL_R = 22; // px: radius of the flight's spiral at mid-flight
-const SPIRAL_TURNS = 1.25;
-const LIFT = 26; // px: how high a flight arcs above the straight line
+const DAMP = 0.55; // little momentum: the lines drift, they never whip
+const SMOOTH = 0.32;
+const FLOW = 9; // px/s: a breath of air, so the loose lines never hang dead
+const LIFT = [14, 22, 30]; // px: each thread's flight arcs a little higher than the last, so they travel as a ribbon
+const WAVE_AMP = 4.5; // px: the wave that runs along a line in the air, largest at its free end
+const WAVE_LEN = 90; // px
+const WAVE_SPEED = 1.1; // waves per second, travelling from the pen to the free end
 
 const clamp01 = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
 const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -119,6 +121,7 @@ export class LineArt {
   private simT = 0;
   private reduced = false;
   private erase: { t0: number; e0: Map<Ink, number> } | null = null;
+  private wave = new Float32Array(Q * 2);
   private fades: { k: number; a0: number; a1: number; t0: number; dur: number; goal: number }[] = [];
 
   constructor(private readonly data: ArtData) {
@@ -135,7 +138,11 @@ export class LineArt {
     this.strokes = this.data.drawings.map((d, k) => {
       const b = boxes[k]!;
       const s = Math.min(b.w / bw, b.h / bh);
-      const X = (v: number) => b.x + v * s;
+      // centred across the box (each drawing is as wide as it is), standing on its bottom edge
+      let right = 0;
+      for (let i = 0; i < d.pts.length; i += 2) right = Math.max(right, d.pts[i]!);
+      const ox = (b.w - right * s) / 2;
+      const X = (v: number) => b.x + ox + v * s;
       const Y = (v: number) => b.y + b.h - bh * s + v * s;
       // strands of one group are consecutive pieces of one stroke: join them back
       const out: Stroke[] = [];
@@ -233,7 +240,7 @@ export class LineArt {
     for (const ink of this.inks) if (ink.ext > 0) this.inkPath(ctx, ink.s, ink.ext);
     for (const th of this.threads) {
       if (this.lenAt(th, this.simT) < 1) continue;
-      const p = th.p;
+      const p = this.waved(th);
       ctx.moveTo(p[0]!, p[1]!);
       for (let i = 1; i < Q - 1; i++) ctx.quadraticCurveTo(p[i * 2]!, p[i * 2 + 1]!, (p[i * 2]! + p[i * 2 + 2]!) / 2, (p[i * 2 + 1]! + p[i * 2 + 3]!) / 2);
       ctx.lineTo(p[(Q - 1) * 2]!, p[(Q - 1) * 2 + 1]!);
@@ -365,10 +372,8 @@ export class LineArt {
   private flyPos(s: Extract<Seg, { kind: "fly" }>, t: number): Pt {
     const e = inOut(clamp01((t - s.t0) / (s.t1 - s.t0)));
     const dx = s.b[0] - s.a[0], dy = s.b[1] - s.a[1];
-    const arc = Math.sin(Math.PI * e);
-    const r = SPIRAL_R * arc * Math.min(1, Math.hypot(dx, dy) / 120);
-    const ang = e * SPIRAL_TURNS * Math.PI * 2 + s.phase;
-    return [s.a[0] + dx * e + r * Math.cos(ang), s.a[1] + dy * e - LIFT * arc * Math.min(1, Math.hypot(dx, dy) / 160) + r * 0.6 * Math.sin(ang)];
+    const lift = LIFT[Math.round((s.phase / (Math.PI * 2)) * THREADS) % THREADS]! * Math.min(1, Math.hypot(dx, dy) / 160);
+    return [s.a[0] + dx * e, s.a[1] + dy * e - lift * Math.sin(Math.PI * e)];
   }
 
   /** Where a thread's pen is at time t, and (as a side effect) how far its inks are drawn. */
@@ -405,12 +410,11 @@ export class LineArt {
     return prev ? this.hover(this.endPos(prev), prev.kind === "fly" ? t - prev.t1 : 0, th.phase) : th.start;
   }
 
-  /** A pen waiting in the air drifts in a small loop. */
+  /** A pen waiting in the air rises and falls a little. */
   private hover(a: Pt, dt: number, phase: number): Pt {
     if (dt <= 0) return a;
-    const w = clamp01(dt / 200);
-    const ang = (dt / 1000) * Math.PI * 2 * 0.7 + phase;
-    return [a[0] + 12 * w * (Math.cos(ang) - Math.cos(phase)), a[1] + 7 * w * (Math.sin(ang) - Math.sin(phase))];
+    const w = clamp01(dt / 250);
+    return [a[0], a[1] - 5 * w * Math.sin((dt / 1000) * Math.PI * 2 * 0.6 + phase * 0.3)];
   }
 
   /** The length of a thread's line at time t: what it has peeled, less what it has laid. */
@@ -476,7 +480,23 @@ export class LineArt {
     q[1] = p[1]!;
     p[0] = pen[0];
     p[1] = pen[1];
-    // inextensible: each point sits exactly one segment behind the one before it
+    this.constrain(p, seg);
+    // the line straightens: kinks and curls it took from the strokes relax, more so towards its free end
+    for (let pass = 0; pass < 2; pass++) {
+      for (let i = 1; i < Q - 1; i++) {
+        const k = SMOOTH * Math.sqrt(i / (Q - 1));
+        p[i * 2] = p[i * 2]! + k * ((p[i * 2 - 2]! + p[i * 2 + 2]!) / 2 - p[i * 2]!);
+        p[i * 2 + 1] = p[i * 2 + 1]! + k * ((p[i * 2 - 1]! + p[i * 2 + 3]!) / 2 - p[i * 2 + 1]!);
+      }
+      const e = (Q - 1) * 2;
+      p[e] = p[e]! + SMOOTH * (2 * p[e - 2]! - p[e - 4]! - p[e]!);
+      p[e + 1] = p[e + 1]! + SMOOTH * (2 * p[e - 1]! - p[e - 3]! - p[e + 1]!);
+    }
+    this.constrain(p, seg);
+  }
+
+  /** Inextensible: each point sits exactly one segment behind the one before it. */
+  private constrain(p: Float32Array, seg: number) {
     let lx = 0, ly = 1;
     for (let i = 1; i < Q; i++) {
       let dx = p[i * 2]! - p[i * 2 - 2]!, dy = p[i * 2 + 1]! - p[i * 2 - 1]!;
@@ -491,6 +511,31 @@ export class LineArt {
       p[i * 2] = p[i * 2 - 2]! + lx * seg;
       p[i * 2 + 1] = p[i * 2 - 1]! + ly * seg;
     }
+  }
+
+  /** A line in the air, with a wave running along it from the pen to its free end. */
+  private waved(th: Thread): Float32Array {
+    const p = th.p;
+    const out = this.wave;
+    const t = this.simT / 1000;
+    let along = 0;
+    out[0] = p[0]!;
+    out[1] = p[1]!;
+    for (let i = 1; i < Q; i++) {
+      const x = p[i * 2]!, y = p[i * 2 + 1]!;
+      const px = p[i * 2 - 2]!, py = p[i * 2 - 1]!;
+      const nx = p[Math.min(i + 1, Q - 1) * 2]!, ny = p[Math.min(i + 1, Q - 1) * 2 + 1]!;
+      along += Math.hypot(x - px, y - py);
+      let tx = nx - px, ty = ny - py;
+      const tl = Math.hypot(tx, ty) || 1;
+      tx /= tl;
+      ty /= tl;
+      const grow = i / (Q - 1); // calm at the pen, freest at the end
+      const a = WAVE_AMP * grow * Math.sin((along / WAVE_LEN) * Math.PI * 2 - t * WAVE_SPEED * Math.PI * 2 + th.phase);
+      out[i * 2] = x - ty * a;
+      out[i * 2 + 1] = y + tx * a;
+    }
+    return out;
   }
 
   // ----- drawing helpers --------------------------------------------------------------------------
