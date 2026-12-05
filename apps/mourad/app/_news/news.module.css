@@ -483,6 +483,11 @@
     margin-bottom: var(--space-16);
   }
 
+  /* Months are too narrow to name on a phone: the ruler reads from Now to its oldest month, ticks between. */
+  .monthLabel:not([data-oldest]) {
+    display: none;
+  }
+
   .index {
     grid-template-columns: minmax(0, 1fr);
   }

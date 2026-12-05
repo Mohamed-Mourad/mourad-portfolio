@@ -217,7 +217,8 @@ Placeholder content puts the feature tile second, so it lands in the tall cell a
 - **Dates are start dates.** Each item's `date` is the day the project began (its first commit, or the spec date when there is no code). The projects are ongoing, so a start date stays true. Wherever a date shows, it is labelled:
   - The row shows the month and year, for example "Nov 2026". Screen readers hear "Started" first.
   - The caption reads "Case study · Started Nov 2026".
-  - The lit stem on the ruler reads "Started Nov".
+  - The lit stem on the ruler reads "Started Nov", pinned inward near the ruler's ends.
+  - On phones the ruler names only "Now" and its oldest month (for example "May 2026"); the month ticks between stay. Seven months of names don't fit in 342 px.
 - **Articles live at `/work/<slug>`** on mourad.com, so `href` is a site path. The page gets its own spec in this folder before it is built.
 - **Kinds.** "Prototype" is added for working software that hasn't launched (Wasit).
 - **Screenshots** go in `apps/mourad/public/news/<slug>/` at 2×, in the tile's shape. They are English by default, with one Arabic (RTL) tile where the product has Arabic.

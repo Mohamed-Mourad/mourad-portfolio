@@ -184,7 +184,7 @@ function Ruler({ items }: { items: NewsItem[] }) {
           <span key={m}>
             <span className={styles.month} style={{ left: pct(m) }} />
             {wide ? (
-              <span className={styles.monthLabel} style={{ right: `calc(${(100 - frac(m) * 100).toFixed(3)}% + 8px)` }}>
+              <span className={styles.monthLabel} data-oldest={k === 0 ? "" : undefined} style={{ right: `calc(${(100 - frac(m) * 100).toFixed(3)}% + 8px)` }}>
                 {month.format(new Date(m))}
                 {k === 0 ? ` ${new Date(m).getUTCFullYear()}` : null}
               </span>
