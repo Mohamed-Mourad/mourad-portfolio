@@ -130,7 +130,7 @@ Each screen has one primary CTA. Labels start with a verb and say exactly what h
 
 | Style | Looks like | Use it for |
 | --- | --- | --- |
-| Primary | Square, with a 1 px ink border: the label in mono capitals, a dashed rule, then a sign (→ internal or sending, ↗ external, + opening in place). On hover or keyboard focus, the hero grid's squares dissolve in over it and in a ring two cells deep round it. The squares are in the arm's color on an arm's action, else in ink. Under a mouse, the squares near the cursor glow, brightest right under it, swelling until they touch; the letters on that core turn black | The one main action on a screen |
+| Primary | Square, with a 1 px ink border: the label in mono capitals, a dashed rule, then a sign (→ internal or sending, ↗ external, + opening in place). On hover or keyboard focus, the hero grid's squares dissolve in over it and in a ring two cells deep round it. The squares are in the arm's color on an arm's action, else in ink. Under a mouse, the squares near the cursor glow, and the 2 × 2 block nearest it is the brightest, its cells swollen until they touch. On ink buttons the letters over that block turn black; on an arm's color they never do | The one main action on a screen |
 | Secondary | The same, with a quieter 1 px border (`--border-control`). Compact (36 px) for the nav's Contact | The alternative action next to a primary |
 | Text link | Underlines on hover, ending in → (internal) or ↗ (external) | Inline links and third-level actions |
 | Card link | The whole card is clickable, and an arrow slides in on hover | Arm cards, case studies, log entries, projects |

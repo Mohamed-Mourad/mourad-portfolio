@@ -93,3 +93,18 @@ export function centered(r: { x: number; y: number; w: number; h: number }) {
   const ny = Math.ceil((r.h + 2 * (INSET + BAND) + GAP) / PITCH);
   return { ox: r.x + (r.w - (nx * PITCH - GAP)) / 2, oy: r.y + (r.h - (ny * PITCH - GAP)) / 2, nx, ny };
 }
+
+/**
+ * The 2 × 2 block of cells nearest the cursor, on a lattice with origin (ox, oy): its top-left cell.
+ * These four are the brightest, swollen until they touch; on ink buttons the letters over them turn black.
+ */
+export function brightBlock(x: number, y: number, ox: number, oy: number) {
+  const half = (PITCH + CELL) / 2;
+  return { i: Math.round((x - ox - half) / PITCH), j: Math.round((y - oy - half) / PITCH) };
+}
+/** The block's box (fully swollen cells), from its top-left cell. */
+export const blockBox = (i: number, j: number, ox: number, oy: number) => ({
+  x: ox + i * PITCH - GAP / 2,
+  y: oy + j * PITCH - GAP / 2,
+  size: 2 * PITCH,
+});

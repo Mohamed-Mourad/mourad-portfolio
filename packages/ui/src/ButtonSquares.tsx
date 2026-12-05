@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import styles from "./Button.module.css";
-import { ALPHA, CELL, PITCH, centered, glow, glowAt, hash2, levelOf, noise, swell } from "./grid-cells";
+import { ALPHA, CELL, PITCH, blockBox, brightBlock, centered, glow, glowAt, hash2, levelOf, noise, swell } from "./grid-cells";
 
 /*
   The squares on every button (Button.tsx). Mounted once per app: it listens on the document, so
@@ -11,8 +11,9 @@ import { ALPHA, CELL, PITCH, centered, glow, glowAt, hash2, levelOf, noise, swel
   On hover with a mouse, or keyboard focus, the hero grid's squares dissolve in over the button and
   in a ring two cells deep round it, each cell appearing whole at its own moment; they dissolve out
   on leaving. The ring's cells go up to level 3, those under the label up to level 2. The color is
-  the button's --squares (ink, or an arm). Under a mouse, the cells near the cursor glow, brightest
-  right under it, and the button's lens (Button.tsx) turns the letters there black. One rAF loop
+  the button's --squares (ink, or an arm). Under a mouse, the cells near the cursor glow; the 2 × 2
+  block nearest it is the brightest, swollen until its cells touch, and on ink buttons the lens
+  (Button.tsx) turns the letters over that block black. One rAF loop
   runs only while some button is changing.
   Reduced motion, or the page's Stop motion: the squares show and hide at once.
 */
@@ -110,6 +111,15 @@ export function ButtonSquares() {
       const ox = Math.round(c.ox * dpr) / dpr;
       const oy = Math.round(c.oy * dpr) / dpr;
       const size = Math.round(CELL * dpr);
+      // The 2 × 2 block nearest the cursor: at full glow, and the lens (black letters, ink buttons) exactly over it.
+      const blk = sq.pointer ? brightBlock(sq.gx, sq.gy, ox, oy) : null;
+      if (blk) {
+        const bb = blockBox(blk.i, blk.j, ox, oy);
+        const border = (sq.el.offsetWidth - sq.el.clientWidth) / 2;
+        sq.el.style.setProperty("--lx", `${bb.x - MARGIN - border}px`);
+        sq.el.style.setProperty("--ly", `${bb.y - MARGIN - border}px`);
+        sq.el.style.setProperty("--ls", `${bb.size}px`);
+      }
       for (let j = 0; j < c.ny; j++) {
         for (let i = 0; i < c.nx; i++) {
           const x = ox + i * PITCH;
@@ -121,7 +131,8 @@ export function ButtonSquares() {
           if (dissolve) {
             if (hash2(i + 0.37, j + 0.61) >= sq.lit) continue;
           } else a *= sq.lit;
-          const g = sq.pointer ? glowAt(x + CELL / 2 - sq.gx, y + CELL / 2 - sq.gy) : 0;
+          const inBlock = !!blk && (i === blk.i || i === blk.i + 1) && (j === blk.j || j === blk.j + 1);
+          const g = inBlock ? 1 : sq.pointer ? glowAt(x + CELL / 2 - sq.gx, y + CELL / 2 - sq.gy) : 0;
           if (g > 0) a = glow(a, g);
           if (a < 0.004) continue;
           ctx.globalAlpha = a;
@@ -172,16 +183,13 @@ export function ButtonSquares() {
       if (!frame) frame = requestAnimationFrame(tick);
     };
 
-    /** Follows the cursor: the glow on the canvas, the lens on the button. */
+    /** Follows the cursor (the glow and its brightest block are placed as the canvas is drawn). */
     const aim = (sq: Squares, e: PointerEvent) => {
       const r = sq.el.getBoundingClientRect();
       const x = e.clientX - r.left;
       const y = e.clientY - r.top;
       sq.gx = x + MARGIN;
       sq.gy = y + MARGIN;
-      const border = (r.width - sq.el.clientWidth) / 2;
-      sq.el.style.setProperty("--mx", `${x - border}px`);
-      sq.el.style.setProperty("--my", `${y - border}px`);
     };
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;

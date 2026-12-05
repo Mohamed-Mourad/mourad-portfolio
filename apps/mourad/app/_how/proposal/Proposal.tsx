@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { ButtonLens, buttonClass, buttonParts } from "@mourad/ui/Button";
+import { buttonClass, buttonParts } from "@mourad/ui/Button";
 import { BriefForm } from "./BriefForm";
 import { GridRing, originBetween, originOf, type Rect } from "./grid-ring";
 import styles from "./proposal.module.css";
@@ -223,7 +223,6 @@ export function Proposal({
         sizedForButton = false;
         p.focus({ preventScroll: true });
         pointer = p.matches(":hover");
-        p.style.setProperty("--lens", pointer ? "1" : "0");
         keyed = p.matches(":focus-visible");
         hoverTo(wantLit());
       }
@@ -310,20 +309,15 @@ export function Proposal({
     };
 
     // Hover with a mouse, or keyboard focus, lights the squares; touch goes straight to the open.
-    /** Follows the cursor: the glow on the squares, the lens on the button. */
+    /** Follows the cursor: its glow on the squares (no lens: on an orange button the letters stay as they are). */
     const aim = (e: PointerEvent) => {
       const o = b.getBoundingClientRect();
-      const r = p.getBoundingClientRect();
       cursor = { x: e.clientX - o.left, y: e.clientY - o.top };
-      const border = (r.width - p.clientWidth) / 2;
-      p.style.setProperty("--mx", `${e.clientX - r.left - border}px`);
-      p.style.setProperty("--my", `${e.clientY - r.top - border}px`);
     };
     const onEnter = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       pointer = true;
       aim(e);
-      p.style.setProperty("--lens", "1");
       hoverTo(1);
     };
     const onMove = (e: PointerEvent) => {
@@ -335,7 +329,6 @@ export function Proposal({
     const onLeave = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       pointer = false;
-      p.style.setProperty("--lens", "0");
       aimed = true;
       hoverTo(wantLit());
       if (!frame && b.dataset.proposal === "closed" && !seg) frame = requestAnimationFrame(tick);
@@ -406,7 +399,6 @@ export function Proposal({
             <span className={buttonParts.sign} aria-hidden="true">
               +
             </span>
-            <ButtonLens sign="+">Start a project</ButtonLens>
           </button>
         ) : (
           // Before hydration, and without JavaScript: the same fields on /contact.

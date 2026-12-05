@@ -76,9 +76,9 @@
 }
 
 /*
-  The lens (ButtonLens): the label in black, over the real one, masked to a circle round the cursor
-  (--mx, --my, set by ButtonSquares as it moves). Solid to 14 px, gone by 26 px: the glow's core,
-  where the squares swell until they touch, so the black letters sit on solid light.
+  The lens (ButtonLens): the label in black, over the real one, masked to the 2 × 2 block of squares
+  nearest the cursor (--lx, --ly, --ls, set by ButtonSquares), so only letters on the brightest
+  squares turn black. Ink buttons only: on an arm's color the letters stay as they are.
 */
 .lens {
   position: absolute;
@@ -89,7 +89,15 @@
   opacity: var(--lens, 0);
   pointer-events: none;
   transition: opacity var(--dur-fast) var(--ease-out);
-  mask-image: radial-gradient(circle at var(--mx, -100px) var(--my, -100px), #000 14px, transparent 26px);
+  mask-image: linear-gradient(#000, #000);
+  mask-position: var(--lx, -100px) var(--ly, -100px);
+  mask-size: var(--ls, 0) var(--ls, 0);
+  mask-repeat: no-repeat;
+}
+
+.sq_studio .lens,
+.sq_labs .lens {
+  display: none;
 }
 
 .lens .rule {

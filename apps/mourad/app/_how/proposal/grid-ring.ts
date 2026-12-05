@@ -1,4 +1,4 @@
-import { ALPHA, CELL, INSET, PITCH, ROWS, centered, glow, glowAt, hash2, levelOf, noise, swell } from "@mourad/ui/grid-cells";
+import { ALPHA, CELL, INSET, PITCH, ROWS, brightBlock, centered, glow, glowAt, hash2, levelOf, noise, swell } from "@mourad/ui/grid-cells";
 
 /*
   The squares of "Start a project" (19-proposal-form.md, section 5): the hero card's contribution
@@ -139,6 +139,8 @@ export class GridRing {
     if (!ctx || amount <= 0) return;
     const o = originOf(r);
     const { iA, iB, jA, jB } = bounds(r, o);
+    // The 2 × 2 block nearest the cursor is the brightest.
+    const blk = cursor ? brightBlock(cursor.x, cursor.y, o.ox, o.oy) : null;
     for (let j = jA - 1; j <= jB + 1; j++) {
       for (let i = iA - 1; i <= iB + 1; i++) {
         const x = o.ox + i * PITCH;
@@ -146,7 +148,8 @@ export class GridRing {
         const inside = i > iA && i < iB && j > jA && j < jB;
         if (inside && !within(x, y, r)) continue;
         let a = STUDIO[Math.min(levelAt(i, j), inside ? FILL_CAP : RING_CAP)] ?? 0;
-        const g = cursor ? glowAt(x + CELL / 2 - cursor.x, y + CELL / 2 - cursor.y) : 0;
+        const inBlock = !!blk && (i === blk.i || i === blk.i + 1) && (j === blk.j || j === blk.j + 1);
+        const g = inBlock ? 1 : cursor ? glowAt(x + CELL / 2 - cursor.x, y + CELL / 2 - cursor.y) : 0;
         if (g > 0) a = glow(a, g);
         if (dissolve) {
           if (rank(i, j) < amount) this.put(ctx, x, y, a, swell(g));
