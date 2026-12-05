@@ -79,6 +79,7 @@
 @media (max-width: 699.98px) {
   .mast {
     grid-template-columns: 1fr auto;
+    column-gap: var(--space-16);
     padding-top: var(--space-16);
   }
 

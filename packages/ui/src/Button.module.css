@@ -135,6 +135,18 @@
   inset: -4px 0;
 }
 
+/* Narrow phones: the compact button keeps its label and border, and lets the rule and sign go, so the masthead's row fits. */
+@media (max-width: 479.98px) {
+  .compact .rule,
+  .compact .sign {
+    display: none;
+  }
+
+  .compact .label {
+    padding-inline: var(--space-12);
+  }
+}
+
 /* On its own page the nav's button is marked: the ink border. */
 .button[aria-current="page"] {
   border-color: var(--ink);
