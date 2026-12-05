@@ -1,0 +1,45 @@
+---
+arm: labs
+kind: Prototype
+title: "Wasit"
+date: 2026-11-14
+summary: "A marketplace prototype for used cars and electronics in Egypt, built Arabic-first across app, web and admin."
+href: /work/wasit
+tiles: [{"kind":"image","brief":"Website home: categories, search and new listings"},{"kind":"feature","text":"Search used cars and phones in Arabic, English or Arabizi."},{"kind":"image","brief":"Moderation queue"},{"kind":"image","brief":"App sell flow, in Arabic"},{"kind":"image","brief":"A listing page, in Arabic"}]
+---
+
+## What it is
+
+Wasit means "the go-between" in Arabic. It is a marketplace for used cars and used electronics in Egypt: phones, laptops, tablets, consoles and the like. It is for people buying, people selling one thing, and dealers who sell many.
+
+People in Egypt search the way they talk. The same car can be typed in Arabic, in English, or in Arabizi, Arabic written in Latin letters and digits. A search box that only understands one of those misses the people who type the other two. So Wasit is Arabic-first, and its search accepts all three. Every listing is also reviewed by a person before it goes live. Automated checks only help the reviewer decide.
+
+## What we built
+
+We started on 14 November 2026 and built the first phase as four connected pieces.
+
+The server, in Go, handles sign-in by phone code, individual and dealer accounts, and Egypt's areas: 27 governorates, with districts for Cairo, Giza and Alexandria. Categories and their attributes are data, so the sell form and the search filters come from the same schema. A listing moves through one set of states, from review to live, paused, sold and expired. Phone numbers typed into a title or description are hidden until a buyer asks to see them. Uploaded photos are resized and fingerprinted, so a photo reused across listings is flagged as a possible duplicate.
+
+Paid listing packages work end to end: pay to publish, pay to extend, receipts and refunds. They run on a fake payment provider for now.
+
+The mobile app, in Flutter, covers browsing by category, search with filters, the listing page, favourites, and a four-step sell flow that keeps drafts on the phone and uploads photos in the background. It works in Arabic and English, in light and dark themes.
+
+The website, in Nuxt, is rendered on the server for search engines. It has Arabic and English pages for each listing, structured data, and sitemaps. Sign-in works without JavaScript.
+
+The admin portal, in Vue, is where moderators work. It has a review queue that updates live, side-by-side review of edits, account tools with warnings and suspensions, an audit log of staff actions, and editors for packages, fees, reasons and category rules. Access depends on the staff role.
+
+## How it works
+
+The app, the website and the admin portal all read from the one Go server. PostgreSQL holds the data. Search runs on Typesense, and listing changes reach the index through an outbox, so search follows the database without the two drifting apart.
+
+Search text is normalised the same way in Go and in Dart, and both are checked against the same shared test cases. Arabic letter variants are folded together. Makes, models and categories carry Arabic, English and Arabizi aliases, so "3arabeya kia" finds a Kia car. Background work, such as photo processing, payment expiry and refunds, runs as queued jobs.
+
+Text messages go through a fake sender in development. The server refuses to start with it in production. The listing photos in our demo data are simple illustrations drawn by a seed script, not real cars or phones.
+
+## Where it stands
+
+Wasit is a working prototype. It has not launched and has no users. The first phase is built and tested on the app, the website and the admin portal.
+
+The next phases are planned, not built. They cover chat between buyer and seller with phone numbers hidden until both agree, push notifications, alerts for saved searches, offers, and price guidance based on prices listed on Wasit. Later phases plan a guided camera that walks sellers through the same shots for each kind of item, with on-device checks; a chat-style search home; inspections; and deposits with delivery.
+
+{/* Sources: started 14 Nov 2026 → git log (first commit 2026-11-14); "the go-between", Egypt, buyers/sellers/dealers, every listing reviewed by a person, checks only help → plans/product-brief.md; phone code sign-in, dealer accounts, 27 governorates with Cairo/Giza/Alexandria districts → plans/phase-1/handoff.md (Page 1, migration 00003); categories and attributes as data, one schema for sell form and filters → handoff.md Pages 2 and 4; listing states → handoff.md Page 4 (listings.Transition), Page 4b; phone numbers hidden in text → handoff.md Page 3 (internal/infra/phonemask); photo variants, dHash/pHash, possible duplicate → handoff.md Page 4 (media module), local/screenshots/page-6/mock/queue-en-desk-1440.png; paid packages, receipts, refunds, fake provider → handoff.md Page 4b; Flutter app features, drafts on phone, background uploads, four steps, AR/EN, light/dark → handoff.md Pages 1-4, local/screenshots/page-4/; Nuxt SSR, hreflang, JSON-LD, sitemaps, sign-in without JavaScript → handoff.md Page 5; admin queue live (SSE), change review side by side, warnings, suspend, audit log, rule editors, roles → handoff.md Pages 6 and 6b; Go/PostgreSQL/Typesense/outbox, River jobs → handoff.md Pages 2 and 4; shared normalisation fixtures Go and Dart → handoff.md Page 1, fixtures/normalize.json; Arabizi aliases and "3arabeya kia" → Wasit-Go/internal/search/vocab.go, Wasit-Go/internal/search/index_contract_test.go; fake SMS sender, production refuses → Wasit-Go/internal/identity/fake_senders.go; drawn demo photos → Wasit-Go/cmd/devseed/draw.go; not launched, no users → task brief; planned phases (chat, push, saved-search alerts, offers, price guidance, guided photos, chat home, inspections, deposits and delivery) → plans/phased-implementation-plan.md, plans/price-guidance-plan.md */}

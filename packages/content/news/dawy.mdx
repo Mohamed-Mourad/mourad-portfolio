@@ -1,0 +1,45 @@
+---
+arm: studio
+kind: Case study
+title: "Dawy"
+date: 2026-11-07
+summary: "An offline-first pharmacy ERP for Egypt, in Arabic first, that keeps selling when the internet drops."
+href: /work/dawy
+tiles: [{"kind":"image","brief":"Posting-rules editor with its live sample"},{"kind":"feature","text":"Pharmacy tills keep selling offline and post every sale to the books on sync."},{"kind":"image","brief":"A sale's document trail: journal and stock effects"},{"kind":"image","brief":"The desktop till, in Arabic"},{"kind":"image","brief":"Finance home"}]
+---
+
+## The problem
+
+A pharmacy in Egypt cannot stop selling because the internet is down. The counter has to keep working, the stock has to stay right, and the books have to add up at the end of the month.
+
+Dawy is a pharmacy ERP built for that reality. It works offline first, and it speaks Arabic first. Arabic is the default language, and the whole interface runs right to left.
+
+## What we built
+
+The till sells fully offline, on one PC or on several counters sharing one live stock. It handles search, units, batch prices, discounts, held carts, receipt printing and the cash drawer. Shifts open and close with a blind count. Returns, voids, customers and store credit all work without a connection. Card payments are captured at the counter.
+
+Behind the till sits a real accounting module. It has a chart of accounts built on an Egyptian template, journals, periods, dimensions, opening balances and statements. Every sale, return, shift, receipt and cost posts a balanced journal by versioned posting rules. An accountant edits those rules as plain sentences, and sees a live sample of the entry they would produce. Before a rule goes live, it has to be simulated.
+
+Every movement of stock is costed per batch. Receiving, supplier invoices, supplier balances, cash and banking, and a Finance home screen complete the set.
+
+One feature came straight from an accountant's feedback: the document trail. Press any sale or journal entry and see everything it touched. That means journal lines, stock moves, partner balances, cash and bank, VAT lines and linked documents, all in one place.
+
+Finance settings are granular. Every cash, refund, credit and approval setting has a sensible default, and the owner can change it per organisation, branch and PC. Above a set limit, money going out needs a second person.
+
+## How it works
+
+There is one React app. It runs in the browser as Dawy Web, and inside a desktop shell as Dawy Desktop. The desktop version has a Rust core. It keeps an encrypted local database on the PC, queues every action in an outbox, and syncs with the cloud when the connection returns. It also drives receipt printers and the cash drawer.
+
+When a branch has several counters, they find each other on the local network and share stock, held carts and shifts. One PC acts as the relay, and another takes over if it fails.
+
+In the cloud, small Go services each own one job: catalog, sales, stock, ledger, supply, payments, reconciliation and sync. They run on Postgres, where each pharmacy's rows are kept apart at the database level, and they talk to each other through Kafka events.
+
+To check the whole chain, we built a synthetic month for one synthetic pharmacy group: 18,445 device events from five devices across two branches. On 28 Nov 2026 we pushed that month through the real sync service, twice. All 600 stock balances, all 240 shift totals and all 3,414 card statuses matched the expected results. Month-end balances for both branches matched to the piastre. Individual journal entries did not all match yet: 5,349 differed. Of those, 3,411 differed only in which card clearing account they used, and the rest by one to three piastres of rounding in the cost of goods sold. That check is still open.
+
+## Where it stands
+
+Dawy started under Mourad Labs as a product exploration. It grew into a running product, and it now sits under Mourad Studio. It is in its pilot phase, it is profitable, and it has a long waitlist of pharmacies.
+
+Our plan runs the pilot as a shadow: Dawy works beside the pharmacy's current system, and the two sets of numbers are compared. What comes next is planned, not built. The next stage covers prescriptions and the controlled-drugs register, full inventory counts and transfers, full purchasing, and Egyptian tax authority e-receipts.
+
+{/* Sources: start date 2026-11-07 → Dawy repo git log (first commit); Arabic default + RTL → pharmacy-erp/packages/i18n/src/types.ts (DEFAULT_LOCALE 'ar'), packages/i18n/src/direction.ts; till features, shifts, returns, customers, credit, card capture, relay, receiving, cash & banking, Finance home, document trail from accountant feedback, granular finance settings and second-person rule → plans/pharmacy-erp/README.md (Stage 1 table, all merged; "Rules decided during Stage 1"); POS code → pharmacy-erp/packages/erp-modules/src/pos/ (sale, shift, returns, customers, card, held, offline, printers); accounting code → packages/erp-modules/src/accounting/ (accounts, journals, periods, dimensions, opening, statements, posting-rules); sentence rules + live sample → accounting/posting-rules/editor/sentenceRows.ts, posting-rules/test-document/PostingRuleTestDocumentDialog.tsx; simulate before activation → posting-rules/activation/messages/en.json; document trail sections → packages/erp-modules/src/shared/effects/messages/en.json; Egyptian CoA template → plans/pharmacy-erp/stage-1-pos-accounting/gate-g1-report.md §0 (eg_pharmacy_v1); one React app for Web and Desktop → pharmacy-erp/apps/erp-web, apps/erp-desktop; Rust core (store, outbox, relay, print, payments crates) → apps/erp-desktop/src-tauri/crates/; encrypted local store (SQLCipher) → apps/erp-desktop/src-tauri/crates/store/Cargo.toml; relay mDNS + failover → crates/relay, plans/pharmacy-erp/README.md (G0 row); Go services → pharmacy-erp/services/*/go.mod; Postgres RLS → services/*/migrations; Kafka → plans/pharmacy-erp/README.md, gate-g1-report.md; synthetic month 18,445 events, 5 devices, 2 branches, 28 Nov 2026, 600/600, 240/240, 3,414/3,414, month-end equal to the piastre → plans/pharmacy-erp/stage-1-pos-accounting/gate-g1-report.md §0; fixtures are synthetic → pharmacy-erp/contracts/fixtures/README.md; Labs→Studio, pilot, profitable, waitlist → founder, 5 Dec 2026; shadow pilot model and Stage 2 scope (planned) → plans/pharmacy-erp/README.md */}

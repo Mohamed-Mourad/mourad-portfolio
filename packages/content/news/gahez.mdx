@@ -1,0 +1,47 @@
+---
+arm: studio
+kind: Case study
+title: "Gahez"
+date: 2026-10-05
+summary: "Pickup ordering for Egypt: order and prepay in the app, then collect it ready at the counter or curb."
+href: /work/gahez
+tiles: [{"kind":"image","brief":"Merchant counter board on a tablet"},{"kind":"feature","text":"Order and prepay from your phone; the café has it ready when you arrive."},{"kind":"image","brief":"The landing page"},{"kind":"image","brief":"Customer app in Arabic: deciding what to eat"},{"kind":"image","brief":"Ops console overview"}]
+---
+
+## What it is
+
+Gahez is pickup ordering for Egypt. It is built for restaurants, cafés and bakeries. You order and pay in the app, then collect it at the counter or from your car at the curb.
+
+Paying up front is the point. A store that prepares an order nobody collects loses the food and the time. With Gahez, the order is paid before the kitchen starts. Each order is also timed to be ready when the customer arrives, so the food is fresh and nobody waits at the counter.
+
+The app speaks Egyptian Arabic first and English second.
+
+## What we built
+
+Gahez is five pieces: a backend, two apps, an ops console and a landing page.
+
+The backend is a single Go service with strict module boundaries: identity, catalog, ordering, payments, notifications, merchants, support and reliability. It runs on PostgreSQL. Ordering owns the order's state machine. The other modules react to its events and never reach into each other's code. Payments keeps a double-entry ledger for refunds, credits and payouts to stores.
+
+The customer app is Flutter, for iOS and Android. It opens on a map of nearby stores, then covers search, menus, checkout, live tracking and the pickup code. Around that core sit a few things that make it more than a form. "ناكل إيه؟" ("What shall we eat?") asks a handful of quick questions, such as chicken or meat, in bread or on a plate, and narrows to a pick. There are short reels about each place, group orders, a bill splitter that reads a receipt so friends tap what they had, and stamps for every new dish and cuisine you collect.
+
+The merchant app is Flutter too, for Android and the web. Its main screen is a counter board with three columns: New, Preparing, On the shelf. A new order rings until someone answers it. Owners edit their menu and read a dashboard of their own orders.
+
+The ops console is Vue 3 and TypeScript. Our team uses it to watch orders live, look after customers, onboard and pause stores, run payouts and reconciliation, send broadcasts, read the waitlist, and turn features on through flags and staged rollouts.
+
+The landing page is plain HTML, CSS and a little JavaScript, with a map of the stores and a waitlist form that posts straight to the backend.
+
+## How it works
+
+You pick a store and how you want to collect. The app shows when to arrive and when the order will be ready. You pay at checkout, and a retried request never charges twice.
+
+The order lands in the store's New column. If the store turns it down, the customer is refunded in full straight away. Once accepted, it moves to Preparing, then On the shelf. The customer follows along live in the app, through push notifications, and on iOS through a Live Activity.
+
+At the counter, the customer shows a four-digit code. We never issue codes a stranger would guess first, like 1111 or 1234. A ready order is held for a set window. The store can only mark it uncollected after that window and a grace period have both passed.
+
+## Where it stands
+
+Gahez is live and profitable, with a long waitlist. You can see it at gahez.eat.
+
+It started in October 2026 as a product exploration inside Mourad Labs. It grew into a running product, and it now sits with Mourad Studio, where we keep building it.
+
+{/* Sources: pickup for restaurants, cafés, bakeries; counter, curbside, dine in → Gahez-Customer-App/lib/l10n/app_en.arb (modePickup, modeCurbside, modeDineIn, modeDesc*), README.md; prepay protects from no-shows, ready on arrival, Arabic first → founder facts (5 Dec 2026), app_en.arb (dialArriveReady); five pieces and stacks → README.md, Gahez-Landing/README.md; eight modules, state machine, events → Gahez-Go/README.md; double-entry ledger, refunds, credits, payouts → Gahez-Go/internal/payments/doc.go; map home, search, store, checkout, tracking, pickup code → Gahez-Customer-App/lib/features/, app_en.arb; ناكل إيه؟ questions → app_en.arb (eatName, eatQForm, eatQProtein); reels, group orders, split, stamps → app_en.arb (reelRailTitle, groupTicketHead, splitsRowNone, stampsBody), lib/features/{reels,group,split,stamps}; merchant Android and web → README.md; columns New, Preparing, On the shelf; rings until answered → Gahez-Merchant-App/lib/l10n/app_en.arb (colNew, colPreparing, colShelf, alarmRinging); menu and owner dashboard → Gahez-Merchant-App/lib/features/{menu,dashboard}, app_en.arb (dashNoPermTitle); ops console pages → Gahez-Admin-Dashboard/src/router/pages.ts; launch gate "no lost or stuck orders, 14 days running" → Gahez-Admin-Dashboard/src/mocks/fixtures/overview.ts (gate definition, not a figure); landing map and waitlist form → Gahez-Landing/README.md; no double charge → Gahez-Go/README.md (checkout with Idempotency-Key); full refund on reject → Gahez-Merchant-App app_en.arb (rejectBodyNew); WebSocket, push, Live Activity → Gahez-Go/README.md; four-digit code, weak codes never issued → Gahez-Go/internal/ordering/pickup.go; hold then soft hold before no-show → Gahez-Go/internal/ordering/no_show.go; started October 2026 → first commit 2026-10-05 in the Gahez repo git log; live, profitable, long waitlist, gahez.eat, Labs to Studio → founder facts (5 Dec 2026) */}

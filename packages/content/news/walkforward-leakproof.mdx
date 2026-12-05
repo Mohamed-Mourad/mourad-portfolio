@@ -1,0 +1,46 @@
+---
+arm: labs
+kind: Concept
+title: "walkforward and leakproof trader"
+date: 2026-08-05
+summary: "A trading system designed to find out honestly whether an edge exists, and to refuse to trade if it doesn't."
+href: /work/walkforward-leakproof
+tiles: [{"kind":"image","brief":"Design prototype: the shell in research mode, sample data"},{"kind":"feature","text":"Built to find out honestly whether an edge exists, and not to trade if it doesn't."},{"kind":"image","brief":"Design prototype: the fold ribbon, sample data"},{"kind":"image","brief":"Design prototype: the kill switch on a phone"},{"kind":"image","brief":"Design prototype: the data probe, sample data"}]
+---
+
+## The problem
+
+Most trading edges disappear once they are tested honestly. Costs erase the small ones. Searching across many models turns up some that look good by luck alone. Data that leaks from the future into a backtest makes the rest look better than they are.
+
+This project starts from that. It is two things. walkforward-trader is a private trading system, built for our own use, that has to prove an edge exists before it is allowed to trade, and stops if it can't. leakproof is the toolkit inside it that guards against fooling ourselves, planned as an open-source spinout for anyone who needs to check whether a backtest or a time-series evaluation is lying.
+
+## What we built
+
+So far, the work is design, not production code. Nothing is live, and nothing trades.
+
+- **A specification,** version 1.0, dated 5 August 2026, with a separate math reference and a visual-language document.
+- **A Monte Carlo expectancy simulator,** a working React prototype for exploring a strategy's expected results.
+- **34 design boards** for the design system, the application shell and a data probe. Some are interactive.
+- **A design audit and plan,** completed on 4 December 2026. It found where the boards' sample data flattered the results, and it lists 23 screens and 10 patches still to design.
+
+The screens here are those boards. Every number on them is sample data.
+
+## How it is meant to work
+
+The design is built around saying no.
+
+A strategy is tested walk-forward: trained on the past, tested on the period that follows, then moved forward and tested again. The final test results go into a write-once ledger, so a test set can't quietly be reused. A strategy has to clear a gate of eight criteria before it can trade. A language-model overlay can veto a trade.
+
+Around that sit the controls an operator needs: a risk console, an approval flow, a journal, monitoring, a ruin simulator, and a kill switch that works from a phone.
+
+leakproof holds the parts that keep the test honest: purged splits, point-in-time replay of the data, statistics that discount for how many models were tried, leakage audits, a command-line tool and reports.
+
+The audit has already changed the design. A simulation showed that a perfectly calibrated model often fails a calibration check on a small sample, so the gate now waits for far more outcomes before it judges.
+
+The planned stack is Python with FastAPI, starting with crypto spot data, with several model families compared side by side.
+
+## Where it stands
+
+This is a concept and a design prototype. There are no backtest, paper-trading or live results, and we won't publish any until they exist. The trading system stays private: its features, labels, thresholds and model settings will not be published. leakproof is the part we plan to open-source, once it is built.
+
+{/* Sources: everything → docs/news/sources/wft-lp.md (brief from the project's Claude project, 5 Dec 2026). Spec v1.0 2026-08-05 = start date; design audit and plan 2026-12-04; 34 boards (canvas.json); 23 screens and 10 patches left (design-plan §5.4); calibration study → design-plan D1a (thresholds deliberately not published, per the brief's limits); 8-criterion gate, LLM veto, risk console, kill switch, approval flow, journal, monitoring, ruin simulator → brief "Planned"; leakproof parts → brief "Planned"; No trading results exist → brief "Real numbers". */}

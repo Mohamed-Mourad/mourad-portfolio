@@ -1,0 +1,48 @@
+---
+arm: labs
+kind: Open source
+title: "Design Spec"
+date: 2026-05-28
+summary: "A compiler that turns a design system into files AI coding agents read and follow."
+href: /work/design-spec
+tiles: [{"kind":"image","brief":"Workspace: tokens, live preview and the generated DESIGN.md"},{"kind":"feature","text":"Turns a design system into files AI coding agents follow."},{"kind":"image","brief":"The CLI setting up a project"},{"kind":"image","brief":"Preview board: colours, type and spacing"},{"kind":"image","brief":"The landing page"}]
+---
+
+## The problem
+
+AI coding agents do not know your design system. Ask one for a screen and it picks its own colours, spacing and type. Ask again and it picks different ones. Teams end up pasting the same design rules into every prompt.
+
+Design Spec is our answer. You describe a design system once: colours, typography, spacing, radii, shadows, motion and components. Design Spec compiles it into files an agent reads as project context. It is self-directed research and development inside Mourad Labs. We started it on 28 May 2026.
+
+## What we built
+
+The core is a compiler package. From one schema it always writes `DESIGN.md`, the visual identity in plain text, and `SKILL.md`, the coding rules and component guidance for a framework. It then adds the files each target needs. It supports five targets: React with Tailwind, React with CSS variables, Vue with Tailwind, Vue with CSS variables, and Flutter. Outputs include a Tailwind config, `tokens.css` and typed component stubs.
+
+Around the compiler we built four more pieces.
+
+- **A web workspace** in Vue 3. It has a token editor, a live preview, a file tree of the generated output and a ZIP export. A separate preview board lays the whole system out on one page.
+- **A command-line tool.** It sets up a project, compiles, watches for changes, lints and fixes drift, shows a diff, installs a git hook, and syncs with the workspace in both directions. It also runs as a local MCP server.
+- **A GitHub Action** we call the Drift-Janitor. It finds values in a pull request that should have been tokens, commits the fixes to the branch and posts a summary. By default it never blocks a merge.
+- **A Figma plugin.** It applies approved token changes to a file's variables. It can also read a screenshot or a short layout prompt and snap the colours and spacing it sees to the file's own variables.
+
+Behind them sit a Go API on Postgres and an admin app for managing users and feature requests.
+
+## How it works
+
+Everything runs through the same pure functions in the compiler. The workspace, the CLI, the Action and the plugin all call them, so a value resolves to the same token everywhere.
+
+Colour matching uses CIELAB ΔE. A colour with no token within ΔE 2.5 stays unmatched, and the tool names the nearest token instead of guessing. The Figma plugin follows the same rule when it reads a screenshot.
+
+The MCP server keeps agent context small. It gives an agent three tools: component tokens, the layout system and semantic colours. Each returns only the slice that was asked for, not the whole schema. It reloads when the schema file changes.
+
+The plugin writes to Figma only through Figma's own variables API, inside Figma. It holds no Figma access token, and the backend never calls Figma.
+
+## Where it stands
+
+Design Spec is a working prototype. The main repository, with the compiler, the CLI, the web workspace and the Action, is public on GitHub under the MIT licence. The Go API, the admin app and the Figma plugin are private. The plugin is closed source by design.
+
+Nothing has been released yet. The compiler and the CLI are not on npm, the Action is not on the GitHub Marketplace, and the plugin is not in the Figma Community.
+
+The next steps are planned, not built. Publish the compiler and the CLI to npm, then move the plugin onto the published compiler. After that, version 0.8.0 of the compiler adds three components: a form layout, a search input and a filter chip. We also plan to measure how many tokens the MCP server saves an agent, and to list the Action on the Marketplace.
+
+{/* Sources: start date 2026-05-28 → design-spec git log (first commit "feat: Phase 0 — project foundation"); problem framing, DESIGN.md/SKILL.md roles → design-spec/README.md; five targets and always-emitted DESIGN.md/SKILL.md → design-spec/packages/compiler/src/compile.ts; Flutter emitter → design-spec/packages/compiler/src/flutter/; workspace, preview, ZIP export → design-spec/src/router/index.ts, design-spec/src/views/WorkspaceView.vue, design-spec/src/views/PreviewView.vue, design-spec/src/utils/exportBundle.ts; CLI commands → design-spec/packages/cli/src/index.ts, design-spec/packages/cli/src/commands/; MCP server, three tools, slice-only, hot reload → design-spec/packages/cli/src/commands/serve.ts; Drift-Janitor behaviour, never blocks by default → design-spec/packages/janitor/action.yml; ΔE 2.5 tolerance, unmatched stays unmatched, shared snapping → design-spec-figma-plugin/src/snap.ts; plugin applies approved changes via figma.variables, no token → design-spec-figma-plugin/src/apply.ts, design-spec-figma-plugin/src/bootstrap.ts, design-spec-figma-plugin/manifest.json; Go API on Postgres → design-spec-backend/go.mod, design-spec-backend/migrations/; admin manages users and feature requests → design-spec-admin git log ("feat(ui): manage feature requests and users"); MIT licence → design-spec/LICENSE; repo visibility (design-spec public, others private) → gh repo view, 2026-12-05; not on npm, Marketplace and plugin-off-yalc gated, compiler 0.8.0 plans (Form, Search Input, Chip, baseline tokens) → plans/phase-post-13b-close-gaps-plan.md (Status 2026-10-06, B1, B2, B3, C); compiler version 0.7.0 → design-spec/packages/compiler/package.json */}
