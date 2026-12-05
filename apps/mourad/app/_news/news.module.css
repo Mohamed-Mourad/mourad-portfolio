@@ -208,7 +208,7 @@
   }
 
   :root[data-page-motion="playing"] .row:hover .rowArrow {
-    translate: 2px -2px;
+    translate: 3px 0;
     transition-duration: var(--dur-fast);
   }
 }

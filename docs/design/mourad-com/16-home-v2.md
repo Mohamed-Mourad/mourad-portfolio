@@ -170,7 +170,7 @@ The News plates share one idea. **Every image in News is engraved in the bars of
 
 #### The index and its preview (the bento)
 
-**The list** fills columns 1–7, in rows separated by hairline rules. Each row is one link: date | title | arm dot and name | ↗.
+**The list** fills columns 1–7, in rows separated by hairline rules. Each row is one link: date | title | arm dot and name | → (internal: each row opens its article at `/work/<slug>`).
 - **Titles** are Instrument Serif 1.75rem. They rest in Soft Ink; the previewed row's title is lit in Warm Paper Ink and its top rule brightens.
 - **Hover** underlines the title, and the arrow nudges.
 - **Below 1280 px** the rows are compact: the date and arm on one mono line, the title under it.

@@ -102,16 +102,19 @@ function Row({ item, i }: { item: NewsItem; i: number }) {
         <span className="sr-only">Started </span>
         {monthYear.format(utc(item.date))}
       </time>
-      <a className={styles.rowTitle} href={item.href}>
+      <a className={styles.rowTitle} href={item.href} translate="no">
         {item.title}
       </a>
       <span className={styles.rowArm}>
         <span className={styles.dot} aria-hidden="true" />
         <span translate="no">{ARM_NAME[item.arm]}</span>
-        <span className="sr-only">, {item.kind}</span>
+        <span className="sr-only">
+          , {item.kind}. {item.summary}
+        </span>
       </span>
+      {/* → : each row opens its article on this site (/work/<slug>), so the sign is internal (00-overview, CTA system). */}
       <span className={styles.rowArrow} aria-hidden="true">
-        ↗
+        →
       </span>
     </li>
   );
