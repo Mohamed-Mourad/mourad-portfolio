@@ -144,7 +144,8 @@ The ring that grows is the one the button lit on hover. With no hover first (tou
 - **The same grid as the hero card:**
   - two rows of 5 px cells with 2 px gaps, 2 px outside the panel's edge;
   - Studio's opacities, with five levels from a value-noise field and level 4 rare.
-- **The cells sit on one fixed lattice for the whole morph.** As the shell grows, cells join the ring at its edges instead of sliding with it.
+- **The lattice is centered on the box, as on a hero card:** exactly two cells outside every side, the same distance from opposite edges. Inside the button, only cells wholly within it show, none straddling its border (founder, 5 Dec 2026: three cells on two sides and two on the others looked unpolished).
+- **The lattice keeps its indices through the morph.** As the shell grows, cells join the ring at its edges instead of sliding with it. Its origin slides by less than half a cell, from centering the button to centering the panel.
 - **The ripple starts at the button.** It begins at the point of the shell's edge nearest the button's center and travels both ways round the ring. Every cell has been reached by about 80% of the growth.
 - **A reached cell** rises to one level above its own in 140 ms, then settles to its resting level.
 - **At rest it is faint and still.** Only levels 0 and 1 show, as on a touch card's resting grid. Nothing animates while the form is open.

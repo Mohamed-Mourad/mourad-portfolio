@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ButtonLens, buttonClass, buttonParts } from "@mourad/ui/Button";
 import { BriefForm } from "./BriefForm";
-import { GridRing, type Rect } from "./grid-ring";
+import { GridRing, originBetween, originOf, type Rect } from "./grid-ring";
 import styles from "./proposal.module.css";
 
 /*
@@ -182,7 +182,9 @@ export function Proposal({
       const closing = !!seg && seg.to === 0;
       const vis = closing ? 1 - clamp01((now - closeStartedAt) / 200) : 1;
       const growing = !!seg?.ripple;
-      ring.drawGrow(r, fromButton, fromButton, growing ? tau : null, litAtClick, vis, growing ? litAtClick * (1 - clamp01(tau / INSIDE_BY)) : 0);
+      // The lattice's origin slides with the growth, from centering the button to centering the panel.
+      const o = originBetween(originOf(fromButton), originOf(toPanel), v);
+      ring.drawGrow(r, fromButton, o, fromButton, growing ? tau : null, litAtClick, vis, growing ? litAtClick * (1 - clamp01(tau / INSIDE_BY)) : 0);
     };
 
     /** The squares on hover or keyboard focus, in or out. */

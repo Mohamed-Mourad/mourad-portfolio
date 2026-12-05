@@ -81,3 +81,15 @@ export const glow = (alpha: number, g: number) => alpha + (GLOW_PEAK - alpha) * 
  * touch, so letters there (turned black by the lens) sit on solid light, still edged in squares.
  */
 export const swell = (g: number) => Math.min(1, g * 2.2) * (GAP / 2);
+
+/**
+ * The lattice origin that centers a box in its grid, as the hero cards' borders are laid out: the
+ * ring two cells deep sits the same distance outside the box on opposite sides, with no part cells.
+ * Cell (i, j) is at (ox + i * PITCH, oy + j * PITCH); the ring is columns 0 and 1 and the last two,
+ * and rows the same.
+ */
+export function centered(r: { x: number; y: number; w: number; h: number }) {
+  const nx = Math.ceil((r.w + 2 * (INSET + BAND) + GAP) / PITCH);
+  const ny = Math.ceil((r.h + 2 * (INSET + BAND) + GAP) / PITCH);
+  return { ox: r.x + (r.w - (nx * PITCH - GAP)) / 2, oy: r.y + (r.h - (ny * PITCH - GAP)) / 2, nx, ny };
+}

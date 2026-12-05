@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import styles from "./Button.module.css";
-import { ALPHA, CELL, INSET, PITCH, glow, glowAt, hash2, levelOf, noise, swell } from "./grid-cells";
+import { ALPHA, CELL, PITCH, centered, glow, glowAt, hash2, levelOf, noise, swell } from "./grid-cells";
 
 /*
   The squares on every button (Button.tsx). Mounted once per app: it listens on the document, so
@@ -21,7 +21,7 @@ const IN_MS = 240;
 const OUT_MS = 200;
 const RING_CAP = 3;
 const FILL_CAP = 2;
-/** Room round the button for the ring: three lattice steps covers the 2 px inset and two rows. */
+/** Room round the button for the centered ring: its inset, two rows, and up to one step of slack. */
 const MARGIN = 3 * PITCH;
 const SCALE = 0.045 * PITCH;
 
@@ -103,34 +103,34 @@ export function ButtonSquares() {
       ctx.clearRect(0, 0, sq.canvas.width, sq.canvas.height);
       if (sq.lit <= 0) return;
       ctx.fillStyle = sq.color;
-      // The button's box on the canvas's lattice, and the ring's bounds round it.
-      const xl = MARGIN - INSET;
-      const xr = MARGIN + sq.w + INSET;
-      const yt = MARGIN - INSET;
-      const yb = MARGIN + sq.h + INSET;
-      const iA = Math.floor((xl - CELL) / PITCH);
-      const iB = Math.ceil(xr / PITCH);
-      const jA = Math.floor((yt - CELL) / PITCH);
-      const jB = Math.ceil(yb / PITCH);
+      // The lattice centered on the button, as on a hero card: two cells outside every side, and
+      // inside it only the cells wholly within the button (none straddling its border).
+      const box = { x: MARGIN, y: MARGIN, w: sq.w, h: sq.h };
+      const c = centered(box);
+      const ox = Math.round(c.ox * dpr) / dpr;
+      const oy = Math.round(c.oy * dpr) / dpr;
       const size = Math.round(CELL * dpr);
-      for (let j = Math.max(0, jA - 1); j <= jB + 1; j++) {
-        for (let i = Math.max(0, iA - 1); i <= iB + 1; i++) {
-          const inside = i > iA && i < iB && j > jA && j < jB;
+      for (let j = 0; j < c.ny; j++) {
+        for (let i = 0; i < c.nx; i++) {
+          const x = ox + i * PITCH;
+          const y = oy + j * PITCH;
+          const inside = Math.min(i, j, c.nx - 1 - i, c.ny - 1 - j) >= 2;
+          if (inside && (x < box.x || y < box.y || x + CELL > box.x + box.w || y + CELL > box.y + box.h)) continue;
           const level = Math.min(levelOf(noise(i * SCALE + 0.5, j * SCALE + 0.5)), inside ? FILL_CAP : RING_CAP);
           let a = sq.alphas[level] ?? 0;
           if (dissolve) {
             if (hash2(i + 0.37, j + 0.61) >= sq.lit) continue;
           } else a *= sq.lit;
-          const g = sq.pointer ? glowAt(i * PITCH + CELL / 2 - sq.gx, j * PITCH + CELL / 2 - sq.gy) : 0;
+          const g = sq.pointer ? glowAt(x + CELL / 2 - sq.gx, y + CELL / 2 - sq.gy) : 0;
           if (g > 0) a = glow(a, g);
           if (a < 0.004) continue;
           ctx.globalAlpha = a;
           if (g > 0) {
             const e = swell(g);
-            const x0 = Math.round((i * PITCH - e) * dpr);
-            const y0 = Math.round((j * PITCH - e) * dpr);
-            ctx.fillRect(x0, y0, Math.round((i * PITCH + CELL + e) * dpr) - x0, Math.round((j * PITCH + CELL + e) * dpr) - y0);
-          } else ctx.fillRect(Math.round(i * PITCH * dpr), Math.round(j * PITCH * dpr), size, size);
+            const x0 = Math.round((x - e) * dpr);
+            const y0 = Math.round((y - e) * dpr);
+            ctx.fillRect(x0, y0, Math.round((x + CELL + e) * dpr) - x0, Math.round((y + CELL + e) * dpr) - y0);
+          } else ctx.fillRect(Math.round(x * dpr), Math.round(y * dpr), size, size);
         }
       }
       ctx.globalAlpha = 1;
