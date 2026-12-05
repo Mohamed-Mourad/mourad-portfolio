@@ -1,7 +1,6 @@
 /*
-  Section 03, a line from the founder (16-home-v2.md, section 4.3). It borrows the section's band
-  and rhythm (section.module.css) and makes the band taller: 192 px from 1024 px up, 128 px below
-  (the band is the section gap less 32 px).
+  Section 03, a line from the founder (16-home-v2.md, section 4.3). It borrows the section's
+  rhythm (section.module.css), with a little more room above it.
 */
 
 section.founder {

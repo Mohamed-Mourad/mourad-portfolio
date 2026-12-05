@@ -9,13 +9,9 @@ import { CLOCK_BOOT } from "./clock-boot";
 import styles from "./Hero.module.css";
 import { HeroIslands } from "./HeroIslands";
 import { MotionControl } from "./MotionControl";
-import { WORKS_BOOT } from "./works-boot";
 
-const NAV = [
-  { label: "Labs", href: "https://labs.mourad.com" },
-  { label: "Studio", href: "https://studio.mourad.com" },
-  { label: "About", href: "/about" },
-] as const;
+/* The arms are not in the nav on the home page: the two cards below are the way in. */
+const NAV = [{ label: "About", href: "/about" }] as const;
 
 /**
  * The mourad.com hero: the name as a masthead of light, its dateline, the statement,
@@ -85,7 +81,7 @@ export function Hero() {
             <div className={styles.aside}>
               {/* PLACEHOLDER: subline copy, built only from confirmed facts in PRODUCT.md */}
               <p className={styles.subline} data-placeholder="Subline">
-                <span className={styles.sentence}>Labs and Studio.</span> <span className={styles.sentence}>One senior team in Cairo.</span>
+                One senior team in Cairo.
               </p>
               {/* The subline's last line: before the cards, so it is reached before the moving
                   content (WCAG 2.2.2; 06, changed after founder review). */}
@@ -94,13 +90,11 @@ export function Hero() {
           </div>
         </div>
 
-        {/* The boot script below may mark the list data-works="build" before hydration: let it stand. */}
-        <ul id="arms" className={styles.cards} role="list" aria-label="The two arms" data-fade tabIndex={-1} suppressHydrationWarning>
+        <ul id="arms" className={styles.cards} role="list" aria-label="The two arms" data-fade tabIndex={-1}>
           {ARMS.map((arm, index) => (
             <ArmCard key={arm.id} arm={arm} index={index} />
           ))}
         </ul>
-        <script dangerouslySetInnerHTML={{ __html: WORKS_BOOT }} />
       </div>
 
       <div className={styles.curtain} data-curtain aria-hidden="true" />

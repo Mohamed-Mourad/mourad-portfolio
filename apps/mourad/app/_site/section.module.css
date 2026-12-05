@@ -1,5 +1,5 @@
 /*
-  Home-page sections below the cards (16-home-v2.md, section 1): rhythm, the band of light, the
+  Home-page sections below the cards (16-home-v2.md, section 1): rhythm and the
   header. The measure and gutters are the hero's (site.module.css .wrap); the grid is 12 columns,
   8 from 700 to 1023 px, 4 below.
 */
@@ -12,33 +12,6 @@
 
 .inner {
   position: relative;
-}
-
-/*
-  The band: the name's light falling through the page. The same bars, masked to the stems of the
-  letters across the measure (so its columns line up under the name's), arriving softly and fading
-  to nothing just above the title. At the hero's shaft opacity (the Field Cap Rule).
-*/
-.band {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 100%;
-  /* It fills the gap above the title, so the light runs on from whatever is above. */
-  height: calc(var(--section-gap) - var(--space-32));
-  opacity: 0.13;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--lamp) 0 var(--bar-line),
-    color-mix(in srgb, var(--lamp) 50%, transparent) var(--bar-line) var(--bar-period)
-  );
-  -webkit-mask-image: var(--stems), linear-gradient(180deg, transparent, #000 30%, transparent 96%);
-  mask-image: var(--stems), linear-gradient(180deg, transparent, #000 30%, transparent 96%);
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
-  pointer-events: none;
 }
 
 .header {
@@ -117,8 +90,3 @@
   }
 }
 
-@media (forced-colors: active) {
-  .band {
-    display: none;
-  }
-}

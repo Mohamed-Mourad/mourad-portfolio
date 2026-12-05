@@ -1,5 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
-import { WORDMARK_STEMS } from "@mourad/ui/wordmark";
+import type { ReactNode } from "react";
 import site from "./site.module.css";
 import styles from "./section.module.css";
 
@@ -19,16 +18,14 @@ type SectionProps = {
 };
 
 /**
- * A home-page section below the cards (16-home-v2.md, section 1): the band of light falling from
- * the name's stems onto the section's title, the header, then the content on the 12-column grid.
- * Server-rendered; nothing in the band moves.
+ * A home-page section below the cards (16-home-v2.md, section 1): the header, then the content on
+ * the 12-column grid. The name's light ends above the cards; no section relights it (5 Dec 2026).
  */
 export function Section({ id, n, title, line, aside, linePlaceholder, children }: SectionProps) {
   return (
-    <section id={id} className={styles.section} aria-labelledby={`${id}-title`} style={{ "--stems": WORDMARK_STEMS } as CSSProperties}>
+    <section id={id} className={styles.section} aria-labelledby={`${id}-title`}>
       <div className={site.wrap}>
         <div className={styles.inner}>
-          <span className={styles.band} aria-hidden="true" />
           <header className={styles.header}>
             <div className={styles.titles}>
               <p className={styles.n} aria-hidden="true">

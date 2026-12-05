@@ -69,10 +69,11 @@ void main() {
   float letter = m * bar * ramp * (1.0 + 0.3 * near) * 0.94;
   letter = letter * (1.0 - 0.55 * edgeShade) + edgeLit * 0.3;
 
-  // The falling light. It reaches at least as far as the cards, however tall the gap above them.
+  // The falling light. It runs from the name down to the cards and has faded to nothing by
+  // their top edge: nothing falls under or past them, so the wall below is the page's own dark.
   float below = p.y - (uRect.y + uRect.w);
-  float reach = max(size.y * 0.42, (uCardsY - uRect.y - uRect.w) * 0.9);
-  float fall = step(0.0, below) * exp(-below / reach);
+  float gap = max(uCardsY - uRect.y - uRect.w - 16.0, 1.0);
+  float fall = step(0.0, below) * (1.0 - smoothstep(0.0, gap, below));
   float px = (p.x - uRect.x) / uRect.z;
   float prof = texture2D(uProf, vec2(clamp(px, 0.0, 1.0), 0.5)).r * step(0.0, px) * step(px, 1.0);
   float shaft = min(prof * fall * bar * uShaftGain, SHAFT_CAP);
@@ -82,7 +83,8 @@ void main() {
 
   // Film grain, stronger where there is light. Static: it is a texture, not a flicker.
   float g = hash2(gl_FragCoord.xy) - 0.5;
-  c += g * 0.024 * (0.35 + m);
+  // It goes where the light goes, so the wall under the cards matches the page below the hero.
+  c += g * 0.024 * (0.35 * (1.0 - smoothstep(0.0, 1.0, below / gap)) + m);
 
   gl_FragColor = vec4(c, 1.0);
 }

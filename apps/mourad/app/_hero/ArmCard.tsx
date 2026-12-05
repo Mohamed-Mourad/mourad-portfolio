@@ -1,18 +1,13 @@
-import { Fragment, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import type { Arm } from "./arms";
 import styles from "./Hero.module.css";
 
 const DELAYS = ["380ms", "440ms"];
 
-/** The works' stills: the key beat of each scene, rendered by scripts/works/stills.mjs (960 × 240). */
-const STILL = (id: string, v: string, ext: string) => `/works/${id}-${v}.${ext}`;
-
 /**
- * One arm card: a type-led door. The whole card is a single link. It leads with the arm's
- * name, says what the arm does and where the link goes. Its foot is the works band, where the
- * arm's work is drawn ("the works", docs/design/mourad-com/09-the-works.md): server-rendered as
- * the key beat's still, then played live by @mourad/works.
- * Spec: docs/design/mourad-com/04-hero-revision.md, section A.
+ * One arm card: a type-only door. The whole card is a single link: the arm's name and one line
+ * on what it does. This is the one place on the home page that says what each arm is.
+ * Spec: docs/design/mourad-com/04-hero-revision.md, section A (the works were removed, 5 Dec 2026).
  */
 export function ArmCard({ arm, index }: { arm: Arm; index: number }) {
   return (
@@ -32,35 +27,12 @@ export function ArmCard({ arm, index }: { arm: Arm; index: number }) {
             {arm.name}
           </span>
         </span>
+        <span className={styles.arrow} aria-hidden="true">
+          ↗
+        </span>
         {/* PLACEHOLDER: one line on what the arm does. Built only from CLAUDE.md and PRODUCT.md. */}
         <span className={styles.about} data-text="line" data-placeholder={`${arm.name} card line`}>
           {arm.line}
-        </span>
-        <span className={styles.cardMeta} data-text="host">
-          <span className={styles.srOnly}>, </span>
-          <span className={styles.cardDot} aria-hidden="true" />
-          {/* If the subdomain has to wrap (large text sizes), it breaks before a dot. */}
-          <span className={styles.host} translate="no">
-            {arm.host.split(".").map((part, i) => (
-              <Fragment key={i}>
-                {i > 0 ? <wbr /> : null}
-                {i > 0 ? "." : ""}
-                {part}
-              </Fragment>
-            ))}
-          </span>
-          <span className={styles.arrow} aria-hidden="true">
-            ↗
-          </span>
-        </span>
-        {/* The works band: the still first; the live scene (WorksMount) takes over when it can play. */}
-        <span className={styles.band} data-works-band={arm.id} aria-hidden="true">
-          <picture className={styles.still}>
-            <source media="(max-width: 479.98px)" type="image/avif" srcSet={`${STILL(arm.id, "1x", "avif")} 1x, ${STILL(arm.id, "2x-n", "avif")} 2x`} />
-            <source media="(max-width: 479.98px)" type="image/webp" srcSet={`${STILL(arm.id, "1x", "webp")} 1x, ${STILL(arm.id, "2x-n", "webp")} 2x`} />
-            <source type="image/avif" srcSet={`${STILL(arm.id, "1x", "avif")} 1x, ${STILL(arm.id, "2x", "avif")} 2x`} />
-            <img src={STILL(arm.id, "1x", "webp")} srcSet={`${STILL(arm.id, "1x", "webp")} 1x, ${STILL(arm.id, "2x", "webp")} 2x`} width={960} height={240} alt="" loading={index === 0 ? "eager" : "lazy"} decoding="async" />
-          </picture>
         </span>
       </a>
     </li>

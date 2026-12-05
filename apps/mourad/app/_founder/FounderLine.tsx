@@ -1,5 +1,3 @@
-import type { CSSProperties } from "react";
-import { WORDMARK_STEMS } from "@mourad/ui/wordmark";
 import { CairoClock } from "../_hero/CairoClock";
 import { clockBoot } from "../_hero/clock-boot";
 import section from "../_site/section.module.css";
@@ -8,8 +6,7 @@ import styles from "./founder.module.css";
 
 /**
  * Section 03, a line from the founder (16-home-v2.md, section 4.3): one sentence of vision at
- * display size, signed, with a taller band of light falling onto it, so the page's last words
- * before the footer are lit the way its first are. No quote marks, no box, no portrait.
+ * display size, signed. No quote marks, no box, no portrait, and no band of light (5 Dec 2026).
  */
 export function FounderLine() {
   return (
@@ -17,11 +14,9 @@ export function FounderLine() {
       id="founder"
       className={`${section.section} ${styles.founder}`}
       aria-labelledby="founder-title"
-      style={{ "--stems": WORDMARK_STEMS } as CSSProperties}
     >
       <div className={site.wrap}>
         <div className={section.inner}>
-          <span className={section.band} aria-hidden="true" />
           <p className={section.n} aria-hidden="true">
             03
           </p>

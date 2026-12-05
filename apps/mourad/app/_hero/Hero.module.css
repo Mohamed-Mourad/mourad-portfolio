@@ -124,8 +124,9 @@
   z-index: -1;
   left: 0;
   top: calc(var(--top-pad) + var(--wm-h));
+  /* The light ends above the cards: it fades to nothing before it reaches them (5 Dec 2026). */
+  bottom: 0;
   width: var(--wm-w);
-  height: 62svh;
   opacity: 0.13;
   background: var(--bars);
   -webkit-mask-image: var(--stems), linear-gradient(180deg, transparent, #000 20px, rgb(0 0 0 / 0.5) 35%, transparent);
@@ -244,6 +245,8 @@
 
 /* The statement's right column: the subline, then the motion control as its last line. */
 .aside {
+  /* The headline gives way, not the subline: it is one short sentence. */
+  flex: none;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -261,11 +264,6 @@
   font: 400 0.8125rem/1.6 var(--mono);
   text-wrap: balance;
   animation: rise 600ms var(--ease-out) 300ms backwards;
-}
-
-/* Each sentence of the subline breaks as a whole, never mid-sentence. */
-.sentence {
-  display: inline-block;
 }
 
 /*
@@ -341,8 +339,8 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-  /* Four shared rows (name, line, host, slot), so the cards align whatever their copy. */
-  grid-template-rows: repeat(4, auto);
+  /* Two shared rows (name, line), so the cards align whatever their copy. */
+  grid-template-rows: repeat(2, auto);
   /* Wide, because each card's hover border lives in the gap. */
   --card-gap: var(--space-48);
   column-gap: var(--card-gap);
@@ -355,7 +353,7 @@
   display: grid;
   /* The column never grows past its track, whatever the text size. */
   grid-template-columns: minmax(0, 1fr);
-  grid-row: span 4;
+  grid-row: span 2;
   grid-template-rows: subgrid;
   animation: rise var(--dur-entrance) var(--ease-out) var(--delay, 0ms) backwards;
 }
@@ -368,42 +366,20 @@
   grid-template-rows: subgrid;
   position: relative;
   isolation: isolate;
+  min-height: var(--card-h, 184px);
+  align-content: space-between;
   padding: var(--card-pad);
   background: var(--bg-1);
   /* Room for the grid border when the browser scrolls a focused card into view. */
   scroll-margin-block: var(--space-32);
 }
 
-/* Where the door leads: the last line of text, after the name and what the arm does. */
-.cardMeta {
-  display: flex;
-  /* If the subdomain wraps at large text sizes, the dot and the arrow stay on its first line. */
-  align-items: flex-start;
-  gap: var(--space-8);
-  min-height: 1.25rem;
-  margin-top: var(--space-16);
-}
-
-.host {
-  min-width: 0;
-  /* At large text sizes a subdomain wraps at its dots (ArmCard), then anywhere, never overflowing. */
-  overflow-wrap: anywhere;
-  font: 400 0.8125rem/1.25rem var(--mono);
-}
-
-.cardDot {
-  flex: none;
-  width: 6px;
-  height: 6px;
-  /* Centered on the first line of the subdomain. */
-  margin-top: calc((1.25rem - 6px) / 2);
-  border-radius: 50%;
-  background: var(--accent);
-}
-
 .arrow {
-  flex: none;
-  font: 500 0.875rem/1.25rem var(--sans);
+  position: absolute;
+  top: var(--card-pad);
+  right: var(--card-pad);
+  color: var(--ink-soft);
+  font: 500 1rem/1 var(--sans);
   transition: translate var(--dur-exit) var(--ease-out);
 }
 
@@ -422,48 +398,6 @@
   text-wrap: balance;
 }
 
-/*
-  The works band: the card's foot, bled to its left, right and bottom edges, where the arm's
-  work is drawn (09-the-works.md). 240 px tall at every width; the scene is laid out from the
-  band's centre (fit height, crop width). First paint is the still, the key beat, cropped from
-  the centre the same way. When the works can play, a boot script marks the list
-  data-works="build" and the still steps aside, so the light can fall into the bare band; once a
-  card's canvas has a frame (data-works-live) it covers the band; if it fails, the still returns.
-*/
-.band {
-  position: relative;
-  display: block;
-  height: var(--band-h, 240px);
-  margin: var(--space-8) calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad));
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.still,
-.still img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.still img {
-  object-fit: cover;
-  object-position: center;
-}
-
-[data-works="build"] .band:not([data-works-failed]) .still,
-.band[data-works-live] .still {
-  visibility: hidden;
-}
-
-.band canvas {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: block;
-}
-
-
 /* The top edge of each card catches the falling light, and the press ring. */
 .card::after {
   content: "";
@@ -471,45 +405,6 @@
   z-index: -1;
   inset: 0;
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--paper) 10%, transparent);
-  pointer-events: none;
-}
-
-/*
-  The light that falls from the name, below each card: the same bars, under the same letter
-  stems (--stems is the gradient the shafts on the wall use), shifted to this card's place under
-  the name, as a short tail under the card's foot, like light under a door. Nothing of the hero's
-  light is drawn over a card's content: the card is opaque to it, and what the card shows is lit
-  only by its own light (prompt 05, founder review). It does not brighten on hover or focus: the
-  grid border is the hover frame. It has no box.
-*/
-.card::before {
-  --light: var(--paper);
-  --below: 28px;
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 100% 0 calc(-1 * var(--below));
-  opacity: var(--light-rest, 0.22);
-  background: repeating-linear-gradient(
-    90deg,
-    var(--light) 0 var(--bar-line),
-    transparent var(--bar-line) var(--bar-period)
-  );
-  /* The stems mask is as wide as the whole card row and shifted to this card's place in it. */
-  -webkit-mask-image:
-    var(--stems),
-    linear-gradient(180deg, #000, transparent);
-  mask-image:
-    var(--stems),
-    linear-gradient(180deg, #000, transparent);
-  -webkit-mask-size: calc(var(--n) * 100% + (var(--n) - 1) * var(--card-gap)) 100%, 100% 100%;
-  mask-size: calc(var(--n) * 100% + (var(--n) - 1) * var(--card-gap)) 100%, 100% 100%;
-  -webkit-mask-position: calc(var(--i, 0) * 100% / (var(--n) - 1)) 0, 0 0;
-  mask-position: calc(var(--i, 0) * 100% / (var(--n) - 1)) 0, 0 0;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
   pointer-events: none;
 }
 
@@ -593,11 +488,6 @@
   .card {
     border: 1px solid CanvasText;
   }
-
-  /* The works are pictures of light: in high contrast the band hides and the text remains. */
-  .band {
-    display: none;
-  }
 }
 
 /* Hover is read from the list item, which holds the link and its grid canvas. */
@@ -608,6 +498,7 @@
   }
 
   .item:hover .arrow {
+    color: var(--ink);
     translate: 2px -2px;
     transition-duration: var(--dur-fast);
   }
@@ -645,7 +536,7 @@
 @media (max-width: 1279.98px) {
   .hero {
     --gutter: 40px;
-    /* The fold falls just under the subdomain row, even where the line above runs to three lines. */
+    /* The fold falls just under the cards' line, even where it runs to three lines. */
     --peek: 196px;
   }
 
@@ -659,8 +550,7 @@
 }
 
 /*
-  Below the desktop layout the doors stack: each is a full-width row, its works band
-  under its text, where two columns would leave the works band too narrow.
+  Below the desktop layout the doors stack: each is a full-width row.
 */
 @media (max-width: 1023.98px) {
   .hero {
@@ -720,19 +610,14 @@
     font-size: 2.5rem;
   }
 
-  /*
-    Stacked, each card spans the whole name, so the light under it is all of the name's columns:
-    quieter.
-  */
+  /* Stacked, each card is as tall as its own copy. */
   .card {
-    --light-rest: 0.14;
+    --card-h: 0px;
+    align-content: start;
   }
 
-  .card::before {
-    -webkit-mask-size: 100% 100%, 100% 100%;
-    mask-size: 100% 100%, 100% 100%;
-    -webkit-mask-position: 0 0, 0 0;
-    mask-position: 0 0, 0 0;
+  .about {
+    margin-top: var(--space-8);
   }
 }
 
@@ -780,10 +665,6 @@
 
   .name {
     font-size: 2.25rem;
-  }
-
-  .cardMeta {
-    margin-top: var(--space-12);
   }
 
   .about {

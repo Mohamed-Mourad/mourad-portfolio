@@ -8,7 +8,6 @@ import styles from "./Hero.module.css";
 const SceneMount = dynamic(() => import("./SceneMount").then((m) => m.SceneMount), { ssr: false });
 const HeroMotion = dynamic(() => import("./HeroMotion").then((m) => m.HeroMotion), { ssr: false });
 const GridBorders = dynamic(() => import("./GridBorders").then((m) => m.GridBorders), { ssr: false });
-const WorksMount = dynamic(() => import("./WorksMount").then((m) => m.WorksMount), { ssr: false });
 
 /** The scripted entrance ends at 1180 ms. Nothing here starts before it has. */
 const EARLIEST_LIVE_MS = 1200;
@@ -46,8 +45,6 @@ export function HeroIslands() {
   const [motion, setMotion] = useState(false);
   // The card borders load for everyone, including reduced motion, where they hold still.
   const [borders, setBorders] = useState(false);
-  // The works load on every device, touch included, unless reduced motion is on (09-the-works.md, section 8).
-  const [works, setWorks] = useState(false);
   const [running, setRunning] = useState(true);
   const origin = useRef({ left: 0, top: 0, clientX: 0, clientY: 0 });
 
@@ -137,7 +134,6 @@ export function HeroIslands() {
         setMotion(true);
         setScene(picked);
         setBorders(true);
-        setWorks(true);
       };
       timer = window.setTimeout(
         () => {
@@ -191,7 +187,6 @@ export function HeroIslands() {
       ) : null}
       {motion ? <HeroMotion signals={signals} /> : null}
       {borders ? <GridBorders /> : null}
-      {works ? <WorksMount /> : null}
     </>
   );
 }
