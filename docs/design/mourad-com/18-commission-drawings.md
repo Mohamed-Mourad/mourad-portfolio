@@ -34,7 +34,7 @@ That sentence is the test for every decision below. If a choice would show two d
 | 01 Brief | Tell us the problem, who it is for and when it matters. | An open notebook with a pen lying across it, three wavy lines of "handwriting" (scribble, no letters). | A single index card pinned to a board. |
 | 02 Proposal | Scope, price and plan, agreed in writing before work starts. | Two sheets, slightly fanned, a signature flourish on a line on the top one, a fountain pen beside it. | A folded letter half out of its envelope. |
 | 03 Build | In milestones, each one ending in working software you can use. | Three blocks stacked like steps, a fourth being lowered onto them by a small hook on a cable. | The cutaway's 3D printer, mid-print. |
-| 04 Launch | We hand over the code and the docs, then support it if you want us to. | A key on a ring resting on a folded manual. | A door left ajar. |
+| 04 Launch | We hand over the code and the docs, then support it if you want us to. | A key on a ring resting on a folded manual: a turnkey handover, the code (the key) and the docs (the manual) are yours. **Chosen by the founder, 5 Dec 2026.** | A small rocket clearing its stand. |
 
 The four share one scale (a notebook and a key should look like they sit on the same desk) and one ground line: every drawing stands on the bottom edge of its art box, as if on a shelf.
 
@@ -265,3 +265,77 @@ One drawing's partly drawn state carries through all of this, because every stra
 1. **The four subjects** (section 1.2): the recommended drawings, the alternatives, or your own.
 2. **Phones and tablets.** Recommended: no drawings there (section 2.2). The alternative is that each step draws its art once as it scrolls into the middle of the screen, with no morph.
 3. **The empty band at rest.** Recommended: keep it empty, as you asked. If it reads as a hole on the first recording, the fallback is a faint 4-point dot at each art box's shelf line, marking where something will be drawn.
+
+
+## 10. The image prompts (one per drawing; generate Proposal first)
+
+Each prompt is self-contained: paste one whole block. Same art direction for all four, so they share one hand and one scale. No reference image is needed (single objects); if the line weight or projection drifts from the cutaway, attach `docs/images/The cutaway, monoline, no people.jpg` and add "Match the line weight and isometric projection of the attached reference."
+
+### P1 · Brief
+
+```
+A monoline ink illustration: a fine black line on pure white, every line the same weight (about 3 px at 2000 px wide), no shading, no hatching, no fills, no grey tones, no colour, 16:9. Drawn as if with one technical pen in long, confident, unbroken strokes, and as few of them as possible: a sparse drawing of about twenty strokes. No sketchy doubled lines, no stray marks, every line clean so it can be traced to vector. True isometric projection (30 degrees, no perspective) like an architectural drawing, but loose and hand-drawn, not ruler-perfect: lines that nearly meet, a pen that lifts. One small group of objects in the centre, resting on an implied ground (no ground line drawn), taking up the middle half of the width. Generous white margin on every side.
+
+Subject: An open notebook lying flat, its two pages slightly curved at the spine. On the right page, three short wavy lines of handwriting drawn as loose scribbles (not letters). A plain pen lying diagonally across the left page, cap on.
+
+AVOID: people, hands, faces; text, letters, numbers, logos; shading, shadows, gradients, cross-hatching, fills, grey wash; colour; perspective distortion; a background, a table surface, a frame or border; any other objects.
+```
+
+### P2 · Proposal
+
+```
+A monoline ink illustration: a fine black line on pure white, every line the same weight (about 3 px at 2000 px wide), no shading, no hatching, no fills, no grey tones, no colour, 16:9. Drawn as if with one technical pen in long, confident, unbroken strokes, and as few of them as possible: a sparse drawing of about twenty strokes. No sketchy doubled lines, no stray marks, every line clean so it can be traced to vector. True isometric projection (30 degrees, no perspective) like an architectural drawing, but loose and hand-drawn, not ruler-perfect: lines that nearly meet, a pen that lifts. One small group of objects in the centre, resting on an implied ground (no ground line drawn), taking up the middle half of the width. Generous white margin on every side.
+
+Subject: Two sheets of paper lying flat, slightly fanned so a corner of the lower sheet shows. On the top sheet: three short wavy lines standing for text (scribbles, not letters), and near the bottom a horizontal line with one looping signature flourish across it. A capped fountain pen lying beside the sheets, parallel to their long edge.
+
+AVOID: people, hands, faces; text, letters, numbers, logos; shading, shadows, gradients, cross-hatching, fills, grey wash; colour; perspective distortion; a background, a table surface, a frame or border; any other objects.
+```
+
+### P3 · Build
+
+```
+A monoline ink illustration: a fine black line on pure white, every line the same weight (about 3 px at 2000 px wide), no shading, no hatching, no fills, no grey tones, no colour, 16:9. Drawn as if with one technical pen in long, confident, unbroken strokes, and as few of them as possible: a sparse drawing of about twenty strokes. No sketchy doubled lines, no stray marks, every line clean so it can be traced to vector. True isometric projection (30 degrees, no perspective) like an architectural drawing, but loose and hand-drawn, not ruler-perfect: lines that nearly meet, a pen that lifts. One small group of objects in the centre, resting on an implied ground (no ground line drawn), taking up the middle half of the width. Generous white margin on every side.
+
+Subject: Three plain rectangular blocks stacked like three steps of a staircase, each a little higher than the last. A fourth block hangs just above the top step, held by a small hook on a thin vertical cable that runs up out of view, about to be set down.
+
+AVOID: people, hands, faces; text, letters, numbers, logos; shading, shadows, gradients, cross-hatching, fills, grey wash; colour; perspective distortion; a background, a table surface, a frame or border; any other objects.
+```
+
+### P4 · Launch
+
+```
+A monoline ink illustration: a fine black line on pure white, every line the same weight (about 3 px at 2000 px wide), no shading, no hatching, no fills, no grey tones, no colour, 16:9. Drawn as if with one technical pen in long, confident, unbroken strokes, and as few of them as possible: a sparse drawing of about twenty strokes. No sketchy doubled lines, no stray marks, every line clean so it can be traced to vector. True isometric projection (30 degrees, no perspective) like an architectural drawing, but loose and hand-drawn, not ruler-perfect: lines that nearly meet, a pen that lifts. One small group of objects in the centre, resting on an implied ground (no ground line drawn), taking up the middle half of the width. Generous white margin on every side.
+
+Subject: A folded manual (a thin booklet, closed) lying flat. Resting on it, a single key on a round key ring, the ring lying flat and the key pointing diagonally across the booklet's cover.
+
+AVOID: people, hands, faces; text, letters, numbers, logos; shading, shadows, gradients, cross-hatching, fills, grey wash; colour; perspective distortion; a background, a table surface, a frame or border; any other objects.
+```
+
+---
+
+## 11. As built (5 Dec 2026)
+
+**The art.** Generated in AI Studio from section 10's prompts (`docs/images/commission/01-brief.jpg` … `04-launch.jpg`), then traced to pen strokes by `scripts/commission-art/`:
+
+1. `trace.py`: skeletonise at 2×, walk the skeleton into polylines, prune spurs, join through junctions.
+2. `build_art.py` with `order.json`: pen order (by hand for Proposal, outline-first rules for the others), fitted to the 1000 × 560 box.
+3. `build_data.py`: the engine's file, `apps/mourad/public/how/commission-art.json` (37 KB raw, 15 KB gzipped).
+
+Stroke counts: Brief 24, Proposal 27, Build 42, Launch 28.
+
+**The move between steps changed (founder, 5 Dec 2026).** The skein of section 3 broke the line into pieces. Now nothing breaks:
+- Three pens carry the line, each with a loose trailing line.
+- On a move, each pen runs back along the strokes it owns, so the ink peels off the page as one unbroken line that floats and wiggles in a slow, curling flow.
+- The pens then fly to the new step on arcing, spiralling paths.
+- At the new step they draw the new drawing in the same pen order and at the same pace as a drawing from outside. Their lines feed the strokes and are used up as the last stroke ends.
+
+A move now takes about 1.9 s (peel about 0.4 s, flight 0.26–0.68 s by distance, then the 1.2 s drawing). Leaving still retracts the ink, and any line still in the air is reeled in.
+
+**Timings that differ from section 3.3.**
+- A fresh drawing takes 1.2 s, not 0.9 s: 24 to 42 strokes don't fit in 0.9 s.
+- The motion is computed per frame by the engine (`app/_how/commission/engine.ts`), not driven by GSAP: the line is a small simulation, so it needs no timeline.
+
+**In the page.**
+- `HowWeWork.tsx` wraps the steps in `.stepsWrap` and gives each step an `.art` box, the first grid row. The box is 160 px tall, and reserved only at 1024 px and up with a fine pointer that can hover.
+- `CommissionArt.tsx` owns the canvas, which reaches 72 px above the band and 24 px below it. It also owns the pointer (60 ms dwell, 120 ms grace), the rail following the pointer (`data-pointing`, `data-on`), Stop motion and reduced motion (finished drawings fade), and off-screen pausing.
+- The engine and the drawings load when the steps come within a screen.
