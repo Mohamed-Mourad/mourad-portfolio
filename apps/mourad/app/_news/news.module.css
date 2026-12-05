@@ -1,103 +1,11 @@
 /*
-  Section 01, News (16-home-v2.md, section 4.1): the arm filter, the dated ruler, and the index:
+  Section 01, News (16-home-v2.md, section 4.1): the dated ruler and the index:
   the list at the left and, at the right, one preview, a bento of the attended item's screenshots
   and features. The island (NewsControls.tsx) moves data-on to the attended row, its bento and its
   ruler stem; everything else is CSS. Light changes; nothing moves but the small arrow.
 */
 
-/* ---------- The filter ---------- */
-
-.filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-4);
-  margin-right: calc(-1 * var(--space-12));
-}
-
-.filterButton {
-  appearance: none;
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-8);
-  min-height: 44px;
-  padding-inline: var(--space-12);
-  border: 0;
-  background: none;
-  color: var(--ink-soft);
-  font: 400 0.8125rem/1 var(--mono);
-  cursor: pointer;
-  transition: color var(--dur-exit) ease;
-}
-
-/* The chosen arm: brighter, with a line of Lamp Paper under it. */
-.filterButton::after {
-  content: "";
-  position: absolute;
-  left: var(--space-12);
-  right: var(--space-12);
-  bottom: 8px;
-  height: 1px;
-  background: var(--paper);
-  opacity: 0;
-  transition: opacity var(--dur-exit) ease;
-}
-
-.filterButton[aria-pressed="true"] {
-  color: var(--ink);
-}
-
-.filterButton[aria-pressed="true"]::after {
-  opacity: 1;
-}
-
-.filterButton:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: -2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .filterButton:hover {
-    color: var(--ink);
-    transition-duration: var(--dur-fast);
-  }
-}
-
-.count {
-  align-self: flex-start;
-  margin-top: 0.85em;
-  margin-left: -0.25em;
-  color: var(--ink-quiet);
-  font-size: 0.6875rem;
-  line-height: 1;
-}
-
-.dot {
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.sep {
-  color: var(--ink-quiet);
-}
-
 /* ---------- The board ---------- */
-
-.index {
-  transition: opacity 140ms var(--ease-out);
-}
-
-.board[data-fading] .index {
-  opacity: 0;
-}
-
-/* Filtered out. Important, so no layout at any width can show it again. */
-.board [data-out] {
-  display: none !important;
-}
 
 /* ---------- The ruler: now at the left, back in time to the right ---------- */
 
@@ -181,11 +89,6 @@
   opacity: 1;
 }
 
-/* With a filter on, the other arms' stems stay on the ruler, dimmed: time is still to scale. */
-.board[data-filter="labs"] .tick:not([data-arm="labs"]),
-.board[data-filter="studio"] .tick:not([data-arm="studio"]) {
-  opacity: 0.25;
-}
 
 /* ---------- The index: the list ---------- */
 
@@ -603,20 +506,6 @@
   .rowArm {
     color: var(--ink-soft);
   }
-
-  .filter {
-    margin-right: 0;
-    margin-left: calc(-1 * var(--space-8));
-  }
-
-  .filterButton {
-    padding-inline: var(--space-8);
-  }
-
-  .filterButton::after {
-    left: var(--space-8);
-    right: var(--space-8);
-  }
 }
 
 /* ---------- Motion off: the preview changes at once ---------- */
@@ -624,8 +513,7 @@
 :root:not([data-page-motion="playing"]) .board .bento,
 :root:not([data-page-motion="playing"]) .board .tile,
 :root:not([data-page-motion="playing"]) .board .real,
-:root:not([data-page-motion="playing"]) .board [data-plate-light],
-:root:not([data-page-motion="playing"]) .board .index {
+:root:not([data-page-motion="playing"]) .board [data-plate-light] {
   transition: none;
 }
 

@@ -1,12 +1,14 @@
 import type { CSSProperties } from "react";
-import cta from "../_site/cta.module.css";
 import { Section } from "../_site/Section";
 import styles from "./how.module.css";
 
-/** The key under the drawing, each arm under its own room: Labs left, Studio right. PLACEHOLDER copy. */
+/**
+ * The key under the drawing names each room (Labs left, Studio right) and what it passes to the
+ * other. It does not describe the arms again: the cards above do that (5 Dec 2026). PLACEHOLDER copy.
+ */
 const KEY = [
-  { id: "labs", name: "Labs", role: "Explores in the open: software, design and hardware, robotics included.", passes: "Tools and prototypes → Studio" },
-  { id: "studio", name: "Studio", role: "Builds products and systems for clients.", passes: "Revenue → Labs" },
+  { id: "labs", name: "Labs", passes: "Tools and prototypes → Studio" },
+  { id: "studio", name: "Studio", passes: "Revenue → Labs" },
 ] as const;
 
 /**
@@ -56,7 +58,6 @@ export function HowWeWork() {
               <span className={styles.dot} aria-hidden="true" />
               <span translate="no">{k.name}</span>
             </span>
-            <span className={styles.keyRole}>{k.role}</span>
             <span className={styles.keyPasses}>{k.passes}</span>
           </li>
         ))}
@@ -65,9 +66,6 @@ export function HowWeWork() {
       <div className={styles.commission}>
         <div className={styles.commissionHead}>
           <h3 className={styles.commissionTitle}>How a Studio commission works</h3>
-          <a className={cta.secondary} href="https://studio.mourad.com">
-            Start a project <span aria-hidden="true">↗</span>
-          </a>
         </div>
         <ol className={styles.steps} role="list" data-placeholder="Studio commission steps" data-reveal-item>
           {STEPS.map((s) => (

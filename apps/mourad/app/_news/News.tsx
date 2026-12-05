@@ -18,15 +18,12 @@ const NOW = Date.now();
 /**
  * Section 01, News (16-home-v2.md, section 4.1): the latest work from both arms, as an index.
  * The list is at the left; at the right, one preview: a bento of the attended item's screenshots and
- * features. Server-rendered and complete without JavaScript (all arms, the newest item previewed).
- * A small island (NewsControls) wires the arm filter and moves the preview to the row being
- * pointed at or focused.
+ * features. Server-rendered and complete without JavaScript (the newest item previewed). A small
+ * island (NewsControls) moves the preview to the row being pointed at or focused.
  */
 export function News() {
   const items = news();
   if (!items) return null;
-  const counts = { all: items.length, labs: 0, studio: 0 };
-  for (const it of items) counts[it.arm] += 1;
 
   return (
     <Section
@@ -37,11 +34,9 @@ export function News() {
           What&rsquo;s <em>new</em>
         </>
       }
-      line="The latest from Labs and Studio."
-      linePlaceholder="News line"
-      aside={<NewsControls counts={counts} board="news-board" />}
     >
-      <div id="news-board" className={styles.board} data-filter="all" data-reveal-item>
+      <NewsControls board="news-board" />
+      <div id="news-board" className={styles.board} data-reveal-item>
         <Ruler items={items} />
         <div className={styles.index}>
           <ol className={styles.rows} role="list">
@@ -123,7 +118,7 @@ function Row({ item, i }: { item: NewsItem; i: number }) {
 
 /**
  * The preview: a bento of the item's tiles (3 to 5; the first an image, the largest cell), then the
- * item's kind, arm and date, and its summary. Only the previewed item's bento shows; its tiles light
+ * item's kind and date (its arm is on its row), and its summary. Only the previewed item's bento shows; its tiles light
  * up one after another, opacity only.
  */
 function Bento({ item, i }: { item: NewsItem; i: number }) {
@@ -148,8 +143,6 @@ function Bento({ item, i }: { item: NewsItem; i: number }) {
       </div>
       <figcaption className={styles.caption}>
         <span className={styles.captionMeta}>
-          <span translate="no">{ARM_NAME[item.arm]}</span>
-          <span className={styles.sep}>·</span>
           <span>{item.kind}</span>
           <span className={styles.sep}>·</span>
           <time dateTime={item.date}>{day.format(utc(item.date))}</time>

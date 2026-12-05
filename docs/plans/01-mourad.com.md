@@ -22,19 +22,16 @@ Later: `/writing` for essays, `/press` for a press kit, and Arabic.
 
 ## Homepage, section by section
 
-1. **Hero: the backlit monogram.** The Mourad mark as a 3D object, lit from behind like Vercel's triangle, over vertical light striations like FluxEdit's background.
-   - Headline in the editorial serif with one italic word, a one-line mono subline and no CTA button. The three cards below are the CTA.
-   - The navigation is written as a sentence ("Labs, Studio, About"), with a small Contact pill at the right.
-   - A small "● Cairo 00:15" live local clock at top right gives a basement-style live detail that is always true.
-2. **The two arm cards.** Two cards peek up from the bottom edge of the hero, following FluxEdit's layout.
-   - Each card is a type-led door: the arm's name, one line on what it does, and its subdomain, with the whole card as one link.
-   - Each card shows its arm's work, built by the lines of light that fall from the MOURAD letters, in the same engraved striation language ("the works"): a circuit board whose traces route themselves and whose parts seat into place for **Labs**; interface panels snapping into a layout and an abstract workflow running node to node for **Studio**; an interior-finishing robot working a wall from rough to finished for **Robotics**, labelled **Concept**. Each builds once, the first time its card is in view, within 5 s, then holds still; it answers the pointer on hover.
-   - On hover, a contribution-grid border ripples around the card in its accent, and the work answers the cursor (a part lights and is labelled; the interface responds; the robot turns to the spot and plans its arm there). Nothing lifts or fills. The card stays one link, and nothing in it is focusable.
-   - Specs: `docs/design/mourad-com/04-hero-revision.md` (cards, grid) and `docs/design/mourad-com/09-the-works.md` (the works, pending the founder's 10-second cold test). The creatures that were here before (an octopus, a butterfly and a robot spider) were archived on 26 Nov 2026: `archive/creatures/README.md`.
-3. **News (01).** The latest work from both arms, as an index (the founder's choice, 4 Dec 2026): a dated ruler reading from "Now", then a list of projects at the left. Pointing at or focusing a project fills the right side with a bento of its screenshots and a feature written out. Images are engraved in the bars of light and develop into the real image as their bento comes up. There is an arm filter (All, Labs, Studio, Robotics).
-4. **How we work (02).** A wordless isometric figure drawn with Hairline, on a plate beside a key that names the arms and what passes between them (tools and ideas from Labs, revenue from Studio). The two are linked both ways. Three concepts are built for the founder to choose from: the relay, the platforms and the workshop. Then how a Studio commission works, as four steps on one rail (`diagram-design`): brief, proposal, build, launch.
-5. **A line from the founder (03).** One sentence of vision at display size, signed "Mohamed Mourad, Founder, Cairo" with the live clock. A taller band of light falls onto it, so the page's last words before the footer are lit like its first. The team section was considered and dropped (4 Dec 2026).
-6. **Footer.** Contact email, careers link and city, with a giant MOURAD wordmark running edge to edge (Bedrock style).
+**Rule (founder, 5 Dec 2026): say each thing once.** Each arm is described once on the home page, on its card, and linked twice: the card and the footer. No section re-describes the arms. The name's light falls once, from the letters to the top of the cards, and fades out there; nothing below the cards relights it.
+
+1. **Hero.** The MOURAD wordmark in bars of light, the light falling from its letters and fading out above the cards.
+   - Headline in the editorial serif with one italic word ("Software for clients. Experiments in the *open*."), and the mono subline "One senior team in Cairo." No CTA button: the cards are the way in.
+   - The navigation is "About", with the live "● Cairo 00:15" clock and a small Contact pill at the right. The arms are not in the nav on the home page.
+2. **The two arm cards.** Two type-only cards at the bottom of the first screen: the arm's name, one line on what it does, and a small ↗. The whole card is one link. On hover a contribution-grid border ripples around the card in its accent. No drawings or animation inside the cards (the works were removed on 5 Dec 2026); a real screenshot can go there once there is real work to show.
+3. **News (01).** The latest work from both arms, as an index: a dated ruler reading from "Now", then a list of projects at the left, each row naming its arm. Pointing at or focusing a project fills the right side with a bento of its screenshots and a feature written out. No arm filter.
+4. **How we work (02).** The cutaway drawing of the two rooms (`17-how-we-work-image.md`), with a one-line key under each room: its name and what it passes to the other (tools and prototypes to Studio, revenue to Labs). Then how a Studio commission works, as four steps on one rail: brief, proposal, build, launch.
+5. **A line from the founder (03).** One sentence of vision at display size, signed "Mohamed Mourad, Founder, Cairo" with the live clock.
+6. **Footer.** Contact email, the Labs and Studio links, careers (once there are roles), privacy and city, with a giant MOURAD wordmark running edge to edge.
 
 **Changed on 4 Dec 2026 (founder's structure):** the statement, "How the arms connect" and "Latest from all three" are removed from the home page. The long founder note moves to `/about`; the home page keeps one line.
 
@@ -75,7 +72,7 @@ Every page with its sections in order. Fonts and icons follow the overview (Inst
 - [ ] Domain secured and DNS on Vercel
 - [ ] Monogram final, with the 3D model exported (GLB, compressed)
 - [ ] Hero headline chosen
-- [ ] Three arm cards with their works built (`09-the-works.md`), after the cold test passes
+- [ ] Two arm cards, type only, with their final lines
 - [ ] Statement paragraph written
 - [ ] News has real, cleared content (preview placeholders never ship)
 - [ ] The founder's line written
