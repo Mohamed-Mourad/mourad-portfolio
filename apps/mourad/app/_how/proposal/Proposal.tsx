@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { buttonClass, buttonParts } from "@mourad/ui/Button";
+import { ButtonLens, buttonClass, buttonParts } from "@mourad/ui/Button";
 import { BriefForm } from "./BriefForm";
 import { GridRing, type Rect } from "./grid-ring";
 import styles from "./proposal.module.css";
@@ -113,6 +113,9 @@ export function Proposal({
     let hover: { from: number; to: number; start: number; dur: number } | null = null;
     let litAtClick = 0;
     let pointer = false;
+    // The cursor, in block px, while it is over the button: its glow on the squares.
+    let cursor: { x: number; y: number } | null = null;
+    let aimed = false;
     let keyed = false;
     let sizedForButton = false;
 
@@ -157,7 +160,7 @@ export function Proposal({
         ring.size(r, r);
         sizedForButton = true;
       }
-      ring.drawButton(rel(p), lit, !still());
+      ring.drawButton(rel(p), lit, !still(), pointer ? cursor : null);
     };
 
     /** Applies v: the shell, the panel's clip, the stage, the button, the steps, the squares. */
@@ -218,6 +221,7 @@ export function Proposal({
         sizedForButton = false;
         p.focus({ preventScroll: true });
         pointer = p.matches(":hover");
+        p.style.setProperty("--lens", pointer ? "1" : "0");
         keyed = p.matches(":focus-visible");
         hoverTo(wantLit());
       }
@@ -240,7 +244,12 @@ export function Proposal({
         else finish();
         return;
       }
+      if (aimed && !hover) {
+        aimed = false;
+        drawButton();
+      }
       if (hover) {
+        aimed = false;
         if (hover.start < 0) hover.start = now;
         const t = hover.dur > 0 ? clamp01((now - hover.start) / hover.dur) : 1;
         lit = lerp(hover.from, hover.to, t);
@@ -299,15 +308,35 @@ export function Proposal({
     };
 
     // Hover with a mouse, or keyboard focus, lights the squares; touch goes straight to the open.
+    /** Follows the cursor: the glow on the squares, the lens on the button. */
+    const aim = (e: PointerEvent) => {
+      const o = b.getBoundingClientRect();
+      const r = p.getBoundingClientRect();
+      cursor = { x: e.clientX - o.left, y: e.clientY - o.top };
+      const border = (r.width - p.clientWidth) / 2;
+      p.style.setProperty("--mx", `${e.clientX - r.left - border}px`);
+      p.style.setProperty("--my", `${e.clientY - r.top - border}px`);
+    };
     const onEnter = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       pointer = true;
+      aim(e);
+      p.style.setProperty("--lens", "1");
       hoverTo(1);
+    };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || !pointer || b.dataset.proposal !== "closed" || seg) return;
+      aim(e);
+      aimed = true;
+      if (!frame) frame = requestAnimationFrame(tick);
     };
     const onLeave = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       pointer = false;
+      p.style.setProperty("--lens", "0");
+      aimed = true;
       hoverTo(wantLit());
+      if (!frame && b.dataset.proposal === "closed" && !seg) frame = requestAnimationFrame(tick);
     };
     const onFocus = () => {
       keyed = p.matches(":focus-visible");
@@ -318,6 +347,7 @@ export function Proposal({
       hoverTo(wantLit());
     };
     p.addEventListener("pointerenter", onEnter);
+    p.addEventListener("pointermove", onMove, { passive: true });
     p.addEventListener("pointerleave", onLeave);
     p.addEventListener("focus", onFocus);
     p.addEventListener("blur", onBlur);
@@ -352,6 +382,7 @@ export function Proposal({
       resize.disconnect();
       pn.removeEventListener("keydown", onKey);
       p.removeEventListener("pointerenter", onEnter);
+      p.removeEventListener("pointermove", onMove);
       p.removeEventListener("pointerleave", onLeave);
       p.removeEventListener("focus", onFocus);
       p.removeEventListener("blur", onBlur);
@@ -373,6 +404,7 @@ export function Proposal({
             <span className={buttonParts.sign} aria-hidden="true">
               +
             </span>
+            <ButtonLens sign="+">Start a project</ButtonLens>
           </button>
         ) : (
           // Before hydration, and without JavaScript: the same fields on /contact.

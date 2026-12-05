@@ -65,3 +65,19 @@ export function levelOf(value: number) {
   while (level < THRESHOLDS.length && value > (THRESHOLDS[level] ?? 1)) level++;
   return level;
 }
+
+/** The cursor's glow on a button's squares: within this many px of it, cells brighten toward the peak. */
+export const GLOW_R = 40;
+const GLOW_PEAK = 0.92;
+/** How strongly the cursor's glow is on a cell at (dx, dy) px from its center, 0 to 1. */
+export function glowAt(dx: number, dy: number) {
+  const d = Math.hypot(dx, dy);
+  return d >= GLOW_R ? 0 : (1 - d / GLOW_R) ** 2;
+}
+/** A cell's alpha under the glow. */
+export const glow = (alpha: number, g: number) => alpha + (GLOW_PEAK - alpha) * g;
+/**
+ * How much a cell swells under the glow, in px each side: in the core the squares grow until they
+ * touch, so letters there (turned black by the lens) sit on solid light, still edged in squares.
+ */
+export const swell = (g: number) => Math.min(1, g * 2.2) * (GAP / 2);

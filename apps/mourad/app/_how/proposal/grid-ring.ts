@@ -1,4 +1,4 @@
-import { ALPHA, CELL, INSET, PITCH, ROWS, hash2, levelOf, noise } from "@mourad/ui/grid-cells";
+import { ALPHA, CELL, INSET, PITCH, ROWS, glow, glowAt, hash2, levelOf, noise, swell } from "@mourad/ui/grid-cells";
 
 /*
   The squares of "Start a project" (19-proposal-form.md, section 5): the hero card's contribution
@@ -101,30 +101,36 @@ export class GridRing {
     return ctx;
   }
 
-  private put(ctx: CanvasRenderingContext2D, i: number, j: number, a: number) {
+  /** One cell; `e` swells it by that many px each side (under the cursor's glow, until cells touch). */
+  private put(ctx: CanvasRenderingContext2D, i: number, j: number, a: number, e = 0) {
     const ci = i - this.i0;
     const cj = j - this.j0;
     if (a < 0.004 || ci < 0 || cj < 0 || ci >= this.cols || cj >= this.rows) return;
-    const size = Math.round(CELL * this.dpr);
+    const d = this.dpr;
     ctx.globalAlpha = Math.min(1, a);
-    ctx.fillRect(Math.round(ci * PITCH * this.dpr), Math.round(cj * PITCH * this.dpr), size, size);
+    const x0 = Math.round((ci * PITCH - e) * d);
+    const y0 = Math.round((cj * PITCH - e) * d);
+    ctx.fillRect(x0, y0, Math.round((ci * PITCH + CELL + e) * d) - x0, Math.round((cj * PITCH + CELL + e) * d) - y0);
   }
 
   /**
    * The button's squares: the ring round it and the cells inside, `amount` of the way in (0 to 1).
    * With `dissolve` each cell appears whole at its own moment; without it (reduced motion) all fade together.
+   * With `cursor` (block px) the cells near it glow, brightest right under it.
    */
-  drawButton(r: Rect, amount: number, dissolve: boolean) {
+  drawButton(r: Rect, amount: number, dissolve: boolean, cursor: { x: number; y: number } | null = null) {
     const ctx = this.begin();
     if (!ctx || amount <= 0) return;
     const { iA, iB, jA, jB } = bounds(r);
     for (let j = jA - 1; j <= jB + 1; j++) {
       for (let i = iA - 1; i <= iB + 1; i++) {
         const inside = i > iA && i < iB && j > jA && j < jB;
-        const a = STUDIO[Math.min(levelAt(i, j), inside ? FILL_CAP : RING_CAP)] ?? 0;
+        let a = STUDIO[Math.min(levelAt(i, j), inside ? FILL_CAP : RING_CAP)] ?? 0;
+        const g = cursor ? glowAt(i * PITCH + CELL / 2 - cursor.x, j * PITCH + CELL / 2 - cursor.y) : 0;
+        if (g > 0) a = glow(a, g);
         if (dissolve) {
-          if (rank(i, j) < amount) this.put(ctx, i, j, a);
-        } else this.put(ctx, i, j, a * amount);
+          if (rank(i, j) < amount) this.put(ctx, i, j, a, swell(g));
+        } else this.put(ctx, i, j, a * amount, swell(g));
       }
     }
     ctx.globalAlpha = 1;

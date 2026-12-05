@@ -75,6 +75,33 @@
   position: absolute;
 }
 
+/*
+  The lens (ButtonLens): the label in black, over the real one, masked to a circle round the cursor
+  (--mx, --my, set by ButtonSquares as it moves). Solid to 14 px, gone by 26 px: the glow's core,
+  where the squares swell until they touch, so the black letters sit on solid light.
+*/
+.lens {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+  color: var(--black);
+  opacity: var(--lens, 0);
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-out);
+  mask-image: radial-gradient(circle at var(--mx, -100px) var(--my, -100px), #000 14px, transparent 26px);
+}
+
+.lens .rule {
+  border-left-color: color-mix(in srgb, var(--black) 60%, transparent);
+}
+
+@media (forced-colors: active) {
+  .lens {
+    display: none;
+  }
+}
+
 /* Compact: the nav's Contact. 36 px tall at the default text size, with a 44 px hit area. */
 .compact {
   min-height: 2.25rem;

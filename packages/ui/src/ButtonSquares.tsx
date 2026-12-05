@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import styles from "./Button.module.css";
-import { ALPHA, CELL, INSET, PITCH, hash2, levelOf, noise } from "./grid-cells";
+import { ALPHA, CELL, INSET, PITCH, glow, glowAt, hash2, levelOf, noise, swell } from "./grid-cells";
 
 /*
   The squares on every button (Button.tsx). Mounted once per app: it listens on the document, so
@@ -11,7 +11,9 @@ import { ALPHA, CELL, INSET, PITCH, hash2, levelOf, noise } from "./grid-cells";
   On hover with a mouse, or keyboard focus, the hero grid's squares dissolve in over the button and
   in a ring two cells deep round it, each cell appearing whole at its own moment; they dissolve out
   on leaving. The ring's cells go up to level 3, those under the label up to level 2. The color is
-  the button's --squares (ink, or an arm). One rAF loop runs only while some button is changing.
+  the button's --squares (ink, or an arm). Under a mouse, the cells near the cursor glow, brightest
+  right under it, and the button's lens (Button.tsx) turns the letters there black. One rAF loop
+  runs only while some button is changing.
   Reduced motion, or the page's Stop motion: the squares show and hide at once.
 */
 
@@ -38,6 +40,9 @@ type Squares = {
   start: number;
   pointer: boolean;
   keyed: boolean;
+  /** The cursor on the canvas, while it is over the button. */
+  gx: number;
+  gy: number;
 };
 
 export function ButtonSquares() {
@@ -47,6 +52,8 @@ export function ButtonSquares() {
     const still = () => reduce.matches || root.getAttribute("data-page-motion") !== "playing";
     const all = new WeakMap<HTMLElement, Squares>();
     const moving = new Set<Squares>();
+    // Lit buttons whose cursor moved: drawn once on the next frame.
+    const dirty = new Set<Squares>();
     let frame = 0;
 
     const find = (target: EventTarget | null) => {
@@ -63,7 +70,7 @@ export function ButtonSquares() {
         const ctx = canvas.getContext("2d");
         if (!slot || !ctx) return null;
         slot.append(canvas);
-        sq = { el, canvas, ctx, w: 0, h: 0, dpr: 1, color: "", alphas: [], lit: 0, from: 0, to: 0, start: -1, pointer: false, keyed: false };
+        sq = { el, canvas, ctx, w: 0, h: 0, dpr: 1, color: "", alphas: [], lit: 0, from: 0, to: 0, start: -1, pointer: false, keyed: false, gx: 0, gy: 0 };
         all.set(el, sq);
       }
       // Sized, and its color read, each time it lights: the button may have changed since.
@@ -114,9 +121,16 @@ export function ButtonSquares() {
           if (dissolve) {
             if (hash2(i + 0.37, j + 0.61) >= sq.lit) continue;
           } else a *= sq.lit;
+          const g = sq.pointer ? glowAt(i * PITCH + CELL / 2 - sq.gx, j * PITCH + CELL / 2 - sq.gy) : 0;
+          if (g > 0) a = glow(a, g);
           if (a < 0.004) continue;
           ctx.globalAlpha = a;
-          ctx.fillRect(Math.round(i * PITCH * dpr), Math.round(j * PITCH * dpr), size, size);
+          if (g > 0) {
+            const e = swell(g);
+            const x0 = Math.round((i * PITCH - e) * dpr);
+            const y0 = Math.round((j * PITCH - e) * dpr);
+            ctx.fillRect(x0, y0, Math.round((i * PITCH + CELL + e) * dpr) - x0, Math.round((j * PITCH + CELL + e) * dpr) - y0);
+          } else ctx.fillRect(Math.round(i * PITCH * dpr), Math.round(j * PITCH * dpr), size, size);
         }
       }
       ctx.globalAlpha = 1;
@@ -133,6 +147,8 @@ export function ButtonSquares() {
         draw(sq, true);
         if (t >= 1) moving.delete(sq);
       }
+      for (const sq of dirty) if (!moving.has(sq)) draw(sq, !still());
+      dirty.clear();
       if (moving.size) frame = requestAnimationFrame(tick);
     };
 
@@ -156,6 +172,27 @@ export function ButtonSquares() {
       if (!frame) frame = requestAnimationFrame(tick);
     };
 
+    /** Follows the cursor: the glow on the canvas, the lens on the button. */
+    const aim = (sq: Squares, e: PointerEvent) => {
+      const r = sq.el.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      sq.gx = x + MARGIN;
+      sq.gy = y + MARGIN;
+      const border = (r.width - sq.el.clientWidth) / 2;
+      sq.el.style.setProperty("--mx", `${x - border}px`);
+      sq.el.style.setProperty("--my", `${y - border}px`);
+    };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const el = find(e.target);
+      const sq = el ? all.get(el) : undefined;
+      if (!sq || !sq.pointer) return;
+      aim(sq, e);
+      dirty.add(sq);
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+
     const onOver = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       const el = find(e.target);
@@ -163,6 +200,8 @@ export function ButtonSquares() {
       const sq = all.get(el) ?? setUp(el);
       if (!sq || sq.pointer) return;
       sq.pointer = true;
+      aim(sq, e);
+      el.style.setProperty("--lens", "1");
       update(el);
     };
     const onOut = (e: PointerEvent) => {
@@ -172,7 +211,10 @@ export function ButtonSquares() {
       const sq = all.get(el);
       if (!sq) return;
       sq.pointer = false;
+      el.style.setProperty("--lens", "0");
+      dirty.add(sq);
       update(el);
+      if (!frame) frame = requestAnimationFrame(tick);
     };
     const onFocusIn = (e: FocusEvent) => {
       const el = find(e.target);
@@ -191,12 +233,14 @@ export function ButtonSquares() {
     };
 
     document.addEventListener("pointerover", onOver);
+    document.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerout", onOut);
     document.addEventListener("focusin", onFocusIn);
     document.addEventListener("focusout", onFocusOut);
     return () => {
       cancelAnimationFrame(frame);
       document.removeEventListener("pointerover", onOver);
+      document.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerout", onOut);
       document.removeEventListener("focusin", onFocusIn);
       document.removeEventListener("focusout", onFocusOut);

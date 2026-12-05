@@ -18,6 +18,21 @@ export type ButtonLook = {
 export const buttonClass = ({ kind = "primary", size = "default" }: Pick<ButtonLook, "kind" | "size"> = {}) =>
   [styles.button, styles[kind], size === "compact" ? styles.compact : ""].filter(Boolean).join(" ");
 export const buttonParts = { label: styles.label, rule: styles.rule, sign: styles.sign };
+export const squaresClass = (squares: NonNullable<ButtonLook["squares"]>) => styles[`sq_${squares}`] ?? "";
+
+/**
+ * The lens: the label again, in black, over the real one, shown only round the cursor (a mask set
+ * by --mx and --my), so letters under the glow's bright core turn black and stay readable.
+ */
+export function ButtonLens({ children, sign = "→" }: { children: ReactNode; sign?: ReactNode }) {
+  return (
+    <span className={styles.lens} aria-hidden="true">
+      <span className={styles.label}>{children}</span>
+      <span className={styles.rule} />
+      <span className={styles.sign}>{sign}</span>
+    </span>
+  );
+}
 
 /** The inside of every button: the label, the dashed rule, the sign, and the slot its squares are drawn in. */
 export function ButtonInside({ children, sign = "→" }: { children: ReactNode; sign?: ReactNode }) {
@@ -29,6 +44,7 @@ export function ButtonInside({ children, sign = "→" }: { children: ReactNode; 
       <span className={styles.sign} aria-hidden="true">
         {sign}
       </span>
+      <ButtonLens sign={sign}>{children}</ButtonLens>
     </>
   );
 }
@@ -37,7 +53,7 @@ export function ButtonInside({ children, sign = "→" }: { children: ReactNode; 
  * The site's button (docs/plans/00-overview.md, CTA system; founder, 5 Dec 2026): square, a 1 px
  * border, the label in mono capitals, a dashed rule, then a sign. On hover or keyboard focus the
  * hero grid's squares dissolve in over it and in a ring two cells deep round it (ButtonSquares.tsx,
- * mounted once per app). A link with `href`, a <button> without.
+ * mounted once per app); the squares near the cursor glow, and the letters under the glow turn black. A link with `href`, a <button> without.
  */
 export function Button({
   href,
