@@ -16,8 +16,37 @@ test("news: hidden without real items when placeholders are off", () => {
   assert.match(said[0] ?? "", /0 items, needs 3; section hidden/);
 });
 
-test("news: the real folder is empty, nothing is invented", () => {
-  assert.equal(news(join(here, "..", "news"), { env: {}, log: quiet }), null);
+/** Writes n minimal real items, a day apart, into a fresh folder. */
+function realItems(n: number): string {
+  const dir = mkdtempSync(join(tmpdir(), `news-${n}-`));
+  for (let k = 0; k < n; k++) {
+    const date = `2026-01-${String(k + 1).padStart(2, "0")}`;
+    writeFileSync(
+      join(dir, `i${k}.mdx`),
+      `---\narm: labs\nkind: Prototype\ntitle: "Item ${k}"\ndate: ${date}\nsummary: "Item ${k}."\nhref: /work/item-${k}\ntiles: [{"kind":"image","brief":"Main"},{"kind":"feature","text":"A feature."},{"kind":"image","brief":"Detail"}]\n---\n`,
+    );
+  }
+  return dir;
+}
+
+test("news: every real item shows, from 3 up to 10, newest first", () => {
+  for (const n of [3, 4, 5, 7, 10]) {
+    const got = news(realItems(n), { env: {}, log: quiet });
+    assert.ok(got);
+    assert.equal(got.length, n);
+    assert.deepEqual(got.map((i) => i.date), [...got.map((i) => i.date)].sort().reverse());
+  }
+  assert.equal(news(realItems(12), { env: {}, log: quiet })?.length, 10);
+  assert.equal(news(realItems(2), { env: {}, log: quiet }), null);
+});
+
+test("news: the real items are real (no placeholder, an article on /work, an image tile with alt text when it has an image)", () => {
+  const got = news(join(here, "..", "news"), { env: {}, log: quiet }) ?? [];
+  for (const it of got) {
+    assert.equal(it.placeholder, undefined, it.title);
+    assert.match(it.href, /^\/work\/[a-z0-9-]+$/, it.title);
+    for (const t of it.tiles) if (t.kind === "image" && t.image) assert.ok(t.alt && t.alt.length > 10, `${it.title}: ${t.brief}`);
+  }
 });
 
 test("news: a preview build fills the layout with six marked placeholders, newest first", () => {

@@ -8,8 +8,8 @@ import { NewsControls } from "./NewsControls";
 import styles from "./news.module.css";
 
 const ARM_NAME: Record<Arm, string> = { labs: "Labs", studio: "Studio" };
-const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-const dayShort = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+/* Dates are start dates (16-home-v2.md, 4.1 "Real items"), shown to the month and labelled "Started". */
+const monthYear = new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
 const month = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" });
 const utc = (d: string) => new Date(`${d}T00:00:00Z`);
 /** "Now" on the ruler: when this module was loaded, which for the static home page is the build. */
@@ -99,7 +99,8 @@ function Row({ item, i }: { item: NewsItem; i: number }) {
         </span>
       ) : null}
       <time className={styles.rowDate} dateTime={item.date}>
-        {day.format(utc(item.date))}
+        <span className="sr-only">Started </span>
+        {monthYear.format(utc(item.date))}
       </time>
       <a className={styles.rowTitle} href={item.href}>
         {item.title}
@@ -118,7 +119,7 @@ function Row({ item, i }: { item: NewsItem; i: number }) {
 
 /**
  * The preview: a bento of the item's tiles (3 to 5; the first an image, the largest cell), then the
- * item's kind and date (its arm is on its row), and its summary. Only the previewed item's bento shows; its tiles light
+ * item's kind and start date (its arm is on its row), and its summary. Only the previewed item's bento shows; its tiles light
  * up one after another, opacity only.
  */
 function Bento({ item, i }: { item: NewsItem; i: number }) {
@@ -145,7 +146,7 @@ function Bento({ item, i }: { item: NewsItem; i: number }) {
         <span className={styles.captionMeta}>
           <span>{item.kind}</span>
           <span className={styles.sep}>·</span>
-          <time dateTime={item.date}>{day.format(utc(item.date))}</time>
+          <time dateTime={item.date}>Started {monthYear.format(utc(item.date))}</time>
         </span>
         <span className={styles.captionSummary}>{item.summary}</span>
       </figcaption>
@@ -156,7 +157,7 @@ function Bento({ item, i }: { item: NewsItem; i: number }) {
 /**
  * The dated ruler, read like the list: now at the left, back in time to the right. Month
  * boundaries are ticks below the axis, each month named in its own stretch; every item is a stem
- * topped by its arm's dot at its exact date. The previewed item's stem is lit and shows its date.
+ * topped by its arm's dot at its start date. The previewed item's stem is lit and shows its start month.
  * "Now" is the build date, so a deploy keeps it true.
  */
 function Ruler({ items }: { items: NewsItem[] }) {
@@ -165,6 +166,8 @@ function Ruler({ items }: { items: NewsItem[] }) {
   const start = Date.UTC(oldest.getUTCFullYear(), oldest.getUTCMonth(), 1);
   const frac = (t: number) => Math.min(Math.max((now - t) / (now - start), 0), 1);
   const pct = (t: number) => `${(frac(t) * 100).toFixed(3)}%`;
+  // Near either end the stem's label is pinned inward, so it never leaves the ruler (342 px on phones).
+  const edge = (f: number) => (f < 0.15 ? "start" : f > 0.85 ? "end" : undefined);
   const months: number[] = [];
   for (let m = start; m <= now; m = Date.UTC(new Date(m).getUTCFullYear(), new Date(m).getUTCMonth() + 1, 1)) months.push(m);
 
@@ -196,10 +199,11 @@ function Ruler({ items }: { items: NewsItem[] }) {
           data-i={i}
           data-arm={it.arm}
           data-on={i === 0 ? "" : undefined}
+          data-edge={edge(frac(utc(it.date).getTime()))}
           style={{ left: pct(utc(it.date).getTime()), ...accent(it.arm) }}
         >
           <span className={styles.tickDot} />
-          <span className={styles.tickDate}>{dayShort.format(utc(it.date))}</span>
+          <span className={styles.tickDate}>Started {month.format(utc(it.date))}</span>
         </span>
       ))}
     </div>

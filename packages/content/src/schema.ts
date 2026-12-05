@@ -14,7 +14,7 @@ export const Item = z.object({
 export type Item = z.infer<typeof Item>;
 
 /** What kind of work a news item is. */
-export const NewsKind = z.enum(["Release", "Open source", "Case study", "Concept", "Experiment", "Write-up"]);
+export const NewsKind = z.enum(["Release", "Open source", "Case study", "Prototype", "Concept", "Experiment", "Write-up"]);
 export type NewsKind = z.infer<typeof NewsKind>;
 
 /**
@@ -44,9 +44,11 @@ export const NewsItem = z.object({
   arm: Arm,
   kind: NewsKind,
   title: z.string().min(1),
+  /** The day the project began (16-home-v2.md, 4.1 "Real items"): the projects are ongoing. */
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "date must be YYYY-MM-DD"),
   summary: z.string().min(1),
-  href: z.url(),
+  /** Its article on mourad.com (`/work/<slug>`), or an absolute URL. */
+  href: z.union([z.string().regex(/^\/work\/[a-z0-9-]+$/, "href must be /work/<slug> or an absolute URL"), z.url()]),
   tiles: z.preprocess(
     (v) => (typeof v === "string" ? JSON.parse(v) : v),
     z

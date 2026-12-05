@@ -81,6 +81,17 @@
   transition: opacity var(--dur-exit) ease;
 }
 
+.tick[data-edge="start"] .tickDate {
+  left: -2.5px;
+  translate: 0 0;
+}
+
+.tick[data-edge="end"] .tickDate {
+  left: auto;
+  right: -2.5px;
+  translate: 0 0;
+}
+
 .tick[data-on] {
   background: var(--ink);
 }

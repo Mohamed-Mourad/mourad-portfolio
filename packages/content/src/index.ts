@@ -37,16 +37,18 @@ export function hasRoles(dir?: string): boolean {
   return roles(dir).length > 0;
 }
 
-/** News shows only with at least this many items. It shows 6 when it has them, otherwise 3. */
+/** News shows only with at least this many items, and at most NEWS_MAX (16-home-v2.md, 4.1 "Real items"). */
 export const NEWS_MIN = 3;
-const NEWS_FULL = 6;
+export const NEWS_MAX = 10;
+/** Preview builds top the real items up to this many with placeholders. */
+const NEWS_PREVIEW = 6;
 
 type Env = Record<string, string | undefined>;
 
 /**
  * The home page's News (16-home-v2.md, section 4.1): the newest items across the arms, newest
- * first. Real items always come first. In a preview build (MOURAD_PREVIEW_PLACEHOLDERS=1)
- * placeholders fill the layout up to 6; otherwise, with fewer than 3 real items, the section is
+ * first, 3 to 10 of them. Real items always come first. In a preview build
+ * (MOURAD_PREVIEW_PLACEHOLDERS=1) placeholders fill the layout up to 6; otherwise, with fewer than 3 real items, the section is
  * hidden (null) and the build says why. A placeholder can never reach a production render.
  */
 export function news(
@@ -56,15 +58,15 @@ export function news(
   const byDate = (a: NewsItem, b: NewsItem) => b.date.localeCompare(a.date);
   const real = readAll(dir, NewsItem).sort(byDate);
   let items = real;
-  if (real.length < NEWS_FULL && previewPlaceholders(env)) {
-    const fill = PLACEHOLDER_NEWS.slice(0, NEWS_FULL - real.length);
+  if (real.length < NEWS_PREVIEW && previewPlaceholders(env)) {
+    const fill = PLACEHOLDER_NEWS.slice(0, NEWS_PREVIEW - real.length);
     items = [...real, ...fill];
   }
   if (items.length < NEWS_MIN) {
     log(`@mourad/content: news has ${items.length} item${items.length === 1 ? "" : "s"}, needs ${NEWS_MIN}; section hidden`);
     return null;
   }
-  const shown = items.slice(0, items.length >= NEWS_FULL ? NEWS_FULL : NEWS_MIN);
+  const shown = items.slice(0, NEWS_MAX);
   if (shown.some((i) => i.placeholder)) assertNotProduction(env);
   return shown;
 }
