@@ -74,7 +74,12 @@ function TileImage({ tile }: { tile: Extract<NewsTile, { kind: "image" }> }) {
   /* eslint-disable @next/next/no-img-element */
   return (
     <span className={styles.fill} data-develop={engraved ? "" : undefined}>
-      {engraved ? <img className={styles.engraved} src={engraved} alt="" loading="lazy" decoding="async" /> : null}
+      {engraved ? (
+        <picture>
+          <source srcSet={engraved.replace(/\.webp$/, ".avif")} type="image/avif" />
+          <img className={styles.engraved} src={engraved} alt="" loading="lazy" decoding="async" />
+        </picture>
+      ) : null}
       <img className={styles.real} src={tile.image} alt={tile.alt ?? ""} loading="lazy" decoding="async" />
     </span>
   );

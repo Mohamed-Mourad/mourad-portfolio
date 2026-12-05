@@ -136,6 +136,10 @@ The News plates share one idea. **Every image in News is engraved in the bars of
   - A script `scripts/engrave/engrave.mjs` turns each source image into a tone mask.
   - It runs that mask through `@mourad/render`'s lines pass (ground variant, weight mode, the page's bar period, the same settings as the works stills), and writes still images at 1× and 2× in AVIF and WebP, next to the original.
   - Reuse `scripts/works/stills.mjs`'s harness. No runtime WebGL is needed for this.
+  - **As built (5 Dec 2026):** `node scripts/engrave/engrave.mjs [folder]` engraves every image under `apps/mourad/public/news/` into `<name>.engraved.avif` and `.webp`, at the source's size. The News images are 2× captures, so that one size is the 2× still and the period is 3.5 px. The tile serves the AVIF with WebP as fallback.
+    - The tone is each pixel's distance from the image's median luminance, not its brightness. A white app screen would otherwise engrave as one solid rectangle of bars ("don't box the light"). Measured this way, the ground of any screenshot, light or dark, falls dark, and its type, controls and pictures carry the light.
+    - The bars are the wordmark's: paper ink on the tile's ground (`--bg-1`), half-width 0.25 of the period.
+    - Re-run the script after adding or replacing a News image.
 - **Develop on attention:**
   - On hover (fine pointers) or keyboard focus, the real image fades in over the engraving: opacity only, 400 ms in and 240 ms out on `--ease-out`. Light changes; nothing moves or scales.
   - On touch, the first tap develops the image and the link sits on the title.
