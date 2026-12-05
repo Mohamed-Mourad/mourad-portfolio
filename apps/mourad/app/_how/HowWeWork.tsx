@@ -1,7 +1,7 @@
 import { Section } from "../_site/Section";
 import { CONTACT_EMAIL } from "../_site/contact";
 import { CommissionArt } from "./commission/CommissionArt";
-import { Proposal } from "./proposal/Proposal";
+import { Proposal, ProposalButton, ProposalRoot } from "./proposal/Proposal";
 import styles from "./how.module.css";
 
 /**
@@ -29,52 +29,53 @@ const STEPS = [
 ] as const;
 
 /**
- * Section 02, How we work: how a Studio commission works, with its four drawings (spec 18) and
- * "Start a project" growing into the brief form (spec 19). The cutaway of the two rooms moved to
+ * Section 02, How we work: how a Studio commission works, with its four drawings (spec 18), and
+ * "Start a project" in the header's right-hand slot growing into the brief form (spec 19). The cutaway of the two rooms moved to
  * /about's Where we work (founder, 5 Dec 2026): app/_sections/Rooms.tsx.
  */
 export function HowWeWork() {
   return (
-    <Section
-      id="how"
-      n="02"
-      title={
-        <>
-          How we <em>work</em>
-        </>
-      }
-      line="From your first message to launch, in four steps."
-      linePlaceholder="How we work line"
-    >
-      <Proposal
-        className={styles.commission}
-        headClassName={styles.commissionHead}
-        title={<h3 className={styles.commissionTitle}>How a Studio commission works</h3>}
-        email={CONTACT_EMAIL}
-        booking={process.env.NEXT_PUBLIC_CALCOM_STUDIO || null}
+    <ProposalRoot>
+      <Section
+        id="how"
+        n="02"
+        title={
+          <>
+            How we <em>work</em>
+          </>
+        }
+        line="A Studio commission, from your first message to launch."
+        linePlaceholder="How we work line"
+        aside={<ProposalButton />}
       >
-        {/* The four drawings (spec 18) draw in the art band, on one canvas across the row. */}
-        <div className={styles.stepsWrap}>
-          <ol
-            id="commission-steps"
-            className={styles.steps}
-            role="list"
-            data-placeholder="Studio commission steps"
-            data-reveal-item
-          >
-            {STEPS.map((s) => (
-              <li key={s.n} className={styles.step} data-focal={"focal" in s ? "" : undefined}>
-                <span className={styles.art} aria-hidden="true" />
-                <span className={styles.stepN}>{s.n}</span>
-                <span className={styles.rail} aria-hidden="true" />
-                <span className={styles.stepTitle}>{s.title}</span>
-                <span className={styles.stepText}>{s.text}</span>
-              </li>
-            ))}
-          </ol>
-          <CommissionArt list="commission-steps" />
-        </div>
-      </Proposal>
-    </Section>
+        <Proposal
+          className={styles.commission}
+          email={CONTACT_EMAIL}
+          booking={process.env.NEXT_PUBLIC_CALCOM_STUDIO || null}
+        >
+          {/* The four drawings (spec 18) draw in the art band, on one canvas across the row. */}
+          <div className={styles.stepsWrap}>
+            <ol
+              id="commission-steps"
+              className={styles.steps}
+              role="list"
+              data-placeholder="Studio commission steps"
+              data-reveal-item
+            >
+              {STEPS.map((s) => (
+                <li key={s.n} className={styles.step} data-focal={"focal" in s ? "" : undefined}>
+                  <span className={styles.art} aria-hidden="true" />
+                  <span className={styles.stepN}>{s.n}</span>
+                  <span className={styles.rail} aria-hidden="true" />
+                  <span className={styles.stepTitle}>{s.title}</span>
+                  <span className={styles.stepText}>{s.text}</span>
+                </li>
+              ))}
+            </ol>
+            <CommissionArt list="commission-steps" />
+          </div>
+        </Proposal>
+      </Section>
+    </ProposalRoot>
   );
 }

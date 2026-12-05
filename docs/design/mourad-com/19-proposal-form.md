@@ -217,3 +217,10 @@ The ring that grows is the one the button lit on hover. With no hover first (tou
 - The controller's loop also runs the hover, and only while it changes.
 
 **Not yet run:** the review gates (review-animations, web-design-guidelines, Impeccable critique, audit and polish), and the typewriter (section 7).
+
+**In the section header (founder, 5 Dec 2026).**
+- The subheading "How a Studio commission works" is gone: the section is the commission alone. Its title stays "How we *work*", with the line "A Studio commission, from your first message to launch." (placeholder).
+- The button moved into the section header's right-hand slot (`Section`'s `aside`), where sections keep their controls. On phones it sits under the line.
+- `ProposalRoot` (a context) links `ProposalButton` in the header to `Proposal`, the stage below.
+- The shell reaches up out of the stage to the button (its `top` set to the button's offset as the open begins), and the button sits over the shell and the squares (`z-index: 2`), so its label still fades on top of the growing ground.
+

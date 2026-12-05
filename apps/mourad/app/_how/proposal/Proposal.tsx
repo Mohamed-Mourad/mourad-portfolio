@@ -1,6 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { buttonClass, buttonParts } from "@mourad/ui/Button";
 import { BriefForm } from "./BriefForm";
 import { GridRing, originBetween, originOf, type Rect } from "./grid-ring";
@@ -32,7 +41,8 @@ const INSIDE_BY = 0.3;
 
 /** A CSS cubic-bezier as a function of time, 0 to 1. */
 function bezier(x1: number, y1: number, x2: number, y2: number) {
-  const at = (a: number, b: number, t: number) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+  const at = (a: number, b: number, t: number) =>
+    3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
   return (x: number) => {
     if (x <= 0) return 0;
     if (x >= 1) return 1;
@@ -56,39 +66,98 @@ const noop = () => () => {};
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
+type Controls = { open: () => void; close: () => void };
+type Shared = {
+  buttonRef: RefObject<HTMLButtonElement | null>;
+  ctlRef: RefObject<Controls | null>;
+  open: boolean;
+  setOpen: (open: boolean) => void;
+};
+const ProposalContext = createContext<Shared | null>(null);
+const useShared = () => {
+  const shared = useContext(ProposalContext);
+  if (!shared) throw new Error("Proposal parts must be inside <ProposalRoot>");
+  return shared;
+};
+// false in the server render and while hydrating, true after: the button is a link until then.
+const useHydrated = () =>
+  useSyncExternalStore(
+    noop,
+    () => true,
+    () => false,
+  );
+
+/**
+ * Links the button, which sits in the section header's right-hand slot, to the stage below it
+ * (founder, 5 Dec 2026: the section title is the commission's own, with no subheading).
+ */
+export function ProposalRoot({ children }: { children: ReactNode }) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const ctlRef = useRef<Controls>(null);
+  const [open, setOpen] = useState(false);
+  return <ProposalContext value={{ buttonRef, ctlRef, open, setOpen }}>{children}</ProposalContext>;
+}
+
+/** Start a project: the site's button, drawn without its squares' slot, because this one's squares grow into the panel's border. */
+export function ProposalButton() {
+  const { buttonRef, ctlRef, open } = useShared();
+  const hydrated = useHydrated();
+  const cls = `${buttonClass()} ${styles.cta}`;
+  if (!hydrated)
+    return (
+      // Before hydration, and without JavaScript: the same fields on /contact.
+      <a className={cls} href="/contact">
+        <span className={buttonParts.label}>Start a project</span>
+        <span className={buttonParts.rule} aria-hidden="true" />
+        <span className={buttonParts.sign} aria-hidden="true">
+          →
+        </span>
+      </a>
+    );
+  return (
+    <button
+      ref={buttonRef}
+      type="button"
+      className={cls}
+      aria-expanded={open}
+      aria-controls="brief-panel"
+      onClick={() => ctlRef.current?.open()}
+    >
+      <span className={buttonParts.label}>Start a project</span>
+      <span className={buttonParts.rule} aria-hidden="true" />
+      <span className={buttonParts.sign} aria-hidden="true">
+        +
+      </span>
+    </button>
+  );
+}
+
+/** The stage: the steps, and the panel the button grows into, with the shell and the squares' canvas. */
 export function Proposal({
   className,
-  headClassName,
-  title,
   email,
   booking,
   children,
 }: {
   className?: string;
-  headClassName?: string;
-  title: ReactNode;
   email: string;
   booking: string | null;
   children: ReactNode;
 }) {
-  // false in the server render and while hydrating, true after: the button is a link until then.
-  const hydrated = useSyncExternalStore(noop, () => true, () => false);
-  const [open, setOpen] = useState(false);
+  const { buttonRef, ctlRef, setOpen } = useShared();
+  const hydrated = useHydrated();
   // The minimum time to submit restarts each time the form is shown.
   const [shownAt, setShownAt] = useState(0);
   const block = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const steps = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const shell = useRef<HTMLSpanElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const ctl = useRef<{ open: () => void; close: () => void } | null>(null);
-
   useEffect(() => {
     if (!hydrated) return;
     const b = block.current;
-    const p = button.current;
+    const p = buttonRef.current;
     const s = stage.current;
     const st = steps.current;
     const pn = panel.current;
@@ -98,16 +167,27 @@ export function Proposal({
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const root = document.documentElement;
     const still = () => reduce.matches || root.getAttribute("data-page-motion") !== "playing";
-    const ring = new GridRing(cv, getComputedStyle(b).getPropertyValue("--studio").trim() || "#ff6a4d");
+    const ring = new GridRing(
+      cv,
+      getComputedStyle(b).getPropertyValue("--studio").trim() || "#ff6a4d",
+    );
 
     let v = 0;
-    let seg: { from: number; to: number; start: number; dur: number; ease: (t: number) => number; ripple: boolean } | null = null;
+    let seg: {
+      from: number;
+      to: number;
+      start: number;
+      dur: number;
+      ease: (t: number) => number;
+      ripple: boolean;
+    } | null = null;
     let frame = 0;
     let closeStartedAt = 0;
     let fromButton: Rect = { x: 0, y: 0, w: 0, h: 0 };
     let toPanel: Rect = { x: 0, y: 0, w: 0, h: 0 };
     let h0 = 0; // the steps' height
     let h1 = 0; // the panel's height
+    let shellTop = 0; // the shell reaches up to the button, in the header above the block
     // The squares on hover: how far in (0 to 1), and where that is going.
     let lit = 0;
     let hover: { from: number; to: number; start: number; dur: number } | null = null;
@@ -133,6 +213,8 @@ export function Proposal({
       h0 = st.offsetHeight;
       h1 = pn.offsetHeight;
       toPanel = { x: stageBox.x, y: stageBox.y, w: stageBox.w, h: h1 };
+      shellTop = Math.min(0, Math.floor(fromButton.y));
+      sh.style.top = `${shellTop}px`;
     };
 
     /**
@@ -144,7 +226,7 @@ export function Proposal({
       first?.focus({ preventScroll: true });
       const r = first?.getBoundingClientRect();
       if (r && (r.bottom > window.innerHeight || r.top < 0)) {
-        const head = p.parentElement?.getBoundingClientRect().top ?? 0;
+        const head = (p.closest("header") ?? p).getBoundingClientRect().top;
         window.scrollBy({ top: head - 96, behavior: still() ? "auto" : "smooth" });
       }
     };
@@ -152,6 +234,8 @@ export function Proposal({
     const set = (phase: "closed" | "moving" | "open") => {
       b.dataset.proposal = phase;
       st.inert = phase !== "closed";
+      // Open, the button has become the panel: it keeps its place, and ✕ is the way back.
+      p.toggleAttribute("data-gone", phase === "open");
     };
 
     const drawButton = () => {
@@ -171,7 +255,7 @@ export function Proposal({
         w: lerp(fromButton.w, toPanel.w, v),
         h: lerp(fromButton.h, toPanel.h, v),
       };
-      sh.style.clipPath = `xywh(${r.x}px ${r.y}px ${r.w}px ${r.h}px)`;
+      sh.style.clipPath = `xywh(${r.x}px ${r.y - shellTop}px ${r.w}px ${r.h}px)`;
       pn.style.clipPath = `xywh(${r.x - toPanel.x}px ${r.y - toPanel.y}px ${r.w}px ${r.h}px)`;
       s.style.height = `${lerp(h0, h1, v)}px`;
       p.style.opacity = String(1 - clamp01(v / BUTTON_BY));
@@ -184,7 +268,16 @@ export function Proposal({
       const growing = !!seg?.ripple;
       // The lattice's origin slides with the growth, from centering the button to centering the panel.
       const o = originBetween(originOf(fromButton), originOf(toPanel), v);
-      ring.drawGrow(r, fromButton, o, fromButton, growing ? tau : null, litAtClick, vis, growing ? litAtClick * (1 - clamp01(tau / INSIDE_BY)) : 0);
+      ring.drawGrow(
+        r,
+        fromButton,
+        o,
+        fromButton,
+        growing ? tau : null,
+        litAtClick,
+        vis,
+        growing ? litAtClick * (1 - clamp01(tau / INSIDE_BY)) : 0,
+      );
     };
 
     /** The squares on hover or keyboard focus, in or out. */
@@ -198,7 +291,12 @@ export function Proposal({
         return;
       }
       if (lit === to && !hover) return;
-      hover = { from: lit, to, start: -1, dur: (to ? HOVER_IN_MS : HOVER_OUT_MS) * Math.abs(to - lit) };
+      hover = {
+        from: lit,
+        to,
+        start: -1,
+        dur: (to ? HOVER_IN_MS : HOVER_OUT_MS) * Math.abs(to - lit),
+      };
       if (!frame) frame = requestAnimationFrame(tick);
     };
     const wantLit = () => (pointer || keyed ? 1 : 0);
@@ -206,6 +304,7 @@ export function Proposal({
     const finish = () => {
       seg = null;
       sh.style.clipPath = "";
+      sh.style.top = "";
       pn.style.clipPath = "";
       s.style.height = "";
       p.style.opacity = "";
@@ -347,7 +446,7 @@ export function Proposal({
     p.addEventListener("focus", onFocus);
     p.addEventListener("blur", onBlur);
 
-    ctl.current = {
+    ctlRef.current = {
       open: () => {
         setOpen(true);
         setShownAt(Date.now());
@@ -367,7 +466,7 @@ export function Proposal({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && b.dataset.proposal !== "closed") {
         e.stopPropagation();
-        ctl.current?.close();
+        ctlRef.current?.close();
       }
     };
     pn.addEventListener("keydown", onKey);
@@ -381,42 +480,29 @@ export function Proposal({
       p.removeEventListener("pointerleave", onLeave);
       p.removeEventListener("focus", onFocus);
       p.removeEventListener("blur", onBlur);
-      ctl.current = null;
+      ctlRef.current = null;
     };
-  }, [hydrated]);
-
-  const cls = `${buttonClass()} ${styles.cta}`;
+  }, [hydrated, buttonRef, ctlRef, setOpen]);
 
   return (
     <div ref={block} className={`${className ?? ""} ${styles.block}`} data-proposal="closed">
-      <div className={`${headClassName ?? ""} ${styles.head}`}>
-        {title}
-        {hydrated ? (
-          // The site's button, drawn here without its squares' slot: this one's squares grow into the panel's border.
-          <button ref={button} type="button" className={cls} aria-expanded={open} aria-controls="brief-panel" onClick={() => ctl.current?.open()}>
-            <span className={buttonParts.label}>Start a project</span>
-            <span className={buttonParts.rule} aria-hidden="true" />
-            <span className={buttonParts.sign} aria-hidden="true">
-              +
-            </span>
-          </button>
-        ) : (
-          // Before hydration, and without JavaScript: the same fields on /contact.
-          <a className={cls} href="/contact">
-            <span className={buttonParts.label}>Start a project</span>
-            <span className={buttonParts.rule} aria-hidden="true" />
-            <span className={buttonParts.sign} aria-hidden="true">
-              →
-            </span>
-          </a>
-        )}
-      </div>
       <div ref={stage} className={styles.stage}>
         <div ref={steps} className={styles.steps}>
           {children}
         </div>
-        <div ref={panel} id="brief-panel" className={styles.panel} role="region" aria-labelledby="brief-title">
-          <BriefForm email={email} booking={booking} shownAt={shownAt} onClose={() => ctl.current?.close()} />
+        <div
+          ref={panel}
+          id="brief-panel"
+          className={styles.panel}
+          role="region"
+          aria-labelledby="brief-title"
+        >
+          <BriefForm
+            email={email}
+            booking={booking}
+            shownAt={shownAt}
+            onClose={() => ctlRef.current?.close()}
+          />
         </div>
       </div>
       <span ref={shell} className={styles.shell} aria-hidden="true" />

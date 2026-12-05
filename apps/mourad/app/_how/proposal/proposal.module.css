@@ -8,19 +8,16 @@
   position: relative;
 }
 
-/* Over the shell: the button fades out on top of the ground growing from it. */
-.head {
-  position: relative;
+/*
+  The site's button (@mourad/ui/Button), in the section header, drawn by the controller: its squares
+  grow into the panel's border. Over the shell and the squares, which reach up to it from the stage.
+*/
+.cta {
   z-index: 2;
 }
 
-/* The site's button (@mourad/ui/Button), drawn by the controller: its squares grow into the panel's border. */
-.cta {
-  align-self: center;
-}
-
 /* Open, the button has become the panel: it keeps its place, and ✕ is the way back. */
-.block[data-proposal="open"] .cta {
+.cta[data-gone] {
   visibility: hidden;
   opacity: 0;
 }
