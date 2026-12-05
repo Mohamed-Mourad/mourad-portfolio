@@ -28,6 +28,11 @@ export function PlaceholderBadge() {
 
   if (items.length === 0) return null;
 
+  // The same placeholder in several places (the contact email in the footer and the brief form) is
+  // listed once, with how many times it appears.
+  const groups = new Map<string, number>();
+  for (const item of items) groups.set(item, (groups.get(item) ?? 0) + 1);
+
   // A details element: it opens on click, on tap and from the keyboard.
   return (
     <details className={styles.badge}>
@@ -35,8 +40,11 @@ export function PlaceholderBadge() {
         Placeholder copy · {items.length} {items.length === 1 ? "item" : "items"}
       </summary>
       <ul className={styles.list}>
-        {items.map((item) => (
-          <li key={item}>{item}</li>
+        {Array.from(groups, ([item, n]) => (
+          <li key={item}>
+            {item}
+            {n > 1 ? ` ×${n}` : null}
+          </li>
         ))}
       </ul>
     </details>
