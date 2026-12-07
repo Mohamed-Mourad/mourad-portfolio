@@ -38,7 +38,6 @@ export function HowWeWork() {
     <ProposalRoot>
       <Section
         id="how"
-        n="02"
         title={
           <>
             How we <em>work</em>

@@ -17,9 +17,6 @@ export function FounderLine() {
     >
       <div className={site.wrap}>
         <div className={section.inner}>
-          <p className={section.n} aria-hidden="true">
-            03
-          </p>
           <h2 id="founder-title" className="sr-only">
             A note from the founder
           </h2>

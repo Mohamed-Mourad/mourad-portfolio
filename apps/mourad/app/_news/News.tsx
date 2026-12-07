@@ -33,7 +33,6 @@ export function News() {
   return (
     <Section
       id="news"
-      n="01"
       title={
         <>
           What&rsquo;s <em>new</em>
