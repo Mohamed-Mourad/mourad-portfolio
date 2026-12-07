@@ -534,12 +534,57 @@
   }
 }
 
+/*
+  Phones, pinned (22-scroll-pins.md, section 2): one project at a time. The rows stack in one place;
+  the current row's image is shown at once (its lamps then switch it on) and its details slide in
+  like a carousel, from the right going down, from the left going up. The others are kept, clear
+  of the pointer, for assistive tech and for focus (focusing one brings it in).
+*/
+@media (max-width: 699.98px) {
+  [data-pin-ready] .rows {
+    display: grid;
+    overflow: hidden;
+  }
+
+  [data-pin-ready] .row {
+    grid-area: 1 / 1;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0s linear var(--dur-slow);
+  }
+
+  [data-pin-ready] .row[data-on] {
+    opacity: 1;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+
+  /* The image swaps at once: the incoming still covers the outgoing one before its lamps come on. */
+  [data-pin-ready] .row:not([data-on]) .rowThumb {
+    visibility: hidden;
+  }
+
+  [data-pin-ready] .row :is(.rowDate, .rowArm, .rowTitle) {
+    transition: translate var(--dur-slow) var(--ease-out);
+  }
+
+  [data-pin-ready] .row[data-side="before"] :is(.rowDate, .rowArm, .rowTitle) {
+    translate: -100vw 0;
+  }
+
+  [data-pin-ready] .row[data-side="after"] :is(.rowDate, .rowArm, .rowTitle) {
+    translate: 100vw 0;
+  }
+}
+
 /* ---------- Motion off: the preview changes at once ---------- */
 
 :root:not([data-page-motion="playing"]) .board .bento,
 :root:not([data-page-motion="playing"]) .board .tile,
 :root:not([data-page-motion="playing"]) .board .real,
-:root:not([data-page-motion="playing"]) .board [data-plate-light] {
+:root:not([data-page-motion="playing"]) .board [data-plate-light],
+:root:not([data-page-motion="playing"]) .board .row,
+:root:not([data-page-motion="playing"]) .board .row :is(.rowDate, .rowArm, .rowTitle) {
   transition: none;
 }
 
@@ -548,7 +593,11 @@
   .tile,
   .real,
   .index,
-  .rowArrow {
+  .rowArrow,
+  .row,
+  .rowDate,
+  .rowArm,
+  .rowTitle {
     transition: none !important;
   }
 }

@@ -33,6 +33,7 @@ export function News() {
   return (
     <Section
       id="news"
+      pin={{ count: items.length, align: "start" }}
       title={
         <>
           What&rsquo;s <em>new</em>

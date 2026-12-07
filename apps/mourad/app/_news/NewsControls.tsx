@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { HOLD_MS } from "@mourad/ui/press";
+import { watchPin } from "../_site/pin-scroll";
 import { createLamps, makePlan, type Plan } from "./lamps";
 
 /**
@@ -13,6 +14,10 @@ import { createLamps, makePlan, type Plan } from "./lamps";
  *
  * It also switches the real images on like a backlit billboard (lamps.ts; 21-touch-press.md,
  * section 6): the preview's tiles when the bento comes up, a row's image while a finger holds it.
+ *
+ * And it scrolls the board (22-scroll-pins.md, section 2): while the section is pinned, each scroll
+ * step previews the next item. On phones the rows stack into one project at a time: the current
+ * row's image switches on, and the others' details wait off to its left and right (data-side).
  */
 export function NewsControls({ board }: { board: string }) {
   const active = useRef(0);
@@ -23,6 +28,8 @@ export function NewsControls({ board }: { board: string }) {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const html = document.documentElement;
     const still = () => reduce.matches || html.getAttribute("data-page-motion") !== "playing";
+    const phone = window.matchMedia("(max-width: 699.98px)");
+    let pinned = false;
 
     /*
       Every image that develops, with its card's plan, drawn here, at page load: nothing is
@@ -47,7 +54,10 @@ export function NewsControls({ board }: { board: string }) {
       lamps.add(img, plan, lit(entry));
     }
     function lit(e: Entry) {
-      return e.bento ? e.bento.hasAttribute("data-on") : !!e.row?.hasAttribute("data-pressed");
+      if (e.bento) return e.bento.hasAttribute("data-on");
+      if (!e.row) return false;
+      // Pinned on a phone, the current project's image is lit; otherwise only a held row's.
+      return e.row.hasAttribute("data-pressed") || (pinned && phone.matches && e.row.hasAttribute("data-on"));
     }
     const sync = () => {
       for (const e of entries) lamps.set(e.img, lit(e), e.delay);
@@ -59,18 +69,42 @@ export function NewsControls({ board }: { board: string }) {
     // From here the mask shows and hides the real images; before, CSS developed them by opacity.
     root.setAttribute("data-lamps", "");
 
+    const rows = Array.from(root.querySelectorAll<HTMLElement>("li[data-i]"));
+    /** Rows before the current one wait to its left, later ones to its right (the phone carousel). */
+    const side = (i: number) => {
+      for (const row of rows) {
+        const k = Number(row.dataset.i);
+        if (k === i) row.removeAttribute("data-side");
+        else row.dataset.side = k < i ? "before" : "after";
+      }
+    };
     const show = (i: number) => {
       if (i === active.current) return;
       active.current = i;
       for (const el of root.querySelectorAll<HTMLElement>("[data-i]")) el.toggleAttribute("data-on", Number(el.dataset.i) === i);
+      side(i);
       sync();
     };
+    side(active.current);
     const pick = (e: Event) => {
       const row = (e.target as HTMLElement).closest<HTMLElement>("li[data-i]");
       if (row && root.contains(row)) show(Number(row.dataset.i));
     };
     root.addEventListener("pointerover", pick);
     root.addEventListener("focusin", pick);
+
+    const track = root.closest<HTMLElement>("[data-pin-track]");
+    const pin = track
+      ? watchPin(
+          track,
+          (k) => show(k),
+          (on) => {
+            pinned = on;
+            sync();
+          },
+        )
+      : null;
+    phone.addEventListener("change", sync);
 
     /*
       Touch (21-touch-press.md, section 5), as on the hero cards: a finger held on a row, swipes
@@ -108,6 +142,8 @@ export function NewsControls({ board }: { board: string }) {
     window.addEventListener("pageshow", onPageShow);
     return () => {
       release();
+      pin?.destroy();
+      phone.removeEventListener("change", sync);
       sizes.disconnect();
       lamps.stop();
       root.removeAttribute("data-lamps");
