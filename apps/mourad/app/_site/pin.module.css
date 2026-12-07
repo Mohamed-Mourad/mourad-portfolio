@@ -1,0 +1,45 @@
+/*
+  Scroll pins (docs/design/mourad-com/22-scroll-pins.md, section 1): a track, a sticky box the
+  height of the screen, and one marker per state (where pin-scroll.ts steps the page to). Nothing pins until pin-scroll.ts finds that the
+  content fits and sets data-pin; without JavaScript the content is in the normal flow.
+*/
+
+.track {
+  --pin-step: 80svh;
+  position: relative;
+  /* Kept out of scroll anchoring: pin-scroll.ts keeps the view still itself when a pin turns on or off. */
+  overflow-anchor: none;
+}
+
+.track[data-pin] {
+  height: calc(100svh + (var(--n) - 1) * var(--pin-step));
+}
+
+.track[data-pin] > .sticky {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100svh;
+}
+
+/* Content held at the top of the screen instead of its middle (News: the title and ruler stay up). */
+.track[data-pin][data-align="start"] > .sticky {
+  justify-content: flex-start;
+  padding-top: var(--space-32);
+}
+
+.marker {
+  position: absolute;
+  top: calc(var(--k) * var(--pin-step));
+  left: 0;
+  display: none;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.track[data-pin] > .marker {
+  display: block;
+}
