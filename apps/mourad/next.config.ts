@@ -32,6 +32,11 @@ const nextConfig: NextConfig = {
   turbopack: { root: path.join(__dirname, "../..") },
   outputFileTracingRoot: path.join(__dirname, "../.."),
   poweredByHeader: false,
+  /*
+    Dev only: Next blocks /_next/* and the HMR socket for any origin other than localhost, so the page
+    loads through a tunnel but never hydrates (no animation, no hover JS). Allow ngrok tunnels.
+  */
+  allowedDevOrigins: ["*.ngrok-free.app", "*.ngrok-free.dev", "*.ngrok.app", "*.ngrok.io"],
   async headers() {
     return [
       {
