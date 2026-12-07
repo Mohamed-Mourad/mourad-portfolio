@@ -508,6 +508,17 @@
   }
 }
 
+/* Touch: a held card (data-pressed, set by GridBorders) shows the hover state (21-touch-press.md). */
+.item[data-pressed] .arrow {
+  color: var(--ink);
+  translate: 2px -2px;
+  transition-duration: var(--dur-fast);
+}
+
+.item[data-pressed] .grid[data-mode="static"] {
+  opacity: 1;
+}
+
 /* ---------- Keyframes ---------- */
 
 /* Each layer comes up from about a quarter of its own resting brightness. */
@@ -744,7 +755,8 @@
   }
 
   .arrow,
-  .item:hover .arrow {
+  .item:hover .arrow,
+  .item[data-pressed] .arrow {
     translate: none;
   }
 }

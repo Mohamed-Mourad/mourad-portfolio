@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { HOLD_MS } from "@mourad/ui/press";
 import { ALPHA, BAND, CELL, GAP, INSET, PITCH, ROWS, hash2, levelOf, noise } from "@mourad/ui/grid-cells";
 import styles from "./Hero.module.css";
 
@@ -456,6 +457,36 @@ export function GridBorders() {
         grid.pulseAt = performance.now();
         wake();
       };
+      /*
+        Touch (21-touch-press.md, section 1): a finger held on the card shows its hover state, and so
+        does a swipe that starts on it. Touch events, not pointer events: a scroll never cancels them,
+        so the state holds until the finger lifts. A tap shorter than the hold navigates as before.
+      */
+      let holdTimer = 0;
+      const onTouchStart = (event: TouchEvent) => {
+        const touch = event.touches.length === 1 ? event.touches[0] : undefined;
+        if (!touch) return;
+        const { clientX, clientY } = touch;
+        window.clearTimeout(holdTimer);
+        holdTimer = window.setTimeout(() => {
+          holdTimer = 0;
+          grid.hovered = true;
+          item.dataset.pressed = "";
+          show(perimeterAt(grid, clientX, clientY), true);
+        }, HOLD_MS);
+      };
+      const onTouchEnd = () => {
+        window.clearTimeout(holdTimer);
+        holdTimer = 0;
+        if (!("pressed" in item.dataset)) return;
+        delete item.dataset.pressed;
+        grid.hovered = false;
+        hide(false);
+      };
+      item.addEventListener("touchstart", onTouchStart, { passive: true });
+      item.addEventListener("touchend", onTouchEnd, { passive: true });
+      item.addEventListener("touchcancel", onTouchEnd, { passive: true });
+
       item.addEventListener("pointerenter", onEnter);
       item.addEventListener("pointermove", onMove, { passive: true });
       item.addEventListener("pointerleave", onLeave);
@@ -507,6 +538,8 @@ export function GridBorders() {
       // Restored from the back-forward cache: the pointer may no longer be where it was.
       const onPageShow = (event: PageTransitionEvent) => {
         if (!event.persisted) return;
+        window.clearTimeout(holdTimer);
+        delete item.dataset.pressed;
         grid.hovered = false;
         grid.focused = link.matches(":focus-visible");
         hide(true);
@@ -514,6 +547,11 @@ export function GridBorders() {
       window.addEventListener("pageshow", onPageShow);
 
       cleanups.push(() => {
+        window.clearTimeout(holdTimer);
+        delete item.dataset.pressed;
+        item.removeEventListener("touchstart", onTouchStart);
+        item.removeEventListener("touchend", onTouchEnd);
+        item.removeEventListener("touchcancel", onTouchEnd);
         item.removeEventListener("pointerenter", onEnter);
         item.removeEventListener("pointermove", onMove);
         item.removeEventListener("pointerleave", onLeave);
