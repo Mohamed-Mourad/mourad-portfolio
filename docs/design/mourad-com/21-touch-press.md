@@ -28,8 +28,17 @@ Status: founder decision, 7 Dec 2026. Direction pinned; `seed: none (pinned)`.
 - **Press:** pressing a step makes it the lit step, in place of the hover on desktop. That is the rail segment in Studio color, plus the number and title in ink.
 - **It stays selected** until another step is pressed. Scrolling away does not clear it.
 - **Before any press,** the focal step (Proposal) is lit, as before.
-- **No drawings:** the art band stays desktop-only.
+- **Drawings on phones** (founder, 7 Dec 2026): below 700 px on a touchscreen, each step reserves a small art box to the right of its title and line. The box is `clamp(88px, 28vw, 128px)` wide, with desktop's 1000 × 560 shape.
+- **On press:** the pressed step's drawing is drawn with spec 18's line. Pressing another step peels the line off and carries it up or down the column to the new step.
+- **Off screen:** the drawing is cleared, and drawn again when the steps return.
+- **Tablets:** 700–1023 px keeps the press-to-select with no drawings.
 
 ## 4. Section numbers removed
 
 The `01`, `02` and `03` above the home page's section titles are gone, on every width. This covers News, How we work and the founder's line. Step numbers inside How we work and the numbers on the brief form stay, because they number steps, not sections.
+
+## 5. News rows: hold
+
+- **Trigger:** the same as the hero cards (section 1). A finger held on a row for `HOLD_MS`, swipes included, develops the row's engraved image into the real, colored one.
+- **Release:** lifting the finger returns the image to its engraving.
+- **Code:** `NewsControls.tsx` uses touch events only.
