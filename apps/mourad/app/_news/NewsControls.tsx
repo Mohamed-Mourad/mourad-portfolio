@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { HOLD_MS } from "@mourad/ui/press";
 
 /**
  * News's one island (16-home-v2.md, section 4.1). The board is server-rendered with the newest
@@ -26,7 +27,44 @@ export function NewsControls({ board }: { board: string }) {
     };
     root.addEventListener("pointerover", pick);
     root.addEventListener("focusin", pick);
+
+    /*
+      Touch (21-touch-press.md, section 5), as on the hero cards: a finger held on a row, swipes
+      included, develops its engraved image into the real one until the finger lifts. Touch events,
+      because a scroll never cancels them. The mouse never fires them, so desktop is unchanged.
+    */
+    let held: HTMLElement | null = null;
+    let holdTimer = 0;
+    const release = () => {
+      window.clearTimeout(holdTimer);
+      holdTimer = 0;
+      held?.removeAttribute("data-pressed");
+      held = null;
+    };
+    const onTouchStart = (e: TouchEvent) => {
+      release();
+      if (e.touches.length !== 1) return;
+      const row = (e.target as HTMLElement).closest<HTMLElement>("li[data-i]");
+      if (!row || !root.contains(row)) return;
+      holdTimer = window.setTimeout(() => {
+        holdTimer = 0;
+        held = row;
+        row.setAttribute("data-pressed", "");
+      }, HOLD_MS);
+    };
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) release();
+    };
+    root.addEventListener("touchstart", onTouchStart, { passive: true });
+    root.addEventListener("touchend", release, { passive: true });
+    root.addEventListener("touchcancel", release, { passive: true });
+    window.addEventListener("pageshow", onPageShow);
     return () => {
+      release();
+      root.removeEventListener("touchstart", onTouchStart);
+      root.removeEventListener("touchend", release);
+      root.removeEventListener("touchcancel", release);
+      window.removeEventListener("pageshow", onPageShow);
       root.removeEventListener("pointerover", pick);
       root.removeEventListener("focusin", pick);
     };

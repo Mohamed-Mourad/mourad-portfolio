@@ -362,6 +362,12 @@
   transition-delay: calc(var(--k) * 50ms + 320ms);
 }
 
+/* Touch: a row held on a phone develops its own image the same way (NewsControls, 21-touch-press.md). */
+.row[data-pressed] .fill[data-develop] .real {
+  opacity: 1;
+  transition-duration: var(--dur-base);
+}
+
 /* A placeholder plate does the same with its light. */
 .bento [data-plate-light] {
   opacity: 0.08;
