@@ -49,7 +49,7 @@ export function News() {
               <Row key={i} item={it} i={i} />
             ))}
           </ol>
-          <div className={styles.previews} aria-hidden="true">
+          <div className={styles.previews} aria-hidden="true" data-previews>
             {items.map((it, i) => (
               <Bento key={i} item={it} i={i} />
             ))}
@@ -87,6 +87,7 @@ function TileImage({ tile }: { tile: Extract<NewsTile, { kind: "image" }> }) {
       ) : null}
       <img
         className={styles.real}
+        data-zoomable
         src={tile.image}
         alt={tile.alt ?? ""}
         loading="lazy"

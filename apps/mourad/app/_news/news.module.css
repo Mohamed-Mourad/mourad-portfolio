@@ -306,6 +306,13 @@
   gap: var(--gap);
 }
 
+/* The pointed image grows in place (24-bento-zoom.md): bento-zoom.ts sets the tracks in px. */
+.tiles[data-zoom] {
+  transition:
+    grid-template-columns var(--dur-slow) var(--ease-out),
+    grid-template-rows var(--dur-slow) var(--ease-out);
+}
+
 .tiles[data-count="5"] {
   grid-template-areas:
     "a a a a b b"
@@ -442,6 +449,15 @@
   right: var(--space-12);
   bottom: var(--space-12);
   font-size: 0.6875rem;
+}
+
+/* Squeezed by a growing image (24-bento-zoom.md): the words wait, the tile stays. */
+.feature > * {
+  transition: opacity var(--dur-fast) ease;
+}
+
+.tile[data-squeezed] .feature > * {
+  opacity: 0;
 }
 
 /* A feature, written out: what it does, in the serif, under a small label. */
@@ -649,6 +665,7 @@
 :root:not([data-page-motion="playing"]) .board .real,
 :root:not([data-page-motion="playing"]) .board [data-plate-light],
 :root:not([data-page-motion="playing"]) .board :is(.rowArrow, .rowLogo),
+:root:not([data-page-motion="playing"]) .board .tiles,
 :root:not([data-page-motion="playing"]) .board .row,
 :root:not([data-page-motion="playing"]) .board .row :is(.rowDate, .rowArm, .rowTitle, .rowSummary) {
   transition: none;
@@ -659,6 +676,7 @@
   .tile,
   .real,
   .index,
+  .tiles,
   .rowArrow,
   .rowLogo,
   .row,

@@ -5,6 +5,7 @@ import { HOLD_MS } from "@mourad/ui/press";
 import { watchPin } from "../_site/pin-scroll";
 import { createLamps, makePlan, type Plan } from "./lamps";
 import { watchRowTags } from "./row-tag";
+import { watchBentoZoom } from "./bento-zoom";
 
 /**
  * News's one island (16-home-v2.md, section 4.1). The board is server-rendered with the newest
@@ -95,6 +96,9 @@ export function NewsControls({ board }: { board: string }) {
     root.addEventListener("focusin", pick);
     // The tag at each row's right end, on hover or focus (23-row-tag.md).
     const stopTags = watchRowTags(root, still);
+    // The pointed image in the preview grows in place (24-bento-zoom.md).
+    const previews = root.querySelector<HTMLElement>("[data-previews]");
+    const stopZoom = previews ? watchBentoZoom(previews, still) : () => {};
 
     const track = root.closest<HTMLElement>("[data-pin-track]");
     const pin = track
@@ -146,6 +150,7 @@ export function NewsControls({ board }: { board: string }) {
     return () => {
       release();
       stopTags();
+      stopZoom();
       pin?.destroy();
       phone.removeEventListener("change", sync);
       sizes.disconnect();
