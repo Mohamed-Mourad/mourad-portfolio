@@ -362,10 +362,14 @@
   transition-delay: calc(var(--k) * 50ms + 320ms);
 }
 
-/* Touch: a row held on a phone develops its own image the same way (NewsControls, 21-touch-press.md). */
-.row[data-pressed] .fill[data-develop] .real {
+/*
+  Once NewsControls has loaded (data-lamps), the real image is always opaque and shown through its
+  lamp mask instead: the billboard switching on (lamps.ts, 21-touch-press.md, section 6). That
+  covers the previewed bento and a row held on a phone.
+*/
+.board[data-lamps] .fill[data-develop] img.real {
   opacity: 1;
-  transition-duration: var(--dur-base);
+  transition: none;
 }
 
 /* A placeholder plate does the same with its light. */

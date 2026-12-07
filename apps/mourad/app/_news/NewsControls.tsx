@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { HOLD_MS } from "@mourad/ui/press";
+import { createLamps, makePlan, type Plan } from "./lamps";
 
 /**
  * News's one island (16-home-v2.md, section 4.1). The board is server-rendered with the newest
@@ -9,6 +10,9 @@ import { HOLD_MS } from "@mourad/ui/press";
  * row being pointed at or focused, and keeps it there until another row is chosen, so the preview
  * never flickers back as the pointer crosses the gaps. It renders nothing. (The arm filter was
  * removed on 5 Dec 2026: each row names its arm.)
+ *
+ * It also switches the real images on like a backlit billboard (lamps.ts; 21-touch-press.md,
+ * section 6): the preview's tiles when the bento comes up, a row's image while a finger holds it.
  */
 export function NewsControls({ board }: { board: string }) {
   const active = useRef(0);
@@ -16,10 +20,50 @@ export function NewsControls({ board }: { board: string }) {
   useEffect(() => {
     const root = document.getElementById(board);
     if (!root) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const html = document.documentElement;
+    const still = () => reduce.matches || html.getAttribute("data-page-motion") !== "playing";
+
+    /*
+      Every image that develops, with its card's plan, drawn here, at page load: nothing is
+      generated when the visitor points or touches.
+    */
+    const lamps = createLamps(still);
+    const plans = new Map<string, Plan>();
+    type Entry = { img: HTMLImageElement; bento: HTMLElement | null; row: HTMLElement | null; delay: number };
+    const entries: Entry[] = [];
+    for (const img of root.querySelectorAll<HTMLImageElement>("[data-develop] > img:last-child")) {
+      const card = img.closest<HTMLElement>("[data-i]");
+      const i = card?.dataset.i;
+      if (!card || i === undefined) continue;
+      let plan = plans.get(i);
+      if (!plan) plans.set(i, (plan = makePlan()));
+      const bento = card.tagName === "FIGURE" ? card : null;
+      const row = card.tagName === "LI" ? card : null;
+      // A preview tile starts where its image used to start developing: after the tiles before it.
+      const k = Number(img.closest<HTMLElement>("[data-kind]")?.style.getPropertyValue("--k") || 0);
+      const entry: Entry = { img, bento, row, delay: bento ? k * 50 + 320 : 0 };
+      entries.push(entry);
+      lamps.add(img, plan, lit(entry));
+    }
+    function lit(e: Entry) {
+      return e.bento ? e.bento.hasAttribute("data-on") : !!e.row?.hasAttribute("data-pressed");
+    }
+    const sync = () => {
+      for (const e of entries) lamps.set(e.img, lit(e), e.delay);
+    };
+    const sizes = new ResizeObserver((list) => {
+      for (const r of list) if (r.target instanceof HTMLImageElement) lamps.resize(r.target, r.contentRect.width);
+    });
+    for (const e of entries) sizes.observe(e.img);
+    // From here the mask shows and hides the real images; before, CSS developed them by opacity.
+    root.setAttribute("data-lamps", "");
+
     const show = (i: number) => {
       if (i === active.current) return;
       active.current = i;
       for (const el of root.querySelectorAll<HTMLElement>("[data-i]")) el.toggleAttribute("data-on", Number(el.dataset.i) === i);
+      sync();
     };
     const pick = (e: Event) => {
       const row = (e.target as HTMLElement).closest<HTMLElement>("li[data-i]");
@@ -30,16 +74,18 @@ export function NewsControls({ board }: { board: string }) {
 
     /*
       Touch (21-touch-press.md, section 5), as on the hero cards: a finger held on a row, swipes
-      included, develops its engraved image into the real one until the finger lifts. Touch events,
-      because a scroll never cancels them. The mouse never fires them, so desktop is unchanged.
+      included, switches its image on until the finger lifts. Touch events, because a scroll never
+      cancels them. The mouse never fires them.
     */
     let held: HTMLElement | null = null;
     let holdTimer = 0;
     const release = () => {
       window.clearTimeout(holdTimer);
       holdTimer = 0;
-      held?.removeAttribute("data-pressed");
+      if (!held) return;
+      held.removeAttribute("data-pressed");
       held = null;
+      sync();
     };
     const onTouchStart = (e: TouchEvent) => {
       release();
@@ -50,6 +96,7 @@ export function NewsControls({ board }: { board: string }) {
         holdTimer = 0;
         held = row;
         row.setAttribute("data-pressed", "");
+        sync();
       }, HOLD_MS);
     };
     const onPageShow = (e: PageTransitionEvent) => {
@@ -61,6 +108,9 @@ export function NewsControls({ board }: { board: string }) {
     window.addEventListener("pageshow", onPageShow);
     return () => {
       release();
+      sizes.disconnect();
+      lamps.stop();
+      root.removeAttribute("data-lamps");
       root.removeEventListener("touchstart", onTouchStart);
       root.removeEventListener("touchend", release);
       root.removeEventListener("touchcancel", release);
