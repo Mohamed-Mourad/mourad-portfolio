@@ -23,6 +23,10 @@ export type Pin = {
 
 /** How long the wheel must rest before a new gesture can step again. */
 const WHEEL_QUIET = 180;
+/** A delta this large (px) is a mouse notch, not inertia: once the last step has landed, it steps again. */
+const NOTCH = 50;
+/** No gesture is held longer than this (ms), however it keeps going. */
+const HOLD_MAX = 2000;
 /** The smooth scroll to a state is given this long before the next step may start. */
 const STEP_LOCK = 520;
 /** A touch must move this far to count as a step. */
@@ -78,34 +82,54 @@ export function watchPin(track: HTMLElement, onIndex: (k: number, dir: 1 | -1) =
     window.scrollTo({ top: yOf(k), behavior: reduce.matches ? "instant" : "smooth" });
   };
 
+  /*
+    One step per gesture, without ever trapping the page. After a step, the same gesture's events
+    are held (its inertia must not carry on), but a hold ends as soon as any of these is true:
+    - the wheel has rested WHEEL_QUIET ms (the gesture is over);
+    - the step has finished and the event looks like a new push: a mouse notch (a large delta),
+      a swipe speeding up again, or a turn the other way;
+    - it has lasted HOLD_MAX ms;
+    - the step has finished and this event would carry the page out past the track's end.
+  */
   let wheelQuietAt = 0;
-  let wheelHeld = false;
+  let heldSince = 0; // 0 when nothing is held
+  let heldDir = 0;
+  let lastAbs = 0;
   const onWheel = (e: WheelEvent) => {
     if (!pinned || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
-    const now = performance.now();
-    const fresh = now > wheelQuietAt;
-    wheelQuietAt = now + WHEEL_QUIET;
     const dir = Math.sign(e.deltaY);
     if (!dir) return;
+    const now = performance.now();
+    const px = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1);
+    const abs = Math.abs(px);
+    const rested = now > wheelQuietAt;
+    const stepped = now >= lockUntil;
+    const push = stepped && (abs >= NOTCH || abs > lastAbs * 1.6 + 4 || dir !== heldDir);
+    wheelQuietAt = now + WHEEL_QUIET;
+    lastAbs = abs;
+    if (heldSince && (rested || push || now - heldSince > HOLD_MAX)) heldSince = 0;
+
     const pos = at();
-    // The rest of a gesture that has already stepped is held, so its inertia cannot carry on.
-    if (!fresh && wheelHeld) {
-      e.preventDefault();
-      return;
-    }
-    wheelHeld = false;
     const s = step();
-    const next = pos + (e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1)) / (s || 1);
+    const next = pos + px / (s || 1);
     let k: number | null = null;
     if (inside(pos)) {
-      const from = target !== null && now < lockUntil ? target : Math.round(pos);
+      const from = target !== null && !stepped ? target : Math.round(pos);
       const want = from + dir;
       if (want >= 0 && want <= n - 1) k = want;
     } else if (pos < 0 && next >= 0 && dir > 0) k = 0; // arriving from above: stop at the first state
     else if (pos > n - 1 && next <= n - 1 && dir < 0) k = n - 1; // from below: stop at the last
-    if (k === null) return;
+
+    if (k === null) {
+      // Out past an end: the page's own scroll, unless a step is still landing.
+      if (!stepped) e.preventDefault();
+      else heldSince = 0;
+      return;
+    }
     e.preventDefault();
-    wheelHeld = true;
+    if (heldSince) return; // the rest of a gesture that has already stepped
+    heldSince = now;
+    heldDir = dir;
     go(k);
   };
 

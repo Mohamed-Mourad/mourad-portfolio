@@ -11,7 +11,13 @@ Status: founder decision, 7 Dec 2026. Direction pinned; `seed: none (pinned)`. B
   - **Sticky box:** `100svh`, content centered.
   - **Markers:** at `k × step`.
 - **Stepping, one state per gesture,** handled by `pin-scroll.ts` and only inside a pinned track. Native snapping was tried first, but `proximity` with `snap-stop` held the wheel at the current marker.
-  - **Wheel:** the first event of a gesture moves to the next state with a smooth scroll. The rest of that gesture, inertia included, is held until the wheel has been quiet for 180 ms.
+  - **Wheel:** the first event of a gesture moves to the next state with a smooth scroll. The rest of that gesture, inertia included, is held.
+  - **What ends a hold** (founder report, 7 Dec 2026: the scroll got stuck): the hold never traps the page. It ends when any of these happens:
+    - the wheel rests for 180 ms;
+    - the step has landed (520 ms) and a new push arrives: a mouse notch (a delta of 50 px or more), a swipe speeding up again, or a turn the other way;
+    - it has lasted 2 s;
+    - the step has landed and the next event would carry the page past the track's end.
+  - **Result:** a fast wheel spin steps about every half second, and a trackpad swipe with its inertia steps once.
   - **Touch:** the finger scrolls freely. On release, the page settles one state on from where the touch began.
   - **Keys and the scrollbar:** once scrolling stops inside a track, the page settles on the nearest state.
   - **Arriving:** coming from above stops at the first state, and from below at the last.
