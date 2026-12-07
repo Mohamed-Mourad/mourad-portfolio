@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { ArtData, Box, LineArt as LineArtType } from "./engine";
+import { watchPin } from "../../_site/pin-scroll";
 import styles from "../how.module.css";
 
 /** Where the drawings live while the line is in the air: above and below the band, so it is never cut. */
@@ -14,10 +15,10 @@ const WANTS = "(min-width: 1024px) and (hover: hover) and (pointer: fine)";
 const PHONE = "(max-width: 699.98px) and (pointer: coarse)";
 
 /**
- * The commission drawings (spec 18): one line, drawn as the step being pointed at, peeled off and
- * carried to the next step, erased on leaving. On desktop, a hover interaction where the steps are
- * in one row. On phones, a press: the pressed step is drawn and stays drawn, and the line travels
- * down or up the column to the next step pressed. Elsewhere it renders nothing and no art box is
+ * The commission drawings (spec 18): one line, drawn as the current step, peeled off and carried
+ * to the next. The scroll steps through them while the steps are pinned (spec 22); on desktop the
+ * mouse can point at a step, on phones a press chooses one. Desktop draws where the steps are in
+ * one row; phones draw a small drawing beside each step, the line travelling up and down the column. Elsewhere it renders nothing and no art box is
  * reserved (how.module.css). Decorative: the canvas is aria-hidden and nothing is focusable. The
  * engine and the drawings load on the first approach.
  */
@@ -111,15 +112,35 @@ export function CommissionArt({ list }: { list: string }) {
       items().forEach((li, i) => li.toggleAttribute("data-on", i === k));
     };
 
-    /** Show step k (or nothing), on the line and on the rail. */
-    const go = (k: number | null) => {
-      pointed = k;
+    /*
+      Which step shows (22-scroll-pins.md, section 3): the one under the mouse while it is over the
+      steps, otherwise the chosen one. The scroll chooses (one step per snap while pinned), and so
+      does a press on touch (21-touch-press.md, section 3); the last to choose wins. The first step
+      is chosen when the steps first come on screen.
+    */
+    let chosen: number | null = null;
+    let drawn: number | null = null; // the step on the line (null after a clear)
+    const render = () => {
+      const k = pointed ?? chosen;
       mark(k);
+      if (!draws() || !onScreen || k === drawn) return;
+      drawn = k;
       void load().then(() => {
-        if (!art || pointed !== k) return;
+        if (!art || (pointed ?? chosen) !== k) return;
+        if (phone.matches) measure();
         art.target(k, performance.now());
         kick();
       });
+    };
+    const choose = (k: number) => {
+      chosen = k;
+      render();
+    };
+
+    /** The mouse's step, or null on leaving: the chosen step comes back. */
+    const go = (k: number | null) => {
+      pointed = k;
+      render();
     };
 
     const onOver = (e: PointerEvent) => {
@@ -149,34 +170,27 @@ export function CommissionArt({ list }: { list: string }) {
       }, pointed === null ? 0 : GRACE);
     };
 
-    /*
-      Touch, wherever the desktop hover is off (21-touch-press.md, section 3): a press lights its
-      step on the rail and keeps it lit until another is pressed. On phones it is drawn too, and
-      the line travels along the column from the step drawn before.
-    */
+    // Touch, wherever the desktop hover is off: a press chooses its step.
     let pressType = "";
-    let picked: number | null = null;
-    const drawPicked = () => {
-      const k = picked;
-      if (k === null || !phone.matches) return;
-      void load().then(() => {
-        if (!art || picked !== k || !phone.matches) return;
-        measure();
-        art.target(k, performance.now());
-        kick();
-      });
-    };
     const onDown = (e: PointerEvent) => {
       pressType = e.pointerType;
     };
     const onTap = (e: MouseEvent) => {
       if (wants.matches || pressType === "mouse") return;
       const li = (e.target as HTMLElement).closest<HTMLElement>(`#${list} > li`);
-      if (!li) return;
-      picked = items().indexOf(li);
-      mark(picked);
-      drawPicked();
+      if (li) choose(items().indexOf(li));
     };
+
+    // The scroll pin: each state chooses its step. Off while the brief form is open.
+    // Two tracks, one live at a time by width: the steps' own (phones) and the section's (wider).
+    const inner = ol.closest<HTMLElement>("[data-pin-track]");
+    const outer = inner?.parentElement?.closest<HTMLElement>("[data-pin-track]") ?? null;
+    const pins = [inner, outer].filter((t): t is HTMLElement => !!t).map((t) => watchPin(t, (k) => choose(k)));
+    const block = ol.closest<HTMLElement>("[data-proposal]");
+    const onFormOpen = () => pins.forEach((pin) => pin.setEnabled(false));
+    const onFormClosed = () => pins.forEach((pin) => pin.setEnabled(true));
+    block?.addEventListener("proposal:open", onFormOpen);
+    block?.addEventListener("proposal:closed", onFormClosed);
 
     // Load on approach: within a screen of the steps.
     const near = new IntersectionObserver(
@@ -189,18 +203,25 @@ export function CommissionArt({ list }: { list: string }) {
       { rootMargin: "100% 0px" },
     );
     near.observe(ol);
-    // Nothing runs off-screen; leaving the screen clears the line. A pressed step stays pressed,
-    // and is drawn again when the steps come back.
-    const seen = new IntersectionObserver(([e]) => {
-      onScreen = !!e?.isIntersecting;
-      if (!onScreen) {
-        cancelAnimationFrame(frame);
-        frame = 0;
-        art?.clear();
-        paint();
-        if (pointed !== null) go(null);
-      } else drawPicked();
-    });
+    // Nothing runs off-screen; leaving the screen clears the line. The chosen step stays chosen,
+    // and is drawn again when the steps come back; the first arrival chooses the first step.
+    const seen = new IntersectionObserver(
+      ([e]) => {
+        onScreen = !!e?.isIntersecting;
+        if (!onScreen) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+          art?.clear();
+          paint();
+          drawn = null;
+          pointed = null;
+          return;
+        }
+        if (chosen === null) chosen = 0;
+        render();
+      },
+      { threshold: 0.25 },
+    );
     seen.observe(ol);
     const resize = new ResizeObserver(() => measure());
     resize.observe(ol);
@@ -210,19 +231,14 @@ export function CommissionArt({ list }: { list: string }) {
       art?.setReduced(still());
       paint();
     };
+    // A new layout (a rotation, a resize): the chosen step is drawn again in its new box.
     const onWants = () => {
       art?.clear();
       paint();
-      if (!wants.matches) {
-        if (pointed !== null) go(null);
-        // Into the phone layout (a rotation, a resize): redraw the pressed step in its new box.
-        if (draws()) void load().then(measure);
-        drawPicked();
-      } else if (picked !== null) {
-        // Now a desktop layout: a pressed step gives way to hover.
-        picked = null;
-        mark(null);
-      }
+      drawn = null;
+      pointed = null;
+      if (draws()) void load().then(measure);
+      render();
     };
     const motion = new MutationObserver(onMode);
     motion.observe(root, { attributes: true, attributeFilter: ["data-page-motion"] });
@@ -235,6 +251,9 @@ export function CommissionArt({ list }: { list: string }) {
     ol.addEventListener("click", onTap);
 
     return () => {
+      pins.forEach((pin) => pin.destroy());
+      block?.removeEventListener("proposal:open", onFormOpen);
+      block?.removeEventListener("proposal:closed", onFormClosed);
       ol.removeEventListener("pointerdown", onDown);
       ol.removeEventListener("click", onTap);
       cancelAnimationFrame(frame);

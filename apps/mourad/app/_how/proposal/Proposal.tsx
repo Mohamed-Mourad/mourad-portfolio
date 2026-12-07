@@ -318,6 +318,7 @@ export function Proposal({
         focusFirst();
       } else {
         set("closed");
+        b.dispatchEvent(new Event("proposal:closed"));
         delete b.dataset.content;
         ring.clear();
         lit = 0;
@@ -474,6 +475,8 @@ export function Proposal({
 
     ctlRef.current = {
       open: () => {
+        // Anything pinned inside the stage lets go first (spec 22), so the stage measures the steps' own height.
+        b.dispatchEvent(new Event("proposal:open"));
         setOpen(true);
         setShownAt(Date.now());
         run(1);

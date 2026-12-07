@@ -60,7 +60,7 @@
   }
 }
 
-/* One rail, four segments: the order is the claim. One focal step, the agreement. */
+/* One rail, four segments: the order is the claim. */
 .steps {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -98,7 +98,7 @@
   background: color-mix(in srgb, var(--ink) 9%, transparent);
 }
 
-/* The focal step is the agreement; while a step is pointed at, that step is focal instead. */
+/* The current step (scrolled to, pointed at or pressed; spec 22) is lit. Before any, none is. */
 .rail,
 .stepN,
 .stepN::after,
@@ -113,19 +113,15 @@
   border-block: 1px solid transparent;
 }
 
-.steps:not([data-pointing]) .step[data-focal] .rail,
 .steps[data-pointing] .step[data-on] .rail {
   border-block-color: var(--studio);
   background: color-mix(in srgb, var(--studio) 12%, transparent);
 }
 
-.steps:not([data-pointing]) .step[data-focal] .stepN::after,
 .steps[data-pointing] .step[data-on] .stepN::after {
   background: var(--studio);
 }
 
-.steps:not([data-pointing]) .step[data-focal] .stepN,
-.steps:not([data-pointing]) .step[data-focal] .stepTitle,
 .steps[data-pointing] .step[data-on] .stepN,
 .steps[data-pointing] .step[data-on] .stepTitle {
   color: var(--ink);
@@ -185,8 +181,7 @@
     border-inline: 1px solid transparent;
   }
 
-  /* The focal step, or the step last pressed (21-touch-press.md, section 3). */
-  .steps:not([data-pointing]) .step[data-focal] .rail,
+  /* The current step (21-touch-press.md, section 3; 22-scroll-pins.md, section 3). */
   .steps[data-pointing] .step[data-on] .rail {
     border-inline-color: var(--studio);
   }
@@ -204,6 +199,15 @@
 
   .stepTitle {
     margin-top: var(--space-4);
+  }
+
+  /* Pinned: a little tighter, so the four steps fit a phone's screen (22-scroll-pins.md, section 3). */
+  [data-pin-ready] .step {
+    padding-bottom: var(--space-16);
+  }
+
+  [data-pin-ready] .rail {
+    margin-bottom: calc(-1 * var(--space-16));
   }
 }
 

@@ -1,3 +1,4 @@
+import { PinTrack } from "../_site/Pin";
 import { Section } from "../_site/Section";
 import { CONTACT_EMAIL } from "../_site/contact";
 import { CommissionArt } from "./commission/CommissionArt";
@@ -5,8 +6,8 @@ import { Proposal, ProposalButton, ProposalRoot } from "./proposal/Proposal";
 import styles from "./how.module.css";
 
 /**
- * A Studio commission, step by step (diagram-design's Steps: one rail, order is the claim, one
- * focal step). PLACEHOLDER copy, from no terms the founder has set: no prices, no durations.
+ * A Studio commission, step by step (diagram-design's Steps: one rail, order is the claim; the
+ * current step lit, spec 22). PLACEHOLDER copy, from no terms the founder has set: no prices, no durations.
  */
 const STEPS = [
   { n: "01", title: "Brief", text: "Tell us the problem, who it is for and when it matters." },
@@ -14,7 +15,6 @@ const STEPS = [
     n: "02",
     title: "Proposal",
     text: "Scope, price and plan, agreed in writing before work starts.",
-    focal: true,
   },
   {
     n: "03",
@@ -38,6 +38,7 @@ export function HowWeWork() {
     <ProposalRoot>
       <Section
         id="how"
+        pin={{ count: STEPS.length, media: "(min-width: 700px)" }}
         title={
           <>
             How we <em>work</em>
@@ -52,8 +53,10 @@ export function HowWeWork() {
           email={CONTACT_EMAIL}
           booking={process.env.NEXT_PUBLIC_CALCOM_STUDIO || null}
         >
-          {/* The four drawings (spec 18) draw in the art band, on one canvas across the row. */}
-          <div className={styles.stepsWrap}>
+          {/* The four drawings (spec 18) draw in the art band, on one canvas across the row. The
+              steps pin while the scroll steps through them (spec 22): with the header on wider
+              screens (the section's pin), alone on phones (this one). */}
+          <PinTrack count={STEPS.length} media="(max-width: 699.98px)" className={styles.stepsWrap}>
             <ol
               id="commission-steps"
               className={styles.steps}
@@ -62,7 +65,7 @@ export function HowWeWork() {
               data-reveal-item
             >
               {STEPS.map((s) => (
-                <li key={s.n} className={styles.step} data-focal={"focal" in s ? "" : undefined}>
+                <li key={s.n} className={styles.step}>
                   <span className={styles.art} aria-hidden="true" />
                   <span className={styles.stepN}>{s.n}</span>
                   <span className={styles.rail} aria-hidden="true" />
@@ -72,7 +75,7 @@ export function HowWeWork() {
               ))}
             </ol>
             <CommissionArt list="commission-steps" />
-          </div>
+          </PinTrack>
         </Proposal>
       </Section>
     </ProposalRoot>
