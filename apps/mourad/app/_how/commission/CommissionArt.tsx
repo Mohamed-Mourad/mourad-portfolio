@@ -10,13 +10,16 @@ const PAD_B = 24;
 const DWELL = 60; // a pointer passing through draws nothing
 const GRACE = 120; // a small overshoot past the steps erases nothing
 const WANTS = "(min-width: 1024px) and (hover: hover) and (pointer: fine)";
+/** Phones: the steps in one column, a small drawing beside each, drawn on press (21-touch-press.md, section 3). */
+const PHONE = "(max-width: 699.98px) and (pointer: coarse)";
 
 /**
  * The commission drawings (spec 18): one line, drawn as the step being pointed at, peeled off and
- * carried to the next step, erased on leaving. A pointer interaction only: it runs where the
- * steps are in one row and there is a fine pointer to hover with; elsewhere it renders nothing
- * and the band is not reserved (how.module.css). Decorative: the canvas is aria-hidden and
- * nothing is focusable. The engine and the drawings load on the first approach.
+ * carried to the next step, erased on leaving. On desktop, a hover interaction where the steps are
+ * in one row. On phones, a press: the pressed step is drawn and stays drawn, and the line travels
+ * down or up the column to the next step pressed. Elsewhere it renders nothing and no art box is
+ * reserved (how.module.css). Decorative: the canvas is aria-hidden and nothing is focusable. The
+ * engine and the drawings load on the first approach.
  */
 export function CommissionArt({ list }: { list: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -26,6 +29,8 @@ export function CommissionArt({ list }: { list: string }) {
     const canvas = canvasRef.current;
     if (!ol || !canvas) return;
     const wants = window.matchMedia(WANTS);
+    const phone = window.matchMedia(PHONE);
+    const draws = () => wants.matches || phone.matches;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const root = document.documentElement;
     const ctx = canvas.getContext("2d");
@@ -45,15 +50,17 @@ export function CommissionArt({ list }: { list: string }) {
     const still = () => reduce.matches || root.getAttribute("data-page-motion") !== "playing";
 
     const measure = () => {
-      if (!art) return;
+      // Without a layout that draws, the art boxes are not laid out: nothing to measure.
+      if (!art || !draws()) return;
       const r = ol.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const boxes: Box[] = items().map((li) => {
         const b = li.querySelector<HTMLElement>(`.${styles.art}`)!.getBoundingClientRect();
         return { x: b.left - r.left, y: b.top - r.top + PAD_T, w: b.width, h: b.height };
       });
-      const band = boxes[0]?.h ?? 0;
-      const w = r.width, h = band + PAD_T + PAD_B;
+      // A row of boxes on desktop, a column on phones: down to the lowest box, then the bottom pad.
+      const bottom = boxes.reduce((m, b) => Math.max(m, b.y + b.h), PAD_T);
+      const w = r.width, h = bottom + PAD_B;
       if (w !== size.w || h !== size.h || dpr !== size.dpr) {
         size = { w, h, dpr };
         canvas.width = Math.round(w * dpr);
@@ -143,11 +150,22 @@ export function CommissionArt({ list }: { list: string }) {
     };
 
     /*
-      Touch, and wherever the drawings are off (21-touch-press.md, section 3): a press lights its
-      step on the rail and keeps it lit until another is pressed. No drawing: the band is desktop's.
+      Touch, wherever the desktop hover is off (21-touch-press.md, section 3): a press lights its
+      step on the rail and keeps it lit until another is pressed. On phones it is drawn too, and
+      the line travels along the column from the step drawn before.
     */
     let pressType = "";
     let picked: number | null = null;
+    const drawPicked = () => {
+      const k = picked;
+      if (k === null || !phone.matches) return;
+      void load().then(() => {
+        if (!art || picked !== k || !phone.matches) return;
+        measure();
+        art.target(k, performance.now());
+        kick();
+      });
+    };
     const onDown = (e: PointerEvent) => {
       pressType = e.pointerType;
     };
@@ -157,12 +175,13 @@ export function CommissionArt({ list }: { list: string }) {
       if (!li) return;
       picked = items().indexOf(li);
       mark(picked);
+      drawPicked();
     };
 
     // Load on approach: within a screen of the steps.
     const near = new IntersectionObserver(
       ([e]) => {
-        if (e?.isIntersecting && wants.matches) {
+        if (e?.isIntersecting && draws()) {
           void load();
           near.disconnect();
         }
@@ -170,7 +189,8 @@ export function CommissionArt({ list }: { list: string }) {
       { rootMargin: "100% 0px" },
     );
     near.observe(ol);
-    // Nothing runs off-screen; leaving the screen clears the line.
+    // Nothing runs off-screen; leaving the screen clears the line. A pressed step stays pressed,
+    // and is drawn again when the steps come back.
     const seen = new IntersectionObserver(([e]) => {
       onScreen = !!e?.isIntersecting;
       if (!onScreen) {
@@ -179,7 +199,7 @@ export function CommissionArt({ list }: { list: string }) {
         art?.clear();
         paint();
         if (pointed !== null) go(null);
-      }
+      } else drawPicked();
     });
     seen.observe(ol);
     const resize = new ResizeObserver(() => measure());
@@ -191,10 +211,13 @@ export function CommissionArt({ list }: { list: string }) {
       paint();
     };
     const onWants = () => {
+      art?.clear();
+      paint();
       if (!wants.matches) {
-        art?.clear();
-        paint();
         if (pointed !== null) go(null);
+        // Into the phone layout (a rotation, a resize): redraw the pressed step in its new box.
+        if (draws()) void load().then(measure);
+        drawPicked();
       } else if (picked !== null) {
         // Now a desktop layout: a pressed step gives way to hover.
         picked = null;
@@ -205,6 +228,7 @@ export function CommissionArt({ list }: { list: string }) {
     motion.observe(root, { attributes: true, attributeFilter: ["data-page-motion"] });
     reduce.addEventListener("change", onMode);
     wants.addEventListener("change", onWants);
+    phone.addEventListener("change", onWants);
     ol.addEventListener("pointerover", onOver);
     ol.addEventListener("pointerleave", onLeave);
     ol.addEventListener("pointerdown", onDown, { passive: true });
@@ -221,6 +245,7 @@ export function CommissionArt({ list }: { list: string }) {
       motion.disconnect();
       reduce.removeEventListener("change", onMode);
       wants.removeEventListener("change", onWants);
+      phone.removeEventListener("change", onWants);
       ol.removeEventListener("pointerover", onOver);
       ol.removeEventListener("pointerleave", onLeave);
       ol.removeAttribute("data-pointing");

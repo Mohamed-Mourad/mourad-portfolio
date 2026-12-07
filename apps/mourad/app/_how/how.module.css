@@ -207,6 +207,32 @@
   }
 }
 
+/*
+  Phones with a touchscreen: a small drawing to the right of each step's title and line, drawn when
+  the step is pressed (21-touch-press.md, section 3). Same box shape as desktop's (1000 × 560).
+*/
+@media (max-width: 699.98px) and (pointer: coarse) {
+  .artCanvas {
+    display: block;
+  }
+
+  .step {
+    grid-template-columns: 12px minmax(0, 1fr) clamp(88px, 28vw, 128px);
+  }
+
+  .art {
+    display: block;
+    grid-column: 3;
+    grid-row: 1 / -1;
+    align-self: center;
+    aspect-ratio: 1000 / 560;
+  }
+
+  .stepText {
+    padding-right: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rail,
   .stepN,
