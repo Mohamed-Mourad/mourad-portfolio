@@ -42,3 +42,18 @@ The `01`, `02` and `03` above the home page's section titles are gone, on every 
 - **Trigger:** the same as the hero cards (section 1). A finger held on a row for `HOLD_MS`, swipes included, develops the row's engraved image into the real, colored one.
 - **Release:** lifting the finger returns the image to its engraving.
 - **Code:** `NewsControls.tsx` uses touch events only.
+
+## 6. News images: the billboard turning on
+
+The engraved still becomes the real image like a backlit billboard switching on, never in one fade. This applies to the preview tiles on desktop hover and to the row images on a phone hold (founder, 7 Dec 2026).
+
+- **Lamps:** the image is lit from behind by tall vertical lamps, one about every 28 px across the tile (4 to 48 lamps). Each lamp lights a band with a flat core and soft edges, like tubes behind a diffuser.
+- **Order:** the lamps come on in a random order spread over about 520 ms, with a little jitter so they never march.
+- **Flicker:** about 45% of the lamps flicker 1 to 3 times before they settle. Each flicker is 30–70 ms on at partial brightness and 40–110 ms off. A lamp then ramps to full in 70 ms. The whole switch-on takes about 1.1 s at most.
+- **Random per card, chosen at page load.** Each card (one News item) gets its own plan when the page mounts: an order key and a flicker pattern for every lamp. Nothing is generated on hover or touch, so the effect starts with no delay. A new page load gives a new order.
+- **When it starts:** on desktop, a tile's lamps start where its image used to start developing, `k × 50 ms + 320 ms` after the bento comes up. On a phone they start as soon as the hold registers.
+- **Off:** every lamp dims together in 180 ms, like the billboard switched off. Switching on again before that ends starts from what is still lit.
+- **Reduced motion, or Stop motion:** the image shows and hides at once, with no lamps.
+- **Before hydration, and without JavaScript:** the CSS opacity develop as before.
+- **Cost:** one `mask-image` per animating image, updated in a rAF loop that runs only while some image is switching. A fully lit image has no mask at all.
+- **Code:** `apps/mourad/app/_news/lamps.ts`.
