@@ -11,6 +11,7 @@ import {
   type RefObject,
 } from "react";
 import { buttonClass, buttonParts } from "@mourad/ui/Button";
+import { watchPress } from "@mourad/ui/press";
 import { BriefForm } from "./BriefForm";
 import { GridRing, originBetween, originOf, type Rect } from "./grid-ring";
 import styles from "./proposal.module.css";
@@ -165,6 +166,7 @@ export function Proposal({
     const cv = canvas.current;
     if (!b || !p || !s || !st || !pn || !sh || !cv) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
     const root = document.documentElement;
     const still = () => reduce.matches || root.getAttribute("data-page-motion") !== "playing";
     const ring = new GridRing(
@@ -321,7 +323,8 @@ export function Proposal({
         lit = 0;
         sizedForButton = false;
         p.focus({ preventScroll: true });
-        pointer = p.matches(":hover");
+        // A touch screen keeps :hover on the last thing tapped: only a real hover relights the squares.
+        pointer = p.matches(":hover") && canHover.matches;
         keyed = p.matches(":focus-visible");
         hoverTo(wantLit());
       }
@@ -407,9 +410,9 @@ export function Proposal({
       frame = requestAnimationFrame(tick);
     };
 
-    // Hover with a mouse, or keyboard focus, lights the squares; touch goes straight to the open.
+    // Hover with a mouse, or keyboard focus, lights the squares; touch is handled by watchPress below.
     /** Follows the cursor: its glow on the squares (no lens: on an orange button the letters stay as they are). */
-    const aim = (e: PointerEvent) => {
+    const aim = (e: { clientX: number; clientY: number }) => {
       const o = b.getBoundingClientRect();
       cursor = { x: e.clientX - o.left, y: e.clientY - o.top };
     };
@@ -440,6 +443,29 @@ export function Proposal({
       keyed = false;
       hoverTo(wantLit());
     };
+    // Touch (21-touch-press.md, section 2): a still hold lights the squares, and a press lights them
+    // before the form opens, so they carry into its growth.
+    const stopPress = watchPress(p, {
+      find: (t) => (t instanceof Node && p.contains(t) ? p : null),
+      light: (_el, x, y) => {
+        pointer = true;
+        aim({ clientX: x, clientY: y });
+        hoverTo(1);
+      },
+      move: (_el, x, y) => {
+        if (!pointer || b.dataset.proposal !== "closed" || seg) return;
+        aim({ clientX: x, clientY: y });
+        aimed = true;
+        if (!frame) frame = requestAnimationFrame(tick);
+      },
+      unlight: () => {
+        pointer = false;
+        aimed = true;
+        hoverTo(wantLit());
+        if (!frame && b.dataset.proposal === "closed" && !seg) frame = requestAnimationFrame(tick);
+      },
+      showFor: () => (still() ? 120 : HOVER_IN_MS + 80),
+    });
     p.addEventListener("pointerenter", onEnter);
     p.addEventListener("pointermove", onMove, { passive: true });
     p.addEventListener("pointerleave", onLeave);
@@ -475,6 +501,7 @@ export function Proposal({
       cancelAnimationFrame(frame);
       resize.disconnect();
       pn.removeEventListener("keydown", onKey);
+      stopPress();
       p.removeEventListener("pointerenter", onEnter);
       p.removeEventListener("pointermove", onMove);
       p.removeEventListener("pointerleave", onLeave);

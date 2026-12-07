@@ -10,6 +10,7 @@
     "./Button": "./src/Button.tsx",
     "./ButtonSquares": "./src/ButtonSquares.tsx",
     "./grid-cells": "./src/grid-cells.ts",
+    "./press": "./src/press.ts",
     "./PlaceholderPlate": "./src/PlaceholderPlate.tsx"
   },
   "scripts": {

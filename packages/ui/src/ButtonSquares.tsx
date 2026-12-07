@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import styles from "./Button.module.css";
+import { watchPress } from "./press";
 import { ALPHA, CELL, PITCH, blockBox, brightBlock, centered, glow, glowAt, hash2, levelOf, noise, swell } from "./grid-cells";
 
 /*
@@ -16,6 +17,8 @@ import { ALPHA, CELL, PITCH, blockBox, brightBlock, centered, glow, glowAt, hash
   (Button.tsx) turns the letters over that block black. One rAF loop
   runs only while some button is changing.
   Reduced motion, or the page's Stop motion: the squares show and hide at once.
+  Touch (21-touch-press.md, section 2): a still hold lights them, and a press lights them before it
+  goes through (press.ts). The mouse paths below never see touch, so desktop is unchanged.
 */
 
 const IN_MS = 240;
@@ -184,7 +187,7 @@ export function ButtonSquares() {
     };
 
     /** Follows the cursor (the glow and its brightest block are placed as the canvas is drawn). */
-    const aim = (sq: Squares, e: PointerEvent) => {
+    const aim = (sq: Squares, e: { clientX: number; clientY: number }) => {
       const r = sq.el.getBoundingClientRect();
       const x = e.clientX - r.left;
       const y = e.clientY - r.top;
@@ -240,6 +243,35 @@ export function ButtonSquares() {
       update(el);
     };
 
+    const stopPress = watchPress(document, {
+      find,
+      light: (el, clientX, clientY) => {
+        const sq = all.get(el) ?? setUp(el);
+        if (!sq) return;
+        sq.pointer = true;
+        aim(sq, { clientX, clientY });
+        el.style.setProperty("--lens", "1");
+        update(el);
+      },
+      move: (el, clientX, clientY) => {
+        const sq = all.get(el);
+        if (!sq || !sq.pointer) return;
+        aim(sq, { clientX, clientY });
+        dirty.add(sq);
+        if (!frame) frame = requestAnimationFrame(tick);
+      },
+      unlight: (el) => {
+        const sq = all.get(el);
+        if (!sq) return;
+        sq.pointer = false;
+        el.style.setProperty("--lens", "0");
+        dirty.add(sq);
+        update(el);
+        if (!frame) frame = requestAnimationFrame(tick);
+      },
+      showFor: () => (still() ? 120 : IN_MS + 80),
+    });
+
     document.addEventListener("pointerover", onOver);
     document.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerout", onOut);
@@ -247,6 +279,7 @@ export function ButtonSquares() {
     document.addEventListener("focusout", onFocusOut);
     return () => {
       cancelAnimationFrame(frame);
+      stopPress();
       document.removeEventListener("pointerover", onOver);
       document.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerout", onOut);
