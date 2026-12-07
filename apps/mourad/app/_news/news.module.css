@@ -182,7 +182,8 @@
   The tag (23-row-tag.md): 17 × 9 cells at the row's right end, centered on it. row-tag.ts draws the
   cells on a canvas in it. The resting arrow sits on the center of the arrow block (the last eight
   columns), where the grid draws the arrow on hover; the logo sits centered in the round hole
-  (center 33.5, 30.5; radius 25.5), its 32 px square wholly inside the circle. One cell is 5 px at a 7 px pitch.
+  (center 33.5, 30.5; radius 25.5) as a 44 px disc: each logo file keeps its whole mark inside
+  its square's inscribed circle, so nothing is ever cropped. No cells are drawn left of the hole's center. One cell is 5 px at a 7 px pitch.
 */
 .rowTag {
   position: absolute;
@@ -201,10 +202,10 @@
 
 .rowLogo {
   position: absolute;
-  left: 17.5px;
-  top: 14.5px;
-  width: 32px;
-  height: 32px;
+  left: 11.5px;
+  top: 8.5px;
+  width: 44px;
+  height: 44px;
   object-fit: contain;
   opacity: 0;
   scale: 0.9;
