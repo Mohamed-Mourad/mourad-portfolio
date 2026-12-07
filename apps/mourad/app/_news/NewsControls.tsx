@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { HOLD_MS } from "@mourad/ui/press";
 import { watchPin } from "../_site/pin-scroll";
 import { createLamps, makePlan, type Plan } from "./lamps";
+import { watchRowTags } from "./row-tag";
 
 /**
  * News's one island (16-home-v2.md, section 4.1). The board is server-rendered with the newest
@@ -92,6 +93,8 @@ export function NewsControls({ board }: { board: string }) {
     };
     root.addEventListener("pointerover", pick);
     root.addEventListener("focusin", pick);
+    // The tag at each row's right end, on hover or focus (23-row-tag.md).
+    const stopTags = watchRowTags(root, still);
 
     const track = root.closest<HTMLElement>("[data-pin-track]");
     const pin = track
@@ -142,6 +145,7 @@ export function NewsControls({ board }: { board: string }) {
     window.addEventListener("pageshow", onPageShow);
     return () => {
       release();
+      stopTags();
       pin?.destroy();
       phone.removeEventListener("change", sync);
       sizes.disconnect();

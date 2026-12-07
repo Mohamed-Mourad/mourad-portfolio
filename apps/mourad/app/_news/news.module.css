@@ -118,7 +118,8 @@
 .row {
   position: relative;
   display: grid;
-  grid-template-columns: 6.75rem minmax(0, 1fr) 6.5rem 1rem;
+  /* The last column holds the tag (23-row-tag.md), which reaches left past it into the arm column's spare room. */
+  grid-template-columns: 6.75rem minmax(0, 1fr) 6.5rem 60px;
   column-gap: var(--space-24);
   align-items: baseline;
   padding-block: 1.375rem;
@@ -177,13 +178,63 @@
   outline-offset: 2px;
 }
 
+/*
+  The tag (23-row-tag.md): 17 × 9 cells at the row's right end, centered on it. row-tag.ts draws the
+  cells on a canvas in it; the arrow sits on the center of its 5 × 5 block (columns 12–16, rows
+  2–6) and the logo in its 7 × 7 hole (columns 4–10, rows 1–7). One cell is 5 px at a 7 px pitch.
+*/
+.rowTag {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 117px;
+  height: 61px;
+  margin-top: -30.5px;
+  pointer-events: none;
+}
+
+.rowTag canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.rowLogo {
+  position: absolute;
+  left: 31px;
+  top: 10px;
+  width: 41px;
+  height: 41px;
+  object-fit: contain;
+  opacity: 0;
+  scale: 0.9;
+  transition:
+    opacity var(--dur-exit) ease,
+    scale var(--dur-exit) var(--ease-out);
+}
+
 .rowArrow {
-  justify-self: end;
+  position: absolute;
+  left: 100.5px;
+  top: 30.5px;
+  translate: -50% -50%;
   color: var(--ink-quiet);
   font: 500 0.875rem/1 var(--sans);
   transition:
     color var(--dur-exit) ease,
-    translate var(--dur-exit) var(--ease-out);
+    scale var(--dur-exit) var(--ease-out);
+}
+
+.row[data-tag] .rowTag .rowArrow {
+  color: var(--black);
+  scale: 2.2;
+  transition-duration: var(--dur-fast);
+}
+
+.row[data-tag] .rowTag .rowLogo {
+  opacity: 1;
+  scale: 1;
+  transition-duration: var(--dur-fast);
+  transition-delay: 80ms;
 }
 
 .row[data-on] {
@@ -207,13 +258,8 @@
     transition-duration: var(--dur-fast);
   }
 
-  .row:hover .rowArrow {
+  .row:hover:not([data-tag]) .rowArrow {
     color: var(--ink);
-  }
-
-  :root[data-page-motion="playing"] .row:hover .rowArrow {
-    translate: 3px 0;
-    transition-duration: var(--dur-fast);
   }
 }
 
@@ -465,7 +511,7 @@
     font-size: 1.375rem;
   }
 
-  .rowArrow {
+  .rowTag {
     display: none;
   }
 }
@@ -598,6 +644,7 @@
 :root:not([data-page-motion="playing"]) .board .tile,
 :root:not([data-page-motion="playing"]) .board .real,
 :root:not([data-page-motion="playing"]) .board [data-plate-light],
+:root:not([data-page-motion="playing"]) .board :is(.rowArrow, .rowLogo),
 :root:not([data-page-motion="playing"]) .board .row,
 :root:not([data-page-motion="playing"]) .board .row :is(.rowDate, .rowArm, .rowTitle, .rowSummary) {
   transition: none;
@@ -609,6 +656,7 @@
   .real,
   .index,
   .rowArrow,
+  .rowLogo,
   .row,
   .rowDate,
   .rowArm,
@@ -619,6 +667,16 @@
 }
 
 @media (forced-colors: active) {
+  .rowTag canvas,
+  .rowLogo {
+    display: none;
+  }
+
+  .row[data-tag] .rowTag .rowArrow {
+    color: CanvasText;
+    scale: 1;
+  }
+
   .axis,
   .month,
   .tick {

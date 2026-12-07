@@ -143,8 +143,13 @@ function Row({ item, i }: { item: NewsItem; i: number }) {
         {item.summary}
       </span>
       {/* → : each row opens its article on this site (/work/<slug>), so the sign is internal (00-overview, CTA system). */}
-      <span className={styles.rowArrow} aria-hidden="true">
-        →
+      {/* The tag (23-row-tag.md): on hover, squares round the arrow and the logo, drawn by row-tag.ts. */}
+      <span className={styles.rowTag} aria-hidden="true" data-tag-slot data-logo={item.logo ? "" : undefined}>
+        {item.logo ? (
+          // eslint-disable-next-line @next/next/no-img-element -- a 41 px mark, already sized
+          <img className={styles.rowLogo} src={item.logo} alt="" loading="lazy" decoding="async" />
+        ) : null}
+        <span className={styles.rowArrow}>→</span>
       </span>
     </li>
   );

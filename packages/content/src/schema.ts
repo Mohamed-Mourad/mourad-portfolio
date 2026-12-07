@@ -62,6 +62,8 @@ export const NewsItem = z.object({
    * what the article says: `status` is "Where it stands" in a few words; `stack` and `links` are
    * one line of JSON, like `tiles`.
    */
+  /** The project's logo, if it has one: a square image under public/, shown in its row on hover (23-row-tag.md). */
+  logo: z.string().regex(/^\/[\w./-]+\.(png|webp|avif|svg)$/, "logo must be a path under public/").optional(),
   status: z.string().min(1).max(60).optional(),
   stack: z.preprocess((v) => (typeof v === "string" ? JSON.parse(v) : v), z.array(z.string().min(1).max(40)).min(1).max(10)).optional(),
   links: z
