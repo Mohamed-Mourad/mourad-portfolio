@@ -185,7 +185,9 @@
     border-inline: 1px solid transparent;
   }
 
-  .step[data-focal] .rail {
+  /* The focal step, or the step last pressed (21-touch-press.md, section 3). */
+  .steps:not([data-pointing]) .step[data-focal] .rail,
+  .steps[data-pointing] .step[data-on] .rail {
     border-inline-color: var(--studio);
   }
 

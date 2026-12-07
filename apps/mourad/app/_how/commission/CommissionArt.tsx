@@ -98,11 +98,16 @@ export function CommissionArt({ list }: { list: string }) {
       return loading;
     };
 
+    /** Light step k (or none) on the rail. */
+    const mark = (k: number | null) => {
+      ol.toggleAttribute("data-pointing", k !== null);
+      items().forEach((li, i) => li.toggleAttribute("data-on", i === k));
+    };
+
     /** Show step k (or nothing), on the line and on the rail. */
     const go = (k: number | null) => {
       pointed = k;
-      ol.toggleAttribute("data-pointing", k !== null);
-      items().forEach((li, i) => li.toggleAttribute("data-on", i === k));
+      mark(k);
       void load().then(() => {
         if (!art || pointed !== k) return;
         art.target(k, performance.now());
@@ -135,6 +140,23 @@ export function CommissionArt({ list }: { list: string }) {
         timer = 0;
         if (pointed !== null) go(null);
       }, pointed === null ? 0 : GRACE);
+    };
+
+    /*
+      Touch, and wherever the drawings are off (21-touch-press.md, section 3): a press lights its
+      step on the rail and keeps it lit until another is pressed. No drawing: the band is desktop's.
+    */
+    let pressType = "";
+    let picked: number | null = null;
+    const onDown = (e: PointerEvent) => {
+      pressType = e.pointerType;
+    };
+    const onTap = (e: MouseEvent) => {
+      if (wants.matches || pressType === "mouse") return;
+      const li = (e.target as HTMLElement).closest<HTMLElement>(`#${list} > li`);
+      if (!li) return;
+      picked = items().indexOf(li);
+      mark(picked);
     };
 
     // Load on approach: within a screen of the steps.
@@ -172,7 +194,11 @@ export function CommissionArt({ list }: { list: string }) {
       if (!wants.matches) {
         art?.clear();
         paint();
-        go(null);
+        if (pointed !== null) go(null);
+      } else if (picked !== null) {
+        // Now a desktop layout: a pressed step gives way to hover.
+        picked = null;
+        mark(null);
       }
     };
     const motion = new MutationObserver(onMode);
@@ -181,8 +207,12 @@ export function CommissionArt({ list }: { list: string }) {
     wants.addEventListener("change", onWants);
     ol.addEventListener("pointerover", onOver);
     ol.addEventListener("pointerleave", onLeave);
+    ol.addEventListener("pointerdown", onDown, { passive: true });
+    ol.addEventListener("click", onTap);
 
     return () => {
+      ol.removeEventListener("pointerdown", onDown);
+      ol.removeEventListener("click", onTap);
       cancelAnimationFrame(frame);
       window.clearTimeout(timer);
       near.disconnect();
