@@ -180,8 +180,9 @@
 
 /*
   The tag (23-row-tag.md): 17 × 9 cells at the row's right end, centered on it. row-tag.ts draws the
-  cells on a canvas in it; the arrow sits on the center of its 5 × 5 block (columns 12–16, rows
-  2–6) and the logo in its 7 × 7 hole (columns 4–10, rows 1–7). One cell is 5 px at a 7 px pitch.
+  cells on a canvas in it. The resting arrow sits on the center of the arrow block (the last eight
+  columns), where the grid draws the arrow on hover; the logo sits centered in the round hole
+  (center 33.5, 30.5; radius 25.5), its 32 px square wholly inside the circle. One cell is 5 px at a 7 px pitch.
 */
 .rowTag {
   position: absolute;
@@ -200,10 +201,10 @@
 
 .rowLogo {
   position: absolute;
-  left: 31px;
-  top: 10px;
-  width: 41px;
-  height: 41px;
+  left: 17.5px;
+  top: 14.5px;
+  width: 32px;
+  height: 32px;
   object-fit: contain;
   opacity: 0;
   scale: 0.9;
@@ -214,19 +215,21 @@
 
 .rowArrow {
   position: absolute;
-  left: 100.5px;
+  left: 90px;
   top: 30.5px;
   translate: -50% -50%;
   color: var(--ink-quiet);
   font: 500 0.875rem/1 var(--sans);
   transition:
     color var(--dur-exit) ease,
+    opacity var(--dur-exit) ease,
     scale var(--dur-exit) var(--ease-out);
 }
 
+/* On hover the glyph grows into the grid's arrow (six cells across) and hands over to it. */
 .row[data-tag] .rowTag .rowArrow {
-  color: var(--black);
-  scale: 2.2;
+  opacity: 0;
+  scale: 2.8;
   transition-duration: var(--dur-fast);
 }
 
@@ -673,7 +676,7 @@
   }
 
   .row[data-tag] .rowTag .rowArrow {
-    color: CanvasText;
+    opacity: 1;
     scale: 1;
   }
 

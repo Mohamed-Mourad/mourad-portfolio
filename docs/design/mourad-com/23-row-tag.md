@@ -8,16 +8,21 @@ Status: founder decision, 8 Dec 2026, from a Figma sketch. Direction pinned; `se
 
 - **Where:** at the right end of every row on wide screens (1280 px and up, where rows keep one line). The row's last grid column is 60 px wide, instead of 1 rem. The tag reaches left past it, across the gap and into the arm column's spare room; its faded edge ends about 10 px after "Studio". So titles keep their width: "walkforward and leakproof trader" stays on one line at 1280 px.
 - **Size:** 17 × 9 cells on the hero grid's lattice (`grid-cells.ts`: 5 px cells at a 7 px pitch), which makes it 117 × 61 px. It is centered on the row vertically.
-- **The arrow block:** the last 5 × 5 cells at the right, rows 2–6.
-  - **At rest:** the → sits at the block's center, small and quiet, as before.
-  - **On hover:** its cells swell until they touch, making one solid light square. The → grows 2.2 times and turns black (`--black`) on it, like the black letters on a button's brightest block.
-- **The logo hole:** 7 × 7 cells, columns 4–10 and rows 1–7, one column of cells clear of the arrow block.
-  - **Contents:** with a logo, no cells are drawn there, and the logo sits in the hole, 41 px square.
-  - **Without a logo:** the hole is filled with cells like the rest.
+- **The arrow block** (founder, 8 Dec 2026: "treat the arrow as if it was blacked-out squares in the grid"): the last 8 columns, every row.
+  - **Cells:** lit almost solid (0.84–0.92 ink), but they stay separate squares with gaps. They never merge into a solid tile.
+  - **The arrow:** a 6 × 7 pattern of cells left dark (columns 10–15, rows 1–7), with one lit cell around it.
+  - **Stroke width:** the head is two cells thick. One-cell strokes ran into the grid's dark gaps and stopped reading as an arrow.
+  - **At rest:** the → glyph sits at the block's center, small and quiet.
+  - **On hover:** the glyph grows 2.8 times as it fades, handing over to the grid's arrow.
+- **The logo hole** (founder: "a sort of circle … logos must never be cropped"):
+  - **Shape:** a circle 25.5 px in radius, centered on the tag's height, 4 px clear of the arrow block.
+  - **Cells:** cells wholly inside the circle are not drawn, and cells across its edge have the arc cut out of them.
+  - **The logo:** a 32 px square, wholly inside the circle (its corners are 22.6 px from the center), so no logo is ever cropped.
+  - **Without a logo:** no hole; the grid is drawn across.
 - **The other cells:**
   - **Level:** each cell takes the noise level used on the buttons, with ink opacities 2.6 times the buttons'. The noise is seeded per row, so no two rows share a pattern.
   - **Glow:** cells near the arrow block brighten toward it, within 72 px of its center.
-  - **Fade:** the first four columns fade toward the left, so the field melts into the row.
+  - **Fade:** the first two columns fade toward the left, so the field melts into the row.
 
 ## 2. Motion
 
@@ -40,4 +45,5 @@ Status: founder decision, 8 Dec 2026, from a Figma sketch. Direction pinned; `se
 ## 4. Logos
 
 - **Data:** an optional `logo` path in a news item's frontmatter (schema: `logo`), square, under `public/`.
-- **Files:** Dawy Pharmacy ERP and Gahez have logos as 192 px WebP files: `/news/dawy/logo.webp` (the mark trimmed, on transparency) and `/news/gahez/logo.webp`. The other projects have none yet.
+- **Files:** 192 px WebP files, each made by fitting the whole mark into the square ("contain"), never by cropping: `/news/dawy/logo.webp` (trimmed to the mark, on transparency) and `/news/gahez/logo.webp`.
+  - **Bug fixed:** the first Dawy file was cropped (sharp resized it to cover the square before padding it).

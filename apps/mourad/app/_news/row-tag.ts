@@ -1,29 +1,41 @@
-import { ALPHA, CELL, GAP, PITCH, glow, hash2, levelOf, noise, smooth, swell } from "@mourad/ui/grid-cells";
+import { ALPHA, CELL, GAP, PITCH, glow, hash2, levelOf, noise, smooth } from "@mourad/ui/grid-cells";
 
 /*
   The tag at a News row's right end (23-row-tag.md): on mouse hover or keyboard focus, the buttons'
-  squares dissolve in round the row's arrow, whose block of cells swells solid under a black arrow,
-  with a hole left for the project's logo. The layout is in cells; CSS places the arrow and the logo
-  on the same numbers (news.module.css, .rowTag).
+  squares dissolve in round the row's arrow. The arrow itself is drawn in the grid: a block of lit
+  cells with the arrow's cells left dark. Where the project has a logo, a round hole is cut for it,
+  biting arcs out of the cells on its edge; the logo sits wholly inside the circle, never cropped.
+  The layout is in cells; CSS places the resting arrow and the logo on the same numbers
+  (news.module.css, .rowTag).
 */
 
 export const NX = 17;
 export const NY = 9;
-const CORE = { i: 12, j: 2, n: 5 };
-const HOLE = { i: 4, j: 1, n: 7 };
+/** The arrow's block: the last eight columns, every row. */
+const BLOCK = { i: 9, n: 8 };
+/**
+  The arrow in cells, left dark inside the block (columns 10–15, rows 1–7), one lit cell round it.
+  Its head is two cells thick: one-cell strokes run into the grid's dark gaps and stop reading.
+*/
+const ARROW = ["..##..", "...##.", "....##", "######", "....##", "...##.", "..##.."];
+const ARROW_AT = { i: 10, j: 1 };
+/** The logo's circle: centered on the tag's height, 4 px clear of the block. Its logo is LOGO px square. */
+const HOLE = { x: 33.5, y: 30.5, r: 25.5 };
+export const LOGO = 32;
 const IN_MS = 260;
 const OUT_MS = 200;
 const BOOST = 2.6;
 const GLOW_R = 72;
-const FADE_COLS = 4;
+const FADE_COLS = 2;
 const W = NX * PITCH - GAP;
 const H = NY * PITCH - GAP;
 
-type Cell = { x: number; y: number; a: number; e: number; t: number };
+type Cell = { x: number; y: number; a: number; t: number };
 type Tag = {
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
   cells: Cell[];
+  logo: boolean;
   dpr: number;
   color: string;
   lit: number;
@@ -32,28 +44,33 @@ type Tag = {
   start: number;
 };
 
-const inBox = (i: number, j: number, b: { i: number; j: number; n: number }) =>
-  i >= b.i && i < b.i + b.n && j >= b.j && j < b.j + b.n;
+const dark = (i: number, j: number) => ARROW[j - ARROW_AT.j]?.[i - ARROW_AT.i] === "#";
 
 /** A row's cells, fixed for the page: its pattern is seeded by the row. */
 function cellsFor(seed: number, logo: boolean): Cell[] {
-  const cx = (CORE.i + CORE.n / 2) * PITCH - GAP / 2;
-  const cy = (CORE.j + CORE.n / 2) * PITCH - GAP / 2;
+  const cx = (BLOCK.i + BLOCK.n / 2) * PITCH - GAP / 2;
+  const cy = H / 2;
   const far = Math.hypot(cx, cy);
   const alphas = ALPHA.ink ?? [0, 0, 0, 0, 0];
   const cells: Cell[] = [];
   for (let j = 0; j < NY; j++) {
     for (let i = 0; i < NX; i++) {
-      if (logo && inBox(i, j, HOLE)) continue;
       const x = i * PITCH;
       const y = j * PITCH;
+      // A cell wholly inside the circle is not drawn; one across its edge is, and the arc is cut after.
+      if (logo && Math.max(Math.hypot(x - HOLE.x, y - HOLE.y), Math.hypot(x + CELL - HOLE.x, y - HOLE.y), Math.hypot(x - HOLE.x, y + CELL - HOLE.y), Math.hypot(x + CELL - HOLE.x, y + CELL - HOLE.y)) <= HOLE.r) continue;
       const d = Math.hypot(x + CELL / 2 - cx, y + CELL / 2 - cy);
-      const core = inBox(i, j, CORE);
-      const g = core ? 1 : Math.max(0, 1 - d / GLOW_R) ** 1.5;
+      const order = hash2(i + 0.37 + seed, j + 0.61);
+      if (i >= BLOCK.i) {
+        // The block: lit nearly solid, so the arrow's dark cells read; it comes in first.
+        if (!dark(i, j)) cells.push({ x, y, a: 0.84 + 0.08 * order, t: 0.3 * order });
+        continue;
+      }
+      const g = Math.max(0, 1 - d / GLOW_R) ** 1.5;
       const level = levelOf(noise(i * 0.32 + seed * 3.7, j * 0.32 + seed * 1.3));
       let a = glow(Math.min(0.9, (alphas[level] ?? 0) * BOOST), g);
       a *= smooth(Math.min(1, (i + 0.5) / FADE_COLS));
-      cells.push({ x, y, a, e: core ? GAP / 2 : swell(g * 0.6), t: 0.55 * hash2(i + 0.37 + seed, j + 0.61) + 0.45 * (d / far) });
+      cells.push({ x, y, a, t: 0.55 * order + 0.45 * (d / far) });
     }
   }
   return cells;
@@ -80,7 +97,7 @@ export function watchRowTags(root: HTMLElement, still: () => boolean): () => voi
       canvas.style.height = `${H}px`;
       slot.prepend(canvas);
       const cells = cellsFor(Number(row.dataset.i) || 0, slot.hasAttribute("data-logo"));
-      tag = { canvas, ctx, cells, dpr: 0, color: "", lit: 0, from: 0, to: 0, start: -1 };
+      tag = { canvas, ctx, cells, logo: slot.hasAttribute("data-logo"), dpr: 0, color: "", lit: 0, from: 0, to: 0, start: -1 };
       tags.set(row, tag);
     }
     if (tag.dpr !== dpr) {
@@ -104,11 +121,17 @@ export function watchRowTags(root: HTMLElement, still: () => boolean): () => voi
       } else a *= tag.lit;
       if (a < 0.004) continue;
       ctx.globalAlpha = a;
-      const x0 = Math.round((c.x - c.e) * dpr);
-      const y0 = Math.round((c.y - c.e) * dpr);
-      ctx.fillRect(x0, y0, Math.round((c.x + CELL + c.e) * dpr) - x0, Math.round((c.y + CELL + c.e) * dpr) - y0);
+      ctx.fillRect(Math.round(c.x * dpr), Math.round(c.y * dpr), Math.round((c.x + CELL) * dpr) - Math.round(c.x * dpr), Math.round((c.y + CELL) * dpr) - Math.round(c.y * dpr));
     }
     ctx.globalAlpha = 1;
+    if (tag.logo) {
+      // The arcs: the circle cut out of the cells on its edge.
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.beginPath();
+      ctx.arc(HOLE.x * dpr, HOLE.y * dpr, HOLE.r * dpr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalCompositeOperation = "source-over";
+    }
   };
 
   const tick = () => {
