@@ -6,6 +6,7 @@ import { watchPin } from "../_site/pin-scroll";
 import { createLamps, makePlan, type Plan } from "./lamps";
 import { watchRowTags } from "./row-tag";
 import { watchBentoZoom } from "./bento-zoom";
+import { watchSafeTriangle } from "./safe-triangle";
 
 /**
  * News's one island (16-home-v2.md, section 4.1). The board is server-rendered with the newest
@@ -92,8 +93,14 @@ export function NewsControls({ board }: { board: string }) {
       const row = (e.target as HTMLElement).closest<HTMLElement>("li[data-i]");
       if (row && root.contains(row)) show(Number(row.dataset.i));
     };
-    root.addEventListener("pointerover", pick);
     root.addEventListener("focusin", pick);
+    // The pointer picks a row, except one it crosses on its way to the preview (25-safe-triangle.md).
+    const stopTriangle = watchSafeTriangle(
+      root,
+      () => root.querySelector<HTMLElement>("li[data-i][data-on]"),
+      () => root.querySelector<HTMLElement>("figure[data-on]")?.getBoundingClientRect() ?? null,
+      (row) => show(Number(row.dataset.i)),
+    );
     // The tag at each row's right end, on hover or focus (23-row-tag.md).
     const stopTags = watchRowTags(root, still);
     // The pointed image in the preview grows in place (24-bento-zoom.md).
@@ -160,7 +167,7 @@ export function NewsControls({ board }: { board: string }) {
       root.removeEventListener("touchend", release);
       root.removeEventListener("touchcancel", release);
       window.removeEventListener("pageshow", onPageShow);
-      root.removeEventListener("pointerover", pick);
+      stopTriangle();
       root.removeEventListener("focusin", pick);
     };
   }, [board]);
