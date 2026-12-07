@@ -27,6 +27,7 @@ Status: founder decision, 7 Dec 2026. Direction pinned; `seed: none (pinned)`. B
   - **Image:** the image does not move. The incoming project's engraved still replaces the outgoing one at once, then its lamps switch on (21, section 6).
   - **Details:** the date, arm and title slide like a carousel, 100vw across, clipped to the row, in `--dur-slow` with `--ease-out`.
   - **Direction:** projects before the current one wait off to the left and later ones off to the right, so scrolling down slides in from the right and scrolling up from the left.
+  - **Summary:** with a project to itself, the row also shows its summary under the title (founder, 7 Dec 2026). It slides with the other details, and outside this view it stays hidden.
   - **Hold:** a finger held on the project still works.
 - **Reduced motion, or Stop motion:** projects swap at once.
 

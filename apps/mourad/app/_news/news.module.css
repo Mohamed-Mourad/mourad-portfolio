@@ -130,6 +130,10 @@
   display: none;
 }
 
+.rowSummary {
+  display: none;
+}
+
 .rowDate,
 .rowArm {
   color: var(--ink-quiet);
@@ -564,15 +568,26 @@
     visibility: hidden;
   }
 
-  [data-pin-ready] .row :is(.rowDate, .rowArm, .rowTitle) {
+  /* With a project to itself, a row has room for its summary. */
+  [data-pin-ready] .rowSummary {
+    display: block;
+    grid-column: 1 / -1;
+    max-width: 40ch;
+    margin-top: var(--space-8);
+    color: var(--ink-soft);
+    font: 400 1rem/1.5 var(--sans);
+    text-wrap: pretty;
+  }
+
+  [data-pin-ready] .row :is(.rowDate, .rowArm, .rowTitle, .rowSummary) {
     transition: translate var(--dur-slow) var(--ease-out);
   }
 
-  [data-pin-ready] .row[data-side="before"] :is(.rowDate, .rowArm, .rowTitle) {
+  [data-pin-ready] .row[data-side="before"] :is(.rowDate, .rowArm, .rowTitle, .rowSummary) {
     translate: -100vw 0;
   }
 
-  [data-pin-ready] .row[data-side="after"] :is(.rowDate, .rowArm, .rowTitle) {
+  [data-pin-ready] .row[data-side="after"] :is(.rowDate, .rowArm, .rowTitle, .rowSummary) {
     translate: 100vw 0;
   }
 }
@@ -584,7 +599,7 @@
 :root:not([data-page-motion="playing"]) .board .real,
 :root:not([data-page-motion="playing"]) .board [data-plate-light],
 :root:not([data-page-motion="playing"]) .board .row,
-:root:not([data-page-motion="playing"]) .board .row :is(.rowDate, .rowArm, .rowTitle) {
+:root:not([data-page-motion="playing"]) .board .row :is(.rowDate, .rowArm, .rowTitle, .rowSummary) {
   transition: none;
 }
 
@@ -597,7 +612,8 @@
   .row,
   .rowDate,
   .rowArm,
-  .rowTitle {
+  .rowTitle,
+  .rowSummary {
     transition: none !important;
   }
 }

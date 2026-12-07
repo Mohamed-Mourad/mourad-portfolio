@@ -137,6 +137,11 @@ function Row({ item, i }: { item: NewsItem; i: number }) {
           , {item.kind}. {item.summary}
         </span>
       </span>
+      {/* The summary, seen only in the phones' one-project view (22-scroll-pins.md, section 2);
+          assistive tech already reads it with the arm above. */}
+      <span className={styles.rowSummary} aria-hidden="true">
+        {item.summary}
+      </span>
       {/* → : each row opens its article on this site (/work/<slug>), so the sign is internal (00-overview, CTA system). */}
       <span className={styles.rowArrow} aria-hidden="true">
         →
